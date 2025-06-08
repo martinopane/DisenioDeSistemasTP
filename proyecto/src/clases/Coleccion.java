@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Coleccion {
-
-
     private String identificador;
-    private Handle handle;
     private String titulo;
     private String descripcion;
     private Usuario creador;

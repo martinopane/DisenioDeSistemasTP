@@ -5,9 +5,11 @@ import java.util.List;
 
 
 
-public class FuenteDinamica {
-    Usuario usuario;
-      public boolean importarHechos(List<Hecho> hechos) {
-          return true;
+public class FuenteDinamica extends Fuente {
+
+    public void crearHecho(Contribuyente contribuyente,Hecho hecho){
+
     }
+
+
 }

@@ -1,9 +1,13 @@
 package clases;
 
-public interface ExternalUbicacion {
+public interface  ExternalUbicacion {
 
-    public String getPais();
+    public static String getPais() {
+        return "";
+    }
 
-    public String getCiudad();
+    public static String getCiudad() {
+        return "";
+    }
 
 }
