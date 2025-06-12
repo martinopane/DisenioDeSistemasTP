@@ -9,15 +9,11 @@ import java.util.List;
 import java.util.ArrayList;
 
 
-public class DatasetCSV extends FuenteEstatica{
+public class DatasetCSV extends FuenteEstatica {
     @Override
-    public List<Hecho> importarHechos(Object objeto){
-        String link = (String) objeto;
-        return null;
-    }
+    public List<Hecho> importarHechos(Object objeto) {
 
-    public void leerCSV() {
-        String archivoCSV = "ruta/del/archivo.csv";
+        String archivoCSV = (String) objeto;
         try (CSVReader reader = new CSVReader(new FileReader(archivoCSV))) {
             String[] linea;
             while ((linea = reader.readNext()) != null) {
@@ -29,7 +25,11 @@ public class DatasetCSV extends FuenteEstatica{
         } catch (Exception e) {
             e.printStackTrace();
         }
+        return List.of();
     }
 }
+
+
+
 
 
