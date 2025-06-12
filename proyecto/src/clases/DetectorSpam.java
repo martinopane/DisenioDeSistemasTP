@@ -6,4 +6,5 @@ public interface DetectorSpam {
 
         return false;
     }
+
 }

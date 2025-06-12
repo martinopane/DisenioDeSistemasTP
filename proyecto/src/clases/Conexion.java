@@ -1,10 +1,12 @@
 package clases;
 
+import java.net.URL;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.Map;
 
 public class Conexion {
-    public HashMap<String,Object> siguienteHecho(String url, Date fechaUltimaConsulta){
+    public Map<String,Object> siguienteHecho(URL url, Date fechaUltimaConsulta){
         return null;
     }
+
 }
