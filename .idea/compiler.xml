@@ -7,6 +7,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="opencsv" />
+        <module name="demo-apache-cfx-webclient" />
         <module name="TESTEO_TP_MAVEN" />
       </profile>
     </annotationProcessing>
