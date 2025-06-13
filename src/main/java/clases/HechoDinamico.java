@@ -4,7 +4,58 @@ public class HechoDinamico extends Hecho {
     private Contribuyente contribuyente;
     private Usuario Administrador;
     private EstadoHecho estadoHecho;
+    private String sugerencia;
 
+    public void aceptar(String sugerencia){
+        this.sugerencia = sugerencia;
 
+        if(sugerencia == null){
+            estadoHecho = EstadoHecho.ACEPTADA;
+        }
+        else {
+            estadoHecho = EstadoHecho.ACEPTADA_CON_SUGERENCIA;
+        }
+    }
 
+    public void rechazar(){
+        this.estadoHecho = EstadoHecho.RECHAZADA;
+    }
+
+    public HechoDinamico(Contribuyente contribuyente, Usuario administrador) {
+        this.contribuyente = contribuyente;
+        Administrador = administrador;
+        this.estadoHecho = EstadoHecho.PENDIENTE;
+    }
+
+    public Contribuyente getContribuyente() {
+        return contribuyente;
+    }
+
+    public void setContribuyente(Contribuyente contribuyente) {
+        this.contribuyente = contribuyente;
+    }
+
+    public Usuario getAdministrador() {
+        return Administrador;
+    }
+
+    public void setAdministrador(Usuario administrador) {
+        Administrador = administrador;
+    }
+
+    public EstadoHecho getEstadoHecho() {
+        return estadoHecho;
+    }
+
+    public void setEstadoHecho(EstadoHecho estadoHecho) {
+        this.estadoHecho = estadoHecho;
+    }
+
+    public String getSugerencia() {
+        return sugerencia;
+    }
+
+    public void setSugerencia(String sugerencia) {
+        this.sugerencia = sugerencia;
+    }
 }

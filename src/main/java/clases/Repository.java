@@ -9,7 +9,7 @@ public interface Repository {
         return new ArrayList<>();
     }
 
-    public static boolean actualizarHecho(Hecho hecho, Hecho hechoAnterior) {
+    public static boolean actualizarHecho(Hecho hecho) {
        return true;
     }
 

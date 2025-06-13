@@ -16,10 +16,10 @@ import java.time.format.DateTimeFormatter;
 
 public class DatasetCSV extends FuenteEstatica {
     @Override
-    public List<Hecho> importarHechos(Object objeto) {
+    public ArrayList importarHechos(Object objeto) {
         String archivoCSV = (String) objeto;
 
-        List<Hecho> hechosLista = new ArrayList<>();
+        ArrayList<Hecho> hechosLista = new ArrayList<>();
 
         try (CSVReader reader = new CSVReader(new FileReader(archivoCSV))) {
             // Saltamos la primera línea (encabezados)
