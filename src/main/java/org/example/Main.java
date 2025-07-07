@@ -4,15 +4,30 @@ package org.example;
 import clases.DatasetCSV;
 import clases.Hecho;
 
+import api.HechoController;
+
+import io.javalin.Javalin;
+
 import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
 
+        Javalin app = Javalin.create(javalinConfig -> {
+                        javalinConfig.plugins.enableCors(cors -> {
+                            cors.add(it -> it.anyHost());
+                        }); // para poder hacer requests de un dominio a otro
+
+                        javalinConfig.staticFiles.add("/"); //recursos estaticos (HTML, CSS, JS, IMG)
+                    }
+            )
+            .get("/", ctx -> ctx.result("Hello World"))
+            .start(8080);
+
+        HechoController.addRoutes(app);
+
         DatasetCSV dataset = new DatasetCSV();
-               List<Hecho> hechosImprimir=  dataset.importarHechos("src/main/java/clases/desastres_naturales_argentina.csv");
+            List<Hecho> hechosImprimir = dataset.importarHechos("src/main/java/clases/desastres_naturales_argentina.csv");
 
         for (Hecho hecho : hechosImprimir) {
             System.out.println("Título: " + hecho.getTitulo());
