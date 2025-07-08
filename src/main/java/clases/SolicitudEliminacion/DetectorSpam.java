@@ -1,7 +1,7 @@
 package clases.SolicitudEliminacion;
 
 public class DetectorSpam {
-    private DetectorSpam instancia;
+    private static DetectorSpam instancia;
 
     public boolean esSpam(String texto) {
         return true;
