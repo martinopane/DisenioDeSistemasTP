@@ -1,20 +1,24 @@
-package clases;
+package clases.SolicitudEliminacion;
+
+import clases.Hecho;
+import clases.Usuario;
 
 import java.time.LocalDate;
 
-public class SolicitudEliminacion implements DetectorSpam{
+public class SolicitudEliminacion {
     private String descripcion;
-    private Usuario usuario;
-    private EstadoSolicitud estadoSolicitud;
+    private Usuario solicitante;
+    private EstadoSolicitud estado;
     private Usuario resueltoPor;
     private LocalDate fechaResolucion;
     private LocalDate fechaSolicitud;
     private Hecho hecho;
+    private DetectorSpam detector;
 
     public SolicitudEliminacion(String descripcion, Usuario usuario, Usuario resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.descripcion = descripcion;
-        this.usuario = usuario;
-        this.estadoSolicitud = EstadoSolicitud.PENDIENTE;
+        this.solicitante = usuario;
+        this.estado = new EstadoPendiente();
         this.resueltoPor = resueltoPor;
         this.fechaResolucion = fechaResolucion;
         this.fechaSolicitud = fechaSolicitud;
@@ -24,15 +28,15 @@ public class SolicitudEliminacion implements DetectorSpam{
     public void aceptar() {
         this.fechaResolucion = LocalDate.now();
         this.hecho.setVisible(false);
-        this.estadoSolicitud = EstadoSolicitud.ACEPTADO;
+        this.estado = EstadoSolicitud.ACEPTADO;
     }
 
     public void rechazar() {
-        this.estadoSolicitud = EstadoSolicitud.RECHAZADO;
+        this.estado = EstadoSolicitud.RECHAZADO;
     }
 
     public EstadoSolicitud getEstado() {
-        return this.estadoSolicitud;
+        return this.estado;
     }
 
     public String getDescripcion() {
@@ -51,12 +55,8 @@ public class SolicitudEliminacion implements DetectorSpam{
         this.usuario = usuario;
     }
 
-    public EstadoSolicitud getEstadoSolicitud() {
-        return estadoSolicitud;
-    }
-
-    public void setEstadoSolicitud(EstadoSolicitud estadoSolicitud) {
-        this.estadoSolicitud = estadoSolicitud;
+    public void setEstado(EstadoSolicitud estado) {
+        this.estado = estado;
     }
 
     public Usuario getResueltoPor() {

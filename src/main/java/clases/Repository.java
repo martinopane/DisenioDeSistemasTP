@@ -1,5 +1,7 @@
 package clases;
 
+import clases.SolicitudEliminacion.SolicitudEliminacion;
+
 import java.util.ArrayList;
 import java.util.List;
 
