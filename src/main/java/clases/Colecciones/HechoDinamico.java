@@ -1,8 +1,8 @@
-package clases;
+package clases.Colecciones;
 
 public class HechoDinamico extends Hecho {
     private Contribuyente contribuyente;
-    private Usuario Administrador;
+    private Cuenta Administrador;
     private EstadoHecho estadoHecho;
     private String sugerencia;
 
@@ -21,7 +21,7 @@ public class HechoDinamico extends Hecho {
         this.estadoHecho = EstadoHecho.RECHAZADA;
     }
 
-    public HechoDinamico(Contribuyente contribuyente, Usuario administrador) {
+    public HechoDinamico(Contribuyente contribuyente, Cuenta administrador) {
         this.contribuyente = contribuyente;
         Administrador = administrador;
         this.estadoHecho = EstadoHecho.PENDIENTE;
@@ -35,11 +35,11 @@ public class HechoDinamico extends Hecho {
         this.contribuyente = contribuyente;
     }
 
-    public Usuario getAdministrador() {
+    public Cuenta getAdministrador() {
         return Administrador;
     }
 
-    public void setAdministrador(Usuario administrador) {
+    public void setAdministrador(Cuenta administrador) {
         Administrador = administrador;
     }
 

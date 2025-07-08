@@ -1,4 +1,4 @@
-package clases;
+package clases.Colecciones;
 
 public class Categoria {
     private String nombre;

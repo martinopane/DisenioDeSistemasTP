@@ -1,17 +1,18 @@
-package clases;
+package clases.Colecciones;
 
 import java.time.LocalDate;
 
-public class Contribuyente extends Usuario{
-
+public class Contribuyente extends Cuenta {
     private String nombre;
     private String apellido;
     private LocalDate fechaNacimiento;
+    private boolean defaultAnonimo;
 
     public Contribuyente(String nombre, String apellido, LocalDate fechaNacimiento) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.fechaNacimiento = fechaNacimiento;
+        this.defaultAnonimo = false;
     }
 
     public int calcularEdad(){
@@ -40,5 +41,13 @@ public class Contribuyente extends Usuario{
 
     public void setFechaNacimiento(LocalDate fechaNacimiento) {
         this.fechaNacimiento = fechaNacimiento;
+    }
+
+    public boolean isDefaultAnonimo() {
+        return defaultAnonimo;
+    }
+
+    public void setDefaultAnonimo(boolean defaultAnonimo) {
+        this.defaultAnonimo = defaultAnonimo;
     }
 }

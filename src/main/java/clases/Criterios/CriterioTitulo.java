@@ -1,4 +1,6 @@
-package clases;
+package clases.Criterios;
+
+import clases.Colecciones.Hecho;
 
 public class CriterioTitulo {
     private String  titulo;

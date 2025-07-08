@@ -1,7 +1,8 @@
-package clases;
+package clases.Fuentes;
+
+import clases.Colecciones.Hecho;
 
 import java.util.ArrayList;
-import java.util.List;
 
 
 public abstract class Fuente {

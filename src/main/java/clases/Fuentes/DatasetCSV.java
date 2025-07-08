@@ -1,12 +1,13 @@
-package clases;
+package clases.Fuentes;
 
 import java.time.LocalDate;
-import java.util.List;
+
+import clases.Colecciones.Categoria;
+import clases.Colecciones.Hecho;
+import clases.Colecciones.Ubicacion;
 import com.opencsv.CSVReader;
-import com.opencsv.exceptions.CsvValidationException;
+
 import java.io.FileReader;
-import java.io.IOException;
-import java.util.List;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
 

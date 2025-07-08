@@ -1,4 +1,6 @@
-package clases;
+package clases.Criterios;
+
+import clases.Colecciones.Hecho;
 
 public interface CriterioDePertenencia {
 

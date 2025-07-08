@@ -1,8 +1,8 @@
-package clases;
+package clases.Colecciones;
 
 public class ContenidoMultimedia {
     private String path;
-    private  Multimedia formato;
+    private Multimedia formato;
 
     public ContenidoMultimedia(String path, Multimedia formato) {
         this.path = path;

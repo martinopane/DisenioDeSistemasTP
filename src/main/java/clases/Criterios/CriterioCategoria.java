@@ -1,4 +1,7 @@
-package clases;
+package clases.Criterios;
+
+import clases.Colecciones.Categoria;
+import clases.Colecciones.Hecho;
 
 public class CriterioCategoria {
 

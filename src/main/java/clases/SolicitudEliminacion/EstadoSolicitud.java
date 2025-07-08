@@ -1,9 +1,18 @@
 package clases.SolicitudEliminacion;
 
+import clases.Colecciones.Cuenta;
+
+import java.time.LocalDate;
+
 public class EstadoSolicitud {
     private SolicitudEliminacion solicitudEliminacion;
 
-    public void handle(){
+    public EstadoSolicitud(SolicitudEliminacion solicitudEliminacion) {
+        this.solicitudEliminacion = solicitudEliminacion;
+    }
 
+    public void handle(Cuenta cuenta){
+        solicitudEliminacion.setFechaResolucion(LocalDate.now());
+        solicitudEliminacion.setResueltoPor(cuenta);
     }
 }

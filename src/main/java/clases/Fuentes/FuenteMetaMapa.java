@@ -1,5 +1,6 @@
-package clases;
+package clases.Fuentes;
 
+import clases.Colecciones.Hecho;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import org.apache.cxf.jaxrs.client.WebClient;
@@ -8,7 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 
-public class FuenteMetaMapa extends FuenteProxy{
+public class FuenteMetaMapa extends FuenteProxy {
     
     public ArrayList<Hecho> importarHechos(String link) throws JsonProcessingException {
         WebClient webClient = WebClient.create(link);

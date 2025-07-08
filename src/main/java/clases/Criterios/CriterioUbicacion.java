@@ -1,4 +1,7 @@
-package clases;
+package clases.Criterios;
+
+import clases.Colecciones.ExternalUbicacion;
+import clases.Colecciones.Hecho;
 
 public class CriterioUbicacion implements ExternalUbicacion, CriterioDePertenencia {
 

@@ -1,5 +1,6 @@
-package clases;
+package clases.Fuentes;
 
+import clases.Colecciones.Hecho;
 import clases.SolicitudEliminacion.SolicitudEliminacion;
 
 import java.util.ArrayList;

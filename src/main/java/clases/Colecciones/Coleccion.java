@@ -1,4 +1,7 @@
-package clases;
+package clases.Colecciones;
+
+import clases.Criterios.CriterioDePertenencia;
+import clases.Fuentes.Fuente;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,12 +12,12 @@ public class Coleccion {
     private String titulo;
     private String descripcion;
     private String handler;
-    private Usuario creador;
+    private Cuenta creador;
     private Fuente fuente;
     private ArrayList<Hecho> hechos;
     private ArrayList<CriterioDePertenencia> criteriosDePertenencia;
 
-    public Coleccion(String identificador, String titulo, String descripcion, Usuario creador, Fuente fuente, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
+    public Coleccion(String identificador, String titulo, String descripcion, Cuenta creador, Fuente fuente, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
         this.identificador = identificador;
         this.titulo = titulo;
         this.descripcion = descripcion;
@@ -83,11 +86,11 @@ public class Coleccion {
         this.descripcion = descripcion;
     }
 
-    public Usuario getCreador() {
+    public Cuenta getCreador() {
         return creador;
     }
 
-    public void setCreador(Usuario creador) {
+    public void setCreador(Cuenta creador) {
         this.creador = creador;
     }
 

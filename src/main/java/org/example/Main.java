@@ -1,8 +1,8 @@
 package org.example;
 
 
-import clases.DatasetCSV;
-import clases.Hecho;
+import clases.Fuentes.DatasetCSV;
+import clases.Colecciones.Hecho;
 
 import api.HechoController;
 

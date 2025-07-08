@@ -1,4 +1,4 @@
-package clases;
+package clases.Colecciones;
 
 public interface Multimedia {
 

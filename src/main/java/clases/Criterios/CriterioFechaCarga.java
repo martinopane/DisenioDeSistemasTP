@@ -1,13 +1,15 @@
-package clases;
+package clases.Criterios;
+
+import clases.Colecciones.Hecho;
 
 import java.time.LocalDate;
 
-public class CriterioFechaHecho {
+public class CriterioFechaCarga {
 
     private LocalDate fechaMinima;
     private LocalDate fechaMaxima;
 
-    public CriterioFechaHecho(LocalDate fechaMinima, LocalDate fechaMaxima) {
+    public CriterioFechaCarga(LocalDate fechaMinima, LocalDate fechaMaxima) {
         this.fechaMinima = fechaMinima;
         this.fechaMaxima = fechaMaxima;
     }
@@ -29,6 +31,7 @@ public class CriterioFechaHecho {
     }
 
     public  boolean cumpleCriterio (Hecho hecho){
-        return hecho.getFechaHecho().isAfter(fechaMinima) && hecho.getFechaHecho().isBefore(fechaMaxima);
+       return hecho.getFechaCarga().isAfter(fechaMinima) && hecho.getFechaCarga().isBefore(fechaMaxima);
     }
+
 }

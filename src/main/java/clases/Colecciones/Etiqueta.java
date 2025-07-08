@@ -1,4 +1,4 @@
-package clases;
+package clases.Colecciones;
 
 public class Etiqueta {
     private String nombreEtiqueta;
