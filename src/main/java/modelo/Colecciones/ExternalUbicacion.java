@@ -1,13 +1,25 @@
 package modelo.Colecciones;
 
-public interface  ExternalUbicacion {
+public class ExternalUbicacion {
+    private static ExternalUbicacion instancia;
 
-    public static String getPais() {
+    private ExternalUbicacion() {
+
+    }
+
+    public String getPais(int latitud, int longitud) {
         return "";
     }
 
-    public static String getCiudad() {
+    public String getLocalidad(int latitud, int longitud){
         return "";
     }
 
+    public static ExternalUbicacion getInstancia() {
+        if(instancia == null){
+            instancia = new ExternalUbicacion();
+        }
+
+        return instancia;
+    }
 }

@@ -13,6 +13,7 @@ public class HechoDinamico extends Hecho {
             estadoHecho = EstadoHecho.ACEPTADA;
         }
         else {
+            this.sugerencia = sugerencia;
             estadoHecho = EstadoHecho.ACEPTADA_CON_SUGERENCIA;
         }
     }
