@@ -107,4 +107,8 @@ public class Hecho {
     public void agregarEtiqueta(Etiqueta etiqueta) {
         etiquetas.add(etiqueta);
     }
+
+    public boolean mismoTitulo(Hecho h){
+        return titulo.equals(h.getTitulo());
+    }
 }

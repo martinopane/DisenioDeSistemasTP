@@ -16,6 +16,8 @@ public class Coleccion {
     private Fuente fuente;
     private ArrayList<Hecho> hechos;
     private ArrayList<CriterioDePertenencia> criteriosDePertenencia;
+    private Filtrador filtrador;
+    private Consenso consenso;
 
     public Coleccion(String identificador, String titulo, String descripcion, Cuenta creador, Fuente fuente, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
         this.identificador = identificador;
