@@ -13,55 +13,34 @@ public class Coleccion {
     private String descripcion;
     private String handler;
     private Cuenta creador;
-    private Fuente fuente;
     private ArrayList<Hecho> hechos;
     private ArrayList<CriterioDePertenencia> criteriosDePertenencia;
     private Filtrador filtrador;
     private Consenso consenso;
 
-    public Coleccion(String identificador, String titulo, String descripcion, Cuenta creador, Fuente fuente, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
+    public Coleccion(String identificador, String titulo, String descripcion, Cuenta creador, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
         this.identificador = identificador;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.creador = creador;
-        this.fuente = fuente;
         this.hechos = hechos;
         this.criteriosDePertenencia = criteriosDePertenencia;
         this.handler = UUID.randomUUID().toString();
     }
 
     public List<Hecho> obtenerHechos() {
-        ArrayList<Hecho> listaHechos = new ArrayList<>();
+        ArrayList<Hecho> listaHechos;
 
-        listaHechos = fuente.importarHechos("...");
+        listaHechos = Agregador.getInstancia().getHechos();
 
-        ArrayList<Hecho> hechosColeccion = new ArrayList<>();
+        ArrayList<Hecho> hechosColeccion = filtrador.filtrarHechos(listaHechos, criteriosDePertenencia);
 
-        for(Hecho h : listaHechos) {
-            for(CriterioDePertenencia c : criteriosDePertenencia) {
-                if(c.cumpleCriterio(h)){
-                    hechosColeccion.add(h);
-                    break;
-                }
-            }
-        }
+        hechos = hechosColeccion;
         return hechosColeccion;
     }
 
-    public List<Hecho> filtrarHechos(List<CriterioDePertenencia> criterios) {
-        ArrayList<Hecho> hechosColeccion = this.hechos;
-
-        ArrayList<Hecho> hechosFiltrados = new ArrayList<>();
-
-        for(Hecho h : hechosColeccion) {
-            for(CriterioDePertenencia c : criterios) {
-                if(c.cumpleCriterio(h)){
-                    hechosFiltrados.add(h);
-                    break;
-                }
-            }
-        }
-        return hechosFiltrados;
+    public List<Hecho> filtrarHechos(ArrayList<CriterioDePertenencia> criterios) {
+        return filtrador.filtrarHechos(this.hechos, criterios);
     }
 
     public String getIdentificador() {
@@ -94,14 +73,6 @@ public class Coleccion {
 
     public void setCreador(Cuenta creador) {
         this.creador = creador;
-    }
-
-    public Fuente getFuente() {
-        return fuente;
-    }
-
-    public void setFuente(Fuente fuente) {
-        this.fuente = fuente;
     }
 
     public List<Hecho> getHechos() {

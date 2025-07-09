@@ -27,6 +27,30 @@ public class Agregador extends TimerTask {
     }
 
 
+    public Filtrador getFiltrador() {
+        return filtrador;
+    }
+
+    public void setFiltrador(Filtrador filtrador) {
+        this.filtrador = filtrador;
+    }
+
+    public ArrayList<Fuente> getFuentesDisponibles() {
+        return fuentesDisponibles;
+    }
+
+    public void setFuentesDisponibles(ArrayList<Fuente> fuentesDisponibles) {
+        this.fuentesDisponibles = fuentesDisponibles;
+    }
+
+    public ArrayList<Hecho> getHechos() {
+        return hechos;
+    }
+
+    public void setHechos(ArrayList<Hecho> hechos) {
+        this.hechos = hechos;
+    }
+
     public void run(){
         for (Fuente f : fuentesDisponibles) {
             ArrayList<Hecho> hechosFuente = f.importarHechos(null);

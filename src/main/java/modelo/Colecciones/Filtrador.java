@@ -12,16 +12,20 @@ public class Filtrador {
 
     }
 
-    public List<Hecho> filtrarHechos(List<Hecho> hechos, List<CriterioDePertenencia> criterios) {
+    public ArrayList<Hecho> filtrarHechos(ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criterios) {
 
         ArrayList<Hecho> hechosFiltrados = new ArrayList<>();
 
         for(Hecho h : hechos) {
+            boolean controlador = true;
             for(CriterioDePertenencia c : criterios) {
-                if(c.cumpleCriterio(h)){
-                    hechosFiltrados.add(h);
+                if(!c.cumpleCriterio(h)){
+                    controlador = false;
                     break;
                 }
+            }
+            if(controlador){
+                hechosFiltrados.add(h);
             }
         }
         return hechosFiltrados;
