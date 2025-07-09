@@ -32,7 +32,7 @@ public class Main {
         HechoController.addRoutes(app);
 
         DatasetCSV dataset = new DatasetCSV();
-            List<Hecho> hechosImprimir = dataset.importarHechos("src/main/java/clases/desastres_naturales_argentina.csv");
+            List<Hecho> hechosImprimir = dataset.importarHechos("src/main/resources/static/desastres_naturales_argentina.csv");
 
         for (Hecho hecho : hechosImprimir) {
             System.out.println("Título: " + hecho.getTitulo());
