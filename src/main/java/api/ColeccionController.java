@@ -3,6 +3,8 @@ package api;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 
+import persistencia.RepositorioColecciones;
+
 public class ColeccionController {
 
     public static void addRoutes(Javalin app) {
@@ -37,9 +39,7 @@ public class ColeccionController {
     }
 
     private static void consultarColecciones(Context ctx) {
-        // TODO: Lógica para obtener todas las colecciones
-        // Ejemplo de respuesta:
-        // ctx.json(/* lista de colecciones */);
+        ctx.json(RepositorioColecciones.get().getColecciones());
     }
 
     private static void consultarColeccion(Context ctx) {
