@@ -1,9 +1,9 @@
 package org.example;
 
 
-import clases.Colecciones.Agregador;
-import clases.Fuentes.DatasetCSV;
-import clases.Colecciones.Hecho;
+import modelo.Colecciones.Agregador;
+import modelo.Fuentes.DatasetCSV;
+import modelo.Colecciones.Hecho;
 
 import api.HechoController;
 
