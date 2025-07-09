@@ -1,6 +1,7 @@
 package org.example;
 
 
+import clases.Colecciones.Agregador;
 import clases.Fuentes.DatasetCSV;
 import clases.Colecciones.Hecho;
 
@@ -9,9 +10,13 @@ import api.HechoController;
 import io.javalin.Javalin;
 
 import java.util.List;
+import java.util.Timer;
 
 public class Main {
     public static void main(String[] args) {
+        Timer timer = new Timer();
+        Agregador agregador = Agregador.getInstancia();
+        timer.scheduleAtFixedRate(agregador, 0, 3600000);
 
         Javalin app = Javalin.create(javalinConfig -> {
                         javalinConfig.plugins.enableCors(cors -> {
