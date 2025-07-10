@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import modelo.Colecciones.Coleccion;
+import modelo.Colecciones.Hecho;
 
 import static java.util.Arrays.asList;
 
@@ -45,6 +46,27 @@ public class RepositorioColecciones {
         //pachi.setActiva(false);
         return asList(mimi);
         //return asList(mimi, felix, bob, pachi);
+    }
+
+    public Coleccion getColeccion(String id){
+        //aca habria q buscarlo a la base
+        Coleccion coleccion = new Coleccion(id, "Perro", "Holis", null, null, null);
+        return coleccion;
+    }
+
+    public void postColeccion(Coleccion coleccion) {
+        //aca habria que ponerlo en la base
+    }
+
+    public List<Hecho> getHechosColeccion(String id){
+        // aca habria que buscarlo en la base
+        Coleccion coleccion = new Coleccion(id, "Perro", "Holis", null, null, null);
+        return coleccion.getHechos();
+    }
+
+    public Hecho getHechoColeccion(String idColeccion, String idHecho){
+        // aca habria que buscarlo en la base
+        return null;
     }
 
     // Métodos del repositorio...

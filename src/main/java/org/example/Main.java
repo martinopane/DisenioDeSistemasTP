@@ -8,6 +8,7 @@ import modelo.Colecciones.Hecho;
 import api.HechoController;
 
 import io.javalin.Javalin;
+import presentacion.api.ColeccionController;
 
 import java.util.List;
 import java.util.Timer;
@@ -30,8 +31,9 @@ public class Main {
             .start(8080);
 
         HechoController.addRoutes(app);
+        ColeccionController.addRoutes(app);
 
-        DatasetCSV dataset = new DatasetCSV();
+        /*DatasetCSV dataset = new DatasetCSV();
             List<Hecho> hechosImprimir = dataset.importarHechos("src/main/resources/static/desastres_naturales_argentina.csv");
 
         for (Hecho hecho : hechosImprimir) {
@@ -41,7 +43,7 @@ public class Main {
             System.out.println("Ubicación: " + hecho.getUbicacion().getLatitud() + ", " + hecho.getUbicacion().getLongitud());
             System.out.println("Fecha del Hecho: " + hecho.getFechaHecho());
             System.out.println("-----------------------------");
-        }
+        }*/
     }
 
 }

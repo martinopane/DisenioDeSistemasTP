@@ -3,6 +3,7 @@ package presentacion.api;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 
+import modelo.Colecciones.Coleccion;
 import persistencia.RepositorioColecciones;
 
 public class ColeccionController {
@@ -44,11 +45,14 @@ public class ColeccionController {
 
     private static void consultarColeccion(Context ctx) {
         String coleccionId = ctx.pathParam("idColeccion");
+        ctx.json(RepositorioColecciones.get().getColeccion(coleccionId));
         // TODO: Lógica para obtener una colección específica
     }
 
     private static void crearColeccion(Context ctx) {
         // TODO: Lógica para crear colección
+        Coleccion nuevaColeccion = ctx.bodyAsClass(Coleccion.class);
+        RepositorioColecciones.get().postColeccion(nuevaColeccion);
         ctx.status(201).result("Colección creada");
     }
 
@@ -91,6 +95,7 @@ public class ColeccionController {
 
     private static void consultarHechos(Context ctx) {
         String coleccionId = ctx.pathParam("idColeccion");
+        ctx.json(RepositorioColecciones.get().getHechosColeccion(coleccionId));
         // TODO: Lógica para obtener hechos de la colección
     }
 
