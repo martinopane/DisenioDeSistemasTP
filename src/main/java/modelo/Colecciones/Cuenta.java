@@ -2,6 +2,7 @@ package modelo.Colecciones;
 
 public class Cuenta {
     private String user;
+    private boolean defaultAnonimo;
     private Contribuyente contribuyente;
     private Boolean esAdministrador;
 
@@ -9,6 +10,7 @@ public class Cuenta {
         this.user = user;
         this.contribuyente = contribuyente;
         this.esAdministrador = esAdministrador;
+        this.defaultAnonimo = false;
     }
 
     public String getUser() {
@@ -33,5 +35,14 @@ public class Cuenta {
 
     public void setEsAdministrador(Boolean esAdministrador) {
         this.esAdministrador = esAdministrador;
+    }
+
+
+    public boolean isDefaultAnonimo() {
+        return defaultAnonimo;
+    }
+
+    public void setDefaultAnonimo(boolean defaultAnonimo) {
+        this.defaultAnonimo = defaultAnonimo;
     }
 }
