@@ -9,21 +9,21 @@ public class HechoController {
 
         // Operaciones CRUD sobre los hechos
         app.get("/hechos", HechoController::consultarHechos);
-        app.get("/hechos/:idHecho", HechoController::consultarHecho);
+        app.get("/hechos/{idHecho}", HechoController::consultarHecho);
 
         // Agregado: Consultar solicitudes de eliminación de un hecho.
-        app.get("/hechos/:idHecho/solicitudes", HechoController::consultarSolicitudesEliminacion);
-        app.get("/hechos/:idHecho/solicitudes/:idSolicitudEliminacion", HechoController::consultarSolicitudEliminacion);
+        app.get("/hechos/{idHecho}/solicitudes", HechoController::consultarSolicitudesEliminacion);
+        app.get("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::consultarSolicitudEliminacion);
         // Generar una solicitud de eliminación a un hecho
-        app.post("/hechos/:idHecho/solicitudes", HechoController::crearSolicitudEliminacion);
+        app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacion);
         // Aprobar o denegar una solicitud de eliminación de un hecho.
-        app.patch("/hechos/:idHecho/solicitudes/:idSolicitudEliminacion", HechoController::modificarSolicitudEliminacion);
+        app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacion);
         // Ejemplo de uso: Aprobar o denegar una solicitud de eliminación de un hecho.
-        // app.patch("/hechos/:idHecho/solicitudes/:idSolicitudEliminacion", HechoController::modificarSolicitudEliminacion); BODY: { "estado": "aprobada" }
-        // app.patch("/hechos/:idHecho/solicitudes/:idSolicitudEliminacion", HechoController::modificarSolicitudEliminacion); BODY: { "estado": "denegada" }
+        // app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacion); BODY: { "estado": "aprobada" }
+        // app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacion); BODY: { "estado": "denegada" }
 
         // Reportar un hecho
-        app.post("/hechos/:idHecho/reportes", HechoController::crearReporte);
+        app.post("/hechos/{idHecho}/reportes", HechoController::crearReporte);
 
     }
 

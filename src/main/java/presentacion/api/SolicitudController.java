@@ -9,7 +9,7 @@ public class SolicitudController {
 
         // Operaciones CRUD sobre las solicitudes de eliminación
         app.get("/solicitudes", SolicitudController::consultarSolicitudes);
-        app.get("/solicitudes/:idSolicitudEliminacion", SolicitudController::consultarSolicitud);
+        app.get("/solicitudes/{idSolicitudEliminacion}", SolicitudController::consultarSolicitud);
         app.post("/solicitudes", SolicitudController::crearSolicitud);
 
     }

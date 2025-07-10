@@ -1,4 +1,4 @@
-package api;
+package presentacion.api;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -11,30 +11,30 @@ public class ColeccionController {
 
         // Operaciones CRUD sobre las colecciones
         app.get("/colecciones", ColeccionController::consultarColecciones);
-        app.get("/colecciones/:idColeccion", ColeccionController::consultarColeccion);
+        app.get("/colecciones/{idColeccion}", ColeccionController::consultarColeccion);
         app.post("/colecciones", ColeccionController::crearColeccion);
-        app.put("/colecciones/:idColeccion", ColeccionController::reemplazarColeccion);
-        app.patch("/colecciones/:idColeccion", ColeccionController::modificarColeccion);
-        app.delete("/colecciones/:idColeccion", ColeccionController::eliminarColeccion);
+        app.put("/colecciones/{idColeccion}", ColeccionController::reemplazarColeccion);
+        app.patch("/colecciones/{idColeccion}", ColeccionController::modificarColeccion);
+        app.delete("/colecciones/{idColeccion}", ColeccionController::eliminarColeccion);
 
         // Ejemplo de uso: Modificación del algoritmo de consenso.
-        //app.patch("/colecciones/:idColeccion", ColeccionController::modificarColeccion); BODY: { "algoritmoConsenso": "algoritmo_de_consenso" }
+        //app.patch("/colecciones/{idColeccion}", ColeccionController::modificarColeccion); BODY: { "algoritmoConsenso": "algoritmo_de_consenso" }
 
         // Agregar o quitar fuentes de hechos de una colección.
-        app.get("/colecciones/:idColeccion/fuentes", ColeccionController::consultarFuentes);
-        app.get("/colecciones/:idColeccion/fuentes/:idFuente", ColeccionController::consultarFuente);
-        app.post("/colecciones/:idColeccion/fuentes", ColeccionController::crearFuente);
-        app.delete("/colecciones/:idColeccion/fuentes/:idFuente", ColeccionController::eliminarFuente);
+        app.get("/colecciones/{idColeccion}/fuentes", ColeccionController::consultarFuentes);
+        app.get("/colecciones/{idColeccion}/fuentes/{idFuente}", ColeccionController::consultarFuente);
+        app.post("/colecciones/{idColeccion}/fuentes", ColeccionController::crearFuente);
+        app.delete("/colecciones/{idColeccion}/fuentes/{idFuente}", ColeccionController::eliminarFuente);
 
         // Consulta de hechos dentro de una colección.
-        app.get("/colecciones/:idColeccion/hechos", ColeccionController::consultarHechos);
-        app.get("/colecciones/:idColeccion/hechos/:idHecho", ColeccionController::consultarHecho);
+        app.get("/colecciones/{idColeccion}/hechos", ColeccionController::consultarHechos);
+        app.get("/colecciones/{idColeccion}/hechos/{idHecho}", ColeccionController::consultarHecho);
 
         // Ejemplo de uso: Navegación filtrada sobre una colección
-        //app.get("/colecciones/:idColeccion/hechos&filtroUbicacion=Argentina", ColeccionController::consultarHecho);
+        //app.get("/colecciones/{idColeccion}/hechos&filtroUbicacion=Argentina", ColeccionController::consultarHecho);
 
         // Ejemplo de uso: Navegación curada o irrestricta sobre una colección.
-        //app.get("/colecciones/:idColeccion/hechos&navegacion=irrestricta", ColeccionController::consultarHecho);
+        //app.get("/colecciones/{idColeccion}/hechos&navegacion=irrestricta", ColeccionController::consultarHecho);
 
     }
 

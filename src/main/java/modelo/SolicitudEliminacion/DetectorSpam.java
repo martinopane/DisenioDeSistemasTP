@@ -1,14 +1,13 @@
 package modelo.SolicitudEliminacion;
 
+import persistencia.RepositorioColecciones;
+
 public class DetectorSpam {
-    private DetectorSpam instancia;
+    private static DetectorSpam instancia;
 
-    public boolean esSpam(String texto) {
-        return true;
-    }
-
+    // Constructor privado para evitar instanciación externa
     private DetectorSpam() {
-
+        // inicialización
     }
 
     public static DetectorSpam getInstancia() {
@@ -16,5 +15,9 @@ public class DetectorSpam {
             instancia = new DetectorSpam();
         }
         return instancia;
+    }
+
+    public boolean esSpam(String texto) {
+        return true;
     }
 }

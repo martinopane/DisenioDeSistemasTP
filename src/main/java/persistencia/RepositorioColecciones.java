@@ -24,7 +24,7 @@ public class RepositorioColecciones {
         return instancia;
     }
 
-    public List<Coleccion> getAll() {
+    public List<Coleccion> getColecciones() {
         // Lógica para inicializar el repositorio, como cargar datos desde un archivo o base de datos
         Coleccion mimi = new Coleccion("Mimi", "Perro", "Holis", null, null, null);
         //mimi.setId(1);
