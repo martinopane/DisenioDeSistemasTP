@@ -3,33 +3,40 @@
 ## *MetaMapa* 
  
 Repositorio destinado para el trabajo práctico anual de la asignatura 
-**Diseño de Sistemas de Información**, 
+**Diseño de Sistemas de Información** (código 23-2034), 
 perteneciente a la carrera de **Ingeniería en Sistemas de Información** dictada en la 
 **Universidad Tecnológica Nacional - Facultad Regional Buenos Aires** (***UTN FRBA***). 
  
 - **Curso:** K3002 
-- **Docente:** Luciano Nicolás Straccia 
+- **Docente:**
+
+| Apellido(s) | Nombre(s)       | Usuario de GitHub                          | Correo electrónico institucional   | 
+| ----------- | --------------- | ------------------------------------------ | ---------------------------------- | 
+| Straccia    | Luciano Nicolás | [@lstraccia](https://github.com/lstraccia) | lstraccia@frba.utn.edu.ar          | 
+
 - **Ayudantes:** 
-	- Francisca Olaciregui Bonilla 
-	- Jonathan Buzzetti 
-	- Martin Fedorenko 
-	- Marcos Gurruchaga 
-	- Marcos Pedaci 
-	- Melina Bugallo 
-	- Sofía Cachero 
    
+| Apellido(s)        | Nombre(s)         | Usuario de GitHub                                        | Correo electrónico institucional   | 
+| ------------------ | ----------------- | -------------------------------------------------------- | ---------------------------------- | 
+| Olaciregui Bonilla | Francisca María   | -                                                        | folacireguibonilla@frba.utn.edu.ar | 
+| Buzzetti Diaz      | Jonathan Patricio | [@jonybuzz](https://github.com/jonybuzz)                 | jbuzzettidiaz@frba.utn.edu.ar      | 
+| Fedorenko          | Martin Fernando   | [@Martin-Fedorenko](https://github.com/Martin-Fedorenko) | mfedorenko@frba.utn.edu.ar         | 
+| Gurruchaga         | Marcos Fernando   | [@MarcosGurruchaga](https://github.com/MarcosGurruchaga) | mgurruchaga@frba.utn.edu.ar        | 
+| Pedaci             | Marcos Horacio    | [@mpedaci](https://github.com/mpedaci)                   | mpedaci@frba.utn.edu.ar            | 
+| Bugallo            | Melina Marisol    | [@MeliBugallo](https://github.com/MeliBugallo)           | mbugallo@frba.utn.edu.ar           | 
+| Cachero            | Sofía Micaela     | [@sofiacachero](https://github.com/sofiacachero)         | scachero@frba.utn.edu.ar           | 
  
 ## Grupo N° 3 
  
-| Legajo    | Apellido(s)      | Nombre(s)         | Usuario de GitHub                                                  | Correo electrónico institucional  | Curso | 
-| --------- | ---------------- | ----------------- | ------------------------------------------------------------------ | --------------------------------- | ----- | 
-| 212.950-4 | Calabrese        | Bruno             | [@brunocala7](https://github.com/brunocala7)                       | bcalabrese@frba.utn.edu.ar        | K3002 | 
-| 175.400-2 | Morosini         | Pablo Ariel       | [@MorosiniP](https://github.com/MorosiniP)                         | pmorosini@frba.utn.edu.ar         | K3002 | 
-| 213.967-4 | Pane             | Martino Nahuel    | [@martinopane](https://github.com/martinopane)                     | mpane@frba.utn.edu.ar             | K3002 | 
-| 173.065-4 | Maqueda          | Fernando Daniel   | [@fernandodanielmaqueda](https://github.com/fernandodanielmaqueda) | fmaqueda@frba.utn.edu.ar          | K3002 | 
-| 209.725-4 | Ianiero          | Valentina Belén   | [@ValentinaIaniero](https://github.com/ValentinaIaniero)           | vianiero@frba.utn.edu.ar          | K3002 | 
-| 208.373-5 | Santinoni Blanco | Milena Luján      | [@MileSantinoni](https://github.com/MileSantinoni)                 | msantinoniblanco@frba.utn.edu.ar  | K3002 | 
-| 204.051-7 | Sapoznik         | Bruno Salvador    | [@BrunoSalvadorSapoznik](https://github.com/BrunoSalvadorSapoznik) | bsapoznik@frba.utn.edu.ar         | K3002 | 
+| Legajo    | Apellido(s)      | Nombre(s)         | Usuario de GitHub                                                  | Correo electrónico institucional  | Número de Orden | 
+| --------- | ---------------- | ----------------- | ------------------------------------------------------------------ | --------------------------------- | --------------- | 
+| 212.950-4 | Calabrese        | Bruno             | [@brunocala7](https://github.com/brunocala7)                       | bcalabrese@frba.utn.edu.ar        | 13              | 
+| 175.400-2 | Morosini         | Pablo Ariel       | [@MorosiniP](https://github.com/MorosiniP)                         | pmorosini@frba.utn.edu.ar         | 64              | 
+| 213.967-4 | Pane             | Martino Nahuel    | [@martinopane](https://github.com/martinopane)                     | mpane@frba.utn.edu.ar             | 53              | 
+| 173.065-4 | Maqueda          | Fernando Daniel   | [@fernandodanielmaqueda](https://github.com/fernandodanielmaqueda) | fmaqueda@frba.utn.edu.ar          | 28              | 
+| 209.725-4 | Ianiero          | Valentina Belén   | [@ValentinaIaniero](https://github.com/ValentinaIaniero)           | vianiero@frba.utn.edu.ar          | 79              | 
+| 208.373-5 | Santinoni Blanco | Milena Luján      | [@MileSantinoni](https://github.com/MileSantinoni)                 | msantinoniblanco@frba.utn.edu.ar  | 57              | 
+| 204.051-7 | Sapoznik         | Bruno Salvador    | [@BrunoSalvadorSapoznik](https://github.com/BrunoSalvadorSapoznik) | bsapoznik@frba.utn.edu.ar         | 14              | 
  
 ## Prerequisitos 
  
@@ -63,4 +70,5 @@ Co-authored-by: ValentinaIaniero <vianiero@frba.utn.edu.ar>
 Co-authored-by: MileSantinoni <msantinoniblanco@frba.utn.edu.ar> 
 Co-authored-by: BrunoSalvadorSapoznik <bsapoznik@frba.utn.edu.ar> 
 " 
+
 ```
