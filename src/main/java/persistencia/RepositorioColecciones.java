@@ -4,25 +4,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import java.util.Optional;
+
 import modelo.Colecciones.Coleccion;
 
 import static java.util.Arrays.asList;
 
 public class RepositorioColecciones {
     private static RepositorioColecciones instancia;
-    
+
     // Constructor privado para evitar instanciación externa
     private RepositorioColecciones() {
         // inicialización
     }
 
-    // Método estático para obtener la instancia única
+    // Metodo estático para obtener la instancia única
     public static RepositorioColecciones get() {
         if (instancia == null) {
             instancia = new RepositorioColecciones();
         }
         return instancia;
     }
+
+    private final List<Coleccion> colecciones = new ArrayList<>();
 
     public List<Coleccion> getColecciones() {
         // Lógica para inicializar el repositorio, como cargar datos desde un archivo o base de datos
@@ -47,5 +51,36 @@ public class RepositorioColecciones {
         //return asList(mimi, felix, bob, pachi);
     }
 
-    // Métodos del repositorio...
+    public Optional<Coleccion> getColeccion(String idBuscado) {
+        return this.getColecciones().stream()
+                .filter(c -> c.getIdentificador().equals(idBuscado))
+                .findFirst();
+        // Implementación alternativa sin Optional:
+        /*
+        for (Coleccion coleccion : getColecciones()) {
+            if (coleccion.getIdentificador().equals(id)) {
+                return coleccion;
+            }
+        }
+        return null; // o lanzar una excepción si no se encuentra
+        */
+    }
+
+    public Coleccion agregarColeccion(Coleccion nuevaColeccion) {
+        List<String> errores = new ArrayList<>();
+
+        if (!Coleccion.esValida(nuevaColeccion, errores)) {
+            throw new IllegalArgumentException("Colección inválida: " + String.join(", ", errores));
+        }
+
+        colecciones.add(nuevaColeccion);
+        return nuevaColeccion;
+    }
+
+    public void actualizarColeccion(String id, Coleccion coleccion) {
+        colecciones.removeIf(c -> c.getIdentificador().equals(id));
+        colecciones.add(coleccion);
+    }
+
+
 }

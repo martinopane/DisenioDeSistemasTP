@@ -98,4 +98,23 @@ public class Coleccion {
     public void setHandler(String handler) {
         this.handler = handler;
     }
+
+    public static boolean esValida(Coleccion coleccion, List<String> errores) {
+
+        if (coleccion == null) {
+            errores.add("La colección no puede ser nula.");
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        return "Coleccion{" +
+                "identificador='" + identificador + '\'' +
+                ", titulo=" + titulo +
+                '}';}
+
 }
+
