@@ -174,6 +174,7 @@ public class ColeccionController {
 
     private static void consultarHechosHandler(Context ctx) {
         String coleccionId = ctx.pathParam("idColeccion");
+        ctx.json(RepositorioColecciones.get().getHechosColeccion(coleccionId));
         // TODO: Lógica para obtener hechos de la colección
     }
 
