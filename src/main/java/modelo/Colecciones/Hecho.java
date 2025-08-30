@@ -1,5 +1,7 @@
 package modelo.Colecciones;
 
+import modelo.Fuentes.Fuente;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -13,6 +15,7 @@ public class Hecho {
     private Origen origen;
     private Boolean visible;
     private Boolean anonimo;
+    private Fuente fuente;
     private ArrayList<ContenidoMultimedia> multimedias;
     private ArrayList<Etiqueta> etiquetas;
 
@@ -106,6 +109,14 @@ public class Hecho {
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
         etiquetas.add(etiqueta);
+    }
+
+    public Fuente getFuente() {
+        return fuente;
+    }
+
+    public void setFuente(Fuente fuente) {
+        this.fuente = fuente;
     }
 
     public boolean mismoTitulo(Hecho h){

@@ -43,6 +43,15 @@ public class Coleccion {
         return filtrador.filtrarHechos(this.hechos, criterios);
     }
 
+    public void quitarFuente(Fuente fuente) {
+        hechos.removeIf(hecho -> hecho.getFuente().equals(fuente));
+    }
+
+    public void agregarFuente(Fuente fuente) {
+        ArrayList<Hecho> hechosNuevos = fuente.importarHechos(null);
+        hechos.addAll(hechosNuevos);
+    }
+
     public String getIdentificador() {
         return identificador;
     }

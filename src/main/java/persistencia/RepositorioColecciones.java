@@ -1,14 +1,11 @@
 package persistencia;
 
 import java.util.ArrayList;
+import static java.util.Arrays.asList;
 import java.util.List;
-import java.util.UUID;
-
 import java.util.Optional;
 
 import modelo.Colecciones.Coleccion;
-
-import static java.util.Arrays.asList;
 
 public class RepositorioColecciones {
     private static RepositorioColecciones instancia;

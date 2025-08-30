@@ -29,6 +29,7 @@ public class HechoController {
 
     private static void consultarHechosHandler(Context ctx) {
         // TODO: Lógica para obtener todas los hechos
+
         // Ejemplo de respuesta:
         // ctx.json(/* lista de hechos */);
     }
