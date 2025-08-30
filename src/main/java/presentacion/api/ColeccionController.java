@@ -1,18 +1,11 @@
 package presentacion.api;
 
-import io.javalin.Javalin;
-import io.javalin.http.Context;
-
-import java.util.Optional;
-
-import modelo.Colecciones.Coleccion;
 import java.util.ArrayList;
 import java.util.Optional;
+
+import io.javalin.Javalin;
+import io.javalin.http.Context;
 import modelo.Colecciones.Coleccion;
-import modelo.Colecciones.Hecho;
-import modelo.Criterios.CriterioDePertenencia;
-
-
 import persistencia.RepositorioColecciones;
 
 public class ColeccionController {
@@ -174,7 +167,6 @@ public class ColeccionController {
 
     private static void consultarHechosHandler(Context ctx) {
         String coleccionId = ctx.pathParam("idColeccion");
-        ctx.json(RepositorioColecciones.get().getHechosColeccion(coleccionId));
         // TODO: Lógica para obtener hechos de la colección
     }
 
