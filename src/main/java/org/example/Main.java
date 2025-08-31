@@ -1,17 +1,13 @@
 package org.example;
 
 
-import modelo.Colecciones.Agregador;
-import modelo.Fuentes.DatasetCSV;
-import modelo.Colecciones.Hecho;
+import java.util.Timer;
 
 import api.HechoController;
-
 import io.javalin.Javalin;
+import modelo.Colecciones.Agregador;
 import presentacion.api.ColeccionController;
-
-import java.util.List;
-import java.util.Timer;
+import io.javalin.plugin.bundled.RouteOverviewPlugin;
 
 public class Main {
     public static void main(String[] args) {
@@ -24,10 +20,12 @@ public class Main {
                             cors.add(it -> it.anyHost());
                         }); // para poder hacer requests de un dominio a otro
 
+                        javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
+
                         javalinConfig.staticFiles.add("/"); //recursos estaticos (HTML, CSS, JS, IMG)
                     }
             )
-            .get("/", ctx -> ctx.result("Hello World"))
+            //.get("/", ctx -> ctx.result("Hello World"))
             .start(8080);
 
         HechoController.addRoutes(app);
