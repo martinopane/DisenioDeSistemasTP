@@ -5,20 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConexionFileServer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Conversor.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConversorCSV.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Dataset.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/org/example/FileServer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cargador_estatica/Cargador.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Cargador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/ConexionBD.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Hecho.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Persona.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Repository.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/Main.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/org/example/FileServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/FileServer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -30,6 +25,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="Interface" />
       </list>
     </option>
   </component>
@@ -53,11 +49,14 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "arquitectura__servicios",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/asus/Documents/dds-2025-tpa-metamapa",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Users/asus/Documents/dds-2025-tpa-metamapa/cargador_dinamica/src/main/java/org/example/Main.java",
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
@@ -116,6 +115,7 @@
       <updated>1756913764277</updated>
       <workItem from="1756913767065" duration="380000" />
       <workItem from="1756914771807" duration="5625000" />
+      <workItem from="1756931770666" duration="230000" />
     </task>
     <servers />
   </component>
@@ -126,13 +126,18 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
-          <url>file://$PROJECT_DIR$/cargador_estatica/src/main/java/org/example/FileServer.java</url>
+          <url>file://$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/FileServer.java</url>
           <line>11</line>
-          <properties class="org.example.FileServer" method="main">
+          <properties class="modelo.example.FileServer">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
           <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/cargador_dinamica/src/main/java/org/example/Main.java</url>
+          <line>13</line>
+          <option name="timeStamp" value="3" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
