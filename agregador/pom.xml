@@ -12,6 +12,7 @@
     <modules>
         <module>cargador_estatica</module>
         <module>cargador_dinamica</module>
+        <module>agregador</module>
     </modules>
 
     <properties>
