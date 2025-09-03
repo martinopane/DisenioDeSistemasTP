@@ -5,7 +5,7 @@ import java.util.Timer;
 
 import presentacion.api.HechoController;
 import io.javalin.Javalin;
-import modelo.Colecciones.Agregador;
+import modelo.Agregador.Agregador;
 import presentacion.api.ColeccionController;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 

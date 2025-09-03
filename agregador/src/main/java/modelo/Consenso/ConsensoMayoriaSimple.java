@@ -1,10 +1,13 @@
-package modelo.Colecciones;
+package modelo.Consenso;
 
-import modelo.Fuentes.Fuente;
+
+
+import modelo.Colecciones.Hecho;
+import modelo.Colecciones.Fuentes.Fuente;
 
 import java.util.ArrayList;
 
-public class ConsensoMayoriaSimple implements Consenso{
+public class ConsensoMayoriaSimple implements Consenso {
     @Override
     public boolean consensuado(Hecho hecho, ArrayList<Fuente> fuentes) {
         int cantidadFuentes = fuentes.size();

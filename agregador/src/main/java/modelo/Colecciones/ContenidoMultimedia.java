@@ -1,27 +1,40 @@
 package modelo.Colecciones;
 
+import java.util.Date;
+import java.util.UUID;
+
 public class ContenidoMultimedia {
-    private String path;
-    private Multimedia formato;
+    private UUID uuid;
+    private String tipoMime;
+    private Date fechaSubida;
 
-    public ContenidoMultimedia(String path, Multimedia formato) {
-        this.path = path;
-        this.formato = formato;
+    public ContenidoMultimedia(UUID uuid, String tipoMime, Date fechaSubida) {
+        this.uuid = uuid;
+        this.tipoMime = tipoMime;
+        this.fechaSubida = fechaSubida;
     }
 
-    public String getPath() {
-        return path;
+    public UUID getUuid() {
+        return uuid;
     }
 
-    public void setPath(String path) {
-        this.path = path;
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
     }
 
-    public Multimedia getFormato() {
-        return formato;
+    public String getTipoMime() {
+        return tipoMime;
     }
 
-    public void setFormato(Multimedia formato) {
-        this.formato = formato;
+    public void setTipoMime(String tipoMime) {
+        this.tipoMime = tipoMime;
+    }
+
+    public Date getFechaSubida() {
+        return fechaSubida;
+    }
+
+    public void setFechaSubida(Date fechaSubida) {
+        this.fechaSubida = fechaSubida;
     }
 }

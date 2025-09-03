@@ -1,9 +1,8 @@
-package modelo.Colecciones;
+package modelo.Criterios;
 
-import modelo.Criterios.CriterioDePertenencia;
+import modelo.Colecciones.Hecho;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class Filtrador {
     private static Filtrador instancia;

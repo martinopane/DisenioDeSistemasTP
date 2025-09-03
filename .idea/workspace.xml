@@ -5,7 +5,34 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/org/example/Main.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Fuentes/TipoFuente.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Normalizacion/Normalizador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Normalizacion/NormalizarCategoria.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Normalizacion/NormalizarFecha.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Agregador.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/Agregador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Coleccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Coleccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/ContenidoMultimedia.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/ContenidoMultimedia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Filtrador.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Criterios/Filtrador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/Conexion.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/DatasetCSV.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/Fuente.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/FuenteDemo.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/FuenteDinamica.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/FuenteEstatica.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/FuenteMetaMapa.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/FuenteProxy.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/Repository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Fuentes/desastres_naturales_argentina.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/org/example/Main.java" afterDir="false" />
+    </list>
+    <list id="363ac9c7-4f16-4687-8796-7c80fd5eac91" name="Changes by asus" comment="">
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Consenso.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/ConsensoAbsoluto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/ConsensoMayoriaSimple.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/ConsensoMultiplesMenciones.java" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -15,13 +42,21 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="Interface" />
+        <option value="Class" />
+        <option value="Enum" />
       </list>
     </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="KubernetesApiPersistence"><![CDATA[{}]]></component>
+  <component name="KubernetesApiProvider"><![CDATA[{
+  "isMigrated": true
+}]]></component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -32,30 +67,44 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.FileServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;arquitectura__servicios&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/asus/Documents/dds-2025-tpa-metamapa&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Users/asus/Documents/dds-2025-tpa-metamapa/cargador_dinamica/src/main/java/org/example/Main.java&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.FileServer.executor": "Run",
+    "Application.Main (1).executor": "Run",
+    "Application.Main.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "arquitectura__servicios",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/asus/Documents/dds-2025-tpa-metamapa",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "C:/Bruno/2025/utn/Diseño de sistemas/tp/dds-2025-tpa-metamapa/agregador/src/main/java/org/example/Main.java",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.keymap",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Bruno\2025\utn\Diseño de sistemas\tp\dds-2025-tpa-metamapa\agregador" />
+    </key>
+  </component>
   <component name="RunManager" selected="Application.Main (1)">
+    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
+      <working_directory value="$PROJECT_DIR$" />
+      <go_parameters value="-i" />
+      <kind />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
     <configuration name="FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.FileServer" />
       <module name="cargador_estatica" />
@@ -94,14 +143,6 @@
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
-    </configuration>
-    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
-      <working_directory value="$PROJECT_DIR$" />
-      <go_parameters value="-i" />
-      <kind />
-      <directory value="$PROJECT_DIR$" />
-      <filePath value="$PROJECT_DIR$" />
-      <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
@@ -146,7 +187,7 @@
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/FileServer.java</url>
           <line>11</line>
-          <properties class="modelo.example.FileServer">
+          <properties class="modelo.example.FileServer" method="main">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
