@@ -7,7 +7,11 @@
     <groupId>org.example</groupId>
     <artifactId>dds-2025-tpa-metamapa</artifactId>
     <version>1.0</version>
+    <packaging>pom</packaging>
     <name>Diseño de Sistemas 2025 - TP Anual - Metamapa</name>
+    <modules>
+        <module>cargador_estatica</module>
+    </modules>
 
     <properties>
         <java.version>24</java.version>

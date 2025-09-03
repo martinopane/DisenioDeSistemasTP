@@ -6,8 +6,7 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="dds-2025-tpa-metamapa" />
-        <module name="demo-apache-cfx-webclient" />
+        <module name="cargador_estatica" />
       </profile>
     </annotationProcessing>
   </component>
