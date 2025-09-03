@@ -5,20 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/pom.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConexionFileServer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Conversor.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConversorCSV.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Dataset.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/org/example/FileServer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cargador_estatica/Cargador.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/control/ControlProxy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/modelo/Cargador.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/modelo/CargadorFuenteProxy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/modelo/Conexion.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/modelo/FuenteDemo.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cargador_proxy/src/main/java/modelo/FuenteMetaMapa.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/Main.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -53,11 +49,13 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "arquitectura__servicios",
+    "last_opened_file_path": "D:/intelijava/dds-2025-tpa-metamapa/cargador_proxy/src",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "onboarding.tips.debug.path": "D:/intelijava/dds-2025-tpa-metamapa/cargador_proxy/src/main/java/org/example/Main.java",
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
@@ -65,6 +63,11 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\intelijava\dds-2025-tpa-metamapa\cargador_proxy\src" />
+    </key>
+  </component>
   <component name="RunManager" selected="Application.FileServer">
     <configuration name="FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.FileServer" />
@@ -91,6 +94,14 @@
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
+    </configuration>
+    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
+      <working_directory value="$PROJECT_DIR$" />
+      <go_parameters value="-i" />
+      <kind />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
@@ -122,17 +133,38 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/cargador_estatica/src/main/java/org/example/FileServer.java</url>
           <line>11</line>
-          <properties class="org.example.FileServer" method="main">
+          <properties class="org.example.FileServer">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
           </properties>
           <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/cargador_proxy/src/Main.java</url>
+          <line>11</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/cargador_proxy/src/main/java/org/example/Main.java</url>
+          <line>13</line>
+          <option name="timeStamp" value="4" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

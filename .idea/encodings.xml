@@ -3,6 +3,8 @@
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/cargador_estatica/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/cargador_estatica/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/cargador_proxy/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/cargador_proxy/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
   </component>
