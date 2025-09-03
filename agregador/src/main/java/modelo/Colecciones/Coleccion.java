@@ -1,7 +1,10 @@
 package modelo.Colecciones;
 
+import modelo.Agregador.Agregador;
 import modelo.Criterios.CriterioDePertenencia;
-import modelo.Fuentes.Fuente;
+import modelo.Criterios.Filtrador;
+import modelo.Consenso.Consenso;
+import modelo.Colecciones.Fuentes.Fuente;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +46,7 @@ public class Coleccion {
         return filtrador.filtrarHechos(this.hechos, criterios);
     }
 
+    /*
     public void quitarFuente(Fuente fuente) {
         hechos.removeIf(hecho -> hecho.getFuente().equals(fuente));
     }
@@ -50,7 +54,7 @@ public class Coleccion {
     public void agregarFuente(Fuente fuente) {
         ArrayList<Hecho> hechosNuevos = fuente.importarHechos(null);
         hechos.addAll(hechosNuevos);
-    }
+    }*/
 
     public String getIdentificador() {
         return identificador;

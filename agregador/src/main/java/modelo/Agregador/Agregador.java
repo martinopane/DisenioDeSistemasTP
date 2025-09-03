@@ -1,20 +1,20 @@
-package modelo.Colecciones;
+package modelo.Agregador;
 
-import modelo.Fuentes.Fuente;
+import modelo.Criterios.Filtrador;
+import modelo.Colecciones.Hecho;
+
 
 import java.util.ArrayList;
-import java.util.Timer;
 import java.util.TimerTask;
 
 public class Agregador extends TimerTask {
     private ArrayList<Hecho> hechos;
-    private ArrayList<Fuente> fuentesDisponibles;
     private Filtrador filtrador;
     private static Agregador instancia;
+    private ConexionCargadores conexionCargadores;
 
     private Agregador(){
         hechos = new ArrayList<Hecho>();
-        fuentesDisponibles = new ArrayList<Fuente>();
         filtrador = Filtrador.getInstancia();
     }
 
@@ -35,14 +35,6 @@ public class Agregador extends TimerTask {
         this.filtrador = filtrador;
     }
 
-    public ArrayList<Fuente> getFuentesDisponibles() {
-        return fuentesDisponibles;
-    }
-
-    public void setFuentesDisponibles(ArrayList<Fuente> fuentesDisponibles) {
-        this.fuentesDisponibles = fuentesDisponibles;
-    }
-
     public ArrayList<Hecho> getHechos() {
         return hechos;
     }
@@ -52,11 +44,9 @@ public class Agregador extends TimerTask {
     }
 
     public void run(){
-        for (Fuente f : fuentesDisponibles) {
-            ArrayList<Hecho> hechosFuente = f.importarHechos(null);
-            for(Hecho h : hechosFuente){
-                hechos.add(h);
-            }
+        ArrayList<Hecho> hechosFuente = conexionCargadores.obtenerHechosEstatica();
+        for(Hecho h : hechosFuente){
+            hechos.add(h);
         }
     }
 }

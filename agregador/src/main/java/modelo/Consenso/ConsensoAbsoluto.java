@@ -1,6 +1,7 @@
-package modelo.Colecciones;
+package modelo.Consenso;
 
-import modelo.Fuentes.Fuente;
+import modelo.Colecciones.Hecho;
+import modelo.Colecciones.Fuentes.Fuente;
 
 import java.util.ArrayList;
 
