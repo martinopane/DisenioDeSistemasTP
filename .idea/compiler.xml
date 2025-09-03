@@ -6,8 +6,9 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="cargador_proxy" />
+        <module name="agregador" />
         <module name="cargador_estatica" />
+        <module name="cargador_dinamica" />
       </profile>
     </annotationProcessing>
   </component>

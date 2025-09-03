@@ -11,7 +11,8 @@
     <name>Diseño de Sistemas 2025 - TP Anual - Metamapa</name>
     <modules>
         <module>cargador_estatica</module>
-        <module>cargador_proxy</module>
+        <module>cargador_dinamica</module>
+        <module>agregador</module>
     </modules>
 
     <properties>
