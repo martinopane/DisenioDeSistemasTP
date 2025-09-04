@@ -13,10 +13,7 @@
     </option>
     <option name="ignoredFiles">
       <set>
-        <option value="$PROJECT_DIR$/cargador_dinamica/pom.xml" />
-        <option value="$PROJECT_DIR$/cargador_estatica/pom.xml" />
-        <option value="$PROJECT_DIR$/cargador_proxy/pom.xml" />
-        <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/agregador/pom.xml" />
       </set>
     </option>
   </component>
