@@ -7,9 +7,13 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="agregador" />
-        <module name="cargador_estatica" />
-        <module name="cargador_dinamica" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="cargador_dinamica" target="21" />
+      <module name="cargador_estatica" target="21" />
+      <module name="cargador_proxy" target="21" />
+      <module name="dds-2025-tpa-metamapa (1)" target="21" />
+    </bytecodeTargetLevel>
   </component>
 </project>

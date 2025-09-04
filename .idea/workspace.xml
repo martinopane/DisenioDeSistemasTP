@@ -5,8 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/org/example/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_estatica/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_proxy/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_proxy/pom.xml" afterDir="false" />
     </list>
     <list id="363ac9c7-4f16-4687-8796-7c80fd5eac91" name="Changes by asus" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -53,16 +61,16 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "arquitectura__servicios",
+    "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/asus/Documents/dds-2025-tpa-metamapa",
+    "last_opened_file_path": "C:/Users/Fernando/dds-2025-tpa-metamapa",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "onboarding.tips.debug.path": "C:/Bruno/2025/utn/Diseño de sistemas/tp/dds-2025-tpa-metamapa/agregador/src/main/java/org/example/Main.java",
-    "project.structure.last.edited": "Project",
+    "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.2",
     "settings.editor.selected.configurable": "project.propCompiler",
@@ -70,6 +78,9 @@
   }
 }]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\Fernando\dds-2025-tpa-metamapa" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Bruno\2025\utn\Diseño de sistemas\tp\dds-2025-tpa-metamapa\agregador" />
     </key>
@@ -180,6 +191,8 @@
       <workItem from="1756931770666" duration="230000" />
       <workItem from="1756997267438" duration="15791000" />
       <workItem from="1757018789949" duration="389000" />
+      <workItem from="1757020554867" duration="149000" />
+      <workItem from="1757020726398" duration="710000" />
     </task>
     <servers />
   </component>

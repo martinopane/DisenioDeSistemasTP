@@ -9,11 +9,13 @@
     <version>1.0</version>
     <packaging>pom</packaging>
     <name>Diseño de Sistemas 2025 - TP Anual - Metamapa</name>
+    <!--
     <modules>
         <module>cargador_estatica</module>
         <module>cargador_dinamica</module>
         <module>agregador</module>
     </modules>
+    -->
 
     <properties>
         <java.version>21</java.version>
