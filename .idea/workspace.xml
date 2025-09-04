@@ -4,21 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoAbsoluto.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoAbsoluto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoMayoriaSimple.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoMayoriaSimple.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoMultiplesMenciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Consenso/ConsensoMultiplesMenciones.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConexionFileServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConexionFileServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Conversor.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Conversor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConversorCSV.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/ConversorCSV.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/FileServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/example/FileServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/persistencia/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/persistencia/Hecho.java" afterDir="false" />
-    </list>
+    <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="" />
     <list id="363ac9c7-4f16-4687-8796-7c80fd5eac91" name="Changes by asus" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -186,7 +172,7 @@
       <workItem from="1756913767065" duration="380000" />
       <workItem from="1756914771807" duration="5625000" />
       <workItem from="1756931770666" duration="230000" />
-      <workItem from="1756997267438" duration="14982000" />
+      <workItem from="1756997267438" duration="15791000" />
     </task>
     <servers />
   </component>
