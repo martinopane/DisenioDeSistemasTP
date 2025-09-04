@@ -12,7 +12,7 @@ public class ConsensoMultiplesMenciones implements Consenso{
     public boolean consensuado(Hecho hecho, ArrayList<Fuente> fuentes) {
         int apariciones = 0;
         for (Fuente fuente : fuentes){
-            ArrayList<Hecho> hechos = fuente.importarHechos("");
+            ArrayList<Hecho> hechos = fuente.getHechos();
 
             if(hechos.contains(hecho)){
                 apariciones++;

@@ -13,7 +13,7 @@ public class ConsensoMayoriaSimple implements Consenso {
         int cantidadFuentes = fuentes.size();
         int apariciones = 0;
         for (Fuente fuente : fuentes) {
-            if(fuente.importarHechos("").contains(hecho)) {
+            if(fuente.getHechos().contains(hecho)) {
                 apariciones++;
             }
         }

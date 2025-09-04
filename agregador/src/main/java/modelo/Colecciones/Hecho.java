@@ -1,6 +1,6 @@
 package modelo.Colecciones;
 
-import modelo.Fuentes.Fuente;
+import modelo.Colecciones.Fuentes.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
