@@ -10,7 +10,7 @@ public class Main {
     public static void main(String[] args) {
         Conversor conversor = new ConversorCSV();
 
-        String urlArchivo = "desastres_tecnologicos_argentina.csv";
+        String urlArchivo = "cargador_estatica/src/main/resources/desastres_tecnologicos_argentina.csv";
 
         ArrayList hechos = conversor.convertirHechos(urlArchivo);
 
