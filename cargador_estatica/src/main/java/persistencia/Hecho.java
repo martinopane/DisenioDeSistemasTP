@@ -1,18 +1,23 @@
 package persistencia;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 public class Hecho {
-    private String nombre;
+    private String titulo;
     private String descripcion;
     private String categoria;
     private int latitud;
     private int longitud;
-    private Date fechaCarga;
-    private Date fechaHecho;
+    private LocalDate fechaCarga;
+    private LocalDate fechaHecho;
 
-    public Hecho(String nombre, String descripcion, String categoria, int latitud, int longitud, Date fechaCarga, Date fechaHecho) {
-        this.nombre = nombre;
+    public Hecho() {
+
+    }
+
+    public Hecho(String nombre, String descripcion, String categoria, int latitud, int longitud, LocalDate fechaCarga, LocalDate fechaHecho) {
+        this.titulo = nombre;
         this.descripcion = descripcion;
         this.categoria = categoria;
         this.latitud = latitud;
@@ -21,12 +26,12 @@ public class Hecho {
         this.fechaHecho = fechaHecho;
     }
 
-    public String getNombre() {
-        return nombre;
+    public String getTitulo() {
+        return titulo;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
+    public void setTitulo(String nombre) {
+        this.titulo = nombre;
     }
 
     public String getDescripcion() {
@@ -61,19 +66,19 @@ public class Hecho {
         this.longitud = longitud;
     }
 
-    public Date getFechaCarga() {
+    public LocalDate getFechaCarga() {
         return fechaCarga;
     }
 
-    public void setFechaCarga(Date fechaCarga) {
+    public void setFechaCarga(LocalDate fechaCarga) {
         this.fechaCarga = fechaCarga;
     }
 
-    public Date getFechaHecho() {
+    public LocalDate getFechaHecho() {
         return fechaHecho;
     }
 
-    public void setFechaHecho(Date fechaHecho) {
+    public void setFechaHecho(LocalDate fechaHecho) {
         this.fechaHecho = fechaHecho;
     }
 }

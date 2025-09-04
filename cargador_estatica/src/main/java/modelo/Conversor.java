@@ -1,9 +1,8 @@
 package modelo;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
-public class Conversor {
-     public HashMap<String, Object> convertirHechos(){
-          return null;
-     }
+public abstract class Conversor {
+     public abstract ArrayList convertirHechos(Object objeto);
 }

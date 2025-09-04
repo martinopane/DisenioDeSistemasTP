@@ -1,12 +1,12 @@
 package modelo;
 
 
+import persistencia.Hecho;
+
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 
 public class Cargador {
-    private Conversor conversor;
     private ConexionFileServer conexionFileServer;
     private ArrayList<Dataset> datasetsProcesados;
     private Date fechaUltimaConsulta;
@@ -14,15 +14,7 @@ public class Cargador {
     /* ---- CONSTRUCTOR, SETTERS, GETTERS ---- */
 
     public Cargador() {
-        conversor = new Conversor();
-    }
 
-    public Conversor getConversor() {
-        return conversor;
-    }
-
-    public void setConversor(Conversor conversor) {
-        this.conversor = conversor;
     }
 
     public ConexionFileServer getConexionFileServer() {
@@ -51,11 +43,15 @@ public class Cargador {
 
     /* --------------------------------------- */
 
-    public void cargarDataset(){
-
+    public void cargarDataset(String nombre){
+        conexionFileServer.agregarDataset(nombre);
     }
 
-    public void obtenerHechos(){
-
+    public ArrayList<Hecho> obtenerHechos(){
+        ArrayList<Hecho> ultimosHechos = new ArrayList<>();
+        for (String dataset : conexionFileServer.ultimosDatasets(fechaUltimaConsulta)){
+            ultimosHechos.addAll(conexionFileServer.descargarDataset(dataset));
+        }
+        return ultimosHechos;
     }
 }
