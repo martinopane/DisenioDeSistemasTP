@@ -1,0 +1,29 @@
+package modelo.Consenso;
+
+import modelo.Colecciones.Hecho;
+import modelo.Colecciones.Fuentes.Fuente;
+
+import java.util.ArrayList;
+import java.util.Objects;
+
+public class ConsensoMultiplesMenciones implements Consenso{
+
+    @Override
+    public boolean consensuado(Hecho hecho, ArrayList<Fuente> fuentes) {
+        int apariciones = 0;
+        for (Fuente fuente : fuentes){
+            ArrayList<Hecho> hechos = fuente.getHechos();
+
+            if(hechos.contains(hecho)){
+                apariciones++;
+            }
+
+            for (Hecho h : hechos){
+                if(h.mismoTitulo(hecho) && !Objects.equals(h, hecho)){
+                    return false;
+                }
+            }
+        }
+        return apariciones >= 2;
+    }
+}
