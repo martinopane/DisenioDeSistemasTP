@@ -1,11 +1,14 @@
 package modelo.SolicitudEliminacion;
 
+import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Cuenta;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class SolicitudEliminacion {
+    private Integer id;
     private String descripcion;
     private Cuenta solicitante;
     private EstadoSolicitud estado;
@@ -15,9 +18,11 @@ public class SolicitudEliminacion {
     private Hecho hecho;
     private DetectorSpam detector;
 
-    public SolicitudEliminacion(String descripcion, Cuenta cuenta, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
+    public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
+        this.id = id;
         this.descripcion = descripcion;
-        this.solicitante = cuenta;
+        this.solicitante = solicitante;
+        this.estado = estado;
         this.resueltoPor = null;
         this.fechaResolucion = fechaResolucion;
         this.fechaSolicitud = fechaSolicitud;
@@ -31,6 +36,16 @@ public class SolicitudEliminacion {
         }
     }
 
+    public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
+
+        if (solicitud == null) {
+            errores.add("La solicitud no puede ser nula.");
+            return false;
+        }
+
+        return true;
+    }
+
     public void aceptar(Cuenta admin) {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoAceptado(this);
@@ -41,6 +56,10 @@ public class SolicitudEliminacion {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoRechazado(this);
         this.estado.handle(admin);
+    }
+
+    public Integer getId() {
+        return id;
     }
 
     public EstadoSolicitud getEstado() {
