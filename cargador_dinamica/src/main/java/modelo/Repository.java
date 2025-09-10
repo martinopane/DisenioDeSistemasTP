@@ -1,5 +1,7 @@
 package modelo;
 
+import logica.Hecho;
+
 import java.util.List;
 
 public interface Repository {

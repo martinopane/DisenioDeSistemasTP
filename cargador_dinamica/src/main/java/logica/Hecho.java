@@ -1,4 +1,4 @@
-package modelo;
+package logica;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -11,20 +11,11 @@ public class Hecho {
     private int latitud;
     private LocalDate fechaHecho;
     private LocalDate fechaCarga;
-    private List<String> multimedia;
+    private List<ContenidoMultimedia> multimedias;
     private Persona contribuyente;
     private boolean anonimo;
 
-    public Hecho(String titulo,
-                 String descripcion,
-                 String categoria,
-                 int longitud,
-                 int latitud,
-                 LocalDate fechaHecho,
-                 LocalDate fechaCarga,
-                 List<String> multimedia,
-                 Persona contribuyente,
-                 boolean anonimo) {
+    public Hecho(String titulo, String descripcion, String categoria, int longitud, int latitud, LocalDate fechaHecho, LocalDate fechaCarga, List<ContenidoMultimedia> multimedias, Persona contribuyente, boolean anonimo) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;
@@ -32,11 +23,10 @@ public class Hecho {
         this.latitud = latitud;
         this.fechaHecho = fechaHecho;
         this.fechaCarga = fechaCarga;
-        this.multimedia = multimedia;
+        this.multimedias = multimedias;
         this.contribuyente = contribuyente;
         this.anonimo = anonimo;
     }
-
 
     public String getTitulo() {
         return titulo;
@@ -94,12 +84,12 @@ public class Hecho {
         this.fechaCarga = fechaCarga;
     }
 
-    public List<String> getMultimedia() {
-        return multimedia;
+    public List<ContenidoMultimedia> getMultimedias() {
+        return multimedias;
     }
 
-    public void setMultimedia(List<String> multimedia) {
-        this.multimedia = multimedia;
+    public void setMultimedias(List<ContenidoMultimedia> multimedias) {
+        this.multimedias = multimedias;
     }
 
     public Persona getContribuyente() {
