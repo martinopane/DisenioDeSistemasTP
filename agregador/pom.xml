@@ -3,90 +3,18 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.example</groupId>
+        <artifactId>dds-2025-tpa-metamapa</artifactId>
+        <version>1.0</version>
+    </parent>
 
-    <groupId>org.example</groupId>
-    <artifactId>dds-2025-tpa-metamapa</artifactId>
-    <version>1.0</version>
-    <packaging>pom</packaging>
-    <name>Diseño de Sistemas 2025 - TP Anual - Metamapa</name>
-    <!--
-    <modules>
-        <module>cargador_estatica</module>
-        <module>cargador_dinamica</module>
-        <module>agregador</module>
-    </modules>
-    -->
+    <artifactId>agregador</artifactId>
 
     <properties>
-        <java.version>21</java.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!--<dependencyManagement>-->
-        <dependencies>
-
-            <dependency>
-                <groupId>com.opencsv</groupId>
-                <artifactId>opencsv</artifactId>
-                <version>5.9</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-lang3</artifactId>
-                <version>3.14.0</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.apache.cxf</groupId>
-                <artifactId>cxf-rt-rs-client</artifactId>
-                <version>3.4.3</version>
-            </dependency>
-
-            <!--Serializacion JSON--> <!--libreria de mapeo JSON-->
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>2.12.3</version>
-            </dependency>
-
-            <dependency>
-                <groupId>io.javalin</groupId>
-                <artifactId>javalin</artifactId>
-                <version>5.6.1</version>
-            </dependency>
-
-            <!--libreria de renderizado de templates web-->
-            <dependency>
-                <groupId>org.thymeleaf</groupId>
-                <artifactId>thymeleaf</artifactId>
-                <version>3.1.2.RELEASE</version>
-            </dependency>
-
-            <!--libreria de logueo requerida por javalin-->
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-simple</artifactId>
-                <version>2.0.5</version>
-            </dependency>
-
-        </dependencies>
-    <!--</dependencyManagement>-->
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
-                <configuration>
-                    <release>21</release>
-                    <!--<source>21</source>-->
-                    <!--<target>21</target>-->
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>
