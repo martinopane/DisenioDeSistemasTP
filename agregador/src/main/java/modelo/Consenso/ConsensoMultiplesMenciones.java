@@ -5,6 +5,7 @@ import modelo.Colecciones.Fuentes.Fuente;
 
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Set;
 
 public class ConsensoMultiplesMenciones implements Consenso{
 
@@ -12,7 +13,7 @@ public class ConsensoMultiplesMenciones implements Consenso{
     public boolean consensuado(Hecho hecho, ArrayList<Fuente> fuentes) {
         int apariciones = 0;
         for (Fuente fuente : fuentes){
-            ArrayList<Hecho> hechos = fuente.getHechos();
+            Set<Hecho> hechos = fuente.getHechos();
 
             if(hechos.contains(hecho)){
                 apariciones++;

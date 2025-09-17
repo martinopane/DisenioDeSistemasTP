@@ -1,12 +1,33 @@
 package modelo.Colecciones;
 
+
+import jakarta.persistence.*;
+import java.util.Set;
+import java.util.HashSet;
+
+
+@Entity
+@Table(name = "ubicaciones")
 public class Ubicacion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+
     private Double latitud;
     private Double longitud;
     private String pais;
     private String ciudad;
     private String localidad;
-    private ExternalUbicacion externalUbicacion;
+    //LO COMETO PORQ TIRA ERROR, HAY QUE DECIRLE SI ES @MANYTOONE O @ONETOONE ---- >private ExternalUbicacion externalUbicacion;
+
+    @OneToMany(mappedBy = "ubicacion")
+    private Set<Hecho> hechos = new HashSet<>();
+
+    public Ubicacion() {
+        this.hechos = new HashSet<>();
+    }
 
     public Ubicacion(Double latitud, Double longitud, String pais, String ciudad, String localidad) {
         this.latitud = latitud;
@@ -15,6 +36,8 @@ public class Ubicacion {
         this.ciudad = ciudad;
         this.localidad = localidad;
     }
+
+
 
     public Double getLatitud() {
         return latitud;
