@@ -1,26 +1,71 @@
 package modelo.Colecciones;
 
 import modelo.Colecciones.Fuentes.*;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "hechos")
 public class Hecho {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column (name = "titulo")
     private String titulo;
+    @Column (name = "descripcion")
     private String descripcion;
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
     private Categoria categoria;
+
+    @ManyToOne
+    @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
+
+    @Column (name = "fecha_hecho")
     private LocalDate fechaHecho;
+    @Column (name = "fecha_carga")
     private LocalDate fechaCarga;
+    @Enumerated(EnumType.STRING)
+    @Column (name = "origen")
     private Origen origen;
+
+    @Column (name = "visible")
     private Boolean visible;
+    @Column (name = "anonimo")
     private Boolean anonimo;
+    @ManyToOne
+    @JoinColumn(name = "fuente_id")
     private Fuente fuente;
+
+    @OneToMany(mappedBy = "hecho", cascade = CascadeType.ALL)
     private ArrayList<ContenidoMultimedia> multimedias;
     private ArrayList<Etiqueta> etiquetas;
 
+
+    @ManyToMany (cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinTable(
+            name = "hecho_contenido",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
+    )
+    private List<ContenidoMultimedia> multimedia = new ArrayList<>();
+
+
     public String getTitulo() {
         return titulo;
+    }
+
+    public Hecho() {
+        this.fechaCarga = LocalDate.now();
+        this.visible = true;
+        this.anonimo = false;
+        this.multimedias = new ArrayList<>();
+        this.etiquetas = new ArrayList<>();
     }
 
     public void setTitulo(String titulo) {
@@ -122,4 +167,9 @@ public class Hecho {
     public boolean mismoTitulo(Hecho h){
         return titulo.equals(h.getTitulo());
     }
+
+    public Long getId() { return id;    }
+
+    public void setId(Long id) {this.id = id;}
 }
+
