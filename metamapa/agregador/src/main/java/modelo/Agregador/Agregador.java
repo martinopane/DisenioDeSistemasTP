@@ -44,9 +44,11 @@ public class Agregador extends TimerTask {
     }
 
     public void run(){
+        /*
         ArrayList<Hecho> hechosFuente = conexionCargadores.obtenerHechosEstatica();
         for(Hecho h : hechosFuente){
             hechos.add(h);
         }
+        */
     }
 }

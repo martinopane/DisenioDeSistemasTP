@@ -19,7 +19,7 @@ public class Main {
 
                             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
 
-                            javalinConfig.staticFiles.add("/"); //recursos estaticos (HTML, CSS, JS, IMG)
+                            javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
                 //.get("/", ctx -> ctx.result("Hello World"))
@@ -35,7 +35,7 @@ public class Main {
 
                             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
 
-                            javalinConfig.staticFiles.add("/"); //recursos estaticos (HTML, CSS, JS, IMG)
+                            javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
                 //.get("/", ctx -> ctx.result("Hello World"))
