@@ -2,6 +2,12 @@
 
 /metamapa/agregador/opt/
 
+/metamapa/cargador_dinamico/opt/
+
+/metamapa/cargador_estatico/opt/
+
+/metamapa/cargador_proxy/opt/
+
 /db/initdb/
 /db/log/
 

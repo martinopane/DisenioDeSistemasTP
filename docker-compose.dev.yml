@@ -18,8 +18,8 @@ services:
         db_user: metamapa
         db_pass: foobar
     image: "agregador:${AGREGADOR_TAG}"
-    ports: [ '8080:8080', '8090:8090' ]
-    expose: [ 8080, 8090 ]
+    ports: [ '8080:8080', '8081:8081' ]
+    expose: [ 8080, 8081 ]
     networks:
       - net
     extra_hosts:
@@ -43,7 +43,46 @@ services:
     restart: unless-stopped
     volumes:
       - ./metamapa/agregador/opt/var/log/:/var/log/
+      - ./metamapa/agregador/public/:/app/public/
+      - ./metamapa/agregador/public/:/app/data/
 
+  cargador_estatico:
+    container_name: cargador_estatico-dev
+    build:
+      args:
+        env: dev
+        debug: 0
+        db_host: db_metamapa
+        db_user: metamapa
+        db_pass: foobar
+    image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
+    #ports: [ '8082:8082']
+    #expose: [ 8082 ]
+    networks:
+      - net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+
+      DB_HOST: db_metamapa
+      DB_PORT: 3306
+      DB_SCHEMA: metamapa
+      DB_USER: metamapa
+      DB_PASS: foobar
+      DB_TABLE_PREFIX: mm_
+      DB_CHARSET: utf8mb4
+
+      # Para IntelliJ IDEA
+      PHP_IDE_CONFIG: "serverName=metamapa"
+
+    depends_on:
+      - db_metamapa
+    restart: unless-stopped
+    volumes:
+      - ./metamapa/cargador_estatico/opt/var/log/:/var/log/
+      - ./metamapa/cargador_estatico/public/:/app/public/
+      - ./metamapa/cargador_estatico/public/:/app/data/
 
   db_metamapa:
     container_name: db-metamapa

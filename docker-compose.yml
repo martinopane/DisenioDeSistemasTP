@@ -7,3 +7,10 @@ services:
     build:
       context: .
       dockerfile: ./metamapa/agregador/Dockerfile
+
+  cargador_estatico:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./metamapa/cargador_estatico/Dockerfile

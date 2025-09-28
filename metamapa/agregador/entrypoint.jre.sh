@@ -20,4 +20,4 @@ fi
 env >> /etc/environment
 
 exec java -jar agregador.jar
-java -jar agregador.jar
+#java -jar agregador.jar
