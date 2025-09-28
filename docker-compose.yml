@@ -1,0 +1,9 @@
+
+services:
+
+  agregador:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./metamapa/agregador/Dockerfile
