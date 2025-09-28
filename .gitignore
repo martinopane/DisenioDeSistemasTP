@@ -1,12 +1,16 @@
 /build.log
 
 /metamapa/agregador/opt/
+/metamapa/agregador/data/
 
 /metamapa/cargador_dinamico/opt/
+/metamapa/cargador_dinamico/data/
 
 /metamapa/cargador_estatico/opt/
+/metamapa/cargador_estatico/data/
 
 /metamapa/cargador_proxy/opt/
+/metamapa/cargador_proxy/data/
 
 /db/initdb/
 /db/log/
