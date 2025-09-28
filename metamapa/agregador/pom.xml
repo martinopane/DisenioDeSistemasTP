@@ -9,7 +9,7 @@
     <artifactId>agregador</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
-    <name>Diseño de Sistemas 2025 - TP Anual - Metamapa</name>
+    <name>Componente Agregador - Metamapa - TP Anual - Diseño de Sistemas de Información - UTN FRBA - 2025</name>
     <url>https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa</url>
     <properties>
         <java.version>21</java.version>
