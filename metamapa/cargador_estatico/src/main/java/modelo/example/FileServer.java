@@ -14,7 +14,7 @@ import java.util.ArrayList;
 
 public class FileServer {
     public static void main(String[] args) throws Exception {
-        int port = 8080;
+        int port = 8082;
 
         // Definimos la carpeta base: src/main/resources
         Path baseDir = Path.of("src/main/resources").toAbsolutePath();

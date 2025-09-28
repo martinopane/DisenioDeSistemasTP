@@ -12,7 +12,7 @@ public class Main {
     public static void main(String[] args) {
         Conversor conversor = new ConversorCSV();
 
-        String urlArchivo = "cargador_estatica/src/main/resources/desastres_tecnologicos_argentina.csv";
+        String urlArchivo = "/app/data/desastres_tecnologicos_argentina.csv";
 
         ArrayList hechos = conversor.convertirHechos(urlArchivo);
 
@@ -27,7 +27,7 @@ public class Main {
 
             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
 
-            javalinConfig.staticFiles.add("/");
+            javalinConfig.staticFiles.add("/static");
         }).start(8082);
     }
 }

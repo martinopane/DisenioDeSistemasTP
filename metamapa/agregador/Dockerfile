@@ -90,6 +90,6 @@ ARG CACHEBUST
 COPY ./metamapa/agregador/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
 
-EXPOSE 8080 8090
+EXPOSE 8080 8081
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
