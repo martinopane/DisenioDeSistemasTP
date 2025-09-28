@@ -1,0 +1,23 @@
+#!/bin/bash
+#set -e
+
+printf "APP_ENV: %s\n" "$APP_ENV"
+printf "APP_DEBUG: %s\n" "$APP_DEBUG"
+
+if [ "$APP_ENV" = "dev" ]; then
+    update-ca-certificates
+    if [ "$APP_DEBUG" = "1" ]; then
+        :
+    fi
+else
+    :
+fi
+
+# Logs al stdout de Docker para monitoreo
+#tail -F /var/log/foobar.log | stdbuf -oL sed 's?^?[un/log] ?' >> /proc/1/fd/1 2>&1 &
+
+# Guarda las variables de entorno
+env >> /etc/environment
+
+exec java -jar agregador.jar
+java -jar agregador.jar
