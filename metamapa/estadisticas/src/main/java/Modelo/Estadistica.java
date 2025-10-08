@@ -1,4 +1,29 @@
 package Modelo;
 
-public class Estadistica {
+import java.util.Date;
+
+public abstract class Estadistica {
+    private Date fecha;
+
+    public void calcularEstadistica(Hecho hecho){
+
+    }
+
+    public void generarCSV(){
+
+    }
+
+    /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public Estadistica(Date fecha) {
+        this.fecha = fecha;
+    }
+
+    public Date getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(Date fecha) {
+        this.fecha = fecha;
+    }
 }
