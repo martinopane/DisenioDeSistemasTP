@@ -1,5 +1,32 @@
 package Modelo;
 
-public class EstadisticasGenerales {
+import java.util.Date;
 
+public class EstadisticasGenerales extends Estadistica {
+    private Categoria categoriaMasReportada;
+    private int cantidadSpam;
+
+    /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public EstadisticasGenerales(Date fecha, Categoria categoriaMasReportada, int cantidadSpam) {
+        super(fecha);
+        this.categoriaMasReportada = categoriaMasReportada;
+        this.cantidadSpam = cantidadSpam;
+    }
+
+    public Categoria getCategoriaMasReportada() {
+        return categoriaMasReportada;
+    }
+
+    public void setCategoriaMasReportada(Categoria categoriaMasReportada) {
+        this.categoriaMasReportada = categoriaMasReportada;
+    }
+
+    public int getCantidadSpam() {
+        return cantidadSpam;
+    }
+
+    public void setCantidadSpam(int cantidadSpam) {
+        this.cantidadSpam = cantidadSpam;
+    }
 }
