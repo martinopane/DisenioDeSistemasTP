@@ -18,8 +18,9 @@ public  class Fuente {
     @OneToMany(mappedBy = "fuente")
     private Set<Hecho> hechos = new HashSet<>();
 
-
-    private TipoFuente tipo;
+    @Enumerated(EnumType.STRING)
+    @Column(unique = true) //me vigila  que no se cree mas de una fila con el mismo tipo de fuente
+    private TipoFuente tipoFuente;
 
     // Constructor sin argumentos requerido por JPA
     public Fuente() {
@@ -29,7 +30,7 @@ public  class Fuente {
 
     public Fuente(Long id, TipoFuente tipo) {
         this.id = id;
-        this.tipo = tipo;
+        this.tipoFuente = tipo;
         this.hechos = new HashSet<>();
     }
 
@@ -42,11 +43,11 @@ public  class Fuente {
 
 
     public TipoFuente getTipo() {
-        return tipo;
+        return tipoFuente;
     }
 
     public void setTipo(TipoFuente tipo) {
-        this.tipo = tipo;
+        this.tipoFuente = tipo;
     }
 
     public Set<Hecho> getHechos() {
@@ -56,6 +57,26 @@ public  class Fuente {
     public void setHechos(Set<Hecho> hechos) {
         this.hechos = hechos;
     }
+
+
+    public void setId(int id) {
+        this.id = (long) id;
+    }
+
+    public TipoFuente getTipoFuente() {
+        return tipoFuente;
+    }
+
+
+
+    public void setTipoFuente(TipoFuente tipoFuente) {
+        this.tipoFuente = tipoFuente;
+    }
+
+
+
+
+
 
 }
 

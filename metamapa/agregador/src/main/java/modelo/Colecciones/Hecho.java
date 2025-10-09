@@ -56,9 +56,13 @@ public class Hecho {
     private List<ContenidoMultimedia> multimedia = new ArrayList<>();
 
 
+
+
     public String getTitulo() {
         return titulo;
     }
+
+
 
     public Hecho() {
         this.fechaCarga = LocalDate.now();
@@ -67,6 +71,22 @@ public class Hecho {
         this.multimedias = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
     }
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "hecho_id")
+    private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
+
+
+
+    public List<ContenidoMultimedia> getContenidosMultimedia() {
+        return contenidosMultimedia;
+    }
+
+    public void setContenidosMultimedia(List<ContenidoMultimedia> contenidosMultimedia) {
+        this.contenidosMultimedia = contenidosMultimedia;
+    }
+
+
 
     public void setTitulo(String titulo) {
         this.titulo = titulo;
@@ -171,5 +191,15 @@ public class Hecho {
     public Long getId() { return id;    }
 
     public void setId(Long id) {this.id = id;}
+
+    public void agregarMultimedia(ContenidoMultimedia contenido) {
+        if (this.multimedia == null) {
+            this.multimedia = new ArrayList<>();
+        }
+        this.multimedia.add(contenido);
+    }
+
+
+
 }
 
