@@ -19,6 +19,16 @@ public class Categoria {
         return cantidad;
     }
 
+    public void calcularEstadisticas(Hecho hecho){
+        for(EstadisticaHora e : estadisticaHoras){
+            e.calcularEstadistica(hecho);
+        }
+
+        for (EstadisticaProvincia e : estadisticasProvincias) {
+            e.calcularEstadistica(hecho);
+        }
+    }
+
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public Categoria(String nombre) {

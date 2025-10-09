@@ -20,6 +20,12 @@ public class Coleccion {
         return provinciaMasReportada.getNombre();
     }
 
+    public void calcularEstadistica(Hecho hecho){
+        for(EstadisticaProvincia e : estadisticaProvincias){
+            e.calcularEstadistica(hecho);
+        }
+    }
+
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public Coleccion(String handle) {
