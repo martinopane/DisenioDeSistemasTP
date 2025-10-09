@@ -6,6 +6,11 @@
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/agregador/pom.xml" />
+        <option value="$PROJECT_DIR$/metamapa/agregador/pom.xml" />
+        <option value="$PROJECT_DIR$/metamapa/cargador_dinamico/pom.xml" />
+        <option value="$PROJECT_DIR$/metamapa/cargador_estatico/pom.xml" />
+        <option value="$PROJECT_DIR$/metamapa/cargador_proxy/pom.xml" />
+        <option value="$PROJECT_DIR$/metamapa/estadisticas/pom.xml" />
       </list>
     </option>
   </component>

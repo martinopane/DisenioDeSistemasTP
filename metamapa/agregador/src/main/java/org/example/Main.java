@@ -1,10 +1,20 @@
 package org.example;
 
 import java.util.Timer;
+import jakarta.persistence.EntityManager;
+
 
 import io.javalin.Javalin;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
+import persistencia.RepositorioColecciones;
+
+import persistencia.RepositorioFuentes;
+import persistencia.RepositorioHechos;
+import presentacion.api.publica.HechoController;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
 
 public class Main {
     public static void main(String[] args) {
@@ -26,7 +36,7 @@ public class Main {
                 .start(8080);
 
         presentacion.api.publica.ColeccionController.addRoutes(api_publica);
-        presentacion.api.publica.HechoController.addRoutes(api_publica);
+       // presentacion.api.publica.HechoController.addRoutes(api_publica);
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -41,9 +51,24 @@ public class Main {
                 //.get("/", ctx -> ctx.result("Hello World"))
                 .start(8081);
 
+
+        EntityManagerFactory entityManagerFactory = Persistence.createEntityManagerFactory("persitenciaBd");
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+
+        RepositorioHechos repositorioHechos = new RepositorioHechos(entityManager);
+        RepositorioFuentes repositorioFuentes = new RepositorioFuentes(entityManager);
+        HechoController hechoController = new HechoController(repositorioHechos, repositorioFuentes);
+
+
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
+        presentacion.api.publica.HechoController.addRoutes(api_publica, hechoController);
         //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
         //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
+
+
+
+
+
 
         /*DatasetCSV dataset = new DatasetCSV();
             List<Hecho> hechosImprimir = dataset.importarHechos("src/main/resources/static/desastres_naturales_argentina.csv");
