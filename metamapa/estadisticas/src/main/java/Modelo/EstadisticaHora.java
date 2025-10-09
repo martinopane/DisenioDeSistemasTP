@@ -1,5 +1,7 @@
 package Modelo;
 
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 public class EstadisticaHora extends Estadistica {
@@ -14,8 +16,14 @@ public class EstadisticaHora extends Estadistica {
     }
 
     @Override
-    public void generarCSV(){
-
+    protected void escribirDatosCSV(FileWriter writer) throws IOException {
+        // Escribir datos específicos de estadística por hora
+        writer.append(new SimpleDateFormat("yyyy-MM-dd").format(getFecha()));
+        writer.append(CSV_SEPARATOR);
+        writer.append(String.valueOf(hora));
+        writer.append(CSV_SEPARATOR);
+        writer.append(String.valueOf(cantidad));
+        writer.append("\n");
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
