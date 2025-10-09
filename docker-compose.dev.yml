@@ -36,7 +36,7 @@ services:
       DB_CHARSET: utf8mb4
 
       # Para IntelliJ IDEA
-      JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
     depends_on:
       - db_metamapa
@@ -88,7 +88,7 @@ services:
     container_name: db-metamapa
     image: mariadb:latest
     environment:
-      #MYSQL_DATABASE: metamapa
+      MYSQL_DATABASE: agregador
       MYSQL_USER: metamapa
       MYSQL_PASSWORD: foobar
       MYSQL_ROOT_PASSWORD: foobarbaz

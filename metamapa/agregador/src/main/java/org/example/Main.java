@@ -22,6 +22,14 @@ public class Main {
         Agregador agregador = Agregador.getInstancia();
         timer.scheduleAtFixedRate(agregador, 0, 3600000);
 
+
+
+        //EntityManagerFactory entityManagerFactory = Persistence.createEntityManagerFactory("db_metamapa");
+        //EntityManager entityManager = entityManagerFactory.createEntityManager();
+
+        RepositorioHechos repositorioHechos = RepositorioHechos.get();
+        RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
+
         Javalin api_publica = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
                                 cors.add(it -> it.anyHost());
@@ -52,15 +60,11 @@ public class Main {
                 .start(8081);
 
 
-        EntityManagerFactory entityManagerFactory = Persistence.createEntityManagerFactory("persitenciaBd");
-        EntityManager entityManager = entityManagerFactory.createEntityManager();
 
-        RepositorioHechos repositorioHechos = new RepositorioHechos(entityManager);
-        RepositorioFuentes repositorioFuentes = new RepositorioFuentes(entityManager);
-        HechoController hechoController = new HechoController(repositorioHechos, repositorioFuentes);
 
 
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
+        HechoController.addRoutes(api_publica);
         presentacion.api.publica.HechoController.addRoutes(api_publica);
         //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
         //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
