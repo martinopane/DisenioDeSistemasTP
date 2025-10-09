@@ -36,7 +36,7 @@ public class Main {
                 .start(8080);
 
         presentacion.api.publica.ColeccionController.addRoutes(api_publica);
-       // presentacion.api.publica.HechoController.addRoutes(api_publica);
+        presentacion.api.publica.HechoController.addRoutes(api_publica);
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -61,7 +61,7 @@ public class Main {
 
 
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
-        presentacion.api.publica.HechoController.addRoutes(api_publica, hechoController);
+        presentacion.api.publica.HechoController.addRoutes(api_publica);
         //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
         //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
 

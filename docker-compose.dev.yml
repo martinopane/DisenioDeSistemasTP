@@ -18,8 +18,8 @@ services:
         db_user: metamapa
         db_pass: foobar
     image: "agregador:${AGREGADOR_TAG}"
-    ports: [ '8080:8080', '8081:8081' ]
-    expose: [ 8080, 8081 ]
+    ports: [ '5005:5005', '8080:8080', '8081:8081' ]
+    expose: [ 8080, 8081, 5005 ]
     networks:
       - net
     extra_hosts:
@@ -36,7 +36,7 @@ services:
       DB_CHARSET: utf8mb4
 
       # Para IntelliJ IDEA
-      PHP_IDE_CONFIG: "serverName=metamapa"
+      JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
     depends_on:
       - db_metamapa
