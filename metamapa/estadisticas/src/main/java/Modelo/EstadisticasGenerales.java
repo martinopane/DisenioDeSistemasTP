@@ -1,10 +1,15 @@
 package Modelo;
 
 import java.util.Date;
+import java.util.HashSet;
 
 public class EstadisticasGenerales extends Estadistica {
     private Categoria categoriaMasReportada;
     private int cantidadSpam;
+
+    public void calcularEstadisticaCategoria(HashSet<Categoria> categorias) {
+
+    }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
