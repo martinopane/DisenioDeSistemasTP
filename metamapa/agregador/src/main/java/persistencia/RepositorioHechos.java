@@ -9,14 +9,25 @@ import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
 import java.util.List;
 
-
 public class RepositorioHechos {
 
-    private EntityManager entityManager;
+    private static RepositorioHechos instancia;
 
-    public RepositorioHechos(EntityManager entityManager) {
-        this.entityManager = entityManager;
+    // Constructor privado para evitar instanciación externa
+    private RepositorioHechos(){
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU");
+        this.entityManager = emf.createEntityManager();
     }
+
+    // Metodo estático para obtener la instancia única
+    public static RepositorioHechos get() {
+        if (instancia == null) {
+            instancia = new RepositorioHechos();
+        }
+        return instancia;
+    }
+
+    private EntityManager entityManager;
 
     public void save(Hecho hecho) {
         entityManager.getTransaction().begin();

@@ -11,11 +11,25 @@ import java.util.Optional;
 
 public class RepositorioFuentes {
 
+    private static RepositorioFuentes instancia;
+
+    // Constructor privado para evitar instanciación externa
+    private RepositorioFuentes() {
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU");
+        this.entityManager = emf.createEntityManager();
+    }
+
+    // Metodo estático para obtener la instancia única
+    public static RepositorioFuentes get() {
+        if (instancia == null) {
+            instancia = new RepositorioFuentes();
+        }
+        return instancia;
+    }
+
     private final EntityManager entityManager;
 
-    public RepositorioFuentes(EntityManager entityManager) {
-        this.entityManager = entityManager;
-    }
+
 
     public Optional<Fuente> findByTipoFuente(TipoFuente tipo) {
         try {

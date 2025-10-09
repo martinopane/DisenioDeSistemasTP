@@ -42,8 +42,13 @@ public class Hecho {
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
 
-    @OneToMany(mappedBy = "hecho", cascade = CascadeType.ALL)
-    private ArrayList<ContenidoMultimedia> multimedias;
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinTable(
+            name = "hecho_contenido",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
+    )
+    private List<ContenidoMultimedia> multimedias = new ArrayList<>();
     private ArrayList<Etiqueta> etiquetas;
 
 
@@ -157,7 +162,7 @@ public class Hecho {
     }
 
     public ArrayList<ContenidoMultimedia> getMultimedias() {
-        return multimedias;
+        return (ArrayList<ContenidoMultimedia>) multimedias;
     }
 
     public void setMultimedias(ArrayList<ContenidoMultimedia> multimedias) {

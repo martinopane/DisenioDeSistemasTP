@@ -17,15 +17,6 @@ import java.util.Optional;
 
 public class HechoController {
 
-    private static RepositorioHechos repositorioHechos;
-    private static RepositorioFuentes repositorioFuentes;
-
-
-    public HechoController(RepositorioHechos repositorioHechos, RepositorioFuentes repositorioFuentes) {
-        this.repositorioHechos = repositorioHechos;
-        this.repositorioFuentes = repositorioFuentes;
-    }
-
     public static void crearHechoConMultimedia(Context ctx) {
 
         String titulo = ctx.formParam("titulo");
@@ -46,7 +37,6 @@ public class HechoController {
         Fuente fuenteDeCarga = obtenerFuenteDeContribuciones();
         nuevoHecho.setFuente(fuenteDeCarga);
 
-
         // 4. Procesar y adjuntar los archivos subidos
         List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
         for (UploadedFile archivo : archivos) {
@@ -60,10 +50,10 @@ public class HechoController {
                 return;
             }
 
+            RepositorioHechos repositorioHechos = RepositorioHechos.get();
             repositorioHechos.save(nuevoHecho);
             ctx.status(201).json(nuevoHecho);
         }
-
 
 
 
@@ -73,6 +63,7 @@ public class HechoController {
     private static Fuente obtenerFuenteDeContribuciones() {
 
         TipoFuente tipo = TipoFuente.DINAMICA; //solo gestiono los de la api publica
+        RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
 
           Optional<Fuente> fuenteOpt = repositorioFuentes.findByTipoFuente(tipo);
 
