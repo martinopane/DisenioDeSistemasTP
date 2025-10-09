@@ -41,9 +41,19 @@ public class HechoController {
         List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
         for (UploadedFile archivo : archivos) {
             try {
-                ContenidoMultimedia multimedia = new ContenidoMultimedia();
+                ContenidoMultimedia multimedia = new ContenidoMultimedia(
+                         archivo.filename(),
+                        archivo.contentType(),
+                        archivo.content().readAllBytes(),
+                        nuevoHecho
+                );
+
+                /*
                 multimedia.setTipoMime(archivo.contentType());
-                multimedia.setDatos(archivo.content().readAllBytes()); // Convertimos el archivo a bytes
+                multimedia.setDatos(archivo.content().readAllBytes());
+                */
+
+
                 nuevoHecho.agregarMultimedia(multimedia);
             } catch (Exception e) {
                 ctx.status(500).result("Error al leer el archivo: " + archivo.filename());

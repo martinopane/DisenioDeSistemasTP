@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 
 
 import io.javalin.Javalin;
+import io.javalin.json.JavalinJackson;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import persistencia.RepositorioColecciones;
@@ -14,6 +15,7 @@ import persistencia.RepositorioHechos;
 import presentacion.api.publica.HechoController;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
 
 
 public class Main {
@@ -43,8 +45,7 @@ public class Main {
                 //.get("/", ctx -> ctx.result("Hello World"))
                 .start(8080);
 
-        presentacion.api.publica.ColeccionController.addRoutes(api_publica);
-        presentacion.api.publica.HechoController.addRoutes(api_publica);
+
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -61,8 +62,7 @@ public class Main {
 
 
 
-
-
+        presentacion.api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
       //  HechoController.addRoutes(api_publica);
         presentacion.api.publica.HechoController.addRoutes(api_publica);

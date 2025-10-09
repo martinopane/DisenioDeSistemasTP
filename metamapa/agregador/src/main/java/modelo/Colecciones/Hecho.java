@@ -1,5 +1,8 @@
 package modelo.Colecciones;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,8 +30,16 @@ public class Hecho {
     private Ubicacion ubicacion;
 
     @Column (name = "fecha_hecho")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaHecho;
+
+
     @Column (name = "fecha_carga")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+
+
     private LocalDate fechaCarga;
     @Enumerated(EnumType.STRING)
     @Column (name = "origen")
@@ -52,16 +63,6 @@ public class Hecho {
     private ArrayList<Etiqueta> etiquetas;
 
 
-    @ManyToMany (cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-    @JoinTable(
-            name = "hecho_contenido",
-            joinColumns = { @JoinColumn(name = "hecho_id") },
-            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
-    )
-    private List<ContenidoMultimedia> multimedia = new ArrayList<>();
-
-
-
 
     public String getTitulo() {
         return titulo;
@@ -77,8 +78,13 @@ public class Hecho {
         this.etiquetas = new ArrayList<>();
     }
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "hecho_id")
+    @OneToMany(
+            mappedBy = "hecho", // Esto conecta con el campo "hecho" en la clase Multimedia
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.EAGER
+    )
+
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
 
@@ -161,8 +167,8 @@ public class Hecho {
         this.anonimo = anonimo;
     }
 
-    public ArrayList<ContenidoMultimedia> getMultimedias() {
-        return (ArrayList<ContenidoMultimedia>) multimedias;
+    public List<ContenidoMultimedia> getMultimedias() {
+        return contenidosMultimedia;
     }
 
     public void setMultimedias(ArrayList<ContenidoMultimedia> multimedias) {
@@ -198,10 +204,10 @@ public class Hecho {
     public void setId(Long id) {this.id = id;}
 
     public void agregarMultimedia(ContenidoMultimedia contenido) {
-        if (this.multimedia == null) {
-            this.multimedia = new ArrayList<>();
+        if (this.contenidosMultimedia == null) {
+            this.contenidosMultimedia = new ArrayList<>();
         }
-        this.multimedia.add(contenido);
+        this.contenidosMultimedia.add(contenido);
     }
 
 
