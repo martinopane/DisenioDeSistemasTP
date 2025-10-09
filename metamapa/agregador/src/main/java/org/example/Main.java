@@ -64,7 +64,7 @@ public class Main {
 
 
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
-        HechoController.addRoutes(api_publica);
+      //  HechoController.addRoutes(api_publica);
         presentacion.api.publica.HechoController.addRoutes(api_publica);
         //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
         //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
