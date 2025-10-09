@@ -12,6 +12,7 @@ public class ColeccionController {
 
     public static void addRoutes(Javalin app) {
 
+
         // Operaciones CRUD sobre las colecciones
         app.get("/colecciones", ColeccionController::consultarColeccionesHandler);
         app.get("/colecciones/{idColeccion}", ColeccionController::consultarColeccionHandler);
@@ -38,6 +39,8 @@ public class ColeccionController {
 
         // Ejemplo de uso: Navegación curada o irrestricta sobre una colección.
         //app.get("/colecciones/{idColeccion}/hechos&navegacion=irrestricta", ColeccionController::consultarHechoHandler);
+
+
 
     }
 

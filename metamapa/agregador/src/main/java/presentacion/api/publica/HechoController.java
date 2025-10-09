@@ -17,8 +17,8 @@ import java.util.Optional;
 
 public class HechoController {
 
-    private RepositorioHechos repositorioHechos;
-    private RepositorioFuentes repositorioFuentes;
+    private static RepositorioHechos repositorioHechos;
+    private static RepositorioFuentes repositorioFuentes;
 
 
     public HechoController(RepositorioHechos repositorioHechos, RepositorioFuentes repositorioFuentes) {
@@ -26,7 +26,7 @@ public class HechoController {
         this.repositorioFuentes = repositorioFuentes;
     }
 
-    public void crearHechoConMultimedia(Context ctx) {
+    public static void crearHechoConMultimedia(Context ctx) {
 
         String titulo = ctx.formParam("titulo");
         String descripcion = ctx.formParam("descripcion");
@@ -46,6 +46,7 @@ public class HechoController {
         Fuente fuenteDeCarga = obtenerFuenteDeContribuciones();
         nuevoHecho.setFuente(fuenteDeCarga);
 
+
         // 4. Procesar y adjuntar los archivos subidos
         List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
         for (UploadedFile archivo : archivos) {
@@ -63,10 +64,13 @@ public class HechoController {
             ctx.status(201).json(nuevoHecho);
         }
 
+
+
+
     }
 
 
-    private Fuente obtenerFuenteDeContribuciones() {
+    private static Fuente obtenerFuenteDeContribuciones() {
 
         TipoFuente tipo = TipoFuente.DINAMICA; //solo gestiono los de la api publica
 
@@ -85,7 +89,7 @@ public class HechoController {
     }
 
 
-    public static void addRoutes(Javalin app, HechoController hechoController) {
+    public static void addRoutes(Javalin app)    {
 
         // Operaciones CRUD sobre los hechos
         app.get("/hechos", HechoController::consultarHechosHandler);
@@ -104,18 +108,23 @@ public class HechoController {
 
         // Reportar un hecho
         // ...
-        app.post("/hechos", hechoController::crearHechoConMultimedia);
-
+        app.post("/hechos", HechoController::crearHechoConMultimedia);
+        app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
 
 
 
     }
 
-    public static void consultarHechosHandler(Context ctx) {
-        ctx.json("TODO: Implementar consulta de hechos (estático)");
+    private static void consultarHechosHandler(Context ctx) {
+        // TODO: Lógica para obtener todas los hechos
+
+        // Ejemplo de respuesta:
+        // ctx.json(/* lista de hechos */);
     }
-    public static void consultarHechoHandler(Context ctx) {
-        ctx.json("TODO: Implementar consulta de un hecho por ID (estático)");
+
+    private static void consultarHechoHandler(Context ctx) {
+        String coleccionId = ctx.pathParam("idHecho");
+        // TODO: Lógica para obtener un hecho específico
     }
 
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
