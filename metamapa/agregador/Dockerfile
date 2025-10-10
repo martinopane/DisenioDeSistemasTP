@@ -7,13 +7,16 @@ FROM maven:${MAVEN_TAG} AS builder
 WORKDIR /app/
 
 COPY ./metamapa/agregador/pom.xml /app/pom.xml
+RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
 COPY ./metamapa/agregador/src/ /app/src/
+RUN /usr/local/bin/mvn-entrypoint.sh mvn verify clean --fail-never
 
-COPY ./metamapa/agregador/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
-RUN chmod 550 /usr/local/bin/entrypoint.sh
-RUN ["/usr/local/bin/entrypoint.sh"]
+
+#COPY ./metamapa/agregador/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
+#RUN chmod 550 /usr/local/bin/entrypoint.sh
+#RUN ["/usr/local/bin/entrypoint.sh"]
 
 ARG db_host
 ENV DB_HOST=$db_host
@@ -28,7 +31,7 @@ ENV DB_PASS=$db_pass
     #&& sed -i "s,name=\"hibernate\.connection\.username\" value=\".*\",name=\"hibernate\.connection\.username\" value=\"${db_user}\",g" "src/main/resources/META-INF/persistence.xml" \
     #&& sed -i "s,name=\"hibernate\.connection\.password\" value=\".*\",name=\"hibernate\.connection\.password\" value=\"${db_pass}\",g" "src/main/resources/META-INF/persistence.xml"
 
-RUN mvn package
+RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 
 ################################################################################
 

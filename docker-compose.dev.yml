@@ -1,7 +1,7 @@
 
 networks:
-  net:
-    name: net
+  metamapa-net:
+    name: metamapa-net
     driver: bridge
     ipam:
       driver: default
@@ -19,9 +19,9 @@ services:
         db_pass: foobar
     image: "agregador:${AGREGADOR_TAG}"
     ports: [ '5005:5005', '8080:8080', '8081:8081' ]
-    expose: [ 8080, 8081, 5005 ]
+    expose: [ 5005, 8080, 8081 ]
     networks:
-      - net
+      - metamapa-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: /usr/local/bin/entrypoint.sh
@@ -56,10 +56,10 @@ services:
         db_user: metamapa
         db_pass: foobar
     image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
-    #ports: [ '8082:8082']
-    #expose: [ 8082 ]
+    #ports: [ '5006:5006', '8082:8082']
+    #expose: [ 5006, 8082 ]
     networks:
-      - net
+      - metamapa-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: /usr/local/bin/entrypoint.sh
@@ -74,7 +74,7 @@ services:
       DB_CHARSET: utf8mb4
 
       # Para IntelliJ IDEA
-      PHP_IDE_CONFIG: "serverName=metamapa"
+      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
 
     depends_on:
       - db_metamapa
@@ -97,7 +97,7 @@ services:
     expose: [ 3306 ]
     restart: unless-stopped
     networks:
-      - net
+      - metamapa-net
     volumes:
       - ./db/initdb/:/docker-entrypoint-initdb.d/ # DB/Schema(s) metamapa: metamapa-init_db.sql
       #- ./db/dump/db_data:/var/lib/mysql # Descomentar para persistir la DB
