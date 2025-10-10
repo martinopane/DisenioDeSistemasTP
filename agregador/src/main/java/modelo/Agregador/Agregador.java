@@ -7,7 +7,17 @@ import modelo.Colecciones.Hecho;
 import java.util.ArrayList;
 import java.util.TimerTask;
 
+import java.util.List;
+import javax.persistence.Entity;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
+
+@Entity
 public class Agregador extends TimerTask {
+    @Id
+    @GeneratedValue
     private ArrayList<Hecho> hechos;
     private Filtrador filtrador;
     private static Agregador instancia;

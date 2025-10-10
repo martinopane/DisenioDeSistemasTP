@@ -4,8 +4,19 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.Period;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
 
+@Entity
 public class Persona {
+    @Id
+    @GeneratedValue
+
     private String nombre;
     private String apellido;
     private LocalDate fechaNacimiento;

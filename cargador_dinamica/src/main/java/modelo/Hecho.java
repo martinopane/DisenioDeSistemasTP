@@ -2,8 +2,20 @@ package modelo;
 
 import java.time.LocalDate;
 import java.util.List;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
 
+@Entity
 public class Hecho {
+
+    @Id
+    @GeneratedValue
+
     private String titulo;
     private String descripcion;
     private String categoria;

@@ -1,6 +1,15 @@
 package modelo.Colecciones;
 
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+
+@Entity
 public class Cuenta {
+    @Id
+    @GeneratedValue
+    private int idUsuario;
     private String user;
     private boolean defaultAnonimo;
     private Contribuyente contribuyente;

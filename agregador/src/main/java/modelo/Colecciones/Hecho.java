@@ -5,7 +5,17 @@ import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+
+
+@Entity
 public class Hecho {
+    @Id
+    @GeneratedValue
     private String titulo;
     private String descripcion;
     private Categoria categoria;

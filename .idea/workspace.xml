@@ -5,8 +5,27 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a3041d03-5ab2-4334-9372-40360b9145ca" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/Agregador.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/Agregador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Categoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Categoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Coleccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Coleccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Cuenta.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Cuenta.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Etiqueta.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Etiqueta.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/HechoDinamico.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/HechoDinamico.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Ubicacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/agregador/src/main/java/modelo/Colecciones/Ubicacion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Cargador.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Cargador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/ConexionBD.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/ConexionBD.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Persona.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Persona.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Repository.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_dinamica/src/main/java/modelo/Repository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_estatica/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_estatica/src/main/java/modelo/Cargador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cargador_proxy/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cargador_proxy/pom.xml" afterDir="false" />
     </list>
     <list id="363ac9c7-4f16-4687-8796-7c80fd5eac91" name="Changes by asus" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -26,6 +45,21 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;BrunoSalvadorSapoznik&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa.git&quot;,
+    &quot;accountId&quot;: &quot;1469aa19-4c69-4c2d-ad81-e5b265ec8d93&quot;
+  }
+}</component>
+  <component name="GoLibraries">
+    <option name="indexEntireGoPath" value="true" />
+  </component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
@@ -42,47 +76,41 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.FileServer.executor": "Run",
-    "Application.Main (1).executor": "Run",
-    "Application.Main.executor": "Run",
-    "Application.modelo.example.FileServer.executor": "Run",
-    "Application.modelo.example.Main.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "arquitectura__servicios",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/asus/Documents/dds-2025-tpa-metamapa",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "onboarding.tips.debug.path": "C:/Bruno/2025/utn/Diseño de sistemas/tp/dds-2025-tpa-metamapa/agregador/src/main/java/org/example/Main.java",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "project.propCompiler",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.FileServer.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
+    &quot;Application.modelo.example.FileServer.executor&quot;: &quot;Run&quot;,
+    &quot;Application.modelo.example.Main.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.go.migrated.go.modules.settings&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;arquitectura__servicios&quot;,
+    &quot;go.import.settings.migrated&quot;: &quot;true&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/asus/Documents/dds-2025-tpa-metamapa&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;onboarding.tips.debug.path&quot;: &quot;C:/Bruno/2025/utn/Diseño de sistemas/tp/dds-2025-tpa-metamapa/agregador/src/main/java/org/example/Main.java&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;project.propCompiler&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Bruno\2025\utn\Diseño de sistemas\tp\dds-2025-tpa-metamapa\agregador" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Main">
-    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
-      <working_directory value="$PROJECT_DIR$" />
-      <go_parameters value="-i" />
-      <kind />
-      <directory value="$PROJECT_DIR$" />
-      <filePath value="$PROJECT_DIR$" />
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Application.modelo.example.FileServer">
     <configuration name="FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.FileServer" />
       <module name="cargador_estatica" />
@@ -110,10 +138,8 @@
       </method>
     </configuration>
     <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="ALTERNATIVE_JRE_PATH" value="24" />
-      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
       <option name="MAIN_CLASS_NAME" value="org.example.Main" />
-      <module name="dds-2025-tpa-metamapa" />
+      <module name="cargador_estatica" />
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="org.example.*" />
@@ -150,21 +176,29 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
+      <working_directory value="$PROJECT_DIR$" />
+      <go_parameters value="-i" />
+      <kind value="FILE" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.Main" />
         <item itemvalue="Application.modelo.example.FileServer" />
         <item itemvalue="Application.modelo.example.Main" />
         <item itemvalue="Application.FileServer" />
         <item itemvalue="Application.Main (1)" />
+        <item itemvalue="Application.Main" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.26927.53" />
-        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-IU-251.26927.53" />
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.25410.129" />
+        <option value="bundled-js-predefined-d6986cc7102b-6a121458b545-JavaScript-IU-251.25410.129" />
       </set>
     </attachedChunks>
   </component>
@@ -179,7 +213,9 @@
       <workItem from="1756914771807" duration="5625000" />
       <workItem from="1756931770666" duration="230000" />
       <workItem from="1756997267438" duration="15791000" />
-      <workItem from="1757018789949" duration="389000" />
+      <workItem from="1759507542248" duration="2471000" />
+      <workItem from="1759772888365" duration="2382000" />
+      <workItem from="1760124177725" duration="615000" />
     </task>
     <servers />
   </component>
@@ -190,6 +226,10 @@
     <MESSAGE value="Merge remote-tracking branch 'origin/arquitectura_servicios' into arquitectura_servicios&#10;&#10;# Conflicts:&#10;#&#9;.idea/compiler.xml&#10;#&#9;.idea/encodings.xml&#10;#&#9;.idea/workspace.xml&#10;#&#9;agregador/pom.xml" />
     <MESSAGE value="clases cargadorProxy" />
     <option name="LAST_COMMIT_MESSAGE" value="clases cargadorProxy" />
+  </component>
+  <component name="VgoProject">
+    <integration-enabled>false</integration-enabled>
+    <settings-migrated>true</settings-migrated>
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
