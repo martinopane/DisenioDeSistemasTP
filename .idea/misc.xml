@@ -5,7 +5,6 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
-        <option value="$PROJECT_DIR$/agregador/pom.xml" />
         <option value="$PROJECT_DIR$/metamapa/agregador/pom.xml" />
         <option value="$PROJECT_DIR$/metamapa/cargador_dinamico/pom.xml" />
         <option value="$PROJECT_DIR$/metamapa/cargador_estatico/pom.xml" />
