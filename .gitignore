@@ -12,7 +12,11 @@
 /metamapa/cargador_proxy/opt/
 /metamapa/cargador_proxy/data/
 
+/metamapa/estadisticas/opt/
+/metamapa/estadisticas/data/
+
 /db/initdb/
+/db/dumps/
 /db/log/
 
 target/

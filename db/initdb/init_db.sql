@@ -1,0 +1,65 @@
+/*M!999999\- enable the sandbox mode */
+-- MariaDB dump 10.19-12.0.2-MariaDB, for debian-linux-gnu (x86_64)
+--
+-- Host: localhost    Database: agregador
+-- ------------------------------------------------------
+-- Server version	12.0.2-MariaDB-ubu2404
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+
+--
+-- Current Database: `agregador`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `agregador`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `agregador` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
+
+CREATE USER IF NOT EXISTS 'agregador'@'%' IDENTIFIED BY 'agregador';
+GRANT ALL PRIVILEGES ON agregador.* TO 'agregador'@'%';
+FLUSH PRIVILEGES;
+
+--
+-- Current Database: `estadisticas`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `estadisticas`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `estadisticas` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
+
+CREATE USER IF NOT EXISTS 'estadisticas'@'%' IDENTIFIED BY 'estadisticas';
+GRANT ALL PRIVILEGES ON estadisticas.* TO 'estadisticas'@'%';
+FLUSH PRIVILEGES;
+
+--
+-- Current Database: `fuente_dinamica`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `fuente_dinamica`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `fuente_dinamica` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
+
+CREATE USER IF NOT EXISTS 'fuente_dinamica'@'%' IDENTIFIED BY 'fuente_dinamica';
+GRANT ALL PRIVILEGES ON fuente_dinamica.* TO 'fuente_dinamica'@'%';
+FLUSH PRIVILEGES;
+
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+
+-- Dump completed on 2025-10-10 16:04:20
