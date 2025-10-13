@@ -1,16 +1,31 @@
 package modelo.Colecciones;
 
 import java.time.LocalDate;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "contribuyente")
 public class Contribuyente {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_contribuyente")
+
+    private Long id;
+    @Column(name = "nombre", nullable = false)
     private String nombre;
+    @Column(name = "apellido", nullable = false)
     private String apellido;
+    @Column(name = "fecha_nacimiento", nullable = false)
     private LocalDate fechaNacimiento;
 
     public Contribuyente(String nombre, String apellido, LocalDate fechaNacimiento) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.fechaNacimiento = fechaNacimiento;
+    }
+
+    public Contribuyente() {
+
     }
 
     public int calcularEdad(){
@@ -34,6 +49,8 @@ public class Contribuyente {
     }
 
     public LocalDate getFechaNacimiento() {
+
+
         return fechaNacimiento;
     }
 

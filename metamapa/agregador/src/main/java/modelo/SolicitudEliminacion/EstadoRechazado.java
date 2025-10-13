@@ -1,7 +1,11 @@
 package modelo.SolicitudEliminacion;
+import jakarta.persistence.*;
 
+@Entity
+@DiscriminatorValue("RECHAZADO")
 public class EstadoRechazado extends EstadoSolicitud{
-    public EstadoRechazado(SolicitudEliminacion solicitudEliminacion) {
-        super(solicitudEliminacion);
+
+    protected EstadoRechazado() {
     }
+
 }

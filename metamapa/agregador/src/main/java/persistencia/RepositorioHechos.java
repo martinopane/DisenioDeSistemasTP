@@ -2,7 +2,7 @@ package persistencia;
 
 import modelo.Colecciones.Hecho;
 import jakarta.persistence.EntityManager;
-
+import jakarta.persistence.*;
 import modelo.Colecciones.Fuentes.Fuente;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -15,6 +15,7 @@ import java.util.Map;
 public class RepositorioHechos {
 
     private static RepositorioHechos instancia;
+    private final EntityManagerFactory emf;
 
     // Constructor privado para evitar instanciación externa
     private RepositorioHechos(){
@@ -25,6 +26,7 @@ public class RepositorioHechos {
 
         EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU", props);
         this.entityManager = emf.createEntityManager();
+        this.emf = emf;
     }
 
     // Metodo estático para obtener la instancia única
@@ -58,6 +60,16 @@ public class RepositorioHechos {
         }
     }
 
+    public Hecho obtenerPorId(Long id) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            // entityManager.find() es la forma más directa y eficiente
+            // de buscar una entidad por su clave primaria.
+            return em.find(Hecho.class, id);
+        } finally {
+            em.close();
+        }
+    }
 
 
 

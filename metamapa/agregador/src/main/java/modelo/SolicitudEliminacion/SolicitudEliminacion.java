@@ -1,5 +1,6 @@
 package modelo.SolicitudEliminacion;
 
+import jakarta.persistence.*;
 import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Cuenta;
@@ -7,15 +8,43 @@ import modelo.Colecciones.Cuenta;
 import java.time.LocalDate;
 import java.util.List;
 
+
+@Entity
+@Table(name = "solicitudes_eliminacion")
+
 public class SolicitudEliminacion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_solicitante", nullable = false)
     private Cuenta solicitante;
+
+    @OneToOne(fetch = FetchType.LAZY)
     private EstadoSolicitud estado;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resuelto_por_id")
     private Cuenta resueltoPor;
-    private LocalDate fechaResolucion;
+
+
+
+    @Column(name = "fecha_solicitud", nullable = false)
     private LocalDate fechaSolicitud;
+
+    @Column(name = "fecha_resolucion")
+    private LocalDate fechaResolucion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hecho_id", nullable = false)
     private Hecho hecho;
+
+    @Transient
     private DetectorSpam detector;
 
     public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
@@ -32,8 +61,15 @@ public class SolicitudEliminacion {
         if(detector.esSpam(descripcion)){
             this.estado.handle(null);
         } else {
-            this.estado = new EstadoPendiente(this);
+            this.estado = new EstadoPendiente();
         }
+    }
+
+    public SolicitudEliminacion() {
+        this.estado = new EstadoPendiente();
+        this.fechaSolicitud = LocalDate.now();
+        detector = DetectorSpam.getInstancia();
+
     }
 
     public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
@@ -48,13 +84,13 @@ public class SolicitudEliminacion {
 
     public void aceptar(Cuenta admin) {
         this.fechaResolucion = LocalDate.now();
-        this.estado = new EstadoAceptado(this);
+        this.estado = new EstadoAceptado();
         this.estado.handle(admin);
     }
 
     public void rechazar(Cuenta admin) {
         this.fechaResolucion = LocalDate.now();
-        this.estado = new EstadoRechazado(this);
+        this.estado = new EstadoRechazado();
         this.estado.handle(admin);
     }
 

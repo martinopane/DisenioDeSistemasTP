@@ -1,9 +1,28 @@
 package modelo.Colecciones;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "cuentas")
+
 public class Cuenta {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_usuario")
+    private Long id;
+
+    @Column(name = "nombre_usuario", unique = true, nullable = false)
     private String user;
+
+    @Column(name = "defaultAnonimo")
     private boolean defaultAnonimo;
+
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_contribuyente", referencedColumnName = "id_contribuyente", nullable = false)
     private Contribuyente contribuyente;
+
+
+    @Column(name = "esAdmin")
     private Boolean esAdministrador;
 
     public Cuenta(String user, Contribuyente contribuyente, Boolean esAdministrador) {
@@ -11,6 +30,10 @@ public class Cuenta {
         this.contribuyente = contribuyente;
         this.esAdministrador = esAdministrador;
         this.defaultAnonimo = false;
+    }
+
+    public Cuenta() {
+
     }
 
     public String getUser() {

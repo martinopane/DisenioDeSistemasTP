@@ -1,8 +1,11 @@
 package modelo.SolicitudEliminacion;
+import jakarta.persistence.*;
 
+@Entity
+@DiscriminatorValue("PENDIENTE")
 public class EstadoPendiente extends EstadoSolicitud {
 
-    public EstadoPendiente(SolicitudEliminacion solicitudEliminacion) {
-        super(solicitudEliminacion);
+    protected EstadoPendiente() {
+
     }
 }

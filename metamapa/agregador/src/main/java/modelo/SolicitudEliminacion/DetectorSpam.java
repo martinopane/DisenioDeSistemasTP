@@ -1,6 +1,7 @@
 package modelo.SolicitudEliminacion;
 
 import persistencia.RepositorioColecciones;
+import jakarta.persistence.*;
 
 public class DetectorSpam {
     private static DetectorSpam instancia;
