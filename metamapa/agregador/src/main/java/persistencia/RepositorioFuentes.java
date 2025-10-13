@@ -7,6 +7,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class RepositorioFuentes {
@@ -15,7 +17,12 @@ public class RepositorioFuentes {
 
     // Constructor privado para evitar instanciación externa
     private RepositorioFuentes() {
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU");
+        Map<String, String> props = new HashMap<>();
+        props.put("jakarta.persistence.jdbc.url", "jdbc:mysql://" + System.getenv("DB_HOST") + ":" + System.getenv("DB_PORT") + "/" + System.getenv("DB_SCHEMA") + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
+        props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
+        props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
+
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU", props);
         this.entityManager = emf.createEntityManager();
     }
 
