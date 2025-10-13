@@ -7,15 +7,23 @@ import io.javalin.http.UploadedFile;
 import modelo.Colecciones.ContenidoMultimedia;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
+import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
 import modelo.Colecciones.Fuentes.TipoFuente;
+import persistencia.RepositorioSolicitudes;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 public class HechoController {
+
+
+    // Instanciamos los repositorios que vamos a necesitar
+    private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
+    //private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.g();
+
 
     public static void crearHechoConMultimedia(Context ctx) {
 
@@ -32,6 +40,7 @@ public class HechoController {
         nuevoHecho.setDescripcion(descripcion);
         nuevoHecho.setFechaHecho(LocalDate.parse(fechaHechoStr));
         nuevoHecho.setFechaCarga(LocalDate.now());
+
 
         // 3. Asignar la Fuente correspondiente a "Contribución Pública"
         Fuente fuenteDeCarga = obtenerFuenteDeContribuciones();
@@ -60,7 +69,7 @@ public class HechoController {
                 return;
             }
 
-            RepositorioHechos repositorioHechos = RepositorioHechos.get();
+            RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
             repositorioHechos.save(nuevoHecho);
             ctx.status(201).json(nuevoHecho);
         }
@@ -117,22 +126,38 @@ public class HechoController {
     }
 
     private static void consultarHechosHandler(Context ctx) {
-        // TODO: Lógica para obtener todas los hechos
+        // TODO: Aquí se podría agregar lógica de filtrado basada en query params
+        // Por ejemplo: ctx.queryParam("categoria"), ctx.queryParam("fecha_desde"), etc.
 
-        // Ejemplo de respuesta:
-        // ctx.json(/* lista de hechos */);
+    List <Hecho> hechos = RepositorioHechos.getInstancia().findAll();
+        ctx.json(hechos);
+
     }
 
     private static void consultarHechoHandler(Context ctx) {
-        String coleccionId = ctx.pathParam("idHecho");
-        // TODO: Lógica para obtener un hecho específico
+
+        Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
+        Hecho hecho = RepositorioHechos.getInstancia().findAll().get(idHecho.intValue());
+
+        if (hecho != null) {
+            ctx.json(hecho);
+        } else {
+            ctx.status(404).result("Hecho no encontrado para el ID: " + idHecho);
+        }
+
+
     }
 
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
-        String hechoId = ctx.pathParam("idHecho");
-        // TODO: Lógica para obtener todas las solicitudes de eliminación de un hecho
-        // Ejemplo de respuesta:
-        // ctx.json(/* lista de solicitudes de eliminación de un hecho */);
+
+        Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
+        Hecho hecho = RepositorioHechos.getInstancia().findAll().get(idHecho.intValue());
+
+        if (hecho != null) {
+            //List<SolicitudEliminacion> solicitudes = repositorioSolicitudes.findByHecho(hecho);
+           // ctx.json(solicitudes);
+        }
+
     }
 
     private static void consultarSolicitudEliminacionHandler(Context ctx) {

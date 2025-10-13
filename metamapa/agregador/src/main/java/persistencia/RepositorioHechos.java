@@ -20,7 +20,7 @@ public class RepositorioHechos {
     }
 
     // Metodo estático para obtener la instancia única
-    public static RepositorioHechos get() {
+    public static RepositorioHechos getInstancia() {
         if (instancia == null) {
             instancia = new RepositorioHechos();
         }
@@ -39,6 +39,19 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         return entityManager.createQuery("from Hecho", Hecho.class).getResultList();
     }
+
+    public Hecho findById(Integer id) {
+        try {
+            return entityManager.createQuery("from Hecho where id = :id", Hecho.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
+
+
+
 
 
 }
