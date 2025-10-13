@@ -22,7 +22,7 @@ public class HechoController {
 
     // Instanciamos los repositorios que vamos a necesitar
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
-    //private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.g();
+    private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
 
 
     public static void crearHechoConMultimedia(Context ctx) {
@@ -57,21 +57,14 @@ public class HechoController {
                         nuevoHecho
                 );
 
-                /*
-                multimedia.setTipoMime(archivo.contentType());
-                multimedia.setDatos(archivo.content().readAllBytes());
-                */
-
-
-                nuevoHecho.agregarMultimedia(multimedia);
+                  nuevoHecho.agregarMultimedia(multimedia);
             } catch (Exception e) {
                 ctx.status(500).result("Error al leer el archivo: " + archivo.filename());
                 return;
             }
 
-            RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
             repositorioHechos.save(nuevoHecho);
-            ctx.status(201).json(nuevoHecho);
+            ctx.status(201).json(nuevoHecho);;
         }
 
 
@@ -126,10 +119,8 @@ public class HechoController {
     }
 
     private static void consultarHechosHandler(Context ctx) {
-        // TODO: Aquí se podría agregar lógica de filtrado basada en query params
-        // Por ejemplo: ctx.queryParam("categoria"), ctx.queryParam("fecha_desde"), etc.
 
-    List <Hecho> hechos = RepositorioHechos.getInstancia().findAll();
+    List <Hecho> hechos = repositorioHechos.findAll();
         ctx.json(hechos);
 
     }
@@ -137,7 +128,7 @@ public class HechoController {
     private static void consultarHechoHandler(Context ctx) {
 
         Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
-        Hecho hecho = RepositorioHechos.getInstancia().findAll().get(idHecho.intValue());
+        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
 
         if (hecho != null) {
             ctx.json(hecho);
@@ -151,6 +142,7 @@ public class HechoController {
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
 
         Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
+        Long idSolicitud = Long.parseLong(ctx.pathParam("idSolicitudEliminacion"));
         Hecho hecho = RepositorioHechos.getInstancia().findAll().get(idHecho.intValue());
 
         if (hecho != null) {

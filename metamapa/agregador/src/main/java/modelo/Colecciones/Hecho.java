@@ -12,15 +12,22 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "hechos")
+@Inheritance (strategy = InheritanceType.JOINED)
 public class Hecho {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+
     @Column (name = "titulo")
     private String titulo;
+
+
     @Column (name = "descripcion")
     private String descripcion;
+
+
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
@@ -38,21 +45,41 @@ public class Hecho {
     @Column (name = "fecha_carga")
     @JsonSerialize(using = LocalDateSerializer.class)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-
-
     private LocalDate fechaCarga;
+
+
     @Enumerated(EnumType.STRING)
     @Column (name = "origen")
     private Origen origen;
 
     @Column (name = "visible")
     private Boolean visible;
+
     @Column (name = "anonimo")
     private Boolean anonimo;
+
     @ManyToOne
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
 
+    @OneToMany(
+            mappedBy = "hecho",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.EAGER
+    )
+    private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinTable(
+            name = "hecho_etiqueta",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "etiqueta_id") }
+    )
+    private List<Etiqueta> etiquetas = new ArrayList<>();
+
+
+    /*
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     @JoinTable(
             name = "hecho_contenido",
@@ -63,6 +90,7 @@ public class Hecho {
     private ArrayList<Etiqueta> etiquetas;
 
 
+*/
 
     public String getTitulo() {
         return titulo;
@@ -74,20 +102,9 @@ public class Hecho {
         this.fechaCarga = LocalDate.now();
         this.visible = true;
         this.anonimo = false;
-        this.multimedias = new ArrayList<>();
+        this.contenidosMultimedia = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
     }
-
-    @OneToMany(
-            mappedBy = "hecho", // Esto conecta con el campo "hecho" en la clase Multimedia
-            cascade = CascadeType.ALL,
-            orphanRemoval = true,
-            fetch = FetchType.EAGER
-    )
-
-    private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
-
-
 
     public List<ContenidoMultimedia> getContenidosMultimedia() {
         return contenidosMultimedia;
@@ -172,14 +189,14 @@ public class Hecho {
     }
 
     public void setMultimedias(ArrayList<ContenidoMultimedia> multimedias) {
-        this.multimedias = multimedias;
+        this.contenidosMultimedia = multimedias;
     }
 
-    public ArrayList<Etiqueta> getEtiquetas() {
+    public List<Etiqueta> getEtiquetas() {
         return etiquetas;
     }
 
-    public void setEtiquetas(ArrayList<Etiqueta> etiquetas) {
+    public void setEtiquetas(List<Etiqueta> etiquetas) {
         this.etiquetas = etiquetas;
     }
 
@@ -213,4 +230,3 @@ public class Hecho {
 
 
 }
-
