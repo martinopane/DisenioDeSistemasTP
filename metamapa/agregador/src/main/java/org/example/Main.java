@@ -29,8 +29,8 @@ public class Main {
         //EntityManagerFactory entityManagerFactory = Persistence.createEntityManagerFactory("db_metamapa");
         //EntityManager entityManager = entityManagerFactory.createEntityManager();
 
-        RepositorioHechos repositorioHechos = RepositorioHechos.get();
-        RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
+        //RepositorioHechos repositorioHechos = RepositorioHechos.get();
+        //RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
 
         Javalin api_publica = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -43,9 +43,7 @@ public class Main {
                         }
                 )
                 //.get("/", ctx -> ctx.result("Hello World"))
-                .start(8080);
-
-
+                .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -58,9 +56,7 @@ public class Main {
                         }
                 )
                 //.get("/", ctx -> ctx.result("Hello World"))
-                .start(8081);
-
-
+                .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
 
         presentacion.api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);

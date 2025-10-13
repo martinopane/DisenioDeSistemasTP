@@ -7,6 +7,7 @@ FROM maven:${MAVEN_TAG} AS builder
 WORKDIR /app/
 
 COPY ./metamapa/cargador_estatico/pom.xml /app/pom.xml
+RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
 COPY ./metamapa/cargador_estatico/src/ /app/src/
@@ -28,7 +29,7 @@ ENV DB_PASS=$db_pass
     #&& sed -i "s,name=\"hibernate\.connection\.username\" value=\".*\",name=\"hibernate\.connection\.username\" value=\"${db_user}\",g" "src/main/resources/META-INF/persistence.xml" \
     #&& sed -i "s,name=\"hibernate\.connection\.password\" value=\".*\",name=\"hibernate\.connection\.password\" value=\"${db_pass}\",g" "src/main/resources/META-INF/persistence.xml"
 
-RUN mvn package
+RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 
 ################################################################################
 
@@ -37,9 +38,6 @@ FROM eclipse-temurin:${ECLIPSE_TEMURIN_TAG} AS java
 
 ARG env
 ENV APP_ENV=$env
-
-ARG debug=0
-ENV APP_DEBUG=$debug
 
 # Evita que debconf intente usar interfaces interactivas.
 ENV DEBIAN_FRONTEND=noninteractive
@@ -89,7 +87,5 @@ ARG CACHEBUST
 
 COPY ./metamapa/cargador_estatico/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
-
-EXPOSE 8081
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

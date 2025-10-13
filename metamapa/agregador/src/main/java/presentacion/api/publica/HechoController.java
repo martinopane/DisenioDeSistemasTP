@@ -90,7 +90,7 @@ public class HechoController {
     }
 
 
-    public static void addRoutes(Javalin app)    {
+    public static void addRoutes(Javalin app) {
 
         // Operaciones CRUD sobre los hechos
         app.get("/hechos", HechoController::consultarHechosHandler);

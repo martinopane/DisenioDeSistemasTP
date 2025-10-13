@@ -13,10 +13,6 @@ services:
     build:
       args:
         env: dev
-        debug: 0
-        db_host: db_metamapa
-        db_user: metamapa
-        db_pass: foobar
     image: "agregador:${AGREGADOR_TAG}"
     ports: [ '5005:5005', '8080:8080', '8081:8081' ]
     expose: [ 5005, 8080, 8081 ]
@@ -29,14 +25,17 @@ services:
 
       DB_HOST: db_metamapa
       DB_PORT: 3306
-      DB_SCHEMA: metamapa
-      DB_USER: metamapa
-      DB_PASS: foobar
+      DB_SCHEMA: agregador
+      DB_USER: root
+      DB_PASS: foobarbaz
       DB_TABLE_PREFIX: mm_
       DB_CHARSET: utf8mb4
 
+      PUBLIC_API_PORT: 8080
+      ADMIN_API_PORT: 8081
+
       # Para IntelliJ IDEA
-      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
     depends_on:
       - db_metamapa
@@ -44,20 +43,16 @@ services:
     volumes:
       - ./metamapa/agregador/opt/var/log/:/var/log/
       - ./metamapa/agregador/public/:/app/public/
-      - ./metamapa/agregador/public/:/app/data/
+      - ./metamapa/agregador/data/:/app/data/
 
-  cargador_estatico:
-    container_name: cargador_estatico-dev
+  estadisticas:
+    container_name: estadisticas-dev
     build:
       args:
         env: dev
-        debug: 0
-        db_host: db_metamapa
-        db_user: metamapa
-        db_pass: foobar
-    image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
-    #ports: [ '5006:5006', '8082:8082']
-    #expose: [ 5006, 8082 ]
+    image: "estadisticas:${ESTADISTICAS_TAG}"
+    ports: [ '5006:5006', '8082:8082']
+    expose: [ 5006, 8082 ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -67,11 +62,13 @@ services:
 
       DB_HOST: db_metamapa
       DB_PORT: 3306
-      DB_SCHEMA: metamapa
-      DB_USER: metamapa
-      DB_PASS: foobar
+      DB_SCHEMA: estadisticas
+      DB_USER: root
+      DB_PASS: foobarbaz
       DB_TABLE_PREFIX: mm_
       DB_CHARSET: utf8mb4
+
+      STATISTICS_API_PORT: 8082
 
       # Para IntelliJ IDEA
       #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
@@ -80,15 +77,107 @@ services:
       - db_metamapa
     restart: unless-stopped
     volumes:
+      - ./metamapa/estadisticas/opt/var/log/:/var/log/
+      - ./metamapa/estadisticas/public/:/app/public/
+      - ./metamapa/estadisticas/data/:/app/data/
+
+  cargador_dinamico:
+    container_name: cargador_dinamico-dev
+    build:
+      args:
+        env: dev
+    image: "cargador_dinamico:${CARGADOR_DINAMICO_TAG}"
+    ports: [ '5007:5007', '8083:8083']
+    expose: [ 5007, 8083 ]
+    networks:
+      - metamapa-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+
+      DB_HOST: db_metamapa
+      DB_PORT: 3306
+      DB_SCHEMA: fuente_dinamica
+      DB_USER: root
+      DB_PASS: foobarbaz
+      DB_TABLE_PREFIX: mm_
+      DB_CHARSET: utf8mb4
+
+      DYNAMIC_API_PORT: 8083
+
+      # Para IntelliJ IDEA
+      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
+
+    depends_on:
+      - db_metamapa
+    restart: unless-stopped
+    volumes:
+      - ./metamapa/cargador_dinamico/opt/var/log/:/var/log/
+      - ./metamapa/cargador_dinamico/public/:/app/public/
+      - ./metamapa/cargador_dinamico/data/:/app/data/
+
+  cargador_estatico:
+    container_name: cargador_estatico-dev
+    build:
+      args:
+        env: dev
+    image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
+    ports: [ '5008:5008', '8084:8084']
+    expose: [ 5008, 8084 ]
+    networks:
+      - metamapa-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+
+      STATIC_API_PORT: 8084
+
+      # Para IntelliJ IDEA
+      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
+
+    depends_on:
+      - db_metamapa
+    restart: unless-stopped
+    volumes:
       - ./metamapa/cargador_estatico/opt/var/log/:/var/log/
       - ./metamapa/cargador_estatico/public/:/app/public/
-      - ./metamapa/cargador_estatico/public/:/app/data/
+      - ./metamapa/cargador_estatico/data/:/app/data/
+
+  cargador_proxy:
+    container_name: cargador_proxy-dev
+    build:
+      args:
+        env: dev
+    image: "cargador_proxy:${CARGADOR_PROXY_TAG}"
+    ports: [ '5009:5009', '8085:8085']
+    expose: [ 5009, 8085 ]
+    networks:
+      - metamapa-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+
+      PROXY_API_PORT: 8085
+
+      # Para IntelliJ IDEA
+      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
+
+    depends_on:
+      - db_metamapa
+    restart: unless-stopped
+    volumes:
+      - ./metamapa/cargador_proxy/opt/var/log/:/var/log/
+      - ./metamapa/cargador_proxy/public/:/app/public/
+      - ./metamapa/cargador_proxy/data/:/app/data/
 
   db_metamapa:
     container_name: db-metamapa
     image: mariadb:latest
     environment:
-      MYSQL_DATABASE: agregador
+      #MYSQL_DATABASE: agregador
       MYSQL_USER: metamapa
       MYSQL_PASSWORD: foobar
       MYSQL_ROOT_PASSWORD: foobarbaz

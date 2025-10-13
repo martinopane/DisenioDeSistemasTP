@@ -1,4 +1,5 @@
 services:
+
   agregador:
     env_file:
       - .env
@@ -6,6 +7,12 @@ services:
       context: .
       dockerfile: ./metamapa/agregador/Dockerfile
 
+  estadisticas:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./metamapa/estadisticas/Dockerfile
 
   cargador_estatico:
     env_file:
@@ -14,3 +21,16 @@ services:
       context: .
       dockerfile: ./metamapa/cargador_estatico/Dockerfile
 
+  cargador_dinamico:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./metamapa/cargador_dinamico/Dockerfile
+
+  cargador_proxy:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./metamapa/cargador_proxy/Dockerfile

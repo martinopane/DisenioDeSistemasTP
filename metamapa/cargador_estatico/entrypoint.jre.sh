@@ -1,6 +1,7 @@
 #!/bin/bash
 #set -e
 
+date +%Y%m%d-%H%M%S
 printf "APP_ENV: %s\n" "$APP_ENV"
 printf "APP_DEBUG: %s\n" "$APP_DEBUG"
 
