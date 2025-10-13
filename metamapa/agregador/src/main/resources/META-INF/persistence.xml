@@ -16,9 +16,11 @@
         <class>modelo.Colecciones.Ubicacion</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <!--
             <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://db_metamapa:3306/agregador?allowPublicKeyRetrieval=true&amp;useSSL=false"/>
             <property name="jakarta.persistence.jdbc.user" value="root"/>
             <property name="jakarta.persistence.jdbc.password" value="foobarbaz"/>
+            -->
 
 
             <property name="hibernate.archive.autodetection" value="class"/>
