@@ -11,12 +11,10 @@ RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
 COPY ./metamapa/agregador/src/ /app/src/
-RUN /usr/local/bin/mvn-entrypoint.sh mvn verify clean --fail-never
 
-
-#COPY ./metamapa/agregador/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
-#RUN chmod 550 /usr/local/bin/entrypoint.sh
-#RUN ["/usr/local/bin/entrypoint.sh"]
+COPY ./metamapa/agregador/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
+RUN chmod 550 /usr/local/bin/entrypoint.sh
+RUN ["/usr/local/bin/entrypoint.sh"]
 
 ARG db_host
 ENV DB_HOST=$db_host
@@ -40,9 +38,6 @@ FROM eclipse-temurin:${ECLIPSE_TEMURIN_TAG} AS java
 
 ARG env
 ENV APP_ENV=$env
-
-ARG debug=0
-ENV APP_DEBUG=$debug
 
 # Evita que debconf intente usar interfaces interactivas.
 ENV DEBIAN_FRONTEND=noninteractive
@@ -92,7 +87,5 @@ ARG CACHEBUST
 
 COPY ./metamapa/agregador/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
-
-EXPOSE 8080 8081
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
