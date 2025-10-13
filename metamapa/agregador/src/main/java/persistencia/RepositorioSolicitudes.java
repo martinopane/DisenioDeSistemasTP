@@ -8,48 +8,46 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import modelo.SolicitudEliminacion.EstadoPendiente;
-
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.NoResultException;
 import static java.util.Arrays.asList;
 
 public class RepositorioSolicitudes {
+
     private static RepositorioSolicitudes instancia;
+    private final EntityManagerFactory emf;
+
+
 
     // Constructor privado para evitar instanciación externa
     private RepositorioSolicitudes() {
-        // inicialización
+
+        this.emf = Persistence.createEntityManagerFactory("agregador-PU");
     }
 
     // Metodo estático para obtener la instancia única
-    public static RepositorioSolicitudes get() {
+    public static RepositorioSolicitudes getSolicitudInstancia() {
         if (instancia == null) {
             instancia = new RepositorioSolicitudes();
         }
         return instancia;
     }
 
+
+
+
+
+
+
+
+    /*
     private final List<SolicitudEliminacion> solicitudes = new ArrayList<>();
 
     public List<SolicitudEliminacion> getSolicitudes() {
-        // Lógica para inicializar el repositorio, como cargar datos desde un archivo o base de datos
-        SolicitudEliminacion mimi = new SolicitudEliminacion(0, "Ilegal", null, null, LocalDate.of(2024, 6, 1), LocalDate.now(), null);
-        //mimi.setId(1);
-        //mimi.setNombre("Mimi");
-        //mimi.setRaza(Raza.PERRO);
-        //Coleccion felix = new Coleccion();
-        //.setId(2);
-        //felix.setNombre("Felix");
-        //felix.setRaza(Raza.GATO);
-        //Coleccion bob = new Coleccion();
-        //bob.setId(3);
-        //bob.setNombre("Bob");
-        //bob.setRaza(Raza.GATO);
-        //Coleccion pachi = new Coleccion();
-       //pachi.setId(4);
-        //pachi.setNombre("Pachi");
-        //pachi.setRaza(Raza.PERRO);
-        //pachi.setActiva(false);
-        return asList(mimi);
-        //return asList(mimi, felix, bob, pachi);
+
+
+
     }
 
     public Optional<SolicitudEliminacion> getSolicitud(Integer idBuscado) {
@@ -64,7 +62,7 @@ public class RepositorioSolicitudes {
             }
         }
         return null; // o lanzar una excepción si no se encuentra
-        */
+
     }
 
     public SolicitudEliminacion agregarSolicitud(SolicitudEliminacion nuevaSolicitud) {
@@ -82,6 +80,6 @@ public class RepositorioSolicitudes {
         solicitudes.removeIf(c -> c.getId().equals(id));
         solicitudes.add(solicitud);
     }
-
+*/
 
 }
