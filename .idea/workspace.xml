@@ -7,104 +7,45 @@
     <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Cuenta.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Cuenta.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Etiqueta.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Etiqueta.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/DetectorSpam.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/DetectorSpam.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/api/publica/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/api/publica/HechoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/resources/META-INF/persistence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/resources/META-INF/persistence.xml" afterDir="false" />
     </list>
-    <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="">
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoPendiente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoPendiente.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoRechazado.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoRechazado.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" afterDir="false" />
-    </list>
+    <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "MorosiniP"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;MorosiniP&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa.git",
-    "accountId": "a84dbafc-1270-4adb-9e85-7e4f020a4017"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa.git&quot;,
+    &quot;accountId&quot;: &quot;a84dbafc-1270-4adb-9e85-7e4f020a4017&quot;
   }
-}]]></component>
+}</component>
   <component name="KubernetesApiPersistence">{}</component>
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
 }</component>
-  <component name="LineStatusTrackerManager">
-    <file path="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java">
-      <ranges>
-        <range start1="3" end1="4" start2="3" end2="4" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="6" end1="7" start2="6" end2="15" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="12" end1="12" start2="20" end2="24" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-      </ranges>
-    </file>
-    <file path="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java">
-      <ranges>
-        <range start1="2" end1="2" start2="2" end2="3" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="9" end1="9" start2="10" end2="14" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="10" end1="10" start2="15" end2="18" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="11" end1="11" start2="19" end2="21" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="12" end1="12" start2="22" end2="25" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="13" end1="13" start2="26" end2="28" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="14" end1="14" start2="29" end2="32" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="15" end1="16" start2="33" end2="37" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="17" end1="17" start2="38" end2="44" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="18" end1="18" start2="45" end2="47" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="34" end1="35" start2="63" end2="64" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="37" end1="37" start2="66" end2="73" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="50" end1="51" start2="86" end2="87" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="56" end1="57" start2="92" end2="93" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-      </ranges>
-    </file>
-    <file path="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java">
-      <ranges>
-        <range start1="1" end1="1" start2="1" end2="3" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="2" end1="3" start2="4" end2="7" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="4" end1="6" start2="8" end2="10" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-      </ranges>
-    </file>
-    <file path="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java">
-      <ranges>
-        <range start1="2" end1="2" start2="2" end2="3" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="3" end1="3" start2="4" end2="5" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="6" end1="9" start2="8" end2="10" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="19" end1="21" start2="20" end2="21" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="25" end1="26" start2="25" end2="33" changelist="86548a56-2e89-4991-aa4d-ade7eeacca03" />
-        <range start1="28" end1="29" start2="35" end2="36" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="36" end1="36" start2="43" end2="51" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="37" end1="37" start2="52" end2="67" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="38" end1="38" start2="68" end2="83" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="40" end1="40" start2="85" end2="88" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="41" end1="41" start2="89" end2="97" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="48" end1="50" start2="104" end2="104" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="67" end1="82" start2="121" end2="121" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-        <range start1="84" end1="85" start2="123" end2="126" changelist="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" />
-      </ranges>
-    </file>
-  </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 6
@@ -180,7 +121,9 @@
       <workItem from="1760072138533" duration="117000" />
       <workItem from="1760073711075" duration="12099000" />
       <workItem from="1760127621599" duration="12373000" />
-      <workItem from="1760371744485" duration="5159000" />
+      <workItem from="1760371744485" duration="10145000" />
+      <workItem from="1760397417572" duration="177000" />
+      <workItem from="1760397608797" duration="2739000" />
     </task>
     <servers />
   </component>
