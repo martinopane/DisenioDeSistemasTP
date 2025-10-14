@@ -3,6 +3,7 @@ package modelo.Colecciones;
 import java.util.Set;
 import java.util.HashSet;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 @Entity
 @Table(name = "categorias")
@@ -14,6 +15,7 @@ public class Categoria {
     @Column (name = "nombre")
     private String nombre;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "categoria")
     private Set<Hecho> hechos = new HashSet<>();
 

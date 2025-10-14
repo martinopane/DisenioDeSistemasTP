@@ -70,7 +70,19 @@ public class Hecho {
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "hecho_contenido",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
+    )
+    private List<ContenidoMultimedia> multimedias = new ArrayList<>();
+
+
+
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
     @JoinTable(
             name = "hecho_etiqueta",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -79,18 +91,8 @@ public class Hecho {
     private List<Etiqueta> etiquetas = new ArrayList<>();
 
 
-    /*
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-    @JoinTable(
-            name = "hecho_contenido",
-            joinColumns = { @JoinColumn(name = "hecho_id") },
-            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
-    )
-    private List<ContenidoMultimedia> multimedias = new ArrayList<>();
-    private ArrayList<Etiqueta> etiquetas;
 
 
-*/
 
     public String getTitulo() {
         return titulo;

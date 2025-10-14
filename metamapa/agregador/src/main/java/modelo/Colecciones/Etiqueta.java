@@ -1,6 +1,10 @@
 package modelo.Colecciones;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "etiquetas")
@@ -9,7 +13,13 @@ public class Etiqueta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name="nombreEtiqueta")
     private String nombreEtiqueta;
+
+    // 2. AGREGAR ESTA ANOTACIÓN PARA ROMPER EL BUCLE
+    @JsonIgnore
+    @ManyToMany(mappedBy = "etiquetas")
+    private List<Hecho> hechos = new ArrayList<>();
 
     public Etiqueta() {}
 

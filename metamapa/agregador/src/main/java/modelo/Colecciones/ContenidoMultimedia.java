@@ -28,10 +28,9 @@ public class ContenidoMultimedia {
     @Column(name="datos", columnDefinition="LongBlob")
     private byte[] datos; //guardo el archivo en si
 
-
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "hecho_id", nullable = false)
-    @JsonIgnore
     private Hecho hecho;
 
 
