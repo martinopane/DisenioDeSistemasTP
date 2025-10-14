@@ -1,5 +1,6 @@
 package modelo.SolicitudEliminacion;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
@@ -40,6 +41,7 @@ public class SolicitudEliminacion {
     @Column(name = "fecha_resolucion")
     private LocalDate fechaResolucion;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "hecho_id", nullable = false)
     private Hecho hecho;

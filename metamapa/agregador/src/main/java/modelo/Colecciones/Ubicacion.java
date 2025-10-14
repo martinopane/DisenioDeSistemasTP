@@ -1,6 +1,7 @@
 package modelo.Colecciones;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.Set;
 import java.util.HashSet;
@@ -20,8 +21,12 @@ public class Ubicacion {
     private String pais;
     private String ciudad;
     private String localidad;
-    //LO COMETO PORQ TIRA ERROR, HAY QUE DECIRLE SI ES @MANYTOONE O @ONETOONE ---- >private ExternalUbicacion externalUbicacion;
 
+    @Transient
+    private ExternalUbicacion externalUbicacion;
+
+
+    @JsonIgnore
     @OneToMany(mappedBy = "ubicacion")
     private Set<Hecho> hechos = new HashSet<>();
 

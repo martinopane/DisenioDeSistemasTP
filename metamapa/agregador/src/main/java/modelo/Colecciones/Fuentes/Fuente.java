@@ -1,5 +1,6 @@
 package modelo.Colecciones.Fuentes;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import modelo.Colecciones.Hecho;
 import java.util.Set;
 import java.util.HashSet;
@@ -15,6 +16,7 @@ public  class Fuente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "fuente")
     private Set<Hecho> hechos = new HashSet<>();
 
