@@ -26,7 +26,8 @@ public class SolicitudEliminacion {
     @JoinColumn(name = "id_solicitante", nullable = false)
     private Cuenta solicitante;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "estado_id")
     private EstadoSolicitud estado;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -68,11 +69,52 @@ public class SolicitudEliminacion {
     }
 
     public SolicitudEliminacion() {
-        this.estado = new EstadoPendiente();
-        this.fechaSolicitud = LocalDate.now();
-        detector = DetectorSpam.getInstancia();
-
     }
+
+
+        //este es para reconstruir desde la base de datos
+    public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
+        this.id = id;
+        this.descripcion = descripcion;
+        this.solicitante = solicitante;
+        this.estado = estado;
+        this.resueltoPor = resueltoPor;
+        this.fechaResolucion = fechaResolucion;
+        this.fechaSolicitud = fechaSolicitud;
+        this.hecho = hecho;
+
+        if (this.estado != null) {
+            this.estado(this);
+        }
+    }
+
+    private void estado(SolicitudEliminacion solicitudEliminacion) {
+    }
+
+
+    //CONSTRUCTOR #2: Para crear una solicitud NUEVA. Este es el que usa el HechoController.
+
+    public SolicitudEliminacion(String descripcion, LocalDate fecha, Cuenta solicitante, Hecho hecho) {
+        this.descripcion = descripcion;
+        this.fechaSolicitud = fecha;
+        this.solicitante = solicitante;
+        this.hecho = hecho;
+        this.detector = DetectorSpam.getInstancia(); // Mantenemos el detector aquí
+
+
+        if (detector.esSpam(descripcion)) {
+            // Si es spam RECHAZADO automáticamente.
+            this.estado = new EstadoRechazado(this);
+            this.fechaResolucion = LocalDate.now(); // Se resuelve inmediatamente.
+
+        } else {
+
+            this.estado = new EstadoPendiente(this);
+        }
+    }
+
+
+
 
     public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
 

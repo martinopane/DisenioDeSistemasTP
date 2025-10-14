@@ -2,12 +2,16 @@ package presentacion.api.publica;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.HttpStatus;
 import io.javalin.http.UploadedFile;
 
+import jakarta.persistence.EntityManager;
 import modelo.Colecciones.ContenidoMultimedia;
+import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
+import persistencia.JPAUtil;
 import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
 import modelo.Colecciones.Fuentes.TipoFuente;
@@ -15,6 +19,7 @@ import persistencia.RepositorioSolicitudes;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class HechoController {
@@ -141,38 +146,118 @@ public class HechoController {
 
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
 
-        Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
-        Long idSolicitud = Long.parseLong(ctx.pathParam("idSolicitudEliminacion"));
-        Hecho hecho = RepositorioHechos.getInstancia().findAll().get(idHecho.intValue());
+        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
+        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+        if (hecho == null) {
+            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado.");
+            return;
+        }
+        List<SolicitudEliminacion> solicitudes = repositorioSolicitudes.obtenerPorHecho(hecho);
+        ctx.json(solicitudes);
+    }
 
-        if (hecho != null) {
-            //List<SolicitudEliminacion> solicitudes = repositorioSolicitudes.findByHecho(hecho);
-           // ctx.json(solicitudes);
+
+    private static void consultarSolicitudEliminacionHandler(Context ctx) {
+        Long idSolicitud = Long.parseLong(ctx.pathParam("idSolicitudEliminacion"));
+        SolicitudEliminacion solicitud = repositorioSolicitudes.obtenerPorId(idSolicitud);
+        if (solicitud != null) {
+            ctx.json(solicitud);
+        } else {
+            ctx.status(HttpStatus.NOT_FOUND).result("Solicitud no encontrada.");
         }
 
     }
 
-    private static void consultarSolicitudEliminacionHandler(Context ctx) {
-        String hechoId = ctx.pathParam("idHecho");
-        String solicitudId = ctx.pathParam("idSolicitudEliminacion");
-        // TODO: Lógica para obtener una solicitud de eliminación específica
-    }
-
     private static void crearSolicitudEliminacionHandler(Context ctx) {
-        String hechoId = ctx.pathParam("idHecho");
-        // TODO: Lógica para crear colección
-        ctx.status(201).result("Solicitud de eliminación creada");
+        Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
+
+        Hecho hecho = RepositorioHechos.getInstancia().obtenerPorId(idHecho);
+
+        if (hecho == null) {
+            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado.");
+            return;
+        }
+
+        Map<String, Object> body = ctx.bodyAsClass(Map.class);
+        String descripcion = (String) body.get("descripcion");
+        Integer idSolicitanteInt = (Integer) body.get("id_solicitante");
+
+        if (idSolicitanteInt == null) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("El 'id_solicitante' es requerido en el cuerpo del JSON.");
+            return;
+        }
+        long idSolicitante = idSolicitanteInt.longValue();
+
+        // Buscamos al solicitante (Cuenta) directamente usando el EntityManager
+        EntityManager em = JPAUtil.getEntityManager();
+        Cuenta solicitante;
+        try {
+            solicitante = em.find(Cuenta.class, idSolicitante);
+        } finally {
+            em.close();
+        }
+
+        if (solicitante == null) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("La cuenta del solicitante no existe.");
+            return;
+        }
+
+        SolicitudEliminacion nuevaSolicitud = new SolicitudEliminacion(descripcion, LocalDate.now(), solicitante, hecho);
+        repositorioSolicitudes.guardar(nuevaSolicitud);
+        ctx.status(HttpStatus.CREATED).json(nuevaSolicitud);
     }
 
     private static void modificarSolicitudEliminacionHandler(Context ctx) {
-        String hechoId = ctx.pathParam("idHecho");
-        String solicitudId = ctx.pathParam("idSolicitudEliminacion");
-        // TODO: Lógica para modificar solicitud de eliminación
+
+        Long idSolicitud = Long.parseLong(ctx.pathParam("idSolicitudEliminacion"));
+        SolicitudEliminacion solicitud = repositorioSolicitudes.obtenerPorId(idSolicitud);
+
+        if (solicitud == null) {
+            ctx.status(HttpStatus.NOT_FOUND).result("Solicitud no encontrada.");
+            return;
+        }
+
+        Map<String, Object> body = ctx.bodyAsClass(Map.class);
+        String accion = (String) body.get("accion"); // "aprobar" o "rechazar"
+        Integer idAdminInt = (Integer) body.get("id_admin");
+
+        if (idAdminInt == null || accion == null) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("La 'accion' y el 'id_admin' son requeridos.");
+            return;
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        Cuenta admin;
+        try {
+            admin = em.find(Cuenta.class, idAdminInt.longValue());
+        } finally {
+            em.close();
+        }
+
+        if (admin == null || !admin.getEsAdministrador()) { // Verificamos si es admin
+            ctx.status(HttpStatus.FORBIDDEN).result("Usuario no autorizado para esta acción.");
+            return;
+        }
+        if ("aprobar".equalsIgnoreCase(accion)) {
+            solicitud.aceptar(admin);
+        } else if ("rechazar".equalsIgnoreCase(accion)) {
+            solicitud.rechazar(admin);
+        } else {
+            ctx.status(HttpStatus.BAD_REQUEST).result("La acción debe ser 'aprobar' o 'rechazar'.");
+            return;
+        }
+
+        repositorioSolicitudes.actualizar(solicitud);
+        ctx.status(HttpStatus.OK).json(solicitud);
+
+
+
     }
 
     private static void reportarHechoHandler(Context ctx) {
         String hechoId = ctx.pathParam("idHecho");
-        // TODO: Lógica para reportar un hecho
+       //TODO LOGICA DE REPORTAR HECHO
+        ctx.status(HttpStatus.NOT_IMPLEMENTED).result("Funcionalidad de reporte no implementada.");
     }
 
 

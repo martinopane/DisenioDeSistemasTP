@@ -8,11 +8,8 @@ import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
-import persistencia.JPAUtil;
-import persistencia.RepositorioColecciones;
+import persistencia.*;
 
-import persistencia.RepositorioFuentes;
-import persistencia.RepositorioHechos;
 import presentacion.api.publica.HechoController;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -66,6 +63,8 @@ public class Main {
         presentacion.api.publica.HechoController.addRoutes(api_publica);
 
         JPAUtil.getEntityManagerFactory();
+        //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
+        DataSeeder.seedIfEmpty();
 
 
 

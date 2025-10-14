@@ -1,6 +1,9 @@
 package modelo.Colecciones;
 
 import jakarta.persistence.*;
+import modelo.SolicitudEliminacion.SolicitudEliminacion;
+
+import java.util.List;
 
 @Entity
 @Table(name = "cuentas")
@@ -24,6 +27,13 @@ public class Cuenta {
 
     @Column(name = "esAdmin")
     private Boolean esAdministrador;
+
+
+    @OneToMany(mappedBy = "solicitante")
+    private List<SolicitudEliminacion> solicitudesRealizadas;
+
+    @OneToMany(mappedBy = "resueltoPor")
+    private List<SolicitudEliminacion> solicitudesResueltas;
 
     public Cuenta(String user, Contribuyente contribuyente, Boolean esAdministrador) {
         this.user = user;
@@ -53,7 +63,8 @@ public class Cuenta {
     }
 
     public Boolean getEsAdministrador() {
-        return esAdministrador;
+        // si el valor en la BD es nulo, asumimos que no es admin.
+        return esAdministrador != null && esAdministrador;
     }
 
     public void setEsAdministrador(Boolean esAdministrador) {
