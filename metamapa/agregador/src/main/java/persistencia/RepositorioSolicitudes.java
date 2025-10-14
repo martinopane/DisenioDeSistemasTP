@@ -17,20 +17,14 @@ import static java.util.Arrays.asList;
 public class RepositorioSolicitudes {
 
     private static RepositorioSolicitudes instancia;
-    private final EntityManagerFactory emf;
-    private EntityManager entityManager;
+
 
     // Constructor privado para evitar instanciación externa
     private RepositorioSolicitudes() {
 
-        Map<String, String> props = new HashMap<>();
-        props.put("jakarta.persistence.jdbc.url", "jdbc:mysql://" + System.getenv("DB_HOST") + ":" + System.getenv("DB_PORT") + "/" + System.getenv("DB_SCHEMA") + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
-        props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
-        props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
 
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory("agregador-PU", props);
-        this.entityManager = emf.createEntityManager();
-        this.emf = emf;
+
+
     }
 
 
@@ -42,41 +36,37 @@ public class RepositorioSolicitudes {
     }
 
     public SolicitudEliminacion obtenerPorId(Long id) {
-        EntityManager em = emf.createEntityManager();
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.find(SolicitudEliminacion.class, id);
+            return em.createQuery("FROM SolicitudEliminacion WHERE id = :id", SolicitudEliminacion.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
         } finally {
             em.close();
         }
+
     }
 
     public void guardar(SolicitudEliminacion solicitud) {
-        EntityManager em = emf.createEntityManager();
+        EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             em.persist(solicitud);
             em.getTransaction().commit();
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            e.printStackTrace();
         } finally {
             em.close();
         }
+
     }
 
     public void actualizar(SolicitudEliminacion solicitud) {
-        EntityManager em = emf.createEntityManager();
+        EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             em.merge(solicitud);
             em.getTransaction().commit();
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) {
-                em.getTransaction().rollback();
-            }
-            e.printStackTrace();
         } finally {
             em.close();
         }
@@ -84,16 +74,14 @@ public class RepositorioSolicitudes {
 
 
     public List<SolicitudEliminacion> obtenerPorHecho(Hecho hecho) {
-        EntityManager em = emf.createEntityManager();
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-
-            String query = "FROM SolicitudEliminacion s WHERE s.hecho = :hecho";
-            return em.createQuery(query, SolicitudEliminacion.class)
+            return em.createQuery("FROM SolicitudEliminacion WHERE hecho = :hecho",
+                    SolicitudEliminacion.class)
                     .setParameter("hecho", hecho)
                     .getResultList();
-        } finally {
-            em.close();
-
+        } catch (NoResultException e) {
+            return Collections.emptyList();
         }
 
 

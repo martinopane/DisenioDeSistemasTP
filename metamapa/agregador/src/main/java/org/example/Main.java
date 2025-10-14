@@ -8,6 +8,7 @@ import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
+import persistencia.JPAUtil;
 import persistencia.RepositorioColecciones;
 
 import persistencia.RepositorioFuentes;
@@ -20,6 +21,8 @@ import jakarta.persistence.Persistence;
 
 public class Main {
     public static void main(String[] args) {
+
+
         Timer timer = new Timer();
         Agregador agregador = Agregador.getInstancia();
         timer.scheduleAtFixedRate(agregador, 0, 3600000);
@@ -60,8 +63,13 @@ public class Main {
 
         presentacion.api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
-
         presentacion.api.publica.HechoController.addRoutes(api_publica);
+
+        JPAUtil.getEntityManagerFactory();
+
+
+
+
         //  HechoController.addRoutes(api_publica);
         //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
         //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
