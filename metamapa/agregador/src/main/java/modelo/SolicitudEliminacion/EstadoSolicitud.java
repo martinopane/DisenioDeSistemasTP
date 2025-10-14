@@ -12,28 +12,29 @@ abstract public class EstadoSolicitud {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(mappedBy = "estado", fetch = FetchType.LAZY)
-    SolicitudEliminacion solicitudEliminacion;
 
-    public EstadoSolicitud(SolicitudEliminacion solicitudEliminacion) {
-        this.solicitudEliminacion = solicitudEliminacion;
-    }
 
     public  EstadoSolicitud() {
 
     }
 
-    public abstract void aceptar(Cuenta admin);
-    public abstract void rechazar(Cuenta admin);
+    public abstract void aceptar(SolicitudEliminacion solicitud, Cuenta admin);
+    public abstract void rechazar(SolicitudEliminacion solicitud, Cuenta admin);
 
-    public void handle(Cuenta cuenta){
 
-        this.solicitudEliminacion.setFechaResolucion(LocalDate.now());
+    public void handle(SolicitudEliminacion solicitud, Cuenta admin){
+        solicitud.setFechaResolucion(LocalDate.now());
+        solicitud.setResueltoPor(admin);
     }
 
     public void setSolicitud (SolicitudEliminacion solicitud) {
-        this.solicitudEliminacion = solicitud;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public abstract String getNombre(); //obliga a las clases hijas a devolver su nomrbe si es PENDIENTE, ACEPATDO Y BLA
 
 
 }

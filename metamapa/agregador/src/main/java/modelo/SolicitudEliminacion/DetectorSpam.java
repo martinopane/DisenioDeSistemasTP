@@ -18,7 +18,12 @@ public class DetectorSpam {
         return instancia;
     }
 
-    public boolean esSpam(String texto) {
-        return true;
+    public Boolean esSpam(String descripcion) {
+
+        // Esto nos permite crear solicitudes normales sin que sean rechazadas.
+        if (descripcion == null || descripcion.trim().isEmpty()) {
+            return false;
+        }
+        return descripcion.toLowerCase().contains("soy un spam");
     }
 }

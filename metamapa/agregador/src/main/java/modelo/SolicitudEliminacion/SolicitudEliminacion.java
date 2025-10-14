@@ -1,5 +1,6 @@
 package modelo.SolicitudEliminacion;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import modelo.Colecciones.Coleccion;
@@ -22,7 +23,7 @@ public class SolicitudEliminacion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_solicitante", nullable = false)
     private Cuenta solicitante;
 
@@ -30,16 +31,18 @@ public class SolicitudEliminacion {
     @JoinColumn(name = "estado_id")
     private EstadoSolicitud estado;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "resuelto_por_id")
     private Cuenta resueltoPor;
 
 
 
     @Column(name = "fecha_solicitud", nullable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaSolicitud;
 
     @Column(name = "fecha_resolucion")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaResolucion;
 
     @JsonIgnore
@@ -62,7 +65,7 @@ public class SolicitudEliminacion {
         detector = DetectorSpam.getInstancia();
 
         if(detector.esSpam(descripcion)){
-            this.estado.handle(null);
+            this.estado.handle(this, null);
         } else {
             this.estado = new EstadoPendiente();
         }
@@ -99,17 +102,17 @@ public class SolicitudEliminacion {
         this.fechaSolicitud = fecha;
         this.solicitante = solicitante;
         this.hecho = hecho;
-        this.detector = DetectorSpam.getInstancia(); // Mantenemos el detector aquí
+        this.detector = DetectorSpam.getInstancia();
 
 
         if (detector.esSpam(descripcion)) {
             // Si es spam RECHAZADO automáticamente.
-            this.estado = new EstadoRechazado(this);
-            this.fechaResolucion = LocalDate.now(); // Se resuelve inmediatamente.
+            this.estado = new EstadoRechazado();
+            this.fechaResolucion = LocalDate.now();
 
         } else {
 
-            this.estado = new EstadoPendiente(this);
+            this.estado = new EstadoPendiente();
         }
     }
 
@@ -129,13 +132,13 @@ public class SolicitudEliminacion {
     public void aceptar(Cuenta admin) {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoAceptado();
-        this.estado.handle(admin);
+        this.estado.handle(this, admin);
     }
 
     public void rechazar(Cuenta admin) {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoRechazado();
-        this.estado.handle(admin);
+        this.estado.handle(this, admin );
     }
 
     public Integer getId() {
@@ -154,11 +157,11 @@ public class SolicitudEliminacion {
         this.descripcion = descripcion;
     }
 
-    public Cuenta getUsuario() {
+    public Cuenta getSolicitante() {
         return solicitante;
     }
 
-    public void setUsuario(Cuenta cuenta) {
+    public void setSolicitante(Cuenta cuenta) {
         this.solicitante = cuenta;
     }
 

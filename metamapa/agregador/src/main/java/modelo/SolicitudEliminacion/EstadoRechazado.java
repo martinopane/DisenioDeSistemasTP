@@ -7,9 +7,6 @@ import modelo.Colecciones.Cuenta;
 public class EstadoRechazado extends EstadoSolicitud {
 
 
-    public EstadoRechazado(SolicitudEliminacion solicitud) {
-        super(solicitud); // Llama al constructor del padre
-    }
 
     public EstadoRechazado() {
 
@@ -17,12 +14,19 @@ public class EstadoRechazado extends EstadoSolicitud {
     // ------------------------------------
 
     @Override
-    public void aceptar(Cuenta admin) {
+    public void aceptar(SolicitudEliminacion solicitud, Cuenta admin) {
 
+        System.out.println("No se puede aceptar una solicitud ya rechazada (lógica pendiente).");
     }
 
     @Override
-    public void rechazar(Cuenta admin) {
+    public void rechazar(SolicitudEliminacion solicitud, Cuenta admin) {
 
+        System.out.println("La solicitud ya ha sido rechazada.");
+    }
+
+    @Override
+    public String getNombre() {
+        return "RECHAZADO";
     }
 }

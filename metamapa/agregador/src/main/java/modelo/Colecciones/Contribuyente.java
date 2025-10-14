@@ -1,6 +1,8 @@
 package modelo.Colecciones;
 
 import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 
 @Entity
@@ -16,6 +18,7 @@ public class Contribuyente {
     @Column(name = "apellido", nullable = false)
     private String apellido;
     @Column(name = "fecha_nacimiento", nullable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaNacimiento;
 
     public Contribuyente(String nombre, String apellido, LocalDate fechaNacimiento) {
