@@ -7,25 +7,28 @@ import modelo.Colecciones.Cuenta;
 @DiscriminatorValue("ACEPTADO")
 public class EstadoAceptado extends EstadoSolicitud {
 
-
-    public EstadoAceptado(SolicitudEliminacion solicitud) {
-        super(solicitud); // Llama al constructor del padre
-    }
-
     public EstadoAceptado() {
 
     }
 
 
     @Override
-    public void aceptar(Cuenta admin) {
+    public void aceptar(SolicitudEliminacion solicitud, Cuenta admin) {
 
-
+        System.out.println("La solicitud ya ha sido aceptada.");
     }
 
+
+    // Se actualiza la firma del método para que coincida con la clase padre.
     @Override
-    public void rechazar(Cuenta admin) {
+    public void rechazar(SolicitudEliminacion solicitud, Cuenta admin) {
+
+        System.out.println("No se puede rechazar una solicitud ya aceptada (lógica pendiente).");
+    }
 
 
+    @Override
+    public String getNombre() {
+        return "ACEPTADO";
     }
 }

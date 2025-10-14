@@ -5,19 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/copilotDiffState.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db/initdb/init_db.sql" beforeDir="false" afterPath="$PROJECT_DIR$/db/initdb/init_db.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Cuenta.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Cuenta.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Contribuyente.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/DetectorSpam.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/DetectorSpam.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoAceptado.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoPendiente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoPendiente.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoRechazado.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoRechazado.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/EstadoSolicitud.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/SolicitudEliminacion/SolicitudEliminacion.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/api/publica/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/api/publica/HechoController.java" afterDir="false" />
     </list>
     <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -66,32 +61,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Fernando/dds-2025-tpa-metamapa/db/dumps&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/Fernando/dds-2025-tpa-metamapa/db/dumps",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.editor",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;mariadb&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mariadb"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\Fernando\dds-2025-tpa-metamapa\db\dumps" />
@@ -135,7 +130,8 @@
       <workItem from="1760413721587" duration="1008000" />
       <workItem from="1760414742673" duration="308000" />
       <workItem from="1760415064076" duration="98000" />
-      <workItem from="1760415174024" duration="729000" />
+      <workItem from="1760415174024" duration="864000" />
+      <workItem from="1760456784221" duration="7066000" />
     </task>
     <servers />
   </component>
