@@ -13,18 +13,27 @@ abstract public class EstadoSolicitud {
     private Long id;
 
     @OneToOne(mappedBy = "estado", fetch = FetchType.LAZY)
-    private SolicitudEliminacion solicitudEliminacion;
+    SolicitudEliminacion solicitudEliminacion;
 
     public EstadoSolicitud(SolicitudEliminacion solicitudEliminacion) {
         this.solicitudEliminacion = solicitudEliminacion;
     }
 
-    protected EstadoSolicitud() {
+    public  EstadoSolicitud() {
 
     }
+
+    public abstract void aceptar(Cuenta admin);
+    public abstract void rechazar(Cuenta admin);
 
     public void handle(Cuenta cuenta){
-        solicitudEliminacion.setFechaResolucion(LocalDate.now());
-        solicitudEliminacion.setResueltoPor(cuenta);
+
+        this.solicitudEliminacion.setFechaResolucion(LocalDate.now());
     }
+
+    public void setSolicitud (SolicitudEliminacion solicitud) {
+        this.solicitudEliminacion = solicitud;
+    }
+
+
 }

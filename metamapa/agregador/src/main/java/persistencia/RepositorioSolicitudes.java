@@ -22,9 +22,6 @@ public class RepositorioSolicitudes {
     // Constructor privado para evitar instanciación externa
     private RepositorioSolicitudes() {
 
-
-
-
     }
 
 
@@ -83,6 +80,13 @@ public class RepositorioSolicitudes {
         } catch (NoResultException e) {
             return Collections.emptyList();
         }
+        finally {
+            em.close();
+        }
+    }
+}
+
+
 
 
     /*
@@ -109,5 +113,5 @@ public class RepositorioSolicitudes {
 
 */
 
-        }
-    }
+
+
