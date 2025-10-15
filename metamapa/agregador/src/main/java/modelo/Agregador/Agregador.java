@@ -43,12 +43,8 @@ public class Agregador extends TimerTask {
         this.hechos = hechos;
     }
 
+    @Override
     public void run(){
-        /*
-        ArrayList<Hecho> hechosFuente = conexionCargadores.obtenerHechosEstatica();
-        for(Hecho h : hechosFuente){
-            hechos.add(h);
-        }
-        */
+        TareasDeCarga.ejecutarCargaEstatica();
     }
 }
