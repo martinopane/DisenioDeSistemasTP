@@ -72,6 +72,19 @@ public class RepositorioHechos {
         }
     }
 
+    public boolean existeHechoConTitulo(String titulo) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo", Long.class)
+                    .setParameter("titulo", titulo)
+                    .getSingleResult();
+            // Si el conteo es mayor a 0, significa que ya existe.
+            return count > 0;
+        } finally {
+            em.close();
+        }
 
 
+    }
 }

@@ -1,51 +1,65 @@
 package modelo;
 
 import com.opencsv.CSVReader;
-import persistencia.Hecho;
-
+import com.opencsv.exceptions.CsvException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.FileReader;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
+public class ConversorCSV implements Conversor {
 
-public class ConversorCSV extends Conversor{
-
+    // Usamos @Override para asegurarnos de que estamos implementando correctamente el método de la interfaz.
     @Override
-    public ArrayList convertirHechos(Object objeto) {
-        String archivoCSV = (String) objeto;
+    public ArrayList<HechoDTO> convertirHechos(String nombreArchivoClasspath) {
+        ArrayList<HechoDTO> hechos = new ArrayList<>();
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        ArrayList<Hecho> hechosLista = new ArrayList<>();
+        // El try-with-resources se encarga de cerrar los streams automáticamente
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(nombreArchivoClasspath)) {
 
-        try(CSVReader reader = new CSVReader(new FileReader(archivoCSV))){
-                reader.readNext();
+            // Esta validación es CRUCIAL. Si el archivo no se encuentra, inputStream será null.
+            if (inputStream == null) {
+                System.err.println("FATAL: Archivo CSV no encontrado en el classpath: " + nombreArchivoClasspath);
+                System.err.println("Asegúrate de que el archivo esté en 'src/main/resources/data/'");
+                return hechos; // Devolvemos una lista vacía para no romper la aplicación
+            }
 
-                String[] linea;
-                while ((linea = reader.readNext()) != null) {
-                    if (linea.length >= 6) {
-                        Hecho hecho = new Hecho();
 
-                        hecho.setTitulo(linea[0]);
-                        hecho.setDescripcion(linea[1]);
-                        hecho.setCategoria(linea[2]);
-                        hecho.setLatitud((int) Double.parseDouble(linea[3]));
-                        hecho.setLongitud((int) Double.parseDouble(linea[4]));
+            try (InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+                 CSVReader csvReader = new CSVReader(reader)) {
 
-                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                        hecho.setFechaHecho(LocalDate.parse(linea[5], formatter));
+                List<String[]> todasLasFilas = csvReader.readAll();
+                if (todasLasFilas.size() > 1) {
+                    todasLasFilas.remove(0); // Remover encabezado
+                }
 
-                        hechosLista.add(hecho);
+                for (String[] fila : todasLasFilas) {
+                    try {
+                        if (fila.length < 6) continue;
 
+                        HechoDTO dto = new HechoDTO();
+                        dto.titulo = fila[0].trim();
+                        dto.descripcion = fila[1].trim();
+                        dto.categoria = fila[2].trim();
+                        dto.latitud = Double.parseDouble(fila[3].trim());
+                        dto.longitud = Double.parseDouble(fila[4].trim());
+                        dto.fechaHecho = LocalDate.parse(fila[5].trim(), dateFormatter);
+                        hechos.add(dto);
+
+                    } catch (Exception e) {
+                        System.err.println("ADVERTENCIA: Ignorando línea mal formateada. Causa: " + e.getMessage());
                     }
                 }
-        } catch (Exception e) {
+            }
+        } catch (IOException | CsvException e) {
+            System.err.println("Error grave al procesar el archivo CSV.");
             e.printStackTrace();
         }
-        return hechosLista;
+        return hechos;
     }
-
 }

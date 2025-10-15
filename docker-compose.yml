@@ -21,6 +21,7 @@ services:
       context: .
       dockerfile: ./metamapa/cargador_estatico/Dockerfile
 
+
   cargador_dinamico:
     env_file:
       - .env
