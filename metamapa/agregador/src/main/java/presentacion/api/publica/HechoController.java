@@ -110,9 +110,7 @@ public class HechoController {
         app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacionHandler);
         // Aprobar o denegar una solicitud de eliminación de un hecho.
         app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacionHandler);
-        // Ejemplo de uso: Aprobar o denegar una solicitud de eliminación de un hecho.
-        // app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacionHandler); BODY: { "estado": "aprobada" }
-        // app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacionHandler); BODY: { "estado": "denegada" }
+
 
         // Reportar un hecho
         // ...
