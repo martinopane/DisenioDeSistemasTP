@@ -23,7 +23,7 @@ public class Main {
         for(Hecho h : hechosPrueba){
             System.out.println(h.getCategoria());
         }
-
-        sc.nextLine();
+    // Esta línea causaba el error en Docker porque no hay entrada de teclado.
+       // sc.nextLine();
     }
 }
