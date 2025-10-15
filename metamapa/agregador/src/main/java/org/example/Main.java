@@ -1,28 +1,31 @@
 package org.example;
 
 import java.util.Timer;
-import jakarta.persistence.EntityManager;
 
 
 import io.javalin.Javalin;
-import io.javalin.json.JavalinJackson;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
+import modelo.Agregador.TareasDeCarga;
 import persistencia.*;
-
-import presentacion.api.publica.CargaController;
-import presentacion.api.publica.HechoController;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
 
 
 public class Main {
     public static void main(String[] args) {
 
 
+        // --- LÓGICA DE ARGUMENTOS DE LÍNEA DE COMANDO ---
+        if (args.length > 0 && args[0].equalsIgnoreCase("--cargar-estatica")) {
+            JPAUtil.getEntityManagerFactory();
+            TareasDeCarga.ejecutarCargaEstatica();
+            return; // Termina la ejecución después de la tarea
+        }
+
+            /* LO COMENTO PORQ SI NO EJECUTA EL CARAGDOR ESTTAICO Y DA ERROR
         Timer timer = new Timer();
         Agregador agregador = Agregador.getInstancia();
-        timer.scheduleAtFixedRate(agregador, 0, 3600000);
+        timer.scheduleAtFixedRate(agregador, 180000, 3600000);
+        */
 
         Javalin api_publica = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -54,21 +57,11 @@ public class Main {
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
         presentacion.api.publica.HechoController.addRoutes(api_publica);
 
-        presentacion.api.publica.CargaController.addRoutes(api_publica);      //Para llamar al endpoint de carga de hechos desde CSV
-
-
+      //old  presentacion.api.publica.CargaController.addRoutes(api_publica);      //Para llamar al endpoint de carga de hechos desde CSV
 
         JPAUtil.getEntityManagerFactory();
-
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         DataSeeder.seedIfEmpty();
-
-
-
-
-
-
-
 
 
         /*DatasetCSV dataset = new DatasetCSV();
@@ -83,5 +76,8 @@ public class Main {
             System.out.println("-----------------------------");
         }*/
     }
+
+
+
 
 }

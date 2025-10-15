@@ -2,14 +2,22 @@ package control;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import modelo.HechoDTO; // Importar el DTO
+import java.util.ArrayList;
 
 public class EstaticaController {
-    public static void addRoutes(Javalin app) {
-        app.get("/hechos", EstaticaController::obtenerHechosHandler);
+    // El controlador ahora maneja una lista de DTOs
+    private final ArrayList<HechoDTO> hechosCargados;
+
+    public EstaticaController(ArrayList<HechoDTO> hechos) {
+        this.hechosCargados = hechos;
     }
 
-    public static void obtenerHechosHandler(Context ctx){
-        ctx.status(200);
-        ctx.json(RepositorioHechos.get().obtenerHechos());
+    public void getHechos(Context ctx) {
+        ctx.json(this.hechosCargados);
+    }
+
+    public void addRoutes(Javalin app) {
+        app.get("/hechos", this::getHechos);
     }
 }
