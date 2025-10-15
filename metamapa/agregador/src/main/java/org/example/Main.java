@@ -10,10 +10,10 @@ import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import persistencia.*;
 
+import presentacion.api.publica.CargaController;
 import presentacion.api.publica.HechoController;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
-
 
 
 public class Main {
@@ -23,14 +23,6 @@ public class Main {
         Timer timer = new Timer();
         Agregador agregador = Agregador.getInstancia();
         timer.scheduleAtFixedRate(agregador, 0, 3600000);
-
-
-
-        //EntityManagerFactory entityManagerFactory = Persistence.createEntityManagerFactory("db_metamapa");
-        //EntityManager entityManager = entityManagerFactory.createEntityManager();
-
-        //RepositorioHechos repositorioHechos = RepositorioHechos.get();
-        //RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
 
         Javalin api_publica = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -62,16 +54,17 @@ public class Main {
         presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
         presentacion.api.publica.HechoController.addRoutes(api_publica);
 
+        presentacion.api.publica.CargaController.addRoutes(api_publica);      //Para llamar al endpoint de carga de hechos desde CSV
+
+
+
         JPAUtil.getEntityManagerFactory();
+
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         DataSeeder.seedIfEmpty();
 
 
 
-
-        //  HechoController.addRoutes(api_publica);
-        //presentacion.api.administrativa.ConsensoController.addRoutes(api_administrativa);
-        //presentacion.api.administrativa.SolicitudController.addRoutes(api_administrativa);
 
 
 
