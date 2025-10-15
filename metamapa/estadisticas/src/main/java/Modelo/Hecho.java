@@ -16,6 +16,10 @@ public class Hecho {
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
+    public Hecho(){
+
+    }
+
     public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho) {
         this.provincia = provincia;
         this.categoria = categoria;
