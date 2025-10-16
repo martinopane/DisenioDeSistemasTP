@@ -8,7 +8,7 @@ public class EstadisticaProvincia extends Estadistica {
 
     @Override
     public void calcularEstadistica(Hecho hecho) {
-        if(hecho.getProvincia() == provincia){
+        if(hecho.getProvincia().equals(provincia.getNombre())){
             cantidad++;
         }
     }

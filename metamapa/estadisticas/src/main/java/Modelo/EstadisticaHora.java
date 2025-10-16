@@ -20,8 +20,8 @@ public class EstadisticaHora extends Estadistica {
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public EstadisticaHora(Date fecha, int hora, int cantidad) {
-        super(fecha);
+    public EstadisticaHora(int hora, int cantidad) {
+        super();
         this.hora = hora;
         this.cantidad = cantidad;
     }
