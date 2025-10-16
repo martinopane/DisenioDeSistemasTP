@@ -15,6 +15,8 @@ public abstract class Estadistica {
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
+    public Estadistica(){}
+
     public Estadistica(Date fecha) {
         this.fecha = fecha;
     }
