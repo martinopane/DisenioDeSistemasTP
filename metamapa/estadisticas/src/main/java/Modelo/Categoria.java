@@ -29,6 +29,10 @@ public class Categoria {
         }
     }
 
+    public boolean mismaCategoria(Categoria categoria){
+        return categoria.getNombre().equals(this.nombre);
+    }
+
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public Categoria(String nombre) {
