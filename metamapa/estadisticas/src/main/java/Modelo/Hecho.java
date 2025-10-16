@@ -5,10 +5,11 @@ import java.util.Date;
 import java.util.List;
 
 public class Hecho {
-    private Provincia provincia;
-    private Categoria categoria;
+    private String provincia;
+    private String categoria;
     private Date fechaHecho;
     private int cantidadSpam;
+    private ArrayList<String> colecciones;
 
     public int obtenerHora(){
         return fechaHecho.getHours();
@@ -20,33 +21,35 @@ public class Hecho {
 
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho) {
+    public Hecho(String provincia, String categoria, Date fechaHecho) {
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
         this.cantidadSpam = 0;
+        this.colecciones = new ArrayList<>();
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho, int cantidadSpam) {
+    public Hecho(String provincia, String categoria, Date fechaHecho, int cantidadSpam) {
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
         this.cantidadSpam = cantidadSpam;
+        this.colecciones = new ArrayList<>();
     }
 
-    public Provincia getProvincia() {
+    public String getProvincia() {
         return provincia;
     }
 
-    public void setProvincia(Provincia provincia) {
+    public void setProvincia(String provincia) {
         this.provincia = provincia;
     }
 
-    public Categoria getCategoria() {
+    public String getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(Categoria categoria) {
+    public void setCategoria(String categoria) {
         this.categoria = categoria;
     }
 
@@ -64,5 +67,13 @@ public class Hecho {
 
     public void setCantidadSpam(int cantidadSpam) {
         this.cantidadSpam = cantidadSpam;
+    }
+
+    public ArrayList<String> getColecciones() {
+        return colecciones;
+    }
+
+    public void setColecciones(ArrayList<String> colecciones) {
+        this.colecciones = colecciones;
     }
 }
