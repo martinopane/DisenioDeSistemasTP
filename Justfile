@@ -4,8 +4,14 @@ app_env := 'dev'
 agregador_service := 'agregador'
 agregador_exec_user := 'root'
 
+cargador_dinamico_service := 'cargador_dinamico'
+cargador_dinamico_exec_user := 'root'
+
 cargador_estatico_service := 'cargador_estatico'
 cargador_estatico_exec_user := 'root'
+
+cargador_proxy_service := 'cargador_proxy'
+cargador_proxy_exec_user := 'root'
 
 estadisticas_service := 'estadisticas'
 estadisticas_exec_user := 'root'
@@ -18,7 +24,7 @@ db_port := '3330'
 db_user := 'root'
 db_pass := 'foobarbaz'
 db_schema := 'agregador'
-db_dump_schemas := 'agregador'
+db_dump_schemas := 'agregador fuente_dinamica estadisticas'
 
 db_host_client_program := 'mysql'
 db_exec_client_program := 'mariadb'
@@ -81,6 +87,7 @@ logs:
     logs \
     --follow
 
+
 agregador-logs:
     {{docker}} \
     compose \
@@ -106,6 +113,34 @@ agregador-exec-shell:
     --user {{agregador_exec_user}} \
     {{agregador_service}} \
     bash
+
+
+cargador_dinamico-logs:
+    {{docker}} \
+    compose \
+    logs \
+    --follow \
+    {{cargador_dinamico_service}}
+
+# Ejecutar comando dentro de contenedor
+cargador_dinamico-exec +command:
+    {{docker}} \
+    compose \
+    exec \
+    --user {{cargador_dinamico_exec_user}} \
+    {{cargador_dinamico_service}} \
+    {{command}}
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+cargador_dinamico-exec-shell:
+    {{docker}} \
+    compose \
+    exec \
+    -i -t \
+    --user {{cargador_dinamico_exec_user}} \
+    {{cargador_dinamico_service}} \
+    bash
+
 
 cargador_estatico-logs:
     {{docker}} \
@@ -133,6 +168,34 @@ cargador_estatico-exec-shell:
     {{cargador_estatico_service}} \
     bash
 
+
+cargador_proxy-logs:
+    {{docker}} \
+    compose \
+    logs \
+    --follow \
+    {{cargador_proxy_service}}
+
+# Ejecutar comando dentro de contenedor
+cargador_proxy-exec +command:
+    {{docker}} \
+    compose \
+    exec \
+    --user {{cargador_proxy_exec_user}} \
+    {{cargador_proxy_service}} \
+    {{command}}
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+cargador_proxy-exec-shell:
+    {{docker}} \
+    compose \
+    exec \
+    -i -t \
+    --user {{cargador_proxy_exec_user}} \
+    {{cargador_proxy_service}} \
+    bash
+
+
 estadisticas-logs:
     {{docker}} \
     compose \
@@ -159,6 +222,7 @@ estadisticas-exec-shell:
     {{estadisticas_service}} \
     bash
 
+
 db-logs:
     {{docker}} \
     compose \
@@ -183,6 +247,7 @@ db-exec-shell:
     --user {{db_exec_user}} \
     {{db_service}} \
     bash
+
 
 db-exec-client schema=db_schema:
     {{docker}} \
@@ -231,6 +296,7 @@ db-exec-dump-databases +databases=db_dump_schemas:
     {{db_service}} \
     sh -c 'exec {{db_exec_dump_program}} -u"{{db_user}}" -p"{{db_pass}}" {{db_dump_options}} --databases {{databases}}' \
     > "{{db_dump_path}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
 
 db-host-client schema=db_schema:
     {{db_host_client_program}} \
@@ -282,6 +348,7 @@ db-host-dump-databases +databases=db_dump_schemas:
     {{db_dump_options}} \
     --databases {{databases}} \
     > "{{db_dump_path}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
 
 #: Cambiar a rama main
 main:

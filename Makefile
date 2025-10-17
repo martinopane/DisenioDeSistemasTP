@@ -4,8 +4,14 @@ app_env := dev
 agregador_service := agregador
 agregador_exec_user := root
 
+cargador_dinamico_service := cargador_dinamico
+cargador_dinamico_exec_user := root
+
 cargador_estatico_service := cargador_estatico
 cargador_estatico_exec_user := root
+
+cargador_proxy_service := cargador_proxy
+cargador_proxy_exec_user := root
 
 estadisticas_service := estadisticas
 estadisticas_exec_user := root
@@ -18,7 +24,7 @@ db_port := 3330
 db_user := root
 db_pass := foobarbaz
 db_schema := agregador
-db_dump_schemas := agregador
+db_dump_schemas := agregador fuente_dinamica estadisticas
 
 db_host_client_program := mysql
 db_exec_client_program := mariadb
@@ -80,6 +86,7 @@ logs:
 	logs \
 	--follow
 
+
 .PHONY: agregador-logs
 agregador-logs:
 	$(docker) \
@@ -108,6 +115,37 @@ agregador-exec-shell:
 	--user $(agregador_exec_user) \
 	$(agregador_service) \
 	bash
+
+
+.PHONY: cargador_dinamico-logs
+cargador_dinamico-logs:
+	$(docker) \
+	compose \
+	logs \
+	--follow \
+	$(cargador_dinamico_service)
+
+# Ejecutar comando dentro de contenedor
+.PHONY: cargador_dinamico-exec
+cargador_dinamico-exec:
+	$(docker) \
+	compose \
+	exec \
+	--user $(cargador_estatico_exec_user) \
+	$(cargador_dinamico_service) \
+	$(comamand)
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+.PHONY: cargador_dinamico-exec-shell
+cargador_dinamico-exec-shell:
+	$(docker) \
+	compose \
+	exec \
+	-i -t \
+	--user $(cargador_dinamico_exec_user) \
+	$(cargador_dinamico_service) \
+	bash
+
 
 .PHONY: cargador_estatico-logs
 cargador_estatico-logs:
@@ -138,6 +176,7 @@ cargador_estatico-exec-shell:
 	$(cargador_estatico_service) \
 	bash
 
+
 .PHONY: estadisticas-logs
 estadisticas-logs:
 	$(docker) \
@@ -167,6 +206,7 @@ estadisticas-exec-shell:
 	$(estadisticas_service) \
 	bash
 
+
 .PHONY: db-logs
 db-logs:
 	$(docker) \
@@ -194,6 +234,7 @@ db-exec-shell:
 	--user $(db_exec_user) \
 	$(db_service) \
 	bash
+
 
 .PHONY: db-exec-client
 db-exec-client:
@@ -247,6 +288,7 @@ db-exec-dump-databases:
 	$(db_service) \
 	sh -c 'exec $(db_exec_dump_program) -u"$(db_user)" -p"$(db_pass)" $(db_dump_options) --databases $(databases)' \
 	> "$(db_dump_path)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
 
 .PHONY: db-host-client
 db-host-client:
@@ -303,6 +345,7 @@ db-host-dump-databases:
 	$(db_dump_options) \
 	--databases $(databases) \
 	> "$(db_dump_path)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
 
 #: Cambiar a rama main
 .PHONY: main
