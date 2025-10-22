@@ -1,6 +1,7 @@
 package org.example;
 
 import Modelo.*;
+import Persistencia.BDUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ public class Main {
         for(Hecho h : hechosPrueba){
             System.out.println(h.getCategoria());
         }
-    // Esta línea causaba el error en Docker porque no hay entrada de teclado.
-       // sc.nextLine();
+
+        BDUtils.getEntityManagerFactory();
     }
 }

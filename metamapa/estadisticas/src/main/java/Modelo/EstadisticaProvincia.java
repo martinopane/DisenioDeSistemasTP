@@ -1,10 +1,15 @@
 package Modelo;
 
+import jakarta.persistence.*;
+
 import java.util.Date;
 
+@Entity
 public class EstadisticaProvincia extends Estadistica {
+    @OneToOne
     private Provincia provincia;
     private int cantidad;
+
 
     @Override
     public void calcularEstadistica(Hecho hecho) {
@@ -14,6 +19,10 @@ public class EstadisticaProvincia extends Estadistica {
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public EstadisticaProvincia() {
+
+    }
 
     public EstadisticaProvincia(Date fecha, Provincia provincia, int cantidad) {
         super(fecha);
