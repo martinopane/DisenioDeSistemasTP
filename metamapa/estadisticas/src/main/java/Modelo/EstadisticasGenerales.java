@@ -1,9 +1,14 @@
 package Modelo;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToOne;
+
 import java.util.Date;
 import java.util.HashSet;
 
+@Entity
 public class EstadisticasGenerales extends Estadistica {
+    @OneToOne
     private Categoria categoriaMasReportada;
     private int cantidadSpam;
 
@@ -12,6 +17,9 @@ public class EstadisticasGenerales extends Estadistica {
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public EstadisticasGenerales() {
+    }
 
     public EstadisticasGenerales(Date fecha, Categoria categoriaMasReportada, int cantidadSpam) {
         super(fecha);

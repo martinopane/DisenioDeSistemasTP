@@ -1,7 +1,11 @@
 package Modelo;
 
+import jakarta.persistence.Entity;
+
 import java.util.Date;
 
+
+@Entity
 public class EstadisticaHora extends Estadistica {
     private int hora;
     private int cantidad;
@@ -19,6 +23,8 @@ public class EstadisticaHora extends Estadistica {
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public EstadisticaHora() {}
 
     public EstadisticaHora(int hora, int cantidad) {
         super();
