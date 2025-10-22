@@ -13,6 +13,20 @@
       <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticasGenerales.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticasGenerales.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Categoria.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Coleccion.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/DataSeeder.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/DataSeeder.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Estadistica.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaHora.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvincia.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaCategoria.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaColeccion.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticasGenerales.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Provincia.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasProvincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasProvincia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
@@ -191,7 +205,7 @@
       <workItem from="1760558678399" duration="7071000" />
       <workItem from="1760578844302" duration="1129000" />
       <workItem from="1760619063494" duration="13098000" />
-      <workItem from="1761141406892" duration="16565000" />
+      <workItem from="1761141406892" duration="20308000" />
     </task>
     <servers />
   </component>

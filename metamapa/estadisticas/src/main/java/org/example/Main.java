@@ -2,6 +2,8 @@ package org.example;
 
 import Modelo.*;
 import Persistencia.BDUtils;
+import Persistencia.CategoriaEntidad;
+import Persistencia.ColeccionEntidad;
 import Persistencia.DataSeeder;
 import Persistencia.Repositorios.RepositorioCategorias;
 import Persistencia.Repositorios.RepositorioColecciones;
@@ -29,11 +31,11 @@ public class Main {
         BDUtils.getEntityManagerFactory();
         DataSeeder.seedIfEmpty();
 
-        Categoria categoria = RepositorioCategorias.get().findById(0);
-        Coleccion coleccion = RepositorioColecciones.get().findById(0);
+        CategoriaEntidad categoriaEntidad = RepositorioCategorias.get().findById(1);
+        ColeccionEntidad coleccionEntidad = RepositorioColecciones.get().findById(1);
 
-        System.out.println("Categoria: " + categoria.getNombre());
-        System.out.println("Coleccion: " + coleccion.getHandle());
+        System.out.println("Categoria: " + categoriaEntidad.getNombre());
+        System.out.println("Coleccion: " + coleccionEntidad.getHandle());
 
 
     }

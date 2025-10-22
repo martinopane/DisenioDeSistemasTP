@@ -19,18 +19,18 @@ public class RepositorioProvincias {
         return instancia;
     }
 
-    public void insert (Provincia provincia) {
+    public void insert (ProvinciaEntidad provinciaEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.persist(provincia);
+            em.persist(provinciaEntidad);
             em.getTransaction().commit();
         }
     }
 
-    public List<Provincia> listAll () {
+    public List<ProvinciaEntidad> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM Provincia ", Provincia.class).getResultList();
+            return em.createQuery("FROM ProvinciaEntidad ", ProvinciaEntidad.class).getResultList();
         }
     }
 }

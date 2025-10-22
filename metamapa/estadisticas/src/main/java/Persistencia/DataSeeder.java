@@ -10,7 +10,7 @@ public class DataSeeder {
         EntityManager em = BDUtils.getEntityManager();
         try {
             // Verificamos si la tabla de cuentas ya tiene datos.
-            boolean isSeeded = !em.createQuery("FROM Coleccion ", Coleccion.class)
+            boolean isSeeded = !em.createQuery("FROM ColeccionEntidad ", ColeccionEntidad.class)
                     .setMaxResults(1)
                     .getResultList()
                     .isEmpty();
@@ -22,14 +22,14 @@ public class DataSeeder {
 
             System.out.println("Base de datos vacía. Ejecutando seeder...");
 
-            Categoria categoria = new Categoria("prueba");
-            RepositorioCategorias.get().insert(categoria);
+            CategoriaEntidad categoriaEntidad = new CategoriaEntidad("prueba");
+            RepositorioCategorias.get().insert(categoriaEntidad);
 
-            Coleccion coleccion = new Coleccion("idi123ij123o");
-            RepositorioColecciones.get().insert(coleccion);
+            ColeccionEntidad coleccionEntidad = new ColeccionEntidad("idi123ij123o");
+            RepositorioColecciones.get().insert(coleccionEntidad);
 
-            Provincia buenos_aires = new Provincia("Buenos Aires");
-            Provincia cordoba = new Provincia("Cordoba");
+            ProvinciaEntidad buenos_aires = new ProvinciaEntidad("Buenos Aires");
+            ProvinciaEntidad cordoba = new ProvinciaEntidad("Cordoba");
 
             RepositorioProvincias.get().insert(buenos_aires);
             RepositorioProvincias.get().insert(cordoba);

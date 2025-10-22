@@ -6,21 +6,21 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class EstadisticaProvinciaCategoria extends EstadisticaProvincia {
+public class EstadisticaProvinciaEntidadCategoria extends EstadisticaProvinciaEntidad {
     @ManyToOne
     @JoinColumn(name = "categoria_id")
-    private Categoria categoria;
+    private CategoriaEntidad categoria;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public EstadisticaProvinciaCategoria() {
+    public EstadisticaProvinciaEntidadCategoria() {
     }
 
-    public Categoria getCategoria() {
+    public CategoriaEntidad getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(Categoria categoria) {
+    public void setCategoria(CategoriaEntidad categoria) {
         this.categoria = categoria;
     }
 }

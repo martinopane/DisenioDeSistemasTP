@@ -1,28 +1,26 @@
 package Persistencia;
 
-import Modelo.Estadistica;
-import Modelo.Hecho;
 import jakarta.persistence.Entity;
 
 import java.util.Date;
 
 
 @Entity
-public class EstadisticaHora extends Estadistica {
+public class EstadisticaHoraEntidad extends EstadisticaEntidad {
     private int hora;
     private int cantidad;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public EstadisticaHora() {}
+    public EstadisticaHoraEntidad() {}
 
-    public EstadisticaHora(int hora, int cantidad) {
+    public EstadisticaHoraEntidad(int hora, int cantidad) {
         super();
         this.hora = hora;
         this.cantidad = cantidad;
     }
 
-    public EstadisticaHora(Date fecha) {
+    public EstadisticaHoraEntidad(Date fecha) {
         super(fecha);
         this.hora = 0;
         this.cantidad = 0;

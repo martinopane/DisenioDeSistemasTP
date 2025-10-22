@@ -1,35 +1,32 @@
 package Persistencia;
 
-import Persistencia.EstadisticaProvincia;
-import Modelo.Hecho;
-import Modelo.Provincia;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Coleccion {
+public class ColeccionEntidad {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private String handle;
     @OneToMany(mappedBy = "coleccion")
-    private List<EstadisticaProvinciaColeccion> estadisticaProvincias;
+    private List<EstadisticaProvinciaEntidadColeccion> estadisticaProvincias;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public Coleccion() {
+    public ColeccionEntidad() {
 
     }
 
-    public Coleccion(String handle) {
+    public ColeccionEntidad(String handle) {
         this.handle = handle;
         estadisticaProvincias = new ArrayList<>();
     }
 
-    public Coleccion(String handle, List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
+    public ColeccionEntidad(String handle, List<EstadisticaProvinciaEntidadColeccion> estadisticaProvincias) {
         this.handle = handle;
         this.estadisticaProvincias = estadisticaProvincias;
     }
@@ -38,7 +35,7 @@ public class Coleccion {
         return handle;
     }
 
-    public List<EstadisticaProvinciaColeccion> getEstadisticaProvincias() {
+    public List<EstadisticaProvinciaEntidadColeccion> getEstadisticaProvincias() {
         return estadisticaProvincias;
     }
 
@@ -46,11 +43,11 @@ public class Coleccion {
         this.handle = handle;
     }
 
-    public void setEstadisticaProvincias(List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
+    public void setEstadisticaProvincias(List<EstadisticaProvinciaEntidadColeccion> estadisticaProvincias) {
         this.estadisticaProvincias = estadisticaProvincias;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvinciaColeccion provincia) {
+    public void addEstadisticaProvincia(EstadisticaProvinciaEntidadColeccion provincia) {
         estadisticaProvincias.add(provincia);
     }
 }
