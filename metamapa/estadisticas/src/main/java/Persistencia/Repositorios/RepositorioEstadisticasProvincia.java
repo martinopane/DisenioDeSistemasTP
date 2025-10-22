@@ -19,7 +19,7 @@ public class RepositorioEstadisticasProvincia {
         return instancia;
     }
 
-    public void insert (EstadisticaProvincia e) {
+    public void insert (EstadisticaProvinciaEntidad e) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             em.persist(e);
@@ -27,23 +27,23 @@ public class RepositorioEstadisticasProvincia {
         }
     }
 
-    public EstadisticaProvincia findById (Integer id) {
+    public EstadisticaProvinciaEntidad findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(EstadisticaProvincia.class, id);
+            return em.find(EstadisticaProvinciaEntidad.class, id);
         }
     }
 
-    public List<EstadisticaProvincia> listAll () {
+    public List<EstadisticaProvinciaEntidad> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM EstadisticaProvincia ", EstadisticaProvincia.class).getResultList();
+            return em.createQuery("FROM EstadisticaProvincia ", EstadisticaProvinciaEntidad.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM EstadisticaProvincia WHERE id = :id", EstadisticaProvincia.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM EstadisticaProvincia WHERE id = :id", EstadisticaProvinciaEntidad.class).setParameter("id", id).executeUpdate();
         }
     }
 }

@@ -1,13 +1,12 @@
 package Persistencia;
 
-import Modelo.Hecho;
 import jakarta.persistence.*;
 
 import java.util.Date;
 
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public abstract class Estadistica {
+public abstract class EstadisticaEntidad {
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE)
     private long id;
@@ -16,9 +15,9 @@ public abstract class Estadistica {
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public Estadistica(){}
+    public EstadisticaEntidad(){}
 
-    public Estadistica(Date fecha) {
+    public EstadisticaEntidad(Date fecha) {
         this.fecha = fecha;
     }
 

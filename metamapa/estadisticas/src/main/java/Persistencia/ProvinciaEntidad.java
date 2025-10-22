@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class Provincia {
+public class ProvinciaEntidad {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -14,9 +14,9 @@ public class Provincia {
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public Provincia() {}
+    public ProvinciaEntidad() {}
 
-    public Provincia(String nombre) {
+    public ProvinciaEntidad(String nombre) {
         this.nombre = nombre;
     }
 

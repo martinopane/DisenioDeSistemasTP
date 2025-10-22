@@ -19,31 +19,31 @@ public class RepositorioCategorias {
         return instancia;
     }
 
-    public void insert (Categoria categoria) {
+    public void insert (CategoriaEntidad categoriaEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.persist(categoria);
+            em.persist(categoriaEntidad);
             em.getTransaction().commit();
         }
     }
 
-    public Categoria findById (Integer id) {
+    public CategoriaEntidad findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(Categoria.class, id);
+            return em.find(CategoriaEntidad.class, id);
         }
     }
 
-    public List<Categoria> listAll () {
+    public List<CategoriaEntidad> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM Categoria", Categoria.class).getResultList();
+            return em.createQuery("FROM CategoriaEntidad", CategoriaEntidad.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM Categoria WHERE id = :id", Categoria.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM CategoriaEntidad WHERE id = :id", CategoriaEntidad.class).setParameter("id", id).executeUpdate();
         }
     }
 }

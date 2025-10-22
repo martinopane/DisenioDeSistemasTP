@@ -20,31 +20,31 @@ public class RepositorioColecciones {
         return instancia;
     }
 
-    public void insert (Coleccion coleccion) {
+    public void insert (ColeccionEntidad coleccionEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.persist(coleccion);
+            em.persist(coleccionEntidad);
             em.getTransaction().commit();
         }
     }
 
-    public Coleccion findById (Integer id) {
+    public ColeccionEntidad findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(Coleccion.class, id);
+            return em.find(ColeccionEntidad.class, id);
         }
     }
 
-    public List<Coleccion> listAll () {
+    public List<ColeccionEntidad> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM Coleccion", Coleccion.class).getResultList();
+            return em.createQuery("FROM ColeccionEntidad", ColeccionEntidad.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM Coleccion WHERE id = :id", Coleccion.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM ColeccionEntidad WHERE id = :id", ColeccionEntidad.class).setParameter("id", id).executeUpdate();
         }
     }
 }

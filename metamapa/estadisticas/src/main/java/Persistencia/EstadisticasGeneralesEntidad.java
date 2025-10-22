@@ -1,35 +1,32 @@
 package Persistencia;
 
-import Modelo.Categoria;
-import Modelo.Estadistica;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
 
 import java.util.Date;
-import java.util.HashSet;
 
 @Entity
-public class EstadisticasGenerales extends Estadistica {
+public class EstadisticasGeneralesEntidad extends EstadisticaEntidad {
     @OneToOne
-    private Modelo.Categoria categoriaMasReportada;
+    private CategoriaEntidad categoriaMasReportada;
     private int cantidadSpam;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public EstadisticasGenerales() {
+    public EstadisticasGeneralesEntidad() {
     }
 
-    public EstadisticasGenerales(Date fecha, Modelo.Categoria categoriaMasReportada, int cantidadSpam) {
+    public EstadisticasGeneralesEntidad(Date fecha, CategoriaEntidad categoriaMasReportada, int cantidadSpam) {
         super(fecha);
         this.categoriaMasReportada = categoriaMasReportada;
         this.cantidadSpam = cantidadSpam;
     }
 
-    public Modelo.Categoria getCategoriaMasReportada() {
+    public CategoriaEntidad getCategoriaMasReportada() {
         return categoriaMasReportada;
     }
 
-    public void setCategoriaMasReportada(Categoria categoriaMasReportada) {
+    public void setCategoriaMasReportada(CategoriaEntidad categoriaMasReportada) {
         this.categoriaMasReportada = categoriaMasReportada;
     }
 
