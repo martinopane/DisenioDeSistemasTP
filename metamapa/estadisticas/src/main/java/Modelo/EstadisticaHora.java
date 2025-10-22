@@ -5,19 +5,16 @@ import jakarta.persistence.Entity;
 import java.util.Date;
 
 
-@Entity
 public class EstadisticaHora extends Estadistica {
     private int hora;
     private int cantidad;
 
-    @Override
     public void calcularEstadistica(Hecho hecho) {
         if(hecho.obtenerHora() == hora){
             cantidad++;
         }
     }
 
-    @Override
     public void generarCSV(){
 
     }

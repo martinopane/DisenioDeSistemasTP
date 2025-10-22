@@ -5,15 +5,11 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
 public class Coleccion {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private long id;
     private String handle;
-    @OneToMany
-    @JoinColumn(name = "coleccion_id")
     private List<EstadisticaProvincia> estadisticaProvincias;
 
     public String provinciaMasReportada(){

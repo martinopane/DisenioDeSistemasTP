@@ -4,13 +4,9 @@ import jakarta.persistence.*;
 
 import java.util.Date;
 
-@Entity
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+
 public abstract class Estadistica {
-    @Id
-    @GeneratedValue(strategy = GenerationType.TABLE)
     private long id;
-    @Temporal(TemporalType.TIMESTAMP)
     private Date fecha;
 
     public void calcularEstadistica(Hecho hecho){
