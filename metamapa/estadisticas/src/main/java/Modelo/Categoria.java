@@ -10,17 +10,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-@Entity
+
 public class Categoria {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private String nombre;
-    @OneToMany
-    @JoinColumn(name = "categoria_id")
     private List<EstadisticaProvincia> estadisticasProvincias;
-    @OneToMany
-    @JoinColumn(name = "categoria_id")
     private List<EstadisticaHora> estadisticaHoras;
 
     public int hechosTotales(){

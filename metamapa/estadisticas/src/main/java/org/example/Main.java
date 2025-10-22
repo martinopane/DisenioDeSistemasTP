@@ -2,12 +2,13 @@ package org.example;
 
 import Modelo.*;
 import Persistencia.BDUtils;
+import Persistencia.DataSeeder;
+import Persistencia.Repositorios.RepositorioCategorias;
+import Persistencia.Repositorios.RepositorioColecciones;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.concurrent.TimeUnit;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -26,5 +27,14 @@ public class Main {
         }
 
         BDUtils.getEntityManagerFactory();
+        DataSeeder.seedIfEmpty();
+
+        Categoria categoria = RepositorioCategorias.get().findById(0);
+        Coleccion coleccion = RepositorioColecciones.get().findById(0);
+
+        System.out.println("Categoria: " + categoria.getNombre());
+        System.out.println("Coleccion: " + coleccion.getHandle());
+
+
     }
 }

@@ -6,9 +6,7 @@ import jakarta.persistence.OneToOne;
 import java.util.Date;
 import java.util.HashSet;
 
-@Entity
 public class EstadisticasGenerales extends Estadistica {
-    @OneToOne
     private Categoria categoriaMasReportada;
     private int cantidadSpam;
 

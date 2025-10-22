@@ -4,14 +4,11 @@ import jakarta.persistence.*;
 
 import java.util.Date;
 
-@Entity
 public class EstadisticaProvincia extends Estadistica {
-    @OneToOne
     private Provincia provincia;
     private int cantidad;
 
 
-    @Override
     public void calcularEstadistica(Hecho hecho) {
         if(hecho.getProvincia().equals(provincia.getNombre())){
             cantidad++;
