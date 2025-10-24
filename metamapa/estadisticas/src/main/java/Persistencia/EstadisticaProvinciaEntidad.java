@@ -2,10 +2,12 @@ package Persistencia;
 
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 import java.util.Date;
 
 @MappedSuperclass
+@Table(name = "EstadisticaProvincia")
 public class EstadisticaProvinciaEntidad extends EstadisticaEntidad {
     @OneToOne
     private ProvinciaEntidad provinciaEntidad;

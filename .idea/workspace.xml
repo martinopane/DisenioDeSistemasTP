@@ -5,30 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Coleccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Coleccion.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Estadistica.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Estadistica.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaHora.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaHora.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticasGenerales.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticasGenerales.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Categoria.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Coleccion.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/DataSeeder.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/DataSeeder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Estadistica.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaEntidad.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaHora.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvincia.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaCategoria.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaColeccion.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticasGenerales.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Provincia.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasProvincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasProvincia.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/CategoriaEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/CategoriaEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/ColeccionEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/ColeccionEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaHoraEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaHoraEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidadCategoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidadCategoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidadColeccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticaProvinciaEntidadColeccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticasGeneralesEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/EstadisticasGeneralesEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/ProvinciaEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/ProvinciaEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasProvincia.java" beforeDir="false" />
     </list>
     <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -77,33 +65,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "estadisticas",
-    "ignore.virus.scanning.warn.message": "true",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Bruno/2025/utn/Diseño de sistemas/Tp/dds-2025-tpa-metamapa/metamapa/estadisticas/src/main/java/Persistencia",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "ml.llm.LLMConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;estadisticas&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Bruno/2025/utn/Diseño de sistemas/Tp/dds-2025-tpa-metamapa/metamapa/estadisticas/src/main/java/Persistencia&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;ml.llm.LLMConfigurable&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "mariadb"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mariadb&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Bruno\2025\utn\Diseño de sistemas\Tp\dds-2025-tpa-metamapa\metamapa\estadisticas\src\main\java\Persistencia" />
@@ -205,7 +193,9 @@
       <workItem from="1760558678399" duration="7071000" />
       <workItem from="1760578844302" duration="1129000" />
       <workItem from="1760619063494" duration="13098000" />
-      <workItem from="1761141406892" duration="20308000" />
+      <workItem from="1761141406892" duration="20375000" />
+      <workItem from="1761273084339" duration="166000" />
+      <workItem from="1761329318221" duration="3568000" />
     </task>
     <servers />
   </component>

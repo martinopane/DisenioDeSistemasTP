@@ -1,11 +1,13 @@
 package Persistencia;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 import java.util.Date;
 
 
 @Entity
+@Table(name = "EstadisticaHora")
 public class EstadisticaHoraEntidad extends EstadisticaEntidad {
     private int hora;
     private int cantidad;
