@@ -2,10 +2,12 @@ package Persistencia;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 import java.util.Date;
 
 @Entity
+@Table(name = "EstadisticasGenerales")
 public class EstadisticasGeneralesEntidad extends EstadisticaEntidad {
     @OneToOne
     private CategoriaEntidad categoriaMasReportada;

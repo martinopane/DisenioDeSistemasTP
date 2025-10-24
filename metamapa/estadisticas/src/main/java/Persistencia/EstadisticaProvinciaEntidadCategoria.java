@@ -4,8 +4,10 @@ import Modelo.Categoria;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "EstadisticaProvinciaCategoria")
 public class EstadisticaProvinciaEntidadCategoria extends EstadisticaProvinciaEntidad {
     @ManyToOne
     @JoinColumn(name = "categoria_id")

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
+@Table(name = "Entidad")
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class EstadisticaEntidad {
     @Id
