@@ -11,12 +11,16 @@ public class CategoriaEntidad {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+    @Column(nullable = false, unique = true)
     private String nombre;
     @OneToMany(mappedBy = "categoria")
     private List<EstadisticaProvinciaEntidadCategoria> estadisticasProvincias;
     @OneToMany
     @JoinColumn(name = "categoria_id")
     private List<EstadisticaHoraEntidad> estadisticaHoraEntidads;
+    @OneToOne
+    private ProvinciaEntidad provinciaMasReportada;
+    private int horaMasReportada;
 
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
@@ -25,10 +29,10 @@ public class CategoriaEntidad {
 
     }
 
-    public CategoriaEntidad(String nombre) {
+    public CategoriaEntidad(String nombre, ProvinciaEntidad provinciaMasReportada, int horaMasReportada) {
         this.nombre = nombre;
-        estadisticasProvincias = new ArrayList<>();
-        estadisticaHoraEntidads = estadisticaHorasInicializada();
+        this.provinciaMasReportada = provinciaMasReportada;
+        this.horaMasReportada = horaMasReportada;
     }
 
     public CategoriaEntidad(String nombre, List<EstadisticaProvinciaEntidadCategoria> estadisticasProvincias, List<EstadisticaHoraEntidad> estadisticaHoraEntidads) {
@@ -36,6 +40,8 @@ public class CategoriaEntidad {
         this.estadisticasProvincias = estadisticasProvincias;
         this.estadisticaHoraEntidads = estadisticaHoraEntidads;
     }
+
+
 
     public String getNombre() {
         return nombre;
@@ -69,19 +75,20 @@ public class CategoriaEntidad {
         estadisticaHoraEntidads.add(estadistica);
     }
 
-    public ProvinciaEntidad provinciaMasReportada() {
-        return null;
+    public ProvinciaEntidad getProvinciaMasReportada() {
+        return provinciaMasReportada;
     }
 
-    public ArrayList<EstadisticaHoraEntidad> estadisticaHorasInicializada(){
-        ArrayList<EstadisticaHoraEntidad> estadisticaHorasInicializadaEntidad = new ArrayList<>();
+    public void setProvinciaMasReportada(ProvinciaEntidad provinciaMasReportada) {
+        this.provinciaMasReportada = provinciaMasReportada;
+    }
 
-        for(int i = 0; i < 24; i++){
-            EstadisticaHoraEntidad estadistica = new EstadisticaHoraEntidad(i, 0);
-            estadisticaHorasInicializadaEntidad.add(estadistica);
-        }
+    public int getHoraMasReportada() {
+        return horaMasReportada;
+    }
 
-        return estadisticaHorasInicializadaEntidad;
+    public void setHoraMasReportada(int horaMasReportada) {
+        this.horaMasReportada = horaMasReportada;
     }
 
     /* ----------------- */

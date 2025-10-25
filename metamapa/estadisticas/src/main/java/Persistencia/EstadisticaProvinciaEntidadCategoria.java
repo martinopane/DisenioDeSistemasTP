@@ -6,6 +6,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.util.Date;
+
 @Entity
 @Table(name = "EstadisticaProvinciaCategoria")
 public class EstadisticaProvinciaEntidadCategoria extends EstadisticaProvinciaEntidad {
@@ -16,6 +18,11 @@ public class EstadisticaProvinciaEntidadCategoria extends EstadisticaProvinciaEn
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public EstadisticaProvinciaEntidadCategoria() {
+    }
+
+    public EstadisticaProvinciaEntidadCategoria(ProvinciaEntidad provinciaEntidad, int cantidad, CategoriaEntidad categoria) {
+        super(provinciaEntidad, cantidad);
+        this.categoria = categoria;
     }
 
     public CategoriaEntidad getCategoria() {

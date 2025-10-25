@@ -22,17 +22,12 @@ public class DataSeeder {
 
             System.out.println("Base de datos vacía. Ejecutando seeder...");
 
-            CategoriaEntidad categoriaEntidad = new CategoriaEntidad("prueba");
-            RepositorioCategorias.get().insert(categoriaEntidad);
+            String[] nombres = {"Buenos Aires","Cordoba","La Rioja","Sante Fe","Mendoza","Santiago Del Estero","Jujuy","Catamarca","Salta","Formosa","Misiones","Entre Rios","La Pampa","Corrientes","Chaco","San Luis","Neuquen","Chubut","Santa Cruz","Tierra del Fuego","CABA"};
 
-            ColeccionEntidad coleccionEntidad = new ColeccionEntidad("idi123ij123o");
-            RepositorioColecciones.get().insert(coleccionEntidad);
-
-            ProvinciaEntidad buenos_aires = new ProvinciaEntidad("Buenos Aires");
-            ProvinciaEntidad cordoba = new ProvinciaEntidad("Cordoba");
-
-            RepositorioProvincias.get().insert(buenos_aires);
-            RepositorioProvincias.get().insert(cordoba);
+            for (String nombre : nombres) {
+                ProvinciaEntidad provincia = new ProvinciaEntidad(nombre);
+                RepositorioProvincias.get().insert(provincia);
+            }
 
             System.out.println("Seeder ejecutado con éxito.");
 

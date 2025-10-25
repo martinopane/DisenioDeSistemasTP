@@ -18,9 +18,6 @@ public abstract class EstadisticaEntidad {
 
     public EstadisticaEntidad(){}
 
-    public EstadisticaEntidad(Date fecha) {
-        this.fecha = fecha;
-    }
 
     public Date getFecha() {
         return fecha;

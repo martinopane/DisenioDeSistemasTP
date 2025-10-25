@@ -6,7 +6,6 @@ import java.util.Date;
 
 
 public abstract class Estadistica {
-    private long id;
     private Date fecha;
 
     public void calcularEstadistica(Hecho hecho){

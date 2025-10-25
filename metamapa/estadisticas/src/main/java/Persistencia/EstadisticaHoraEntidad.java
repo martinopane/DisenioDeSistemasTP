@@ -1,6 +1,7 @@
 package Persistencia;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 import java.util.Date;
@@ -11,21 +12,18 @@ import java.util.Date;
 public class EstadisticaHoraEntidad extends EstadisticaEntidad {
     private int hora;
     private int cantidad;
+    @OneToOne
+    private CategoriaEntidad categoria;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public EstadisticaHoraEntidad() {}
 
-    public EstadisticaHoraEntidad(int hora, int cantidad) {
+    public EstadisticaHoraEntidad(int hora, int cantidad, CategoriaEntidad categoria) {
         super();
         this.hora = hora;
         this.cantidad = cantidad;
-    }
-
-    public EstadisticaHoraEntidad(Date fecha) {
-        super(fecha);
-        this.hora = 0;
-        this.cantidad = 0;
+        this.categoria = categoria;
     }
 
     public int getHora() {

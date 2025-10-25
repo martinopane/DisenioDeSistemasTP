@@ -5,20 +5,43 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.TimerTask;
 
-public class GeneradorEstadisticas {
+public class GeneradorEstadisticas extends TimerTask {
     private Importador importador;
     private ConexionBD conexionDB;
     private ArrayList<Categoria> categorias;
     private ArrayList<Coleccion> colecciones;
 
+    @Override
+    public void run() {
+        try {
+            generarEstadisticas();
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void generarEstadisticas() throws JsonProcessingException {
         importador = new Importador();
         List<Hecho> hechos = importador.importarHechos();
 
+        /*categorias = conexionDB.getCategorias();
+        colecciones = conexionDB.getColecciones();*/
+
         for (Hecho h : hechos) {
             estadisticasCategorias(h);
             estadisticasColecciones(h);
+        }
+
+        for (Categoria c : categorias) {
+            c.setMaximosActuales();
+            conexionDB.insertCategoria(c);
+        }
+
+        for (Coleccion c : colecciones) {
+            c.setMaximosActuales();
+            conexionDB.insertColeccion(c);
         }
     }
 
