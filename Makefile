@@ -116,6 +116,16 @@ agregador-exec-shell:
 	$(agregador_service) \
 	bash
 
+.PHONY: agregador-exec-script
+agregador-exec-script:
+	$(docker) \
+	compose \
+	exec \
+	-i -t \
+	--user $(agregador_exec_user) \
+	$(agregador_service) \
+	/bin/sh -c '/home/scripts/script.sh'
+
 
 .PHONY: cargador_dinamico-logs
 cargador_dinamico-logs:
@@ -205,6 +215,16 @@ estadisticas-exec-shell:
 	--user $(estadisticas_exec_user) \
 	$(estadisticas_service) \
 	bash
+
+.PHONY: estadisticas-exec-script
+estadisticas-exec-script:
+	$(docker) \
+	compose \
+	exec \
+	-i -t \
+	--user $(estadisticas_exec_user) \
+	$(estadisticas_service) \
+	/bin/sh -c '/home/scripts/script.sh'
 
 
 .PHONY: db-logs
