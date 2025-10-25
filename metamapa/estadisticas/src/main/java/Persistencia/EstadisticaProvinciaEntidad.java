@@ -7,7 +7,6 @@ import jakarta.persistence.Table;
 import java.util.Date;
 
 @MappedSuperclass
-@Table(name = "EstadisticaProvincia")
 public class EstadisticaProvinciaEntidad extends EstadisticaEntidad {
     @OneToOne
     private ProvinciaEntidad provinciaEntidad;
@@ -19,8 +18,8 @@ public class EstadisticaProvinciaEntidad extends EstadisticaEntidad {
 
     }
 
-    public EstadisticaProvinciaEntidad(Date fecha, ProvinciaEntidad provinciaEntidad, int cantidad) {
-        super(fecha);
+    public EstadisticaProvinciaEntidad(ProvinciaEntidad provinciaEntidad, int cantidad) {
+        super();
         this.provinciaEntidad = provinciaEntidad;
         this.cantidad = cantidad;
     }

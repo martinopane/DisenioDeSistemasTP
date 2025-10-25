@@ -6,13 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Coleccion {
-
-
-    private long id;
+    @Column(nullable = false, unique = true)
     private String handle;
     private List<EstadisticaProvincia> estadisticaProvincias;
+    private Provincia provinciaMasReportada;
 
-    public String provinciaMasReportada(){
+    public Provincia provinciaMasReportada(){
         Provincia provinciaMasReportada = new Provincia("");
         int cantidadMasReportada = 0;
 
@@ -22,13 +21,17 @@ public class Coleccion {
                 provinciaMasReportada = e.getProvincia();
             }
         }
-        return provinciaMasReportada.getNombre();
+        return provinciaMasReportada;
     }
 
     public void calcularEstadistica(Hecho hecho){
         for(EstadisticaProvincia e : estadisticaProvincias){
             e.calcularEstadistica(hecho);
         }
+    }
+
+    public void setMaximosActuales(){
+        provinciaMasReportada = provinciaMasReportada();
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
@@ -65,5 +68,13 @@ public class Coleccion {
 
     public void addEstadisticaProvincia(EstadisticaProvincia provincia) {
         estadisticaProvincias.add(provincia);
+    }
+
+    public Provincia getProvinciaMasReportada() {
+        return provinciaMasReportada;
+    }
+
+    public void setProvinciaMasReportada(Provincia provinciaMasReportada) {
+        this.provinciaMasReportada = provinciaMasReportada;
     }
 }

@@ -27,10 +27,23 @@ public class RepositorioProvincias {
         }
     }
 
+    public ProvinciaEntidad findById (Integer id) {
+        try (EntityManager em = BDUtils.getEntityManager()) {
+            return em.find(ProvinciaEntidad.class, id);
+        }
+    }
+
     public List<ProvinciaEntidad> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             return em.createQuery("FROM ProvinciaEntidad ", ProvinciaEntidad.class).getResultList();
+        }
+    }
+
+    public void delete (Integer id){
+        try (EntityManager em = BDUtils.getEntityManager()) {
+            em.getTransaction().begin();
+            em.createQuery("DELETE FROM ProvinciaEntidad WHERE id = :id", ProvinciaEntidad.class).setParameter("id", id).executeUpdate();
         }
     }
 }

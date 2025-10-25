@@ -15,6 +15,8 @@ public class ColeccionEntidad {
     private String handle;
     @OneToMany(mappedBy = "coleccion")
     private List<EstadisticaProvinciaEntidadColeccion> estadisticaProvincias;
+    @OneToOne
+    private ProvinciaEntidad provincia;
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
@@ -22,9 +24,10 @@ public class ColeccionEntidad {
 
     }
 
-    public ColeccionEntidad(String handle) {
+    public ColeccionEntidad(String handle, ProvinciaEntidad provincia) {
         this.handle = handle;
         estadisticaProvincias = new ArrayList<>();
+        this.provincia = provincia;
     }
 
     public ColeccionEntidad(String handle, List<EstadisticaProvinciaEntidadColeccion> estadisticaProvincias) {
@@ -50,5 +53,13 @@ public class ColeccionEntidad {
 
     public void addEstadisticaProvincia(EstadisticaProvinciaEntidadColeccion provincia) {
         estadisticaProvincias.add(provincia);
+    }
+
+    public ProvinciaEntidad getProvincia() {
+        return provincia;
+    }
+
+    public void setProvincia(ProvinciaEntidad provincia) {
+        this.provincia = provincia;
     }
 }
