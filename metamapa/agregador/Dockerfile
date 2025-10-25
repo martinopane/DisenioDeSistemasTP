@@ -16,19 +16,6 @@ COPY ./metamapa/agregador/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
 RUN ["/usr/local/bin/entrypoint.sh"]
 
-ARG db_host
-ENV DB_HOST=$db_host
-
-ARG db_user
-ENV DB_USER=$db_user
-
-ARG db_pass
-ENV DB_PASS=$db_pass
-
-#RUN sed -i "s,name=\"hibernate\.connection\.url\" value=\".*\",name=\"hibernate\.connection\.url\" value=\"${db_host}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.username\" value=\".*\",name=\"hibernate\.connection\.username\" value=\"${db_user}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.password\" value=\".*\",name=\"hibernate\.connection\.password\" value=\"${db_pass}\",g" "src/main/resources/META-INF/persistence.xml"
-
 RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 
 ################################################################################
@@ -36,8 +23,8 @@ RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 # Etapa 2
 FROM eclipse-temurin:${ECLIPSE_TEMURIN_TAG} AS java
 
-ARG env
-ENV APP_ENV=$env
+ARG app_env=dev
+ENV APP_ENV=$app_env
 
 # Evita que debconf intente usar interfaces interactivas.
 ENV DEBIAN_FRONTEND=noninteractive
@@ -48,8 +35,8 @@ RUN apt-get update --fix-missing
 
 # Otras dependencias
 RUN apt-get install -y \
-  ca-certificates
-  #cron \
+  ca-certificates \
+  cron
   #base-files \
   #bash \
   #openssl \
@@ -78,12 +65,22 @@ RUN apt-get update --fix-missing
 # Limpia los archivos de apt para reducir el tamaño de la imagen.
 RUN rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /app/target/ /app/target/
+COPY --from=builder /app/target/ /home/app/target/
 #COPY ./public /app/target/public/
+
+RUN mkdir -p /app/target/
 WORKDIR /app/target/
 
 # Agrego variable para que no cachee desde acá
 ARG CACHEBUST
+
+# Copia el archivo crontab según el entorno
+COPY ./metamapa/agregador/crontab/crontab-${app_env} /etc/cron.d/crontab-${app_env}
+RUN chmod 644 /etc/cron.d/crontab-${app_env}
+
+# Copia los scripts
+COPY ./metamapa/agregador/scripts/ /home/scripts/
+RUN chmod 550 /home/scripts/*.sh
 
 COPY ./metamapa/agregador/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
