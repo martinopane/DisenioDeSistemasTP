@@ -4,12 +4,7 @@
 # Normalized and converts to native line endings on checkout.
 #*.md text
 #*.json text
-#GNUmakefile text
-#makefile text
 #Makefile text
-#*.mk text
-#*.c text
-#*.h text
 
 # Convert to CRLF line endings on checkout.
 *.ps1 text eol=crlf
@@ -24,6 +19,9 @@ Justfile text eol=lf
 LICENSE text eol=lf
 Makefile text eol=lf
 Dockerfile text eol=lf
+crontab text eol=lf
+crontab-dev text eol=lf
+crontab-prd text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
