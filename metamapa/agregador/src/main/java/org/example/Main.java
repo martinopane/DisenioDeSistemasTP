@@ -15,7 +15,7 @@ public class Main {
 
 
         // --- LÓGICA DE ARGUMENTOS DE LÍNEA DE COMANDO ---
-        if (args.length > 0 && args[0].equalsIgnoreCase("--cargar-estatica")) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
             JPAUtil.getEntityManagerFactory();
             TareasDeCarga.ejecutarCargaEstatica();
             return; // Termina la ejecución después de la tarea
