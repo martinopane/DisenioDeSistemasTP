@@ -16,8 +16,6 @@ COPY ./metamapa/estadisticas/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
 RUN ["/usr/local/bin/entrypoint.sh"]
 
-RUN /usr/local/bin/mvn-entrypoint.sh mvn package
-
 ################################################################################
 
 # Etapa 2
@@ -66,6 +64,7 @@ RUN apt-get update --fix-missing
 RUN rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/target/ /home/app/target/
+RUN ls -la /home/app/target/
 #COPY ./public /app/target/public/
 
 RUN mkdir -p /app/target/
@@ -84,5 +83,3 @@ RUN chmod 550 /home/scripts/*.sh
 
 COPY ./metamapa/estadisticas/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
-
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

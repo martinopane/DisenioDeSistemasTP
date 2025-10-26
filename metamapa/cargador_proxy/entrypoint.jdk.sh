@@ -21,3 +21,7 @@
 #--no-transfer-progress
 #--debug
 #--batch-mode
+
+/usr/local/bin/mvn-entrypoint.sh mvn package
+
+ls -la /app/target/
