@@ -1,7 +1,6 @@
-package persistencia;
+package modelo;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 public class Hecho {
     private String titulo;

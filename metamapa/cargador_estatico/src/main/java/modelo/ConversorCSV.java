@@ -2,6 +2,8 @@ package modelo;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
+import persistencia.HechoDTO;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -15,7 +17,7 @@ public class ConversorCSV implements Conversor {
 
     // Usamos @Override para asegurarnos de que estamos implementando correctamente el método de la interfaz.
     @Override
-    public ArrayList<HechoDTO> convertirHechos(String nombreArchivoClasspath) {
+    public ArrayList<HechoDTO> convertirHechos(String  nombreArchivoClasspath) {
         ArrayList<HechoDTO> hechos = new ArrayList<>();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
