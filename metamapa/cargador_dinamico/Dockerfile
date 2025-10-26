@@ -23,7 +23,7 @@ RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 # Etapa 2
 FROM eclipse-temurin:${ECLIPSE_TEMURIN_TAG} AS java
 
-ARG app_env
+ARG app_env=dev
 ENV APP_ENV=$app_env
 
 # Evita que debconf intente usar interfaces interactivas.
@@ -65,8 +65,10 @@ RUN apt-get update --fix-missing
 # Limpia los archivos de apt para reducir el tamaño de la imagen.
 RUN rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /app/target/ /app/target/
+COPY --from=builder /app/target/ /home/app/target/
 #COPY ./public /app/target/public/
+
+RUN mkdir -p /app/target/
 WORKDIR /app/target/
 
 # Agrego variable para que no cachee desde acá
