@@ -46,7 +46,7 @@ services:
       RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=n,address=localhost:5005,suspend=y,onthrow=<FQ exception class name>,onuncaught=<y/n>
-      EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
     depends_on:
       - db_metamapa
