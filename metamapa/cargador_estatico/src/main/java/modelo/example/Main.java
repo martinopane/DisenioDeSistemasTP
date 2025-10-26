@@ -5,7 +5,7 @@ import io.javalin.Javalin;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Conversor;
 import modelo.ConversorCSV;
-import modelo.HechoDTO; // Importar el DTO
+import persistencia.HechoDTO; // Importar el DTO
 
 import java.util.ArrayList;
 

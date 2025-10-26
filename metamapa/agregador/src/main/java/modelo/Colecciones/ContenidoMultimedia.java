@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "contenido_multimedia")
-public class ContenidoMultimedia {
+public class  ContenidoMultimedia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

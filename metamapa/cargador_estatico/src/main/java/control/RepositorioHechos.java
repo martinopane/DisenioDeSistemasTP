@@ -1,6 +1,6 @@
 package control;
 
-import persistencia.Hecho;
+import modelo.Hecho;
 
 import java.util.ArrayList;
 

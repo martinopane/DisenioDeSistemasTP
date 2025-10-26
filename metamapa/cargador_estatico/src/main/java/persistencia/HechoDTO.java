@@ -1,4 +1,4 @@
-package modelo;
+package persistencia;
 
 import java.time.LocalDate;
 

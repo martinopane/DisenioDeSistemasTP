@@ -7,7 +7,7 @@ import java.util.Optional;
 
 import modelo.Colecciones.Coleccion;
 
-public class RepositorioColecciones {
+public class  RepositorioColecciones {
     private static RepositorioColecciones instancia;
 
     // Constructor privado para evitar instanciación externa

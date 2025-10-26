@@ -1,8 +1,6 @@
 package modelo;
 
 
-import persistencia.Hecho;
-
 import java.util.ArrayList;
 import java.util.Date;
 

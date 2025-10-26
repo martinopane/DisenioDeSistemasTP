@@ -8,7 +8,7 @@ import io.javalin.http.Context;
 import modelo.Colecciones.Coleccion;
 import persistencia.RepositorioColecciones;
 
-public class ColeccionController {
+public class   ColeccionController {
 
     public static void addRoutes(Javalin app) {
 

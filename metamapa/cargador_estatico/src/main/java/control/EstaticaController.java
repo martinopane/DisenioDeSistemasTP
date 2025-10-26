@@ -2,7 +2,7 @@ package control;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import modelo.HechoDTO; // Importar el DTO
+import persistencia.HechoDTO; // Importar el DTO
 import java.util.ArrayList;
 
 public class EstaticaController {
@@ -13,11 +13,11 @@ public class EstaticaController {
         this.hechosCargados = hechos;
     }
 
-    public void getHechos(Context ctx) {
+    public void getHechosHandler(Context ctx) {
         ctx.json(this.hechosCargados);
     }
 
     public void addRoutes(Javalin app) {
-        app.get("/hechos", this::getHechos);
+        app.get("/hechos", this::getHechosHandler);
     }
 }
