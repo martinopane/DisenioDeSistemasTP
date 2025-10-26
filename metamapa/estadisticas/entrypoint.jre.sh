@@ -29,5 +29,6 @@ env >> /etc/environment
 cp -rf /home/app/target/ /app/
 rm -rf /home/app/target/
 
+export JAVA_TOOL_OPTIONS="${RUN_JAVA_TOOL_OPTIONS}" && \
 exec java -jar estadisticas.jar
 #java -jar estadisticas.jar

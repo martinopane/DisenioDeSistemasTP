@@ -14,8 +14,16 @@ services:
       args:
         app_env: dev
     image: "agregador:${AGREGADOR_TAG}"
-    ports: [ '5005:5005', '8080:8080', '8081:8081' ]
-    expose: [ 5005, 8080, 8081 ]
+    ports: [
+      '5005:5005',
+      '8080:8080',
+      '8081:8081'
+      ]
+    expose: [
+      5005,
+      8080,
+      8081
+      ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -35,7 +43,10 @@ services:
       ADMIN_API_PORT: 8081
 
       # Para IntelliJ IDEA
-      JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=n,address=localhost:5005,suspend=y,onthrow=<FQ exception class name>,onuncaught=<y/n>
+      EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
     depends_on:
       - db_metamapa
@@ -52,8 +63,14 @@ services:
       args:
         app_env: dev
     image: "estadisticas:${ESTADISTICAS_TAG}"
-    ports: [ '5006:5006', '8082:8082']
-    expose: [ 5006, 8082 ]
+    ports: [
+      '5006:5006',
+      '8082:8082'
+      ]
+    expose: [
+      5006,
+      8082 
+      ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -72,7 +89,8 @@ services:
       STATISTICS_API_PORT: 8082
 
       # Para IntelliJ IDEA
-      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
+      #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
 
     depends_on:
       - db_metamapa
@@ -89,8 +107,14 @@ services:
       args:
         app_env: dev
     image: "cargador_dinamico:${CARGADOR_DINAMICO_TAG}"
-    ports: [ '5007:5007', '8083:8083']
-    expose: [ 5007, 8083 ]
+    ports: [
+      '5007:5007',
+      '8083:8083'
+      ]
+    expose: [
+      5007,
+      8083
+      ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -109,7 +133,8 @@ services:
       DYNAMIC_API_PORT: 8083
 
       # Para IntelliJ IDEA
-      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
+      #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
 
     depends_on:
       - db_metamapa
@@ -126,8 +151,14 @@ services:
       args:
         app_env: dev
     image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
-    ports: [ '5008:5008', '8084:8084']
-    expose: [ 5008, 8084 ]
+    ports: [
+      '5008:5008',
+      '8084:8084'
+      ]
+    expose: [
+      5008,
+      8084
+      ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -138,7 +169,8 @@ services:
       STATIC_API_PORT: 8084
 
       # Para IntelliJ IDEA
-      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
+      #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
 
     depends_on:
       - db_metamapa
@@ -155,8 +187,14 @@ services:
       args:
         app_env: dev
     image: "cargador_proxy:${CARGADOR_PROXY_TAG}"
-    ports: [ '5009:5009', '8085:8085']
-    expose: [ 5009, 8085 ]
+    ports: [
+      '5009:5009',
+      '8085:8085'
+      ]
+    expose: [
+      5009,
+      8085
+      ]
     networks:
       - metamapa-net
     extra_hosts:
@@ -167,7 +205,8 @@ services:
       PROXY_API_PORT: 8085
 
       # Para IntelliJ IDEA
-      #JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
+      #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
+      #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
 
     depends_on:
       - db_metamapa
