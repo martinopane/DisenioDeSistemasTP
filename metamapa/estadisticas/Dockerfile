@@ -11,25 +11,10 @@ RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
 COPY ./metamapa/estadisticas/src/ /app/src/
-RUN /usr/local/bin/mvn-entrypoint.sh mvn verify clean --fail-never
 
-
-#COPY ./metamapa/estadisticas/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
-#RUN chmod 550 /usr/local/bin/entrypoint.sh
-#RUN ["/usr/local/bin/entrypoint.sh"]
-
-ARG db_host
-ENV DB_HOST=$db_host
-
-ARG db_user
-ENV DB_USER=$db_user
-
-ARG db_pass
-ENV DB_PASS=$db_pass
-
-#RUN sed -i "s,name=\"hibernate\.connection\.url\" value=\".*\",name=\"hibernate\.connection\.url\" value=\"${db_host}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.username\" value=\".*\",name=\"hibernate\.connection\.username\" value=\"${db_user}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.password\" value=\".*\",name=\"hibernate\.connection\.password\" value=\"${db_pass}\",g" "src/main/resources/META-INF/persistence.xml"
+COPY ./metamapa/estadisticas/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
+RUN chmod 550 /usr/local/bin/entrypoint.sh
+RUN ["/usr/local/bin/entrypoint.sh"]
 
 RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 
@@ -50,8 +35,8 @@ RUN apt-get update --fix-missing
 
 # Otras dependencias
 RUN apt-get install -y \
-  ca-certificates
-  #cron \
+  ca-certificates \
+  cron
   #base-files \
   #bash \
   #openssl \
@@ -89,8 +74,5 @@ ARG CACHEBUST
 
 COPY ./metamapa/estadisticas/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
-
-EXPOSE 8085
-EXPOSE 5009
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

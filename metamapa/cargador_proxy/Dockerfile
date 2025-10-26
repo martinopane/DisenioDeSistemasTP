@@ -16,19 +16,6 @@ COPY ./metamapa/cargador_proxy/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
 RUN chmod 550 /usr/local/bin/entrypoint.sh
 RUN ["/usr/local/bin/entrypoint.sh"]
 
-ARG db_host
-ENV DB_HOST=$db_host
-
-ARG db_user
-ENV DB_USER=$db_user
-
-ARG db_pass
-ENV DB_PASS=$db_pass
-
-#RUN sed -i "s,name=\"hibernate\.connection\.url\" value=\".*\",name=\"hibernate\.connection\.url\" value=\"${db_host}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.username\" value=\".*\",name=\"hibernate\.connection\.username\" value=\"${db_user}\",g" "src/main/resources/META-INF/persistence.xml" \
-    #&& sed -i "s,name=\"hibernate\.connection\.password\" value=\".*\",name=\"hibernate\.connection\.password\" value=\"${db_pass}\",g" "src/main/resources/META-INF/persistence.xml"
-
 RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 
 ################################################################################
@@ -36,8 +23,8 @@ RUN /usr/local/bin/mvn-entrypoint.sh mvn package
 # Etapa 2
 FROM eclipse-temurin:${ECLIPSE_TEMURIN_TAG} AS java
 
-ARG env
-ENV APP_ENV=$env
+ARG app_env
+ENV APP_ENV=$app_env
 
 # Evita que debconf intente usar interfaces interactivas.
 ENV DEBIAN_FRONTEND=noninteractive
@@ -48,8 +35,8 @@ RUN apt-get update --fix-missing
 
 # Otras dependencias
 RUN apt-get install -y \
-  ca-certificates
-  #cron \
+  ca-certificates \
+  cron
   #base-files \
   #bash \
   #openssl \
