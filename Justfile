@@ -1,3 +1,5 @@
+#set windows-shell := ['bash', '-c']
+
 # Variables de configuracion
 app_env := 'dev'
 
@@ -114,6 +116,16 @@ agregador-exec-shell:
     {{agregador_service}} \
     bash
 
+agregador-exec-script:
+    MSYS_NO_PATHCONV=1 \
+    {{docker}} \
+    compose \
+    exec \
+    -i -t \
+    --user {{agregador_exec_user}} \
+    {{agregador_service}} \
+    /bin/sh -c '/home/scripts/script.sh'
+
 
 cargador_dinamico-logs:
     {{docker}} \
@@ -221,6 +233,16 @@ estadisticas-exec-shell:
     --user {{estadisticas_exec_user}} \
     {{estadisticas_service}} \
     bash
+
+estadisticas-exec-script:
+    MSYS_NO_PATHCONV=1 \
+    {{docker}} \
+    compose \
+    exec \
+    -i -t \
+    --user {{estadisticas_exec_user}} \
+    {{estadisticas_service}} \
+    /bin/sh -c '/home/scripts/script.sh'
 
 
 db-logs:
