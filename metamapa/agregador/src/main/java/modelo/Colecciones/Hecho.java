@@ -27,12 +27,18 @@ public class Hecho {
     @Column (name = "descripcion")
     private String descripcion;
 
-
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(
+            fetch = FetchType.EAGER,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+
+    @ManyToOne(
+            fetch = FetchType.EAGER,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE} // <-- RECOMENDADO AÑADIR
+    )
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
