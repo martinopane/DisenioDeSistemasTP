@@ -25,8 +25,8 @@ public class SolicitudEliminacion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_solicitante", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "id_solicitante", nullable = true)
     private Cuenta solicitante;
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
@@ -147,19 +147,33 @@ public class SolicitudEliminacion {
         Map<String, Object> map = new HashMap<>();
         map.put("id", this.id);
         map.put("descripcion", this.descripcion);
+        map.put("fechaSolicitud", this.fechaSolicitud != null ? this.fechaSolicitud.toString() : null);
+        map.put("fechaResolucion", this.fechaResolucion != null ? this.fechaResolucion.toString() : null);
 
-        if(this.hecho != null) {
+
+        if (this.hecho != null && this.hecho.getId() != null) {
             map.put("id_hecho", this.hecho.getId());
-            map.put("titulo_hecho", this.hecho.getTitulo());
+
+            // map.put("titulo_hecho", this.hecho.getTitulo()); // COMENTADO/ELIMINADO
+        } else {
+            map.put("id_hecho", null);
         }
-        if(this.solicitante != null) {
+
+
+        if (this.solicitante != null && this.solicitante.getId() != null) {
             map.put("id_solicitante", this.solicitante.getId());
-            map.put("nombre_solicitante", this.solicitante.getUser());
+            map.put("nombre_solicitante", this.solicitante.getUser()); //
+        } else {
+            map.put("id_solicitante", null);
+            map.put("nombre_solicitante", "Anónimo");
         }
-        if(this.estado != null) {
-            // Guardamos el nombre simple de la clase (Ej: "EstadoPendiente")
+
+        if (this.estado != null) {
             map.put("estado", this.estado.getClass().getSimpleName());
+        } else {
+            map.put("estado", null);
         }
+
         return map;
     }
 

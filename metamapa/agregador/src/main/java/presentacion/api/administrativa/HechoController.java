@@ -22,22 +22,20 @@ public class HechoController {
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
     }
 
-    /**
-     * Lista todas las solicitudes de eliminación.
-     */
+
     private static void listarSolicitudesHandler(Context ctx) {
+
+        System.out.println(">>> Petición GET /admin/solicitudes recibida <<<");
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
         List<SolicitudEliminacion> solicitudes = repo.findAll();
 
-        // Convertimos a DTOs (Mapas) para enviar como JSON
+
         ctx.json(solicitudes.stream()
                 .map(SolicitudEliminacion::toMap)
                 .collect(Collectors.toList()));
     }
 
-    /**
-     * Aprueba una solicitud de eliminación específica.
-     */
+
     private static void aprobarSolicitudHandler(Context ctx) {
         Long id = ctx.pathParamAsClass("id", Long.class).get();
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
@@ -61,9 +59,6 @@ public class HechoController {
         ctx.status(200).json(solicitud.toMap());
     }
 
-    /**
-     * Rechaza una solicitud de eliminación específica.
-     */
     private static void rechazarSolicitudHandler(Context ctx) {
         Long id = ctx.pathParamAsClass("id", Long.class).get();
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
