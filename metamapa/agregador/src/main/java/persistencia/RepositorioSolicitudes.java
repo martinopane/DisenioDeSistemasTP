@@ -32,18 +32,23 @@ public class RepositorioSolicitudes {
         return instancia;
     }
 
-    public SolicitudEliminacion obtenerPorId(Long id) {
+    public static RepositorioSolicitudes get() {
+        if (instancia == null) {
+            instancia = new RepositorioSolicitudes();
+        }
+        return instancia;
+    }
+
+    public Optional<SolicitudEliminacion> obtenerPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("FROM SolicitudEliminacion WHERE id = :id", SolicitudEliminacion.class)
-                    .setParameter("id", id)
-                    .getSingleResult();
-        } catch (NoResultException e) {
-            return null;
+            // em.find() es la forma más eficiente de buscar por clave primaria
+            SolicitudEliminacion solicitud = em.find(SolicitudEliminacion.class, id);
+            // Optional.ofNullable maneja el caso de que find() devuelva null
+            return Optional.ofNullable(solicitud);
         } finally {
             em.close();
         }
-
     }
 
     public void guardar(SolicitudEliminacion solicitud) {
@@ -64,11 +69,15 @@ public class RepositorioSolicitudes {
             em.getTransaction().begin();
             em.merge(solicitud);
             em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
         } finally {
             em.close();
         }
     }
-
 
     public List<SolicitudEliminacion> obtenerPorHecho(Hecho hecho) {
         EntityManager em = JPAUtil.getEntityManager();
@@ -84,34 +93,20 @@ public class RepositorioSolicitudes {
             em.close();
         }
     }
+
+    public List<SolicitudEliminacion> findAll() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("FROM SolicitudEliminacion", SolicitudEliminacion.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 }
 
 
-
-
-    /*
-    private final List<SolicitudEliminacion> solicitudes = new ArrayList<>();
-
-    public List<SolicitudEliminacion> getSolicitudes() {
-
-    }
-
-    public Optional<SolicitudEliminacion> getSolicitud(Integer idBuscado) {
-        return this.getSolicitudes().stream()
-                .filter(c -> c.getId().equals(idBuscado))
-                .findFirst();
-        // Implementación alternativa sin Optional:
-        /*
-        for (SolicitudEliminacion solicitud : getSolicitudes()) {
-            if (SolicitudEliminacion.getIdentificador().equals(id)) {
-                return solicitud;
-            }
-        }
-        return null; // o lanzar una excepción si no se encuentra
-
-    }
-
-*/
 
 
 

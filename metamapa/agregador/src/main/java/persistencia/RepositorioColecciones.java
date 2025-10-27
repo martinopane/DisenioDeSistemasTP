@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import static java.util.Arrays.asList;
 import java.util.List;
 import java.util.Optional;
+import jakarta.persistence.*;
 
 import modelo.Colecciones.Coleccion;
 
@@ -12,10 +13,10 @@ public class  RepositorioColecciones {
 
     // Constructor privado para evitar instanciación externa
     private RepositorioColecciones() {
-        // inicialización
+
     }
 
-    // Metodo estático para obtener la instancia única
+
     public static RepositorioColecciones get() {
         if (instancia == null) {
             instancia = new RepositorioColecciones();
@@ -26,42 +27,46 @@ public class  RepositorioColecciones {
     private final List<Coleccion> colecciones = new ArrayList<>();
 
     public List<Coleccion> getColecciones() {
-        // Lógica para inicializar el repositorio, como cargar datos desde un archivo o base de datos
-        Coleccion mimi = new Coleccion("Mimi", "Perro", "Holis", null, null, null);
-        //mimi.setId(1);
-        //mimi.setNombre("Mimi");
-        //mimi.setRaza(Raza.PERRO);
-        //Coleccion felix = new Coleccion();
-        //.setId(2);
-        //felix.setNombre("Felix");
-        //felix.setRaza(Raza.GATO);
-        //Coleccion bob = new Coleccion();
-        //bob.setId(3);
-        //bob.setNombre("Bob");
-        //bob.setRaza(Raza.GATO);
-        //Coleccion pachi = new Coleccion();
-       //pachi.setId(4);
-        //pachi.setNombre("Pachi");
-        //pachi.setRaza(Raza.PERRO);
-        //pachi.setActiva(false);
-        return asList(mimi);
-        //return asList(mimi, felix, bob, pachi);
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // "FROM Coleccion" usa el nombre de la CLASE (la entidad)
+            return em.createQuery("FROM Coleccion", Coleccion.class).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
-    public Optional<Coleccion> getColeccion(String idBuscado) {
-        return this.getColecciones().stream()
-                .filter(c -> c.getIdentificador().equals(idBuscado))
-                .findFirst();
-        // Implementación alternativa sin Optional:
-        /*
-        for (Coleccion coleccion : getColecciones()) {
-            if (coleccion.getIdentificador().equals(id)) {
-                return coleccion;
-            }
+    public Optional<Coleccion> getColeccion(String handleBuscado) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Coleccion coleccion = em.createQuery("FROM Coleccion WHERE handle = :handle", Coleccion.class)
+                    .setParameter("handle", handleBuscado)
+                    .getSingleResult();
+            return Optional.of(coleccion);
+        } catch (NoResultException e) {
+            return Optional.empty(); // No se encontró
+        } finally {
+            em.close();
         }
-        return null; // o lanzar una excepción si no se encuentra
-        */
     }
+
+    public void salvarColeccion(Coleccion coleccion) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(coleccion); // Persist es para entidades nuevas
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e; // Re-lanzar la excepción para que el controlador la vea
+        } finally {
+            em.close();
+        }
+    }
+
+
 
     public Coleccion agregarColeccion(Coleccion nuevaColeccion) {
         List<String> errores = new ArrayList<>();
@@ -74,10 +79,40 @@ public class  RepositorioColecciones {
         return nuevaColeccion;
     }
 
-    public void actualizarColeccion(String id, Coleccion coleccion) {
-        colecciones.removeIf(c -> c.getIdentificador().equals(id));
-        colecciones.add(coleccion);
+    public void actualizarColeccion(Coleccion coleccion) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.merge(coleccion); // Merge es para actualizar entidades
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
+
+    public void delete(Coleccion coleccion) {
+        EntityManager em = JPAUtil.getEntityManager(); //
+        try {
+            em.getTransaction().begin();
+            // Se debe hacer 'merge' para que la entidad sea "manejada" (managed)
+            // por el EntityManager antes de poder eliminarla.
+            Coleccion managedColeccion = em.merge(coleccion);
+            em.remove(managedColeccion);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 
 }

@@ -1,13 +1,18 @@
 package org.example;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Timer;
 
 
 import io.javalin.Javalin;
+import io.javalin.http.BadRequestResponse;
+import io.javalin.validation.JavalinValidation;
 import modelo.Agregador.Agregador;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
 import persistencia.*;
+import presentacion.api.publica.ModoNavegacion;
 
 
 public class Main {
@@ -63,6 +68,23 @@ public class Main {
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         DataSeeder.seedIfEmpty();
 
+        JavalinValidation.register(LocalDate.class, s -> {
+            try {
+                return LocalDate.parse(s); // Intenta convertir el String
+            } catch (DateTimeParseException e) {
+               // lanza una excepción que Javalin maneja devolviendo un error 400 Bad Request al cliente.
+                throw new BadRequestResponse("Formato de fecha inválido. Usar YYYY-MM-DD.");
+            }
+        });
+        JavalinValidation.register(ModoNavegacion.class, s -> {
+            try {
+                // valueOf es sensible a mayúsculas, así que convertimos a mayúsculas primero
+                return ModoNavegacion.valueOf(s.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Si el valor no es "CURADA" ni "IRRESTRICTA" (ignorando mayúsculas/minúsculas)
+                throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
+            }
+        });
 
         /*DatasetCSV dataset = new DatasetCSV();
             List<Hecho> hechosImprimir = dataset.importarHechos("src/main/resources/static/desastres_naturales_argentina.csv");
