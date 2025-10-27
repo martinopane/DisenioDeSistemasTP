@@ -1,47 +1,53 @@
 package Logica;
 
 import Modelo.Hecho;
+import Persistencia.FuenteIntegrada;
+import Persistencia.PersistenciaJSON;
+import Persistencia.TipoFuente;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.util.ArrayList;
 import java.util.Date;
 
 public class Cargador {
-     private String id;
      private Date fechaUltimaConsulta;
-     private FuenteDemo demo;
-     private FuenteMetaMapa metaMapa;
-     private ArrayList<FuenteIntegrada> fuentes;
-
+     private ArrayList<Integracion> integraciones;
 
      public ArrayList<Hecho> devolverHechos() throws JsonProcessingException {
          ArrayList<Hecho> hechos = new ArrayList<>();
-         for(FuenteIntegrada f : fuentes){
-             if(f.getTipo() == TipoFuente.DEMO){
-                 hechos.addAll(demo.importarHechos(f.getUrl()));
-             }
-             else {
-                 hechos.addAll(metaMapa.importarHechos(f.getUrl()));
-             }
+
+         actualizarIntegraciones();
+
+         for (Integracion integracion : integraciones) {
+             hechos.addAll(integracion.importarHechos());
          }
+
          return hechos;
+     }
+
+     public void actualizarIntegraciones(){
+         integraciones = new ArrayList<>();
+
+         ArrayList<FuenteIntegrada> fuenteIntegraciones = (ArrayList<FuenteIntegrada>) PersistenciaJSON.leer();
+         ArrayList<Integracion> integracionesActuales = new ArrayList<>();
+
+         for (FuenteIntegrada fuente : fuenteIntegraciones) {
+             Integracion integracion = new Integracion(fuente.getUrl());
+             if(fuente.getTipo() == TipoFuente.METAMAPA){
+                 integracion.setTipoIntegracion(new FuenteMetaMapa());
+             }
+             else{
+                 integracion.setTipoIntegracion(new FuenteDemo());
+             }
+             integracionesActuales.add(integracion);
+         }
+         setIntegraciones(integracionesActuales);
      }
 
     /* ---- CONSTRUCTORES, GETTERS Y SETTERS ---- */
 
-    public Cargador(String id, Date fechaUltimaConsulta) {
-        this.id = id;
+    public Cargador(Date fechaUltimaConsulta) {
         this.fechaUltimaConsulta = fechaUltimaConsulta;
-        metaMapa = new FuenteMetaMapa();
-        demo = new FuenteDemo();
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public Date getFechaUltimaConsulta() {
@@ -52,20 +58,12 @@ public class Cargador {
         this.fechaUltimaConsulta = fechaUltimaConsulta;
     }
 
-    public FuenteDemo getDemo() {
-        return demo;
+    public ArrayList<Integracion> getIntegraciones() {
+        return integraciones;
     }
 
-    public void setDemo(FuenteDemo demo) {
-        this.demo = demo;
-    }
-
-    public FuenteMetaMapa getFuenteMetaMapa() {
-        return metaMapa;
-    }
-
-    public void setFuenteMetaMapa(FuenteMetaMapa fuenteMetaMapa) {
-        this.metaMapa = fuenteMetaMapa;
+    public void setIntegraciones(ArrayList<Integracion> integraciones) {
+        this.integraciones = integraciones;
     }
 
     /* ------------------------------------------ */
