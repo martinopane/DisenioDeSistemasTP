@@ -19,8 +19,12 @@ public class RepositorioHechos {
 
 
     // Constructor privado para evitar instanciación externa
-    private RepositorioHechos(){
+    public RepositorioHechos(){
             }
+
+    public RepositorioHechos(EntityManager em) {
+        //TODO
+    }
 
     // Metodo estático para obtener la instancia única
     public static RepositorioHechos getInstancia() {
