@@ -5,9 +5,9 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
+import java.util.*;
 import java.util.ArrayList;
-import java.util.ArrayList;
-import java.util.List;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -218,6 +218,11 @@ public class Hecho {
         return titulo.equals(h.getTitulo());
     }
 
+    //hacer el getHechos
+    public List<Hecho> getHechos() {
+        return new ArrayList<>();
+    }
+
     public Long getId() { return id;    }
 
     public void setId(Long id) {this.id = id;}
@@ -228,6 +233,29 @@ public class Hecho {
         }
         this.contenidosMultimedia.add(contenido);
     }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", this.id); // Asumo que se llama id_hecho según tu DER
+        map.put("titulo", this.titulo);
+        map.put("descripcion", this.descripcion);
+        map.put("fechaHecho", this.fechaHecho);
+        map.put("fechaCarga", this.fechaCarga);
+
+        // Mapear relaciones simples (evitar mapear la entidad completa)
+        if(this.categoria != null) {
+            map.put("categoria", this.categoria.getNombre());
+        }
+        if(this.ubicacion != null) {
+            map.put("ubicacion", Map.of(
+                    "latitud", this.ubicacion.getLatitud(),
+                    "longitud", this.ubicacion.getLongitud()
+            ));
+        }
+
+        return map;
+    }
+
 
 
 

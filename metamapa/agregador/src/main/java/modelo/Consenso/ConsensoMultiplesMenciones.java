@@ -4,13 +4,14 @@ import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Fuentes.Fuente;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 public class ConsensoMultiplesMenciones implements Consenso{
 
     @Override
-    public boolean consensuado(Hecho hecho, ArrayList<Fuente> fuentes) {
+    public boolean consensuado(Hecho hecho, List<Fuente> fuentes) {
         int apariciones = 0;
         for (Fuente fuente : fuentes){
             Set<Hecho> hechos = fuente.getHechos();

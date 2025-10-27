@@ -8,7 +8,9 @@ import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Cuenta;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @Entity
@@ -75,6 +77,8 @@ public class SolicitudEliminacion {
     }
 
 
+
+
         //este es para reconstruir desde la base de datos
     public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.id = id;
@@ -117,8 +121,6 @@ public class SolicitudEliminacion {
     }
 
 
-
-
     public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
 
         if (solicitud == null) {
@@ -139,6 +141,26 @@ public class SolicitudEliminacion {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoRechazado();
         this.estado.handle(this, admin );
+    }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", this.id);
+        map.put("descripcion", this.descripcion);
+
+        if(this.hecho != null) {
+            map.put("id_hecho", this.hecho.getId());
+            map.put("titulo_hecho", this.hecho.getTitulo());
+        }
+        if(this.solicitante != null) {
+            map.put("id_solicitante", this.solicitante.getId());
+            map.put("nombre_solicitante", this.solicitante.getUser());
+        }
+        if(this.estado != null) {
+            // Guardamos el nombre simple de la clase (Ej: "EstadoPendiente")
+            map.put("estado", this.estado.getClass().getSimpleName());
+        }
+        return map;
     }
 
     public Integer getId() {

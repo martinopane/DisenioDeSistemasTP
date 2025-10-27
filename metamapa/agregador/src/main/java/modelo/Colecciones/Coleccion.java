@@ -5,30 +5,61 @@ import modelo.Criterios.CriterioDePertenencia;
 import modelo.Criterios.Filtrador;
 import modelo.Consenso.Consenso;
 import modelo.Colecciones.Fuentes.Fuente;
+import persistencia.RepositorioFuentes;
+import jakarta.persistence.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
+@Entity
+@Table(name = "coleccion")
 public class Coleccion {
-    private String identificador;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_coleccion;
+
+    @Column(name = "titulo")
     private String titulo;
+
+
+    @Column(name = "descripcion")
     private String descripcion;
-    private String handler;
+
+
+    @Column(name = "handle", unique = true)
+    private String handle;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario")
     private Cuenta creador;
+
     private ArrayList<Hecho> hechos;
-    private ArrayList<CriterioDePertenencia> criteriosDePertenencia;
+
+    @Transient
+    private List<CriterioDePertenencia> criteriosDePertenencia = new ArrayList<>();
+
+
+
+    @Transient
     private Filtrador filtrador;
+
+    @Transient
     private Consenso consenso;
 
-    public Coleccion(String identificador, String titulo, String descripcion, Cuenta creador, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
-        this.identificador = identificador;
+    public Coleccion(Long identificador, String titulo, String descripcion, Cuenta creador, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
+        this.id_coleccion = identificador;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.creador = creador;
         this.hechos = hechos;
         this.criteriosDePertenencia = criteriosDePertenencia;
-        this.handler = UUID.randomUUID().toString();
+        this.handle = UUID.randomUUID().toString();
+    }
+
+    public Coleccion(){
+
     }
 
     public List<Hecho> obtenerHechos() {
@@ -36,7 +67,7 @@ public class Coleccion {
 
         listaHechos = Agregador.getInstancia().getHechos();
 
-        ArrayList<Hecho> hechosColeccion = filtrador.filtrarHechos(listaHechos, criteriosDePertenencia);
+        ArrayList<Hecho> hechosColeccion = (ArrayList<Hecho>) filtrador.filtrarHechos(listaHechos, (ArrayList<CriterioDePertenencia>) criteriosDePertenencia);
 
         hechos = hechosColeccion;
         return hechosColeccion;
@@ -56,12 +87,12 @@ public class Coleccion {
         hechos.addAll(hechosNuevos);
     }*/
 
-    public String getIdentificador() {
-        return identificador;
+    public Long getIdentificador() {
+        return id_coleccion  ;
     }
 
-    public void setIdentificador(String identificador) {
-        this.identificador = identificador;
+    public void setIdentificador(Long identificador) {
+        this.id_coleccion = identificador;
     }
 
     public String getTitulo() {
@@ -105,12 +136,22 @@ public class Coleccion {
     }
 
     public String getHandler() {
-        return handler;
+        return handle;
     }
 
     public void setHandler(String handler) {
-        this.handler = handler;
+        this.handle = handler;
     }
+
+    public void setConsenso(Consenso consenso) { this.consenso = consenso;}
+
+    public Consenso getConsenso() { return this.consenso;}
+
+    public void setCriteriosDePertenencia(List<CriterioDePertenencia> criteriosDePertenencia) {
+        this.criteriosDePertenencia = (ArrayList<CriterioDePertenencia>) criteriosDePertenencia;
+    }
+
+
 
     public static boolean esValida(Coleccion coleccion, List<String> errores) {
 
@@ -125,9 +166,53 @@ public class Coleccion {
     @Override
     public String toString() {
         return "Coleccion{" +
-                "identificador='" + identificador + '\'' +
+                "identificador='" + id_coleccion + '\'' +
                 ", titulo=" + titulo +
-                '}';}
+                '}';
+
+    }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("id", this.id_coleccion);
+        map.put("titulo", this.titulo);
+        map.put("descripcion", this.descripcion);
+        map.put("handle", this.handle); //
+
+
+        if (this.creador != null) {
+            map.put("creador", this.creador.getUser());
+        }
+
+        if (this.consenso != null) {
+
+            map.put("consenso", this.consenso.getClass().getSimpleName());
+        }
+
+
+
+        if (this.criteriosDePertenencia != null && !this.criteriosDePertenencia.isEmpty()) {
+            map.put("criterios", this.criteriosDePertenencia.stream()
+                    .map(CriterioDePertenencia::toString)
+                    .collect(Collectors.toList()));
+        } else {
+            map.put("criterios", "Todos");
+        }
+
+         return map;
+    }
+
+    public boolean cumpleConsenso(Hecho hecho) {
+
+        if (this.consenso == null) {
+            return true;
+        }
+        List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
+        return this.consenso.consensuado(hecho, new ArrayList<>(fuentesDisponibles));
+    }
+
+
 
 }
 

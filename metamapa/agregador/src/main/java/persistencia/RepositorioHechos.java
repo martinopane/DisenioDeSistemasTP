@@ -9,9 +9,7 @@ import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
 
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class RepositorioHechos {
 
@@ -47,21 +45,23 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // Se usa el EntityManager para la consulta
-            return em.createQuery("FROM Hecho", Hecho.class).getResultList();
+            List<Hecho> resultados = em.createQuery("FROM Hecho", Hecho.class).getResultList();
+            return resultados != null ? resultados : new ArrayList<>();
         } finally {
             em.close();
         }
     }
 
-    public Hecho findById(Integer id) {
+    public Optional<Hecho> findById(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.find(Hecho.class, id);
+            Hecho hecho = em.find(Hecho.class, id);
+            return Optional.ofNullable(hecho);
         } finally {
             em.close();
         }
     }
+
 
     public Hecho obtenerPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
