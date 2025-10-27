@@ -1,4 +1,4 @@
-package Logica;
+package Persistencia;
 
 public enum TipoFuente {
     DEMO,
