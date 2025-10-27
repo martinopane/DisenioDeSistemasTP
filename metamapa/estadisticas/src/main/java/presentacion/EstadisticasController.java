@@ -1,6 +1,8 @@
 package presentacion;
 
 import Modelo.*;
+import Persistencia.*; // Importar entidades
+import Persistencia.Repositorios.*; // Importar repositorios
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,79 +24,103 @@ public class EstadisticasController {
 
 
     private static void provinciaMasReportadaPorColeccionHandler(Context ctx) {
-        /*String handle = ctx.pathParam("handle");
-        Optional<Coleccion> coleccionOpt = RepositorioColecciones.get().getColeccion(handle);
+        String handle = ctx.pathParam("handle");
+        ColeccionEntidad coleccion = RepositorioColecciones.get().findByHandle(handle);
 
-        if (coleccionOpt.isPresent()) {
-            Coleccion coleccion = coleccionOpt.get();
+        if (coleccion == null) {
+            ctx.status(404).result("Colección no encontrada");
+            return;
+        }
 
-            String provincia = coleccion.provinciaMasReportada();
-            ctx.status(200).json(provincia);
+       
+        ProvinciaEntidad provincia = coleccion.getProvincia();
+
+        if (provincia == null) {
+            ctx.status(404).result("No hay datos de provincia para esta colección");
+            return;
+        }
+
+        
+        ctx.json(Map.of("nombre", provincia.getNombre()));
+    }
+private static void categoriaMasReportadaHandler(Context ctx) {
+        List<CategoriaEntidad> categorias = RepositorioCategorias.get().listAll();
+
+        if (categorias == null || categorias.isEmpty()) {
+            ctx.status(404).result("No se encontraron categorías");
+            return;
+        }
+
+     
+        Optional<CategoriaEntidad> masReportada = categorias.stream()
+                .max(Comparator.comparingInt(c ->
+                        c.getEstadisticaHoras().stream()
+                                .mapToInt(EstadisticaHoraEntidad::getCantidad)
+                                .sum()
+                ));
+
+        if (masReportada.isPresent()) {
+            ctx.json(Map.of("nombre", masReportada.get().getNombre()));
         } else {
-            ctx.status(404).json(Map.of("error", "Colección no encontrada"));
-        }*/
+            ctx.status(404).result("No hay datos de categorías");
+        }
     }
 
-    private static void categoriaMasReportadaHandler(Context ctx) {
-        /*
-        Optional<Categoria> categoriaOpt = GeneradorEstadisticas.getCategorias().stream()
-                .max(Comparator.comparingInt(Categoria::hechosTotales));
+  private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) {
+        String nombreCategoria = ctx.pathParam("nombre");
+        // Asumiendo que findByName busca por el nombre (String)
+        CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
 
-        if (categoriaOpt.isPresent()) {
-            ctx.status(200).json(categoriaOpt.get());
-        } else {
-            ctx.status(404).json(Map.of("error", "No hay categorías para evaluar"));
-        }*/
+        if (categoria == null) {
+            ctx.status(404).result("Categoría no encontrada");
+            return;
+        }
+
+        
+        ProvinciaEntidad provincia = categoria.getProvinciaMasReportada();
+
+        if (provincia == null) {
+            ctx.status(404).result("No hay datos de provincia para esta categoría");
+            return;
+        }
+
+        // Asumimos que ProvinciaEntidad tiene getNombre()
+        ctx.json(Map.of("nombre", provincia.getNombre()));
     }
 
+   private static void horaMasFrecuentePorCategoriaHandler(Context ctx) {
+        String nombreCategoria = ctx.pathParam("nombre");
+        CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
 
-    private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) {
-        /*String nombreCategoria = ctx.pathParam("nombre");
+        if (categoria == null) {
+            ctx.status(404).result("Categoría no encontrada");
+            return;
+        }
 
+        // CategoriaEntidad ya tiene este dato precalculado
+        int hora = categoria.getHoraMasReportada();
 
-        Optional<Categoria> categoriaOpt = GeneradorEstadisticas.getCategorias().stream()
-                .filter(c -> c.getNombre().equalsIgnoreCase(nombreCategoria))
-                .findFirst();
+        // El modelo Categoria.java devuelve -1 si no hay datos
+        if (hora == -1) {
+             ctx.status(404).result("No hay datos de hora para esta categoría");
+             return;
+        }
 
-        if (categoriaOpt.isPresent()) {
-
-            Provincia provincia = categoriaOpt.get().provinciaMasReportada();
-
-            if (provincia != null) {
-                ctx.status(200).json(provincia);
-            } else {
-                ctx.status(404).json(Map.of("error", "No hay estadísticas de provincia para esta categoría"));
-            }
-        } else {
-            ctx.status(404).json(Map.of("error", "Categoría no encontrada"));
-        }*/
-    }
-
-    private static void horaMasFrecuentePorCategoriaHandler(Context ctx) {
-        /*String nombreCategoria = ctx.pathParam("nombre");
-
-
-        Optional<Categoria> categoriaOpt = GeneradorEstadisticas.getCategorias().stream()
-                .filter(c -> c.getNombre().equalsIgnoreCase(nombreCategoria))
-                .findFirst();
-
-        if (categoriaOpt.isPresent()) {
-
-            int hora = categoriaOpt.get().horaMasFrecuente();
-
-            if (hora != -1) {
-                ctx.status(200).json(Map.of("hora", hora));
-            } else {
-                ctx.status(404).json(Map.of("error", "No hay estadísticas por hora para esta categoría"));
-            }
-        } else {
-            ctx.status(404).json(Map.of("error", "Categoría no encontrada"));
-        }*/
+        ctx.json(Map.of("hora", hora));
     }
 
     private static void consultarTotalSpamHandler(Context ctx) {
-        // Esta es una estadística global, por lo que la pedimos directamente al generador.
-        /*int totalSpam = GeneradorEstadisticas.getCantidadSpam();
-        ctx.status(200).json(Map.of("total_spam", totalSpam));*/
-}
+        EstadisticasGeneralesEntidad estadisticas = getEstadisticasGenerales();
+
+        if (estadisticas == null) {
+            ctx.status(404).result("Estadísticas generales no encontradas");
+            return;
+        }
+
+        // Asumimos que EstadisticasGeneralesEntidad tiene un getter getTotalSpam()
+        int totalSpam = estadisticas.getCantidadSpam();
+
+        ctx.json(Map.of("totalSpam", totalSpam));
+    }
+
 }
