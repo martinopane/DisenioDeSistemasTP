@@ -10,7 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-public class FuenteDemo {
+public class FuenteDemo implements TipoIntegracion {
     Conexion conexion;
 
     public ArrayList<Hecho> importarHechos (String link){
