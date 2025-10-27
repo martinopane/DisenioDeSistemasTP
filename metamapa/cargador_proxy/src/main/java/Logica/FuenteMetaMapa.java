@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class FuenteMetaMapa {
+public class FuenteMetaMapa implements TipoIntegracion {
 
     private void setupBus() {
         // Asegura programáticamente que el transporte HTTP esté disponible
@@ -37,7 +37,6 @@ public class FuenteMetaMapa {
         cim.registerConduitInitiator("http://cxf.apache.org/transports/http", httpTransportFactory);
         cim.registerConduitInitiator("https://cxf.apache.org/transports/http", httpTransportFactory);
     }
-
 
     public ArrayList<Hecho> importarHechos(String link) throws JsonProcessingException {
         setupBus();
