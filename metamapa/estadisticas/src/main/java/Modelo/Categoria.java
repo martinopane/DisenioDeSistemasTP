@@ -36,10 +36,6 @@ public class Categoria {
         }
     }
 
-    public boolean mismaCategoria(Categoria categoria){
-        return categoria.getNombre().equals(this.nombre);
-    }
-
     public int horaMasFrecuente() {
         return estadisticaHoras.stream()
                 .max(java.util.Comparator.comparingInt(EstadisticaHora::getCantidad))

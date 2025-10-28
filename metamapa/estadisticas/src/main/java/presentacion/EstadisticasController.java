@@ -8,6 +8,8 @@ import io.javalin.http.Context;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class EstadisticasController {
@@ -23,7 +25,7 @@ public class EstadisticasController {
     }
 
 
-    private static void provinciaMasReportadaPorColeccionHandler(Context ctx) {
+    private static void provinciaMasReportadaPorColeccionHandler(Context ctx) throws Exception {
         String handle = ctx.pathParam("handle");
         ColeccionEntidad coleccion = RepositorioColecciones.get().findByHandle(handle);
 
@@ -31,7 +33,6 @@ public class EstadisticasController {
             ctx.status(404).result("Colección no encontrada");
             return;
         }
-
        
         ProvinciaEntidad provincia = coleccion.getProvincia();
 
@@ -40,10 +41,10 @@ public class EstadisticasController {
             return;
         }
 
-        
-        ctx.json(Map.of("nombre", provincia.getNombre()));
+        responder(ctx, Map.of("nombre", provincia.getNombre()), formatoEsCSV(ctx), "provincia_mas_reportada_" + coleccion.getHandle() + ".csv");
     }
-private static void categoriaMasReportadaHandler(Context ctx) {
+
+    private static void categoriaMasReportadaHandler(Context ctx) throws Exception {
         List<CategoriaEntidad> categorias = RepositorioCategorias.get().listAll();
 
         if (categorias == null || categorias.isEmpty()) {
@@ -60,13 +61,13 @@ private static void categoriaMasReportadaHandler(Context ctx) {
                 ));
 
         if (masReportada.isPresent()) {
-            ctx.json(Map.of("nombre", masReportada.get().getNombre()));
+            responder(ctx,Map.of("nombre", masReportada.get().getNombre()), formatoEsCSV(ctx),"categoria_mas_reportada.csv");
         } else {
             ctx.status(404).result("No hay datos de categorías");
         }
     }
 
-  private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) {
+    private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) throws Exception {
         String nombreCategoria = ctx.pathParam("nombre");
         // Asumiendo que findByName busca por el nombre (String)
         CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
@@ -85,10 +86,10 @@ private static void categoriaMasReportadaHandler(Context ctx) {
         }
 
         // Asumimos que ProvinciaEntidad tiene getNombre()
-        ctx.json(Map.of("nombre", provincia.getNombre()));
+        responder(ctx, Map.of("nombre", provincia.getNombre()), formatoEsCSV(ctx), "provincia_mas_reportada_" + categoria.getNombre() + ".csv");
     }
 
-   private static void horaMasFrecuentePorCategoriaHandler(Context ctx) {
+    private static void horaMasFrecuentePorCategoriaHandler(Context ctx) throws Exception {
         String nombreCategoria = ctx.pathParam("nombre");
         CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
 
@@ -106,11 +107,11 @@ private static void categoriaMasReportadaHandler(Context ctx) {
              return;
         }
 
-        ctx.json(Map.of("hora", hora));
+        responder(ctx, Map.of("hora", hora), formatoEsCSV(ctx), "hora_mas_frecuente_" + categoria.getNombre() + ".csv");
     }
 
-    private static void consultarTotalSpamHandler(Context ctx) {
-        EstadisticasGeneralesEntidad estadisticas = getEstadisticasGenerales();
+    private static void consultarTotalSpamHandler(Context ctx) throws Exception {
+        EstadisticasGeneralesEntidad estadisticas = RepositorioEstadisticasGenerales.get().getReciente();
 
         if (estadisticas == null) {
             ctx.status(404).result("Estadísticas generales no encontradas");
@@ -120,7 +121,31 @@ private static void categoriaMasReportadaHandler(Context ctx) {
         // Asumimos que EstadisticasGeneralesEntidad tiene un getter getTotalSpam()
         int totalSpam = estadisticas.getCantidadSpam();
 
-        ctx.json(Map.of("totalSpam", totalSpam));
+        responder(ctx, Map.of("totalSpam", totalSpam), formatoEsCSV(ctx), "cantidad_de_spam.csv");
+    }
+
+    /** Determina si el usuario pidió CSV (por query param o header) */
+    private static boolean formatoEsCSV(Context ctx) {
+        String formato = ctx.queryParam("formato");
+        String accept = ctx.header("Accept");
+        return "csv".equalsIgnoreCase(formato)
+                || (accept != null && accept.contains("text/csv"));
+    }
+
+    private static void responder(Context ctx, Map<String, Object> dato, boolean csv, String nombreArchivo) throws Exception {
+        responder(ctx, List.of(dato), csv, nombreArchivo);
+    }
+
+    private static void responder(Context ctx, List<Map<String, Object>> datos, boolean csv, String nombreArchivo) throws Exception {
+        if (csv) {
+            Path tempFile = Files.createTempFile(nombreArchivo, ".csv");
+            GeneradorCSV.generarCSV(datos, tempFile.toString());
+            ctx.contentType("text/csv");
+            ctx.header("Content-Disposition", "attachment; filename=" + nombreArchivo + ".csv");
+            ctx.result(Files.newInputStream(tempFile));
+        } else {
+            ctx.json(datos);
+        }
     }
 
 }

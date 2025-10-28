@@ -56,6 +56,12 @@ public class ConexionBD {
         }
     }
 
+    public void insertarEstadisticasGenerales(EstadisticasGenerales estadisticasGenerales){
+        CategoriaEntidad categoriaEntidad = RepositorioCategorias.get().findByName(estadisticasGenerales.getCategoriaMasReportada().getNombre());
+        EstadisticasGeneralesEntidad e = new EstadisticasGeneralesEntidad(categoriaEntidad, estadisticasGenerales.getCantidadSpam());
+        RepositorioEstadisticasGenerales.get().insert(e);
+    }
+
     public ArrayList<Categoria> getCategorias(){
         ArrayList<CategoriaEntidad> categoriasEntidades = (ArrayList<CategoriaEntidad>) RepositorioCategorias.get().listAll();
 
