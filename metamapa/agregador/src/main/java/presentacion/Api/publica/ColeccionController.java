@@ -73,11 +73,6 @@ public class   ColeccionController {
         // Obtenemos la instancia del Singleton
         Filtrador filtrador = Filtrador.getInstancia();
 
-        // IMPORTANTE: Esta es la lógica central que falta
-        // coleccion.getHechos() debería aplicar los criterios DE LA COLECCIÓN
-        // y traer los hechos de la BBDD.
-        // Por ahora, asumimos que trae TODOS los hechos y filtramos después.
-
         // 1. Filtrar por criterios de la COLECCIÓN (con chequeo null)
         List<CriterioDePertenencia> criteriosColeccion = coleccion.getCriteriosDePertenencia();
         if (criteriosColeccion == null) {
