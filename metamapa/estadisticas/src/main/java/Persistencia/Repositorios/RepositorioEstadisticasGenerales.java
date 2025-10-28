@@ -4,6 +4,7 @@ import Persistencia.BDUtils;
 import Persistencia.EstadisticaProvinciaEntidadColeccion;
 import Persistencia.EstadisticasGeneralesEntidad;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 
 import java.util.List;
 
@@ -26,6 +27,14 @@ public class RepositorioEstadisticasGenerales {
             em.getTransaction().begin();
             em.persist(estadistica);
             em.getTransaction().commit();
+        }
+    }
+
+    public EstadisticasGeneralesEntidad getReciente(){
+        try (EntityManager em = BDUtils.getEntityManager()) {
+            em.getTransaction().begin();
+            Query query = em.createQuery("from EstadisticasGeneralesEntidad order by fecha desc", EstadisticasGeneralesEntidad.class).setMaxResults(1);
+            return (EstadisticasGeneralesEntidad) query.getSingleResult();
         }
     }
 

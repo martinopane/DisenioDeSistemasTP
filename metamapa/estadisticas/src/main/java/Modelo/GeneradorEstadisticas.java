@@ -29,10 +29,15 @@ public class GeneradorEstadisticas extends TimerTask {
         /*categorias = conexionDB.getCategorias();
         colecciones = conexionDB.getColecciones();*/
 
+        EstadisticasGenerales estadisticasGenerales = new EstadisticasGenerales();
+
         for (Hecho h : hechos) {
             estadisticasCategorias(h);
             estadisticasColecciones(h);
+            estadisticasGenerales.calcularEstadistica(h);
         }
+
+        estadisticasGenerales.calcularEstadisticaCategoria(categorias);
 
         for (Categoria c : categorias) {
             c.setMaximosActuales();
@@ -43,6 +48,8 @@ public class GeneradorEstadisticas extends TimerTask {
             c.setMaximosActuales();
             conexionDB.insertColeccion(c);
         }
+
+        conexionDB.insertarEstadisticasGenerales(estadisticasGenerales);
     }
 
     public void estadisticasCategorias(Hecho h) throws JsonProcessingException {

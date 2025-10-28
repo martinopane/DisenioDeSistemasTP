@@ -18,8 +18,7 @@ public class EstadisticasGeneralesEntidad extends EstadisticaEntidad {
     public EstadisticasGeneralesEntidad() {
     }
 
-    public EstadisticasGeneralesEntidad(Date fecha, CategoriaEntidad categoriaMasReportada, int cantidadSpam) {
-        super(fecha);
+    public EstadisticasGeneralesEntidad(CategoriaEntidad categoriaMasReportada, int cantidadSpam) {
         this.categoriaMasReportada = categoriaMasReportada;
         this.cantidadSpam = cantidadSpam;
     }

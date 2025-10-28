@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Coleccion {
-    @Column(nullable = false, unique = true)
     private String handle;
     private List<EstadisticaProvincia> estadisticaProvincias;
     private Provincia provinciaMasReportada;
