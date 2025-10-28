@@ -1,19 +1,25 @@
 package Modelo;
 
+import jakarta.persistence.*;
+
 import java.util.Date;
 
 public class EstadisticaProvincia extends Estadistica {
     private Provincia provincia;
     private int cantidad;
 
-    @Override
+
     public void calcularEstadistica(Hecho hecho) {
-        if(hecho.getProvincia() == provincia){
+        if(hecho.getProvincia().equals(provincia.getNombre())){
             cantidad++;
         }
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public EstadisticaProvincia() {
+
+    }
 
     public EstadisticaProvincia(Date fecha, Provincia provincia, int cantidad) {
         super(fecha);
