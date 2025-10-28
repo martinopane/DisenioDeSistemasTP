@@ -18,7 +18,7 @@ public class SolicitudEliminacion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
     @JoinColumn(name = "id_solicitante", nullable = true)
     private Cuenta solicitante; // Placeholder
 
