@@ -12,12 +12,12 @@ public class JPAUtil {
 
     private static EntityManagerFactory buildEntityManagerFactory() {
         try {
-            // Tu código para configurar la conexión, ahora en un lugar central
+
             Map<String, String> props = new HashMap<>();
             props.put("jakarta.persistence.jdbc.url", "jdbc:mariadb://" + System.getenv("DB_HOST") + ":" + System.getenv("DB_PORT") + "/" + System.getenv("DB_SCHEMA") + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
             props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
             props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
-            // Propiedades de Hibernate que también son necesarias
+
             props.put("hibernate.hbm2ddl.auto", "update");
             props.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
 

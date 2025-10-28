@@ -1,4 +1,4 @@
-package presentacion.api.publica;
+package presentacion.Api.publica;
 
 public enum ModoNavegacion {
     CURADA,

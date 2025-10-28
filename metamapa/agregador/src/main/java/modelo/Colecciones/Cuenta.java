@@ -17,6 +17,9 @@ public class Cuenta {
     @Column(name = "nombre_usuario", unique = true, nullable = false)
     private String user;
 
+    @Column(name = "pass")
+    private String pass;
+
     @Column(name = "defaultAnonimo")
     private boolean defaultAnonimo;
 
@@ -62,6 +65,10 @@ public class Cuenta {
         this.user = user;
     }
 
+    public void setPass(String pass) {
+        this.pass = pass;
+    }
+
     public Contribuyente getContribuyente() {
         return contribuyente;
     }
@@ -87,4 +94,6 @@ public class Cuenta {
     public void setDefaultAnonimo(boolean defaultAnonimo) {
         this.defaultAnonimo = defaultAnonimo;
     }
+
+
 }

@@ -2,10 +2,14 @@ package org.example;
 
 import io.javalin.Javalin;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
-
+import persistencia.JPAUtil;
+import presentacion.Api.HechoController;
 
 public class Main {
     public static void main(String[] args) {
+
+
+        JPAUtil.getEntityManagerFactory();
 
 
         Javalin app = Javalin.create(javalinConfig -> {
@@ -22,8 +26,7 @@ public class Main {
         System.out.println("Servidor Cargador Dinámico iniciado en puerto 8083.");
 
 
-        app.get("/", ctx -> ctx.result("Servidor Cargador Dinámico funcionando!"));
-
+        HechoController.addRoutes(app);
 
     }
 }

@@ -1,4 +1,4 @@
-package presentacion.api.administrativa;
+package presentacion.Api.administrativa;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,6 @@ import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Cuenta;
 import modelo.Consenso.Consenso;
 import modelo.Consenso.ConsensoFactory;
-import modelo.Consenso.ConsensoTrue;
 import modelo.Criterios.CriterioCategoria;
 import modelo.Criterios.CriterioDePertenencia;
 import persistencia.RepositorioColecciones;

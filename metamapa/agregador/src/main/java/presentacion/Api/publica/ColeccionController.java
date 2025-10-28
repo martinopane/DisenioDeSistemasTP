@@ -1,9 +1,8 @@
-package presentacion.api.publica;
+package presentacion.Api.publica;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -12,9 +11,6 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
-import modelo.Consenso.Consenso;
-import modelo.Consenso.ConsensoFactory;
-import modelo.Consenso.ConsensoTrue;
 import modelo.Criterios.CriterioCategoria;
 import modelo.Criterios.CriterioDePertenencia;
 import modelo.Criterios.CriterioFechaHecho;
