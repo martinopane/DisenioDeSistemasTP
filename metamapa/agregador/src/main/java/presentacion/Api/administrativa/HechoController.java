@@ -1,4 +1,4 @@
-package presentacion.api.administrativa;
+package presentacion.Api.administrativa;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;

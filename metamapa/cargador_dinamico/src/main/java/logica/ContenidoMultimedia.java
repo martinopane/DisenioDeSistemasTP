@@ -1,41 +1,58 @@
 package logica;
 
 import java.util.Date;
-import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "contenido_multimedia")
 public class ContenidoMultimedia {
-    private UUID uuid;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id ;
+
+    @Column(name = "nombre_archivo")
+    private String nombre;
+
+    @Column(name = "tipo_mime")
     private String tipoMime;
+
+    @Temporal(TemporalType.TIMESTAMP)
     private Date fechaSubida;
 
-    public ContenidoMultimedia(UUID uuid, String tipoMime, Date fechaSubida) {
-        this.uuid = uuid;
+    @Lob
+    @Column(name="datos", columnDefinition="LongBlob")
+    private byte[] datos;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hecho_id", nullable = false)
+    private Hecho hecho;
+
+    public ContenidoMultimedia() {
+        this.fechaSubida = new Date();
+    }
+
+    public ContenidoMultimedia(String nombre, String tipoMime, byte[] datos, Hecho hecho) {
+        this.nombre = nombre;
         this.tipoMime = tipoMime;
-        this.fechaSubida = fechaSubida;
+        this.datos = datos;
+        this.hecho = hecho;
+        this.fechaSubida = new Date();
     }
 
-    public UUID getUuid() {
-        return uuid;
-    }
 
-    public void setUuid(UUID uuid) {
-        this.uuid = uuid;
-    }
-
-    public String getTipoMime() {
-        return tipoMime;
-    }
-
-    public void setTipoMime(String tipoMime) {
-        this.tipoMime = tipoMime;
-    }
-
-    public Date getFechaSubida() {
-        return fechaSubida;
-    }
-
-    public void setFechaSubida(Date fechaSubida) {
-        this.fechaSubida = fechaSubida;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getTipoMime() { return tipoMime; }
+    public void setTipoMime(String tipoMime) { this.tipoMime = tipoMime; }
+    public Date getFechaSubida() { return fechaSubida; }
+    public void setFechaSubida(Date fechaSubida) { this.fechaSubida = fechaSubida; }
+    public byte[] getDatos() { return datos; }
+    public void setDatos(byte[] datos) { this.datos = datos; }
+    public Hecho getHecho() { return hecho; }
+    public void setHecho(Hecho hecho) { this.hecho = hecho; }
 }
-

@@ -1,17 +1,13 @@
-package presentacion.api.publica;
+package presentacion.Api.publica;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
-import io.javalin.http.UploadedFile;
 
-import jakarta.persistence.EntityManager;
-import modelo.Colecciones.ContenidoMultimedia;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
-import persistencia.JPAUtil;
 import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
 import modelo.Colecciones.Fuentes.TipoFuente;
