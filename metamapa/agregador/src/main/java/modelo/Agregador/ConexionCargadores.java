@@ -7,18 +7,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
-import modelo.Colecciones.Categoria;
-import modelo.Colecciones.Hecho;
-import modelo.Colecciones.Ubicacion;
+import modelo.Colecciones.*;
 import persistencia.JPAUtil;
 
-// Imports específicos de Apache HttpClient 5
+
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
-import org.apache.hc.core5.net.URIBuilder; // Usaremos URIBuilder para más flexibilidad
+import org.apache.hc.core5.net.URIBuilder;
 
 import java.io.IOException;
 import java.net.URI;
@@ -34,9 +32,14 @@ public class ConexionCargadores {
 
 
     private static class HechoDTO {
-        public String titulo, descripcion, categoria, pais, ciudad, localidad;
-        public double latitud, longitud;
+        public String titulo;
+        public String descripcion;
+        public String categoria;
+        public Double latitud;
+        public Double longitud;
         public LocalDate fechaHecho;
+        public String origen;
+
     }
 
     public ArrayList<Hecho> obtenerHechosEstatica() {
@@ -90,19 +93,40 @@ public class ConexionCargadores {
 
     private Hecho convertirDTOAHecho(HechoDTO dto) {
         Hecho hecho = new Hecho();
+
+        // 1. Mapeamos los campos simples
         hecho.setTitulo(dto.titulo);
         hecho.setDescripcion(dto.descripcion);
         hecho.setFechaHecho(dto.fechaHecho);
 
+
+        try {
+            hecho.setOrigen(Origen.valueOf(dto.origen.toUpperCase()));
+        } catch (Exception e) {
+            System.err.println("Origen desconocido, seteando DATASET por defecto: " + dto.origen);
+            hecho.setOrigen(Origen.DATASET);
+        }
+
+        // 2. Normalizamos la UBICACIÓN (¡Aquí está la magia!)
+         ExternalUbicacion servicioUbicacion = ExternalUbicacion.getInstancia();
+        // Llamamos a la API de Nominatim.
+         Ubicacion ubicacionNormalizada = servicioUbicacion.obtenerUbicacionNormalizada(
+                dto.latitud,
+                dto.longitud
+        );
+
+        // asigno la ubicación ya completada
+        hecho.setUbicacion(ubicacionNormalizada);
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
+
             Categoria categoria = findOrCreateByNombre(em, Categoria.class, dto.categoria);
-            Ubicacion ubicacion = findOrCreateUbicacion(em, dto.latitud, dto.longitud, dto.pais, dto.ciudad, dto.localidad);
             hecho.setCategoria(categoria);
-            hecho.setUbicacion(ubicacion);
         } finally {
             em.close();
         }
+
         return hecho;
     }
 
@@ -149,7 +173,7 @@ public class ConexionCargadores {
                 if (!tx.isActive()) {
                     tx.begin();
                 }
-                Ubicacion nuevaUbicacion = new Ubicacion(latitud, longitud, pais, ciudad, localidad);
+                Ubicacion nuevaUbicacion = new Ubicacion(latitud, longitud);
                 em.persist(nuevaUbicacion);
                 if (tx.getRollbackOnly()) {
                     tx.rollback();

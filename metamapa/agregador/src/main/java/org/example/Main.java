@@ -9,6 +9,8 @@ import io.javalin.http.BadRequestResponse;
 import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
+import modelo.Colecciones.ExternalUbicacion;
+import modelo.Colecciones.Ubicacion;
 import persistencia.*;
 import presentacion.Api.publica.ModoNavegacion;
 
@@ -16,6 +18,37 @@ import presentacion.Api.publica.ModoNavegacion;
 public class Main {
     public static void main(String[] args) {
 
+
+        /*TEST API TARDUCCION
+        // ----- INICIO: CÓDIGO DE PRUEBA TEMPORAL -----
+        System.out.println("--- INICIO TEST DE UBICACION (NOMINATIM) ---");
+        try {
+            // Coordenadas del Obelisco de Buenos Aires
+            Double latitudPrueba = -34.6037;
+            Double longitudPrueba = -58.3816;
+
+            System.out.println("Buscando coordenadas: " + latitudPrueba + ", " + longitudPrueba);
+
+            // 1. Obtenemos la instancia del servicio
+            ExternalUbicacion servicio = ExternalUbicacion.getInstancia();
+
+            // 2. Llamamos al método nuevo
+            Ubicacion ubicacion = servicio.obtenerUbicacionNormalizada(latitudPrueba, longitudPrueba);
+
+            // 3. Imprimimos los resultados
+            System.out.println("Resultado de la API:");
+            System.out.println("País: " + ubicacion.getPais());
+            System.out.println("Provincia: " + ubicacion.getProvincia());
+            System.out.println("Localidad: " + ubicacion.getLocalidad());
+
+        } catch (Exception e) {
+            System.err.println("Error durante el test de ubicacion: " + e.getMessage());
+            e.printStackTrace();
+        }
+        System.out.println("--- FIN TEST DE UBICACION ---");
+
+        // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
+         */
 
         // --- LÓGICA DE ARGUMENTOS DE LÍNEA DE COMANDO ---
         if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
@@ -40,7 +73,7 @@ public class Main {
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-                //.get("/", ctx -> ctx.result("Hello World"))
+
                 .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
@@ -67,15 +100,15 @@ public class Main {
 
         JavalinValidation.register(LocalDate.class, s -> {
             try {
-                return LocalDate.parse(s); // Intenta convertir el String
+                return LocalDate.parse(s);
             } catch (DateTimeParseException e) {
-               // lanza una excepción que Javalin maneja devolviendo un error 400 Bad Request al cliente.
+
                 throw new BadRequestResponse("Formato de fecha inválido. Usar YYYY-MM-DD.");
             }
         });
         JavalinValidation.register(ModoNavegacion.class, s -> {
             try {
-                // valueOf es sensible a mayúsculas, así que convertimos a mayúsculas primero
+
                 return ModoNavegacion.valueOf(s.toUpperCase());
             } catch (IllegalArgumentException e) {
                 // Si el valor no es "CURADA" ni "IRRESTRICTA" (ignorando mayúsculas/minúsculas)
