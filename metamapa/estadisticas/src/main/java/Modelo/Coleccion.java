@@ -1,13 +1,16 @@
 package Modelo;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Coleccion {
     private String handle;
     private List<EstadisticaProvincia> estadisticaProvincias;
+    private Provincia provinciaMasReportada;
 
-    public String provinciaMasReportada(){
+    public Provincia provinciaMasReportada(){
         Provincia provinciaMasReportada = new Provincia("");
         int cantidadMasReportada = 0;
 
@@ -17,7 +20,7 @@ public class Coleccion {
                 provinciaMasReportada = e.getProvincia();
             }
         }
-        return provinciaMasReportada.getNombre();
+        return provinciaMasReportada;
     }
 
     public void calcularEstadistica(Hecho hecho){
@@ -26,7 +29,15 @@ public class Coleccion {
         }
     }
 
+    public void setMaximosActuales(){
+        provinciaMasReportada = provinciaMasReportada();
+    }
+
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+    public Coleccion() {
+
+    }
 
     public Coleccion(String handle) {
         this.handle = handle;
@@ -56,5 +67,13 @@ public class Coleccion {
 
     public void addEstadisticaProvincia(EstadisticaProvincia provincia) {
         estadisticaProvincias.add(provincia);
+    }
+
+    public Provincia getProvinciaMasReportada() {
+        return provinciaMasReportada;
+    }
+
+    public void setProvinciaMasReportada(Provincia provinciaMasReportada) {
+        this.provinciaMasReportada = provinciaMasReportada;
     }
 }

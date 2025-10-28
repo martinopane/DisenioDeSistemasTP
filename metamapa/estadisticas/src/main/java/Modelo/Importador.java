@@ -60,8 +60,4 @@ public class Importador {
 
         return hechos;
     }
-
-    public Coleccion importarColeccion(String id){
-        return null;
-    }
 }

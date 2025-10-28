@@ -1,27 +1,30 @@
 package Modelo;
 
+import jakarta.persistence.Entity;
+
 import java.util.Date;
+
 
 public class EstadisticaHora extends Estadistica {
     private int hora;
     private int cantidad;
 
-    @Override
     public void calcularEstadistica(Hecho hecho) {
         if(hecho.obtenerHora() == hora){
             cantidad++;
         }
     }
 
-    @Override
     public void generarCSV(){
 
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
-    public EstadisticaHora(Date fecha, int hora, int cantidad) {
-        super(fecha);
+    public EstadisticaHora() {}
+
+    public EstadisticaHora(int hora, int cantidad) {
+        super();
         this.hora = hora;
         this.cantidad = cantidad;
     }
