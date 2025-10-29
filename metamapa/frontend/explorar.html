@@ -24,7 +24,7 @@
             Metamapa
         </a>
         <nav class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-            <a href="#" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">CREAR</a>
+            <a href="crear.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">CREAR</a>
             <a href="mapa.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">MAPA</a>
             <a href="explorar.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">EXPLORAR</a>
             <a href="#" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">COLECCIONES</a>
@@ -65,8 +65,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-
-        fetch('http://localhost:8080/hechos')
+        // (Tu script de fetch existente)
+        fetch('http://localhost:8080/hechos') // Asegúrate que este puerto es el del agregador
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Error al cargar los hechos: ' + response.statusText);
@@ -85,37 +85,37 @@
                 data.forEach(hecho => {
                     const tr = document.createElement('tr');
 
-                    const categoria = hecho.categoria ? hecho.categoria.nombre : 'N/A';
-                    const fechaInicio = hecho.fechaInicio ? new Date(hecho.fechaInicio).toLocaleDateString() : 'N/A';
+                    // Ajuste: El `Hecho.java` que me pasaste no tiene 'categoria.nombre', usa `categoria`
+                    // y `fechaHecho` en lugar de `fechaInicio`.
+                    const categoria = hecho.categoria ? hecho.categoria : 'N/A'; // Ajustado
+                    const fechaInicio = hecho.fechaHecho ? new Date(hecho.fechaHecho).toLocaleDateString() : 'N/A'; // Ajustado
 
-                    // --- INICIO: LÓGICA DE UBICACIÓN (MODIFICADA) ---
                     const ubicacion = hecho.ubicacion;
                     let ubicacionHtml = '<span class="text-gray-500">N/A</span>';
 
                     if (ubicacion && ubicacion.latitud && ubicacion.longitud) {
-                        // Creamos un botón (enlace) que pasa lat y lon como parámetros URL a mapa.html
                         ubicacionHtml = `<a href="mapa.html?lat=${ubicacion.latitud}&lon=${ubicacion.longitud}"
                                             class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1 px-3 rounded-lg text-xs transition duration-300 whitespace-nowrap"
                                             target="_blank"> Ver en Mapa
                                          </a>`;
                     }
-                    // --- FIN: LÓGICA DE UBICACIÓN ---
 
-                    // Lógica de Multimedia (sin cambios)
                     let multimediaHtml = '<span class="text-gray-500">N/A</span>';
-                    if (hecho.contenidoMultimedia && hecho.contenidoMultimedia.length > 0) {
-                        const primerMedia = hecho.contenidoMultimedia.find(media => media.url);
+                    // Ajuste: El `Hecho.java` que me pasaste usa `contenidosMultimedia`
+                    if (hecho.contenidosMultimedia && hecho.contenidosMultimedia.length > 0) {
+                        // (La lógica interna para encontrar el primer media parece estar bien en tu script)
+                        const primerMedia = hecho.contenidosMultimedia.find(media => media.url);
                         if (primerMedia) {
                             multimediaHtml = `<img src="${primerMedia.url}" alt="Multimedia" class="w-16 h-16 object-cover rounded shadow-md" onerror="this.style.display='none'; this.nextSibling.style.display='block'">
                                             <span class="text-gray-500" style="display:none;">Error</span>`;
                         }
                     }
 
-                    // --- HTML DE LA FILA ACTUALIZADO ---
                     tr.innerHTML = `
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${hecho.titulo || 'Sin título'}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${fechaInicio}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${ubicacionHtml}</td> <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${categoria}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${ubicacionHtml}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${categoria}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${multimediaHtml}</td>
                     `;
                     tbody.appendChild(tr);

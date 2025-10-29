@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Metamapa - Tu explorador de hechos globales</title>
-    <!-- Importamos Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Importamos la fuente Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -20,18 +18,15 @@
 </head>
 <body class="antialiased">
 
-<!-- ===== Header / Banner ===== -->
 <header class="bg-slate-900 text-white p-5 shadow-lg sticky top-0 z-50">
     <div class="container mx-auto flex flex-col md:flex-row justify-between items-start md:items-center">
 
-        <!-- Logo - Actualizado href a index.html -->
         <a href="index.html" class="text-2xl font-bold text-white mb-4 md:mb-0">
             Metamapa
         </a>
 
-        <!-- Links de Navegación y Botón de Login -->
         <nav class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-            <a href="#" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">CREAR</a>
+            <a href="crear.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">CREAR</a>
             <a href="mapa.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">MAPA</a>
 
             <a href="explorar.html" class="text-gray-300 hover:text-white transition duration-300 ease-in-out font-medium">EXPLORAR</a>
@@ -45,66 +40,34 @@
     </div>
 </header>
 
-<!-- ===== Sección Central (Hero) ===== -->
-<!-- Usamos 'h-[calc(100vh-85px)]' para restar la altura aproximada del header -->
 <main class="relative h-[calc(100vh-85px)] overflow-hidden">
-
-    <!-- Imagen de Fondo -->
-    <!-- Usamos un placeholder; puedes cambiar la URL por la de tu imagen -->
     <img
             src="https://static.vecteezy.com/system/resources/previews/026/843/330/non_2x/world-map-isolated-on-white-background-flat-earth-gray-map-template-for-web-site-pattern-anual-report-inphographics-globe-similar-worldmap-icon-travel-worldwide-map-silhouette-backdrop-free-vector.jpg"
             alt="Fondo de mapa global"
             class="absolute inset-0 w-full h-full object-cover z-0"
             onerror="this.src='https://placehold.co/1920x1080/334155/e2e8f0?text=Error+Cargando+Imagen'"
     >
-
-    <!-- Superposición oscura para legibilidad del texto -->
     <div class="absolute inset-0 bg-black bg-opacity-60 z-10"></div>
-
-    <!-- Contenido Central -->
     <div class="relative z-20 flex flex-col items-center justify-center h-full text-center text-white p-4">
-
-        <!-- Título Principal -->
         <h1 class="text-7xl md:text-9xl font-extrabold tracking-tight drop-shadow-lg animate-fade-in-down" style="animation-duration: 1s;">
             METAMAPA
         </h1>
-
-        <!-- Slogan -->
         <p class="text-xl md:text-3xl mt-4 font-light drop-shadow-md animate-fade-in-up" style="animation-duration: 1s; animation-delay: 0.5s;">
             Tu explorador de hechos globales
         </p>
     </div>
 </main>
-
-<!-- Definimos animaciones simples (opcional) -->
 <style>
     @keyframes fade-in-down {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
     @keyframes fade-in-up {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in-down {
-        animation: fade-in-down both;
-    }
-    .animate-fade-in-up {
-        animation: fade-in-up both;
-    }
+    .animate-fade-in-down { animation: fade-in-down both; }
+    .animate-fade-in-up { animation: fade-in-up both; }
 </style>
-
 </body>
 </html>
