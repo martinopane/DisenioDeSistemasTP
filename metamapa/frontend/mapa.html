@@ -22,7 +22,37 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Obtener los parámetros 'lat' y 'lon' de la URL
+            const params = new URLSearchParams(window.location.search);
+            const lat = params.get('lat');
+            const lon = params.get('lon');
 
+            // 2. Asumimos que tu variable de mapa Leaflet se llama 'map'
+            // (La variable que creaste con algo como: var map = L.map('map')...)
+
+            // 3. Si los parámetros existen, centramos el mapa y añadimos un marcador
+            if (lat && lon) {
+                try {
+                    const latitud = parseFloat(lat);
+                    const longitud = parseFloat(lon);
+                    const zoomLevel = 15; // O un zoom más cercano de tu preferencia
+
+                    // Centra el mapa en las coordenadas
+                    map.setView([latitud, longitud], zoomLevel);
+
+                    // Opcional: Añade un marcador en esa posición
+                    L.marker([latitud, longitud]).addTo(map)
+                        .bindPopup('Ubicación del hecho')
+                        .openPopup();
+
+                } catch (e) {
+                    console.error("Error al centrar el mapa:", e);
+                }
+            }
+        });
+    </script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
