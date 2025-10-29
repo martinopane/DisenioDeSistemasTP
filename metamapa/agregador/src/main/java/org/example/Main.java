@@ -2,7 +2,10 @@ package org.example;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-
+// --- IMPORTACIONES AÑADIDAS ---
+import java.util.Timer;
+import modelo.Agregador.Agregador;
+// --- FIN IMPORTACIONES ---
 
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
@@ -39,50 +42,39 @@ public class Main {
             System.out.println("Resultado de la API:");
             System.out.println("País: " + ubicacion.getPais());
             System.out.println("Provincia: " + ubicacion.getProvincia());
-            System.out.println("Localidad: " + ubicacion.getLocalidad());
+            System.out.println("Ciudad: " + ubicacion.getCiudad());
 
         } catch (Exception e) {
-            System.err.println("Error durante el test de ubicacion: " + e.getMessage());
+            System.err.println("Error durante el test de Nominatim:");
             e.printStackTrace();
         }
         System.out.println("--- FIN TEST DE UBICACION ---");
-
         // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
-         */
-
-        // --- LÓGICA DE ARGUMENTOS DE LÍNEA DE COMANDO ---
-        if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
-            JPAUtil.getEntityManagerFactory();
-            TareasDeCarga.ejecutarCargaEstatica();
-            return;
-        }
-
-            /* LO COMENTO PORQ SI NO EJECUTA EL CARAGDOR ESTTAICO Y DA ERROR
-        Timer timer = new Timer();
-        Agregador agregador = Agregador.getInstancia();
-        timer.scheduleAtFixedRate(agregador, 180000, 3600000);
         */
 
-        Javalin api_publica = Javalin.create(javalinConfig -> {
+
+        Javalin api_publica = Javalin.create(
+                        javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
-                                cors.add(it -> it.anyHost());
-                            }); // para poder hacer requests de un dominio a otro
-
-                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
-
+                                cors.add(corsConfig -> {
+                                    corsConfig.anyHost();
+                                });
+                            });
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/routes")); // Agrega el plugin de rutas
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-
+                //.get("/", ctx -> ctx.result("Hello World"))
                 .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
 
-        Javalin api_administrativa = Javalin.create(javalinConfig -> {
+        Javalin api_administrativa = Javalin.create(
+                        javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
-                                cors.add(it -> it.anyHost());
-                            }); // para poder hacer requests de un dominio a otro
-
-                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
-
+                                cors.add(corsConfig -> {
+                                    corsConfig.anyHost();
+                                });
+                            });
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/routes")); // Agrega el plugin de rutas
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
@@ -96,7 +88,26 @@ public class Main {
 
         JPAUtil.getEntityManagerFactory();
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
-       // DataSeeder.seedIfEmpty();
+        // DataSeeder.seedIfEmpty();
+
+        // --- ¡CÓDIGO AÑADIDO! ---
+        // Programar la tarea del Agregador para que se ejecute periódicamente
+        System.out.println("Programando Tarea de Agregación...");
+        Timer timer = new Timer(true); // true para que sea un hilo "daemon"
+        Agregador tareaAgregador = Agregador.getInstancia();
+
+        // Definimos el delay inicial y el período
+        long delayInicial = 10000; // 10 segundos (para dar tiempo a que JPA y el server inicien)
+        long periodo = 3000;     // 5 minutos (5 * 60 * 1000 = 300,000 ms)
+
+        // Programar la tarea:
+        // Se ejecutará por primera vez después de 'delayInicial'
+        // y luego se repetirá cada 'periodo'.
+        timer.scheduleAtFixedRate(tareaAgregador, delayInicial, periodo);
+
+        System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 5 minutos.");
+        // --- FIN CÓDIGO AÑADIDO ---
+
 
         JavalinValidation.register(LocalDate.class, s -> {
             try {
@@ -116,10 +127,5 @@ public class Main {
             }
         });
 
-
     }
-
-
-
-
 }
