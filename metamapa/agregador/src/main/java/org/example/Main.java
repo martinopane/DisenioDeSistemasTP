@@ -96,7 +96,7 @@ public class Main {
 
         JPAUtil.getEntityManagerFactory();
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
-        DataSeeder.seedIfEmpty();
+       // DataSeeder.seedIfEmpty();
 
         JavalinValidation.register(LocalDate.class, s -> {
             try {

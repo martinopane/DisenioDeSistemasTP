@@ -87,5 +87,24 @@ public class Ubicacion {
         this.localidad = localidad;
     }
 
+    public void agregarHecho(Hecho hecho) {
+        if (this.hechos == null) {
+            this.hechos = new HashSet<>();
+        }
+        this.hechos.add(hecho);
 
-}
+        if (hecho.getUbicacion() != this) {
+            hecho.setUbicacion(this);
+        }
+         }
+
+
+    @Transient // Asegura que JPA ignore este método
+    public String getCoordenadasKey() {
+               return this.latitud + "," + this.longitud;
+     }
+    }
+
+
+
+

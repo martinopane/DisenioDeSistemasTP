@@ -37,6 +37,11 @@ public class Categoria {
         return nombre;
     }
 
+    public Categoria(String nombre) {
+        this(); // Llama al constructor vacío para inicializar el Set
+        this.nombre = nombre;
+    }
+
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
