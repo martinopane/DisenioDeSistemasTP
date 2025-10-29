@@ -5,9 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/sqldialects.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Coleccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Coleccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Consenso/Consenso.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Consenso/Consenso.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Consenso/ConsensoAbsoluto.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Consenso/ConsensoAbsoluto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioCategoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioCategoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioDePertenencia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioDePertenencia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioFechaCarga.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioFechaCarga.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioFechaHecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioFechaHecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioOrigen.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioOrigen.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioTitulo.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioTitulo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" afterDir="false" />
     </list>
     <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -21,7 +30,6 @@
         <option value="Enum" />
         <option value="Interface" />
         <option value="Class" />
-        <option value="JUnit5 Test Class" />
       </list>
     </option>
   </component>
@@ -69,8 +77,6 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHELLCHECK.PATH": "C:\\Users\\Fernando\\AppData\\Roaming\\JetBrains\\IntelliJIdea2025.1\\plugins\\Shell Script\\shellcheck.exe",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
     "junie.onboarding.icon.badge.shown": "true",
@@ -102,12 +108,6 @@
       <recent name="C:\Users\Pablo\Desktop\UTN\DDS\TP\tp\dds-2025-tpa-metamapa\metamapa\cargador_estatico\src\main\resources\data" />
       <recent name="C:\Users\Pablo\Desktop\UTN\DDS\TP\tp\dds-2025-tpa-metamapa\metamapa\cargador_estatico\src\main\resources" />
     </key>
-    <key name="CreateTestDialog.Recents.Supers">
-      <recent name="" />
-    </key>
-    <key name="CreateTestDialog.RecentsKey">
-      <recent name="modelo.SolicitudEliminacion" />
-    </key>
   </component>
   <component name="RunManager">
     <configuration name="Agregador" type="Remote">
@@ -131,9 +131,6 @@
         <option value="bundled-js-predefined-d6986cc7102b-6a121458b545-JavaScript-IU-251.25410.129" />
       </set>
     </attachedChunks>
-  </component>
-  <component name="StructureViewState">
-    <option name="selectedTab" value="Logical" />
   </component>
   <component name="SvnConfiguration">
     <configuration>C:\Users\bcala\AppData\Roaming\Subversion</configuration>
@@ -166,7 +163,7 @@
       <workItem from="1761600619854" duration="6915000" />
       <workItem from="1761657100794" duration="19009000" />
       <workItem from="1761704047862" duration="3099000" />
-      <workItem from="1761739453568" duration="16176000" />
+      <workItem from="1761739453568" duration="22032000" />
     </task>
     <servers />
   </component>
@@ -183,26 +180,6 @@
         </entry>
       </map>
     </option>
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/metamapa/agregador/src/test/java/modelo/SolicitudEliminacion/SolicitudEliminacionTest.java</url>
-          <line>20</line>
-          <option name="timeStamp" value="3" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-method">
-          <url>file://$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarFecha.java</url>
-          <line>4</line>
-          <properties class="modelo.Normalizacion.NormalizarFecha" method="normalizar">
-            <option name="EMULATED" value="true" />
-            <option name="WATCH_EXIT" value="false" />
-          </properties>
-          <option name="timeStamp" value="4" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
