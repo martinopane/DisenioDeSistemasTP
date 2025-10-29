@@ -1,10 +1,12 @@
 package modelo.Criterios;
 
+import jakarta.persistence.Entity;
 import modelo.Colecciones.Hecho;
 
 import java.time.LocalDate;
 
-public class CriterioFechaCarga {
+@Entity
+public class CriterioFechaCarga extends CriterioDePertenencia {
 
     private LocalDate fechaMinima;
     private LocalDate fechaMaxima;
@@ -12,6 +14,10 @@ public class CriterioFechaCarga {
     public CriterioFechaCarga(LocalDate fechaMinima, LocalDate fechaMaxima) {
         this.fechaMinima = fechaMinima;
         this.fechaMaxima = fechaMaxima;
+    }
+
+    public CriterioFechaCarga() {
+
     }
 
     public LocalDate getFechaMinima() {
