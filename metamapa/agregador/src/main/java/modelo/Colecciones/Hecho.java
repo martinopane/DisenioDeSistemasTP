@@ -1,6 +1,7 @@
 package modelo.Colecciones;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
@@ -27,12 +28,11 @@ public class Hecho {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-
-    @ManyToOne(fetch = FetchType.EAGER)
+        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
@@ -61,17 +61,17 @@ public class Hecho {
     @ManyToOne
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
-
+    @JsonIgnore
     @OneToMany(
             mappedBy = "hecho",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
-            fetch = FetchType.EAGER
+            fetch = FetchType.LAZY
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
-
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_contenido",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -81,8 +81,8 @@ public class Hecho {
 
 
 
-
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_etiqueta",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -107,6 +107,26 @@ public class Hecho {
         this.contenidosMultimedia = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
     }
+
+    public Hecho(String titulo, String descripcion, LocalDate fechaHecho, Ubicacion ubicacion, Categoria categoria, Origen origen) {
+        this();
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.fechaHecho = fechaHecho;
+        this.ubicacion = ubicacion;
+        this.categoria = categoria;
+        this.origen = origen;
+
+
+
+        if (this.ubicacion != null) {
+            this.ubicacion.agregarHecho(this);
+        }
+        if (this.categoria != null) {
+            this.categoria.getHechos().add(this);
+        }
+    }
+
 
     public List<ContenidoMultimedia> getContenidosMultimedia() {
         return contenidosMultimedia;
