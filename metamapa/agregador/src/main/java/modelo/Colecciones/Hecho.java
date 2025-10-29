@@ -97,6 +97,10 @@ public class Hecho {
     )
     private List<Etiqueta> etiquetas = new ArrayList<>();
 
+    @JsonIgnore
+    @ManyToMany(mappedBy = "hechosConsensuados", fetch = FetchType.LAZY)
+    private List<Coleccion> coleccionesConsensuadas = new ArrayList<>();
+
 
 
     public String getTitulo() {

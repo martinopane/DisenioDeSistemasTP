@@ -8,6 +8,11 @@ import java.util.List;
 
 public class ConsensoAbsoluto implements Consenso{
 
+
+    public ConsensoAbsoluto() {
+        super();
+    }
+
     @Override
     public boolean consensuado(Hecho hecho, List<Fuente> fuentes) {
         for (Fuente fuente : fuentes){
