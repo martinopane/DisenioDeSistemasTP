@@ -18,7 +18,6 @@ public class Main {
         Importador importador = new Importador();
 
         //TimeUnit.SECONDS.sleep(3600);
-        List<Hecho> hechosPrueba = importador.importarHechos();
 
         /*
         Timer timer = new Timer();
@@ -26,22 +25,12 @@ public class Main {
         timer.scheduleAtFixedRate(generador, 180000, 3600000);*/
 
         BDUtils.getEntityManagerFactory();
-        DataSeeder.seedIfEmpty();
 
-        CategoriaEntidad categoriaEntidad = RepositorioCategorias.get().findById(1);
-        ProvinciaEntidad provinciaEntidad = RepositorioProvincias.get().findById(1);
+        GeneradorEstadisticas generador = new GeneradorEstadisticas();
+        generador.generarEstadisticas();
 
-        CategoriaEntidad c2 = new CategoriaEntidad("handle",provinciaEntidad,2);
 
-        EstadisticaProvinciaEntidadCategoria e = new EstadisticaProvinciaEntidadCategoria();
-        e.setCategoria(c2);
-        e.setProvincia(provinciaEntidad);
-        e.setCantidad(54);
 
-        RepositorioEstadisticaCategoriaProvincia.get().insert(e);
-
-        System.out.println(RepositorioEstadisticaCategoriaProvincia.get().findById(1));
-
-        //hay que subir las categorias y colecciones antes subir las estadisticas
+        //DataSeeder.seedIfEmpty();
     }
 }

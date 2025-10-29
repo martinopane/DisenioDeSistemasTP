@@ -53,7 +53,7 @@ public class Hecho {
     private Origen origen;
 
     @Column (name = "visible")
-    private Boolean visible;
+    private Boolean visible; //TODO: esto no tendria que ir
 
     @Column (name = "anonimo")
     private Boolean anonimo;
@@ -77,9 +77,16 @@ public class Hecho {
             joinColumns = { @JoinColumn(name = "hecho_id") },
             inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
     )
-    private List<ContenidoMultimedia> multimedias = new ArrayList<>();
+    private List<ContenidoMultimedia> multimedias = new ArrayList<>();//TODO: esto nunca se usa
 
-
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "hecho_coleccion",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "coleccion_id") }
+    )
+    private List<Coleccion> colecciones = new ArrayList<>();
 
     @JsonIgnore
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
@@ -89,8 +96,6 @@ public class Hecho {
             inverseJoinColumns = { @JoinColumn(name = "etiqueta_id") }
     )
     private List<Etiqueta> etiquetas = new ArrayList<>();
-
-
 
 
 
@@ -271,6 +276,10 @@ public class Hecho {
                     "latitud", this.ubicacion.getLatitud(),
                     "longitud", this.ubicacion.getLongitud()
             ));
+        }
+        if(this.colecciones != null) {
+            List<String> handles = colecciones.stream().map(Coleccion::getHandler).toList();
+            map.put("colecciones", handles);
         }
 
         return map;

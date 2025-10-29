@@ -5,7 +5,7 @@ import java.util.Date;
 
 public class Hecho {
     private String provincia;
-    private String categoria;
+    private Categoria categoria;
     private Date fechaHecho;
     private Boolean esSpam;
     private ArrayList<String> colecciones;
@@ -20,7 +20,7 @@ public class Hecho {
 
     }
 
-    public Hecho(String provincia, String categoria, Date fechaHecho, Boolean esSpam) {
+    public Hecho(String provincia, Categoria categoria, Date fechaHecho, Boolean esSpam) {
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
@@ -36,11 +36,11 @@ public class Hecho {
         this.provincia = provincia;
     }
 
-    public String getCategoria() {
+    public Categoria getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
 

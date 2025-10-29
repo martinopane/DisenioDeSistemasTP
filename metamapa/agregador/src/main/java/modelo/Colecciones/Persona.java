@@ -9,7 +9,7 @@ import java.time.Period;
 // 2. Añadir anotaciones de Entidad
 @Entity
 @Table(name = "persona")
-public class Persona {
+public class Persona { //TODO:  esta tmp se usa
 
     // 3. Añadir un ID para la tabla
     @Id
