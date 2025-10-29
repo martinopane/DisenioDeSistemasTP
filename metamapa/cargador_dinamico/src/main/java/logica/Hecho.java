@@ -26,13 +26,15 @@ public class Hecho {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    // --- YA CORREGIDO ---
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "categoria_id")
-    private Categoria categoria; // Placeholder
+    private Categoria categoria;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    // --- YA CORREGIDO ---
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "ubicacion_id")
-    private Ubicacion ubicacion; // Placeholder
+    private Ubicacion ubicacion;
 
     @Column (name = "fecha_hecho")
     @JsonSerialize(using = LocalDateSerializer.class)
@@ -55,19 +57,21 @@ public class Hecho {
     private Boolean anonimo;
 
 
-     @ManyToOne
-     @JoinColumn(name = "fuente_id")
-     private Fuente fuente;
+    // --- CAMBIO AQUÍ: Añadir cascade a Fuente ---
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}) // <-- AÑADIDO
+    @JoinColumn(name = "fuente_id")
+    private Fuente fuente;
 
     @OneToMany(
             mappedBy = "hecho",
-            cascade = CascadeType.ALL,
+            cascade = CascadeType.ALL, // ALL incluye PERSIST y MERGE, está bien
             orphanRemoval = true,
             fetch = FetchType.EAGER
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    // --- CAMBIO AQUÍ: Añadir cascade a Etiqueta si pueden ser nuevas ---
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER) // <-- AÑADIDO
     @JoinTable(
             name = "hecho_etiqueta",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -83,13 +87,14 @@ public class Hecho {
         this.etiquetas = new ArrayList<>();
     }
 
+    // --- Getters y Setters (sin cambios) ---
+    // ... (El resto de getters y setters) ...
 
+    public Fuente getFuente() { return fuente; } // Getter ya existe
+    public void setFuente(Fuente fuente) {this.fuente = fuente;} // Setter ya existe
 
     public Long getId() { return id;    }
     public void setId(Long id) {this.id = id;}
-
-    public void setFuente(Fuente fuente) {this.fuente = fuente;}
-    public Fuente getFuente() {return fuente;}
 
     public String getTitulo() { return titulo; }
     public void setTitulo(String titulo) { this.titulo = titulo; }
@@ -114,11 +119,12 @@ public class Hecho {
     public List<Etiqueta> getEtiquetas() { return etiquetas; }
     public void setEtiquetas(List<Etiqueta> etiquetas) { this.etiquetas = etiquetas; }
 
-
     public void agregarMultimedia(ContenidoMultimedia contenido) {
         if (this.contenidosMultimedia == null) {
             this.contenidosMultimedia = new ArrayList<>();
         }
         this.contenidosMultimedia.add(contenido);
+        // Importante establecer la relación bidireccional si ContenidoMultimedia tiene un campo 'hecho'
+        contenido.setHecho(this);
     }
 }
