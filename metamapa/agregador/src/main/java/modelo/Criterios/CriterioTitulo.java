@@ -1,8 +1,10 @@
 package modelo.Criterios;
 
+import jakarta.persistence.Entity;
 import modelo.Colecciones.Hecho;
 
-public class CriterioTitulo {
+@Entity
+public class CriterioTitulo extends CriterioDePertenencia {
     private String  titulo;
 
     public boolean cumpleCriterio(Hecho hecho) {

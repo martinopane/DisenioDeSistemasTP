@@ -1,10 +1,11 @@
 package modelo.Criterios;
 
+import jakarta.persistence.Entity;
 import modelo.Colecciones.Categoria;
 import modelo.Colecciones.Hecho;
 
-
-public class CriterioCategoria implements CriterioDePertenencia {
+@Entity
+public class CriterioCategoria extends CriterioDePertenencia {
 
 
     private String categoria;
@@ -12,6 +13,10 @@ public class CriterioCategoria implements CriterioDePertenencia {
 
     public CriterioCategoria(String categoria) {
         this.categoria = categoria;
+    }
+
+    public CriterioCategoria() {
+
     }
 
 

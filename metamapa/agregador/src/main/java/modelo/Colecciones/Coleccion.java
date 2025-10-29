@@ -38,18 +38,29 @@ public class Coleccion {
 
     @JsonIgnore
     @ManyToMany(mappedBy = "colecciones")
-    private List<Hecho> hechos;
+    private List<Hecho> hechos = new ArrayList<>();
 
-    @Transient
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "coleccion_id")
     private List<CriterioDePertenencia> criteriosDePertenencia = new ArrayList<>();
 
-
+    @JsonIgnore
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "hecho_coleccion_consensuado",
+            joinColumns = @JoinColumn(name = "coleccion_id"),
+            inverseJoinColumns = @JoinColumn(name = "hecho_id")
+    )
+    private List<Hecho> hechosConsensuados = new ArrayList<>();
 
     @Transient
     private Filtrador filtrador;
 
     @Transient
     private Consenso consenso;
+
+    @Column(name = "tipo_consenso")
+    private String tipoConsenso;
 
     public Coleccion(Long identificador, String titulo, String descripcion, Cuenta creador, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
         this.id_coleccion = identificador;
@@ -146,7 +157,10 @@ public class Coleccion {
         this.handle = handler;
     }
 
-    public void setConsenso(Consenso consenso) { this.consenso = consenso;}
+    public void setConsenso(Consenso consenso) {
+        this.consenso = consenso;
+        this.tipoConsenso = consenso.getClass().getSimpleName();
+    }
 
     public Consenso getConsenso() { return this.consenso;}
 
@@ -208,6 +222,15 @@ public class Coleccion {
          return map;
     }
 
+    public void tareaConsenso() {
+        List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
+        for(Hecho h : this.hechos) {
+            if(consenso.consensuado(h,fuentesDisponibles)){
+                hechosConsensuados.add(h);
+            }
+        }
+    }
+
     public boolean cumpleConsenso(Hecho hecho) {
 
         if (this.consenso == null) {
@@ -216,8 +239,5 @@ public class Coleccion {
         List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
         return this.consenso.consensuado(hecho, new ArrayList<>(fuentesDisponibles));
     }
-
-
-
 }
 
