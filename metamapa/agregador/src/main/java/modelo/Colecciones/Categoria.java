@@ -24,6 +24,9 @@ public class Categoria {
         this.hechos = new HashSet<>();
     }
 
+    public Categoria(String nombreNormalizado) {
+    }
+
 
     public Long getId() {
         return id;
