@@ -1,5 +1,6 @@
 package modelo.Colecciones;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import modelo.Agregador.Agregador;
 import modelo.Criterios.CriterioDePertenencia;
 import modelo.Criterios.Filtrador;
@@ -35,7 +36,9 @@ public class Coleccion {
     @JoinColumn(name = "id_usuario")
     private Cuenta creador;
 
-    private ArrayList<Hecho> hechos;
+    @JsonIgnore
+    @ManyToMany(mappedBy = "colecciones")
+    private List<Hecho> hechos;
 
     @Transient
     private List<CriterioDePertenencia> criteriosDePertenencia = new ArrayList<>();
@@ -150,6 +153,8 @@ public class Coleccion {
     public void setCriteriosDePertenencia(List<CriterioDePertenencia> criteriosDePertenencia) {
         this.criteriosDePertenencia = (ArrayList<CriterioDePertenencia>) criteriosDePertenencia;
     }
+
+
 
 
 

@@ -23,6 +23,7 @@ public class Categoria {
     }
 
     public void calcularEstadisticas(Hecho hecho){
+        System.out.println("Calculando estadisticas de categoria " + nombre + ".");
         if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia()))){
             EstadisticaProvincia nuevaEstadistica = new EstadisticaProvincia(Calendar.getInstance().getTime(), new Provincia(hecho.getProvincia()), 0);
         }
