@@ -68,7 +68,7 @@ public class Main {
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-                //.get("/", ctx -> ctx.result("Hello World"))
+
                 .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
 
         Javalin api_administrativa = Javalin.create(
@@ -82,7 +82,7 @@ public class Main {
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-                //.get("/", ctx -> ctx.result("Hello World"))
+
                 .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
 
         presentacion.Api.publica.ColeccionController.addRoutes(api_publica);

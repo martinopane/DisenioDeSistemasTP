@@ -28,7 +28,7 @@ public class ConexionCargadores {
     public ConexionCargadores() {
         this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico:8084/hechos";
 
-        // --- NUEVA LÍNEA ---
+        //TODO:: REVISAR ESTO=====================//////
         // Apunta al nombre del servicio y puerto INTERNO de Docker
         this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico:8083/hechos";
 
@@ -98,9 +98,9 @@ public class ConexionCargadores {
         public Double longitud;
 
         // Campos para JSON anidado (dinámico)
-        // Jackson intentará poner el objeto Categoria aquí
+
         public CategoriaDTO categoriaObj;
-        // Jackson intentará poner el objeto Ubicacion aquí
+
         public UbicacionDTO ubicacionObj;
 
         // Getters y Setters
@@ -138,7 +138,7 @@ public class ConexionCargadores {
             }
             return this.longitud; // Fuente estática
         }
-        // Setters para que Jackson pueda deserializar
+
         public void setLatitud(Double latitud) { this.latitud = latitud; }
         public void setLongitud(Double longitud) { this.longitud = longitud; }
         public void setUbicacionObj(UbicacionDTO ubicacionObj) { this.ubicacionObj = ubicacionObj; }

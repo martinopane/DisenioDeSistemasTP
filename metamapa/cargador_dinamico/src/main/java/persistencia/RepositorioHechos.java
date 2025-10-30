@@ -53,21 +53,21 @@ public class RepositorioHechos {
                         .setParameter("tipo", tipoFuente)
                         .getSingleResult();
             } catch (NoResultException e) {
-                // No existe, la creamos
+
                 fuente = new Fuente();
                 fuente.setTipoFuente(tipoFuente);
-                em.persist(fuente); // La persistimos aquí mismo
+                em.persist(fuente);
             }
 
             // 2. Asignar la fuente (ahora gestionada) al hecho
             hecho.setFuente(fuente);
 
             // 3. Persistir el Hecho (las cascadas se encargarán de Categoria, Ubicacion, Multimedia)
-            // Asegúrate que Categoria y Ubicacion aún tengan cascade PERSIST/MERGE en Hecho.java
+
             if (hecho.getCategoria() != null && hecho.getCategoria().getId() == null) {
-                em.persist(hecho.getCategoria()); // Persiste si es nueva
+                em.persist(hecho.getCategoria());
             } else if (hecho.getCategoria() != null) {
-                hecho.setCategoria(em.merge(hecho.getCategoria())); // Merge si existe
+                hecho.setCategoria(em.merge(hecho.getCategoria()));
             }
 
             if (hecho.getUbicacion() != null && hecho.getUbicacion().getId() == null) {
@@ -83,7 +83,7 @@ public class RepositorioHechos {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
-            // Imprime el stack trace en los logs para depuración
+
             e.printStackTrace();
             throw new RuntimeException("Error al guardar el Hecho con Fuente: " + e.getMessage(), e);
         } finally {

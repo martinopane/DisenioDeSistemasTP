@@ -58,7 +58,7 @@ public class Hecho {
 
 
     // --- CAMBIO AQUÍ: Añadir cascade a Fuente ---
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}) // <-- AÑADIDO
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
 
@@ -70,8 +70,8 @@ public class Hecho {
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
-    // --- CAMBIO AQUÍ: Añadir cascade a Etiqueta si pueden ser nuevas ---
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER) // <-- AÑADIDO
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
     @JoinTable(
             name = "hecho_etiqueta",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -87,11 +87,9 @@ public class Hecho {
         this.etiquetas = new ArrayList<>();
     }
 
-    // --- Getters y Setters (sin cambios) ---
-    // ... (El resto de getters y setters) ...
 
-    public Fuente getFuente() { return fuente; } // Getter ya existe
-    public void setFuente(Fuente fuente) {this.fuente = fuente;} // Setter ya existe
+    public Fuente getFuente() { return fuente; }
+    public void setFuente(Fuente fuente) {this.fuente = fuente;}
 
     public Long getId() { return id;    }
     public void setId(Long id) {this.id = id;}
@@ -124,7 +122,7 @@ public class Hecho {
             this.contenidosMultimedia = new ArrayList<>();
         }
         this.contenidosMultimedia.add(contenido);
-        // Importante establecer la relación bidireccional si ContenidoMultimedia tiene un campo 'hecho'
+
         contenido.setHecho(this);
     }
 }

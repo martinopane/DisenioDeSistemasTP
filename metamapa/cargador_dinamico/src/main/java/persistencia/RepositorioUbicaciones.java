@@ -26,7 +26,7 @@ public class RepositorioUbicaciones {
     public Ubicacion buscarONueva(Double latitud, Double longitud) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // 1. Intentar buscarla
+
             TypedQuery<Ubicacion> query = em.createQuery(
                     "SELECT u FROM Ubicacion u WHERE u.latitud = :lat AND u.longitud = :lon", Ubicacion.class);
             query.setParameter("lat", latitud);
@@ -35,18 +35,17 @@ public class RepositorioUbicaciones {
             Optional<Ubicacion> ubicacionOpt = query.getResultStream().findFirst();
 
             if (ubicacionOpt.isPresent()) {
-                // 2. Si existe, devolverla
+
                 return ubicacionOpt.get();
             } else {
-                // 3. Si no existe, crearla y guardarla
+
                 em.getTransaction().begin();
 
-                // --- INICIO DE LA CORRECCIÓN ---
-                // Usamos el constructor vacío y luego los setters
+
                 Ubicacion nuevaUbicacion = new Ubicacion();
                 nuevaUbicacion.setLatitud(latitud);
                 nuevaUbicacion.setLongitud(longitud);
-                // --- FIN DE LA CORRECCIÓN ---
+
 
                 em.persist(nuevaUbicacion);
                 em.getTransaction().commit();
