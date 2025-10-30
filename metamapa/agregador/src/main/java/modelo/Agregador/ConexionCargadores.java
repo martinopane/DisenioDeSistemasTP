@@ -46,7 +46,7 @@ public class ConexionCargadores {
         try {
             // 1. Preparamos el GET request al servicio cargador_estatico
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(new URI("http://cargador_estatico:8084/hechos"))
+                    .uri(new URI("http://cargador_estatico_1:8084/hechos"))
                     .GET()
                     .build();
 

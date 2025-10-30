@@ -19,6 +19,12 @@
 /db/dumps/
 /db/log/
 
+/traefik/certs/
+
+/keycloak/db/initdb/
+/keycloak/db/dumps/
+/keycloak/db/log/
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
