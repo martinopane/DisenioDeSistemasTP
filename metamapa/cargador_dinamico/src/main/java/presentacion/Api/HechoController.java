@@ -22,9 +22,9 @@ public class HechoController {
 
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
     private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
-    // Quitamos RepositorioFuentes de aquí
+    // REVISAR:::: SACAMOS RepositorioFuentes de aquí
 
-    // Este método ya no es necesario aquí, se moverá la lógica al repositorio
+    // Este método ya no es necesario aquí, se moverá la lógica al repositorio ????
     /*
     private static Fuente obtenerFuenteDeContribuciones() {
         // ...
@@ -33,7 +33,7 @@ public class HechoController {
 
     public static void addRoutes(Javalin app) {
         app.post("/hechos", HechoController::crearHechoConMultimedia);
-        // ... (otras rutas sin cambios)
+  //todo:revisar si faltan rutasss
         app.get("/hechos/{idHecho}/solicitudes", HechoController::consultarSolicitudesEliminacionHandler);
         app.get("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::consultarSolicitudEliminacionHandler);
         app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacionHandler);
