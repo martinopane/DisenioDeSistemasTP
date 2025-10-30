@@ -1,0 +1,10 @@
+# Dynamic configuration
+tls:
+  certificates:
+    - certFile: /certs/bundle_nginx.crt
+      keyFile: /certs/metamapa.com.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/bundle_nginx.crt
+        keyFile: /certs/metamapa.com.key
