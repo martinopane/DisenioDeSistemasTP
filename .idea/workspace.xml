@@ -6,11 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/Agregador.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/org/example/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" afterDir="false" />
     </list>
     <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -154,6 +152,7 @@
       <workItem from="1761600619854" duration="6915000" />
       <workItem from="1761657100794" duration="15665000" />
       <workItem from="1761703145292" duration="7659000" />
+      <workItem from="1761790732032" duration="2872000" />
     </task>
     <servers />
   </component>
