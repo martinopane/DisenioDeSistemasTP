@@ -17,7 +17,7 @@ public class TareasDeCarga {
 
     private static final int BATCH_SIZE = 50;
 
-    // Renombramos el método para que sea genérico
+
     public static void ejecutarCargas() {
         System.out.println("Iniciando tarea de carga desde TODAS las fuentes...");
 
@@ -54,7 +54,7 @@ public class TareasDeCarga {
         Map<String, Ubicacion> mapaUbicaciones = repoUbicaciones.findAllAsMap();
         System.out.println("Caché de Ubicaciones cargada: " + mapaUbicaciones.size() + " existentes.");
 
-        // --- NUEVO: Cache para Fuentes ---
+
         RepositorioFuentes repoFuentes = RepositorioFuentes.get();
         Map<TipoFuente, Fuente> mapaFuentes = repoFuentes.findAllAsMap();
         System.out.println("Caché de Fuentes cargada: " + mapaFuentes.size() + " existentes.");
@@ -88,7 +88,7 @@ public class TareasDeCarga {
                     origenEnum = Origen.CONTRIBUYENTE;
                 }
 
-                // 3.3. Normalizar Fuente (NUEVO)
+
                 TipoFuente tipoFuenteDto;
                 if (origenEnum == Origen.DATASET) {
                     tipoFuenteDto = TipoFuente.ESTATICA;
@@ -102,7 +102,7 @@ public class TareasDeCarga {
                 Fuente fuenteNormalizada = asegurarFuente(em, mapaFuentes, tipoFuenteDto);
 
 
-                // 3.4. Normalizar Categoría
+
                 String nombreCategoria = dto.getCategoriaNombre(); // Usar el getter inteligente del DTO
                 if (nombreCategoria == null) nombreCategoria = "Desconocida";
 
@@ -113,7 +113,7 @@ public class TareasDeCarga {
                     mapaCategorias.put(nombreCategoria, categoriaNormalizada);
                 }
 
-                // 3.5. Normalizar Ubicación
+
                 Double lat = dto.getLatitud(); // Usar getter inteligente
                 Double lon = dto.getLongitud(); // Usar getter inteligente
 
@@ -122,8 +122,7 @@ public class TareasDeCarga {
                     continue; // Saltar si no hay coordenadas
                 }
 
-                // --- ¡CORRECCIÓN LÍNEA 127! ---
-                // Replicamos la lógica del método de instancia getCoordenadasKey() de Ubicacion.java
+
                 String coordsKey = lat + "," + lon;
                 Ubicacion ubicacionNormalizada = mapaUbicaciones.get(coordsKey);
 
@@ -175,7 +174,7 @@ public class TareasDeCarga {
                 }
             }
 
-            tx.commit(); // Commit final
+            tx.commit();
             System.out.println("Commit final realizado.");
 
         } catch (Exception e) {
