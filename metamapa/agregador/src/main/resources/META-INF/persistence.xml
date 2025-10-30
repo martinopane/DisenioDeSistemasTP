@@ -21,6 +21,7 @@
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>
             <property name="hibernate.archive.autodetection" value="class"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
             <!--<property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>-->
 
             <!--

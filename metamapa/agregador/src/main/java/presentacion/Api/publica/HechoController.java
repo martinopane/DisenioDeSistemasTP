@@ -51,8 +51,8 @@ public class HechoController {
 
         // Operaciones CRUD sobre los hechos
         app.get("/hechos", HechoController::consultarHechosHandler);
-        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler);
-
+        app.get("/hechos/mapa", HechoController::consultarHechosParaMapaHandler); // <--- ESPECÍFICA (VA PRIMERO)
+        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler); // <--- GENÉRICA (VA SEGUNDO)
         // Operación PÚBLICA para crear una solicitud de eliminación
 
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
@@ -68,6 +68,12 @@ public class HechoController {
         List <Hecho> hechos = repositorioHechos.findAll();
         ctx.json(hechos);
 
+    }
+
+    private static void consultarHechosParaMapaHandler(Context ctx) {
+        // Llama al nuevo método optimizado
+        List<HechoParaMapaDTO> hechosParaMapa = repositorioHechos.obtenerHechosParaMapa();
+        ctx.json(hechosParaMapa);
     }
     private static void consultarHechoHandler(Context ctx) {
 

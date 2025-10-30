@@ -7,6 +7,8 @@ import modelo.Colecciones.Fuentes.Fuente;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
+import presentacion.Api.publica.HechoParaMapaDTO; // ¡Importa el DTO!
+import java.util.List;
 
 
 import java.util.*;
@@ -16,7 +18,6 @@ public class RepositorioHechos {
     private static RepositorioHechos instancia;
 
 
-    // Constructor privado para evitar instanciación externa
     private RepositorioHechos(){
             }
 
@@ -41,6 +42,24 @@ public class RepositorioHechos {
         }
     }
 
+    /**
+     * Obtiene solo los datos necesarios para el mapa de forma eficiente.
+     */
+    public List<HechoParaMapaDTO> obtenerHechosParaMapa() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            String hql = "SELECT new presentacion.Api.publica.HechoParaMapaDTO(h.titulo, h.ubicacion.latitud, h.ubicacion.longitud) " +
+                    "FROM Hecho h WHERE h.ubicacion.latitud IS NOT NULL AND h.ubicacion.longitud IS NOT NULL";
+
+            return em.createQuery(hql, HechoParaMapaDTO.class)
+
+                    .getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
