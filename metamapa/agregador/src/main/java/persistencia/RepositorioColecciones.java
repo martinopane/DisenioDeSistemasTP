@@ -60,9 +60,10 @@ public class  RepositorioColecciones {
 
     public void salvarColeccion(Coleccion coleccion) {
         EntityManager em = JPAUtil.getEntityManager();
+        coleccion.completarColeccion();
         try {
             em.getTransaction().begin();
-            em.persist(coleccion); // Persist es para entidades nuevas
+            em.merge(coleccion); // Persist es para entidades nuevas
             em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {

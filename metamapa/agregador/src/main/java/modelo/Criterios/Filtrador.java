@@ -23,6 +23,7 @@ public class Filtrador {
 
     public List<Hecho> filtrarHechos(List<Hecho> hechos, List<CriterioDePertenencia> criterios) {
 
+
         if (hechos == null) {
             System.err.println("WARN (Filtrador): La lista de hechos de entrada era null.");
             return new ArrayList<>();

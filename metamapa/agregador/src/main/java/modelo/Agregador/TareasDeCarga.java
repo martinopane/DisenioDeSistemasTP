@@ -15,7 +15,7 @@ import java.util.stream.Collectors; // Importar Collectors
 
 public class TareasDeCarga {
 
-    private static final int BATCH_SIZE = 50;
+    private static final int BATCH_SIZE = 1;
 
 
     public static void ejecutarCargas() {
