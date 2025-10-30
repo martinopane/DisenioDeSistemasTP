@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colecciones</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #cbd5e1; /* Color de texto base para mejor contraste */
+        }
+        /* Estilos (asumiendo que Bootstrap o clases similares están definidas en otro lugar) */
+        /* Clases de Bootstrap-like usadas en el HTML original */
+        .container {
+            width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+        }
+        .bg-page { background-color: #0f172a; }
+        .d-flex { display: flex; }
+        .flex-column { flex-direction: column; }
+        .justify-content-between { justify-content: space-between; }
+        .align-items-md-center { align-items: center; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .mb-3 { margin-bottom: 1rem; }
+        .mb-5 { margin-bottom: 3rem; }
+        .text-primary-custom { color: #6366f1; /* Indigo-500 */ }
+        .lead { font-size: 1.25rem; font-weight: 300; }
+        .text-muted { color: #6b7280; }
+        .btn {
+            display: inline-block;
+            font-weight: 600;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.5rem 1.25rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+        .btn-crear {
+            background-color: #4f46e5; /* Indigo-600 */
+            color: white;
+        }
+        .btn-crear:hover { background-color: #4338ca; /* Indigo-700 */ }
+        .shadow { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            /* margin-top: -1.5rem; */ /* Removido para mejor espaciado con g-4 */
+            /* margin-left: -1.5rem; */ /* Removido para mejor espaciado con g-4 */
+            /* margin-right: -1.5rem; */ /* Removido para mejor espaciado con g-4 */
+        }
+        .g-4 { gap: 1.5rem; }
+        .col {
+            flex: 1 0 0%;
+            max-width: 100%;
+            /* padding: 0.75rem; */ /* Simula el g-4 */ /* Removido, g-4 en el parent es suficiente */
+        }
+        @media (min-width: 768px) {
+            .row-cols-md-2 > .col {
+                flex: 0 0 calc(50% - 0.75rem); /* Ajustado para gap */
+                max-width: calc(50% - 0.75rem); /* Ajustado para gap */
+            }
+            .flex-md-row { flex-direction: row; }
+        }
+        @media (min-width: 1024px) {
+            .row-cols-lg-3 > .col {
+                flex: 0 0 calc(33.333333% - 1rem); /* Ajustado para gap */
+                max-width: calc(33.333333% - 1rem); /* Ajustado para gap */
+            }
+        }
+        .card {
+            height: 100%;
+            background-color: #1e293b; /* Slate-800 */
+            border: 1px solid #334155; /* Slate-700 */
+            border-radius: 0.5rem;
+        }
+        .card-body { padding: 1.5rem; }
+        .card-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: #f1f5f9; /* Slate-100 */ }
+        .card-subtitle { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.75rem; }
+        .card-text { margin-bottom: 1rem; color: #94a3b8; /* Slate-400 */ }
+        hr { border-top: 1px solid #334155; margin-top: 1rem; margin-bottom: 1rem; }
+        .btn-sm { padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+        .btn-outline-secondary {
+            color: #cbd5e1; /* Slate-300 */
+            border-color: #334155; /* Slate-700 */
+        }
+        .btn-outline-secondary:hover { background-color: #334155; }
+        .btn-outline-danger {
+            color: #f87171; /* Red-400 */
+            border-color: #ef4444; /* Red-500 */
+        }
+        .btn-outline-danger:hover { background-color: #ef4444; color: white; }
+        .me-2 { margin-right: 0.5rem; }
+        #loading-spinner {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.25rem;
+            color: #94a3b8;
+            display: none; /* Oculto por defecto */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<header class="bg-slate-900 text-white p-5 shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto flex flex-col md:flex-row justify-between items-start md:items-center">
+        <a href="index.html" class="text-2xl font-bold text-white mb-4 md:mb-0">
+            Metamapa
+        </a>
+        <nav class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
+            <a href="colecciones.html" class="text-white font-bold transition duration-300">Colecciones</a>
+            <a href="mapa.html" class="text-gray-300 hover:text-white transition duration-300">Ver Mapa</a>
+            <a href="explorar.html" class="text-gray-300 hover:text-white transition duration-300">Explorar Hechos</a>
+            <a href="crear.html" class="text-gray-300 hover:text-white transition duration-300">Crear Hecho</a>
+            <a href="login.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg transition duration-300">
+                Login
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container mt-8 mb-5">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white mb-3">Colecciones</h1>
+            <p class="lead" style="color: #94a3b8;">Explorá las colecciones de hechos disponibles.</p>
+        </div>
+        <<a href="crearColeccion.html" class="btn btn-crear shadow mt-4 md:mt-0">
+        + Crear Colección
+    </a>
+    </div>
+
+    <div id="loading-spinner">
+        <p>Cargando colecciones...</p>
+    </div>
+
+    <div class="row row-cols-md-2 row-cols-lg-3 g-4" id="colecciones-container">
+    </div>
+
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('colecciones-container');
+        const spinner = document.getElementById('loading-spinner');
+
+        // 1. Mostrar spinner
+        spinner.style.display = 'block';
+
+        // 2. Definir la URL de la API (basado en ColeccionController.java)
+        // Usa una ruta relativa, asumiendo que el frontend se sirve desde la misma
+        // instancia de Javalin o un proxy redirige /colecciones a tu API.
+        const apiUrl = 'http://localhost:8080/colecciones';
+
+        // 3. Hacer el fetch
+        fetch(apiUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Error HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(colecciones => {
+                // 4. Ocultar spinner
+                spinner.style.display = 'none';
+
+                if (!colecciones || colecciones.length === 0) {
+                    container.innerHTML = '<p class="text-slate-400">No se encontraron colecciones.</p>';
+                    return;
+                }
+
+                // 5. Renderizar tarjetas
+                colecciones.forEach(coleccion => {
+                    const card = document.createElement('div');
+                    card.className = 'col';
+                    // Asumimos que la API devuelve objetos con 'titulo', 'handle' y 'descripcion'
+                    // (basado en el método toMap() que usa tu controller)
+                    card.innerHTML = `
+                        <div class="card shadow">
+                            <div class="card-body d-flex flex-column justify-content-between" style="height: 100%;">
+                                <div>
+                                    <h5 class="card-title">${escapeHTML(coleccion.titulo || 'Sin Título')}</h5>
+                                    <h6 class="card-subtitle text-primary-custom">${escapeHTML(coleccion.handle || 'sin-handle')}</h6>
+                                    <p class="card-text mt-3">
+                                        ${escapeHTML(coleccion.descripcion || 'Sin descripción.')}
+                                    </p>
+                                </div>
+                                <div class="mt-4">
+                                    <hr>
+                                    <a href="explorar.html?coleccion=${encodeURIComponent(coleccion.handle)}" class="btn btn-outline-secondary btn-sm me-2">
+                                        Ver Hechos
+                                    </a>
+                                    </div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            })
+            .catch(error => {
+                // 6. Manejar errores
+                spinner.style.display = 'none';
+                console.error('Error al cargar colecciones:', error);
+                container.innerHTML = `
+                    <div class="col" style="max-width: 100%; flex: 1 0 100%;">
+                        <div class="card" style="border: 1px solid #ef4444;">
+                            <div class="card-body">
+                                <h5 class="card-title" style="color: #f87171;">Error al cargar</h5>
+                                <p class="card-text">No se pudo conectar con la API para obtener las colecciones.</p>
+                                <p class="card-text text-muted" style="font-size: 0.8rem;">${escapeHTML(error.message)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+        // Función auxiliar simple para sanitizar el HTML y prevenir XSS
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+    });
+</script>
+</body>
+</html>
