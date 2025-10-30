@@ -61,7 +61,7 @@ public class RepositorioHechos {
 
             return em.createQuery(hql, HechoParaMapaDTO.class)
 
-                    .setMaxResults(5).getResultList();
+                    .setMaxResults(10).getResultList();
 
         } finally {
             em.close();
@@ -74,7 +74,7 @@ public class RepositorioHechos {
             return em.createQuery(
                     "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion",
                     Hecho.class
-            ).setMaxResults(5).getResultList();
+            ).setMaxResults(10).getResultList();
 
         } finally {
             em.close();

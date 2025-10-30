@@ -52,7 +52,11 @@ public class Main {
         // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
         */
 
-
+        if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
+            JPAUtil.getEntityManagerFactory();
+            TareasDeCarga.ejecutarCargas();
+            return;
+        }
         Javalin api_publica = Javalin.create(
                         javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
@@ -90,7 +94,7 @@ public class Main {
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         // DataSeeder.seedIfEmpty();
 
-        // --- ¡CÓDIGO AÑADIDO! ---
+
         // Programar la tarea del Agregador para que se ejecute periódicamente
         System.out.println("Programando Tarea de Agregación...");
         Timer timer = new Timer(true); // true para que sea un hilo "daemon"
