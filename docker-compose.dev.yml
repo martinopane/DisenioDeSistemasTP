@@ -439,7 +439,7 @@ services:
       ##- "--tracing-sampler-type=traceidratio"
       ##- "--tracing-service-name=keycloak"
 
-      - "--bootstrap-admin-username=dev"
+      - "--bootstrap-admin-username=tempo" #dev
       - "--bootstrap-admin-password=asd123"
 
     environment:
@@ -454,12 +454,12 @@ services:
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: asd123
 
-      KC_HOSTNAME: "--hostname=https://keycloak-dev.metamapa.com:443"
-      #KC_HOSTNAME: "--hostname=http://localhost:8088"
-      KC_HOSTNAME_ADMIN: "--hostname-admin=https://keycloak-dev.metamapa.com:443"
-      #KC_HOSTNAME_ADMIN: "--hostname-admin=http://localhost:8088"
-      #KC_HOSTNAME_DEBUG: "--hostname-debug=keycloak-dev.metamapa.com"
-      #KC_HOSTNAME_DEBUG: "--hostname-debug=localhost"
+      KC_HOSTNAME: "https://keycloak-dev.metamapa.com:443"
+      #KC_HOSTNAME: "http://localhost:8088"
+      KC_HOSTNAME_ADMIN: "https://keycloak-dev.metamapa.com:443"
+      #KC_HOSTNAME_ADMIN: "http://localhost:8088"
+      #KC_HOSTNAME_DEBUG: "keycloak-dev.metamapa.com"
+      #KC_HOSTNAME_DEBUG: "localhost"
 
       KC_HTTP_ENABLED: "true"
       KC_HTTP_HOST: "0.0.0.0"
@@ -518,7 +518,7 @@ services:
       ##KC_TRACING_SAMPLER_TYPE: "traceidratio"
       ##KC_TRACING_SERVICE_NAME: "keycloak"
 
-      KC_BOOTSTRAP_ADMIN_USERNAME: 'dev'
+      KC_BOOTSTRAP_ADMIN_USERNAME: 'tempo' #dev
       KC_BOOTSTRAP_ADMIN_PASSWORD: 'asd123'
 
       TZ: "America/Argentina/Buenos_Aires"
@@ -553,33 +553,40 @@ services:
 
   db_keycloak:
     container_name: db-keycloak
-    image: postgres:15
+    build:
+      args:
+        app_env: dev
+    image: "postgres:${POSTGRES_TAG}"
     ports:
       - "5433:5432"
     expose:
       - 5432
     networks:
       - keycloak-net
-    #labels:
-      #- "traefik.enable=true"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      POSTGRES_HOST_AUTH_METHOD: trust
-      POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: asd123
+
+      POSTGRES_DB: keycloak
+      POSTGRES_INITDB_ARGS: "--locale=es_AR.UTF-8 --encoding=UTF8 --lc-collate=es_AR.UTF-8 --lc-ctype=es_AR.UTF-8 --lc-messages=es_AR.UTF-8 --lc-monetary=es_AR.UTF-8 --lc-numeric=es_AR.UTF-8 --lc-time=es_AR.UTF-8"
+
+      POSTGRES_HOST_AUTH_METHOD: trust
+
       PGUSER: keycloak
       PGPASSWORD: asd123
+
       TZ: America/Argentina/Buenos_Aires
       PGTZ: America/Argentina/Buenos_Aires
 
     restart: unless-stopped
     volumes:
-      #- './dump-keycloak.sql:/docker-entrypoint-initdb.d/init.sql'
-      - kc_db_data:/var/lib/postgresql/data
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
+      #- './keycloak/db/initdb/keycloak.sql:/docker-entrypoint-initdb.d/init.sql'
+      - './keycloak/db/initdb/:/docker-entrypoint-initdb.d/'
+      #- kc_db_data:/var/lib/postgresql/data
+      #- /etc/localtime:/etc/localtime:ro
+      #- /etc/timezone:/etc/timezone:ro
 
 
   whoami:
@@ -599,9 +606,7 @@ services:
     #command:
        #- --port=80
        #- --name=iamfoo
-    environment:
-
-      PRUEBA: prueba
+    #environment:
 
     depends_on:
       - traefik
