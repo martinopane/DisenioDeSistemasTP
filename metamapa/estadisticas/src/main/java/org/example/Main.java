@@ -1,12 +1,14 @@
 package org.example;
 
 import Modelo.*;
+import Persistencia.*;
+import Persistencia.Repositorios.*;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.concurrent.TimeUnit;
+import java.util.Timer;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -16,14 +18,19 @@ public class Main {
         Importador importador = new Importador();
 
         //TimeUnit.SECONDS.sleep(3600);
-        List<Hecho> hechosPrueba = importador.importarHechos();
 
-        System.out.println(hechosPrueba.size());
+        /*
+        Timer timer = new Timer();
+        GeneradorEstadisticas generador = new GeneradorEstadisticas();
+        timer.scheduleAtFixedRate(generador, 180000, 3600000);*/
 
-        for(Hecho h : hechosPrueba){
-            System.out.println(h.getCategoria());
-        }
-    // Esta línea causaba el error en Docker porque no hay entrada de teclado.
-       // sc.nextLine();
+        BDUtils.getEntityManagerFactory();
+
+        GeneradorEstadisticas generador = new GeneradorEstadisticas();
+        generador.generarEstadisticas();
+
+
+
+        //DataSeeder.seedIfEmpty();
     }
 }

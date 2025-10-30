@@ -1,8 +1,14 @@
 package modelo.Criterios;
 
+import jakarta.persistence.*;
 import modelo.Colecciones.Hecho;
 
-public interface CriterioDePertenencia {
+@Entity
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+public abstract class CriterioDePertenencia {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
 
-    public boolean cumpleCriterio(Hecho hecho);
+    public abstract boolean cumpleCriterio(Hecho hecho);
 }

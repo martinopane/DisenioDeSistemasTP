@@ -1,24 +1,60 @@
 package org.example;
 
-import java.util.Timer;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 
 import io.javalin.Javalin;
-import modelo.Agregador.Agregador;
+import io.javalin.http.BadRequestResponse;
+import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
+import modelo.Colecciones.ExternalUbicacion;
+import modelo.Colecciones.Ubicacion;
 import persistencia.*;
+import presentacion.Api.publica.ModoNavegacion;
 
 
 public class Main {
     public static void main(String[] args) {
 
 
+        /*TEST API TARDUCCION
+        // ----- INICIO: CÓDIGO DE PRUEBA TEMPORAL -----
+        System.out.println("--- INICIO TEST DE UBICACION (NOMINATIM) ---");
+        try {
+            // Coordenadas del Obelisco de Buenos Aires
+            Double latitudPrueba = -34.6037;
+            Double longitudPrueba = -58.3816;
+
+            System.out.println("Buscando coordenadas: " + latitudPrueba + ", " + longitudPrueba);
+
+            // 1. Obtenemos la instancia del servicio
+            ExternalUbicacion servicio = ExternalUbicacion.getInstancia();
+
+            // 2. Llamamos al método nuevo
+            Ubicacion ubicacion = servicio.obtenerUbicacionNormalizada(latitudPrueba, longitudPrueba);
+
+            // 3. Imprimimos los resultados
+            System.out.println("Resultado de la API:");
+            System.out.println("País: " + ubicacion.getPais());
+            System.out.println("Provincia: " + ubicacion.getProvincia());
+            System.out.println("Localidad: " + ubicacion.getLocalidad());
+
+        } catch (Exception e) {
+            System.err.println("Error durante el test de ubicacion: " + e.getMessage());
+            e.printStackTrace();
+        }
+        System.out.println("--- FIN TEST DE UBICACION ---");
+
+        // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
+         */
+
         // --- LÓGICA DE ARGUMENTOS DE LÍNEA DE COMANDO ---
         if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
             JPAUtil.getEntityManagerFactory();
             TareasDeCarga.ejecutarCargaEstatica();
-            return; // Termina la ejecución después de la tarea
+            return;
         }
 
             /* LO COMENTO PORQ SI NO EJECUTA EL CARAGDOR ESTTAICO Y DA ERROR
@@ -37,7 +73,7 @@ public class Main {
                             javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-                //.get("/", ctx -> ctx.result("Hello World"))
+
                 .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
 
         Javalin api_administrativa = Javalin.create(javalinConfig -> {
@@ -53,28 +89,34 @@ public class Main {
                 //.get("/", ctx -> ctx.result("Hello World"))
                 .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
 
-        presentacion.api.publica.ColeccionController.addRoutes(api_publica);
-        presentacion.api.administrativa.ColeccionController.addRoutes(api_administrativa);
-        presentacion.api.publica.HechoController.addRoutes(api_publica);
+        presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
+        presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
+        presentacion.Api.publica.HechoController.addRoutes(api_publica);
 
-      //old  presentacion.api.publica.CargaController.addRoutes(api_publica);      //Para llamar al endpoint de carga de hechos desde CSV
 
         JPAUtil.getEntityManagerFactory();
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
-        DataSeeder.seedIfEmpty();
+       // DataSeeder.seedIfEmpty();
+
+        JavalinValidation.register(LocalDate.class, s -> {
+            try {
+                return LocalDate.parse(s);
+            } catch (DateTimeParseException e) {
+
+                throw new BadRequestResponse("Formato de fecha inválido. Usar YYYY-MM-DD.");
+            }
+        });
+        JavalinValidation.register(ModoNavegacion.class, s -> {
+            try {
+
+                return ModoNavegacion.valueOf(s.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Si el valor no es "CURADA" ni "IRRESTRICTA" (ignorando mayúsculas/minúsculas)
+                throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
+            }
+        });
 
 
-        /*DatasetCSV dataset = new DatasetCSV();
-            List<Hecho> hechosImprimir = dataset.importarHechos("src/main/resources/static/desastres_naturales_argentina.csv");
-
-        for (Hecho hecho : hechosImprimir) {
-            System.out.println("Título: " + hecho.getTitulo());
-            System.out.println("Descripción: " + hecho.getDescripcion());
-            System.out.println("Categoría: " + hecho.getCategoria().getNombre());
-            System.out.println("Ubicación: " + hecho.getUbicacion().getLatitud() + ", " + hecho.getUbicacion().getLongitud());
-            System.out.println("Fecha del Hecho: " + hecho.getFechaHecho());
-            System.out.println("-----------------------------");
-        }*/
     }
 
 

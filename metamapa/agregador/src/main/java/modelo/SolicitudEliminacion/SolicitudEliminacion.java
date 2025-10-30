@@ -8,7 +8,9 @@ import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Cuenta;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @Entity
@@ -23,8 +25,8 @@ public class SolicitudEliminacion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_solicitante", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "id_solicitante", nullable = true)
     private Cuenta solicitante;
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
@@ -75,6 +77,8 @@ public class SolicitudEliminacion {
     }
 
 
+
+
         //este es para reconstruir desde la base de datos
     public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.id = id;
@@ -117,8 +121,6 @@ public class SolicitudEliminacion {
     }
 
 
-
-
     public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
 
         if (solicitud == null) {
@@ -139,6 +141,40 @@ public class SolicitudEliminacion {
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoRechazado();
         this.estado.handle(this, admin );
+    }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", this.id);
+        map.put("descripcion", this.descripcion);
+        map.put("fechaSolicitud", this.fechaSolicitud != null ? this.fechaSolicitud.toString() : null);
+        map.put("fechaResolucion", this.fechaResolucion != null ? this.fechaResolucion.toString() : null);
+
+
+        if (this.hecho != null && this.hecho.getId() != null) {
+            map.put("id_hecho", this.hecho.getId());
+
+            // map.put("titulo_hecho", this.hecho.getTitulo()); // COMENTADO/ELIMINADO
+        } else {
+            map.put("id_hecho", null);
+        }
+
+
+        if (this.solicitante != null && this.solicitante.getId() != null) {
+            map.put("id_solicitante", this.solicitante.getId());
+            map.put("nombre_solicitante", this.solicitante.getUser()); //
+        } else {
+            map.put("id_solicitante", null);
+            map.put("nombre_solicitante", "Anónimo");
+        }
+
+        if (this.estado != null) {
+            map.put("estado", this.estado.getClass().getSimpleName());
+        } else {
+            map.put("estado", null);
+        }
+
+        return map;
     }
 
     public Integer getId() {

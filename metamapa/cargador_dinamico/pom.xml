@@ -6,10 +6,10 @@
 
     <!--<groupId>ar.edu.utn.frba.dds</groupId>-->
     <groupId>org.example</groupId>
-    <artifactId>cargador_dinamico</artifactId>
+    <artifactId>agregador</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
-    <name>Componente Cargador Dinámico - Metamapa - TP Anual - Diseño de Sistemas de Información - UTN FRBA - 2025</name>
+    <name>Componente Agregador - Metamapa - TP Anual - Diseño de Sistemas de Información - UTN FRBA - 2025</name>
     <url>https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa</url>
     <properties>
         <java.version>21</java.version>
@@ -21,7 +21,7 @@
 
     <dependencyManagement>
         <dependencies>
-        
+
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-api</artifactId>
@@ -44,6 +44,11 @@
             <artifactId>opencsv</artifactId>
             <version>5.9</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+            <version>5.3.1</version> </dependency>
 
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -229,7 +234,7 @@
             <version>2.11.0</version>
         </dependency>
 
-        <!-- Web 
+        <!-- Web
         <dependency>
             <groupId>com.sparkjava</groupId>
             <artifactId>spark-core</artifactId>
@@ -271,6 +276,12 @@
             <version>8.0.33</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.3.3</version>
+        </dependency>
+
         <!--
         <dependency>
             <groupId>javax.persistence</groupId>
@@ -286,17 +297,31 @@
         </dependency>
 
         <dependency>
+            <groupId>jakarta.transaction</groupId>
+            <artifactId>jakarta.transaction-api</artifactId>
+            <version>2.0.1</version>
+        </dependency>
+
+
+        <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
-            <version>7.0.0.Final</version>
+            <version>6.4.4.Final</version>
         </dependency>
 
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-hikaricp</artifactId>
-            <version>7.0.0.Final</version>
+            <version>6.4.4.Final</version>
             <scope>runtime</scope>
         </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>2.17.0</version>
+        </dependency>
+
 
         <dependency>
             <groupId>org.hibernate.hql</groupId>
@@ -428,30 +453,31 @@
             </plugin>
 
             <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-assembly-plugin</artifactId>
-            <version>3.6.0</version>
-            <configuration>
-                <finalName>cargador_dinamico</finalName>
-                <appendAssemblyId>false</appendAssemblyId>
-                <archive>
-                <manifest>
-                    <mainClass>org.example.Main</mainClass>
-                </manifest>
-                </archive>
-                <descriptorRefs>
-                <descriptorRef>jar-with-dependencies</descriptorRef>
-                </descriptorRefs>
-            </configuration>
-            <executions>
-                <execution>
-                <id>make-assembly</id>
-                <phase>package</phase>
-                <goals>
-                    <goal>single</goal>
-                </goals>
-                </execution>
-            </executions>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <finalName>agregador</finalName>
+                    <finalName>cargador_dinamico</finalName>
+                    <appendAssemblyId>false</appendAssemblyId>
+                    <archive>
+                        <manifest>
+                            <mainClass>org.example.Main</mainClass>
+                        </manifest>
+                    </archive>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
         </plugins>

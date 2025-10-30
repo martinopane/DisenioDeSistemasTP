@@ -7,8 +7,10 @@ import modelo.Colecciones.Cuenta;
 
 public class DataSeeder {
 
+    /*
     public static void seedIfEmpty() {
         EntityManager em = JPAUtil.getEntityManager();
+
         try {
             // Verificamos si la tabla de cuentas ya tiene datos.
             boolean isSeeded = !em.createQuery("FROM Cuenta", Cuenta.class)
@@ -62,5 +64,38 @@ public class DataSeeder {
         } finally {
             em.close();
         }
+    }
+
+     */
+
+    public static void seedData() {
+        try {
+            System.out.println("Verificando datos iniciales...");
+            RepositorioHechos repoHechos = RepositorioHechos.getInstancia();
+
+            // Cambiamos findAll().size() por el eficiente count()
+            long totalHechos = repoHechos.count();
+
+
+            System.out.println("Hechos en la BD: " + totalHechos);
+
+            if (totalHechos == 0) {
+                System.out.println("No hay hechos, seeder no hace nada.");
+
+            } else {
+                System.out.println("La BD ya tiene datos. Seeder finalizado.");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Fallo al ejecutar el DataSeeder", e);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Iniciando DataSeeder manualmente...");
+        JPAUtil.getEntityManagerFactory(); // Asegura que JPA esté inicializado
+        seedData();
+        System.out.println("DataSeeder finalizado.");
     }
 }

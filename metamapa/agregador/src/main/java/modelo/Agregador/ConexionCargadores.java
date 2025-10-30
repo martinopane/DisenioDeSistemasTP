@@ -1,120 +1,91 @@
 package modelo.Agregador;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.NoResultException;
-import jakarta.persistence.TypedQuery;
-import modelo.Colecciones.Categoria;
-import modelo.Colecciones.Hecho;
-import modelo.Colecciones.Ubicacion;
-import persistencia.JPAUtil;
+import modelo.Colecciones.ExternalUbicacion;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.List;
 
 public class ConexionCargadores {
+    private final String urlEstatica;
+    private final String urlDinamica;
+    private final ObjectMapper objectMapper;
+    private final CloseableHttpClient httpClient;
 
-    //CONEXION CON ESTATICA CSV
+    // Ya no necesitamos el servicio de ubicación aquí
+    // private final ExternalUbicacion servicioUbicacion;
 
-    private static final HttpClient httpClient = HttpClient.newHttpClient();
-    private static final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    public ConexionCargadores() {
+        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico_1:8084/hechos";
+        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico_1:8085/hechos";
 
-    // Clase DTO anidada para deserializar la respuesta del otro servicio
-    private static class HechoDTO {
+        this.objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+        this.httpClient = HttpClients.createDefault();
+        // this.servicioUbicacion = ExternalUbicacion.getInstancia(); // Ya no va aquí
+    }
+
+    /**
+     * Obtiene los Hechos como DTOs (datos crudos) desde el servicio estático.
+     * La normalización se hará en TareasDeCarga.
+     */
+    public ArrayList<HechoDTO> obtenerHechosEstatica() {
+        System.out.println("Intentando conectar a: " + urlEstatica);
+        HttpGet request = new HttpGet(urlEstatica);
+
+        try (CloseableHttpResponse response = httpClient.execute(request)) {
+            HttpEntity entity = response.getEntity();
+            if (entity != null) {
+                String result = EntityUtils.toString(entity);
+                TypeReference<ArrayList<HechoDTO>> typeRef = new TypeReference<>() {};
+                return objectMapper.readValue(result, typeRef);
+            }
+        } catch (Exception e) {
+            System.err.println("Fallo grave de I/O en la conexión con el cargador estático (" + urlEstatica + "): " + e.getMessage());
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class HechoDTO {
         public String titulo;
         public String descripcion;
-        public String categoria;
-        public double latitud;
-        public double longitud;
+        public String origen;
         public LocalDate fechaHecho;
-        public String pais;
-        public String ciudad;
-        public String localidad;
+        public String categoria;
+        public Double latitud;
+        public Double longitud;
+
+        // Getters y Setters
+        public String getTitulo() { return titulo; }
+        public void setTitulo(String titulo) { this.titulo = titulo; }
+        public String getDescripcion() { return descripcion; }
+        public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+        public String getOrigen() { return origen; }
+        public void setOrigen(String origen) { this.origen = origen; }
+        public LocalDate getFechaHecho() { return fechaHecho; }
+        public void setFechaHecho(LocalDate fechaHecho) { this.fechaHecho = fechaHecho; }
+        public String getCategoria() { return categoria; }
+        public void setCategoria(String categoria) { this.categoria = categoria; }
+        public Double getLatitud() { return latitud; }
+        public void setLatitud(Double latitud) { this.latitud = latitud; }
+        public Double getLongitud() { return longitud; }
+        public void setLongitud(Double longitud) { this.longitud = longitud; }
     }
 
-    // Este es el método que será llamado por el Agregador para obtener los hechos
-    public ArrayList<Hecho> obtenerHechosEstatica() {
-        ArrayList<Hecho> hechosConvertidos = new ArrayList<>();
-        try {
-            // 1. Preparamos el GET request al servicio cargador_estatico
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(new URI("http://cargador_estatico_1:8084/hechos"))
-                    .GET()
-                    .build();
 
-            // 2. Ejecutamos la llamada y obtenemos el JSON
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) {
-                // 3. Convertimos el JSON en una lista de DTOs
-                List<HechoDTO> dtos = objectMapper.readValue(response.body(), new TypeReference<List<HechoDTO>>() {});
-                System.out.println("Hechos (DTOs) recibidos del cargador estático: " + dtos.size());
-
-                // 4. Transformamos cada DTO en una entidad Hecho completa
-                for (HechoDTO dto : dtos) {
-                    hechosConvertidos.add(convertirDTOAHecho(dto));
-                }
-            } else {
-                System.err.println("Error al contactar al cargador estático. Código: " + response.statusCode());
-            }
-
-        } catch (Exception e) {
-            System.err.println("Fallo grave en la conexión con el cargador estático: " + e.getMessage());
-        }
-        return hechosConvertidos;
-    }
-
-    private Hecho convertirDTOAHecho(HechoDTO dto) {
-        Hecho hecho = new Hecho();
-        hecho.setTitulo(dto.titulo);
-        hecho.setDescripcion(dto.descripcion);
-        hecho.setFechaHecho(dto.fechaHecho);
-
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            // Reutilizamos la lógica de buscar/crear para enriquecer el Hecho
-            Categoria categoria = findOrCreateCategoria(em, dto.categoria);
-            Ubicacion ubicacion = findOrCreateUbicacion(em, dto.latitud, dto.longitud, dto.pais, dto.ciudad, dto.localidad);
-            hecho.setCategoria(categoria);
-            hecho.setUbicacion(ubicacion);
-        } finally {
-            em.close();
-        }
-        return hecho;
-    }
-
-    // Métodos auxiliares para interactuar con la BD del agregador
-    private Categoria findOrCreateCategoria(EntityManager em, String nombre) {
-        TypedQuery<Categoria> query = em.createQuery("SELECT c FROM Categoria c WHERE c.nombre = :nombre", Categoria.class);
-        query.setParameter("nombre", nombre);
-        try {
-            return query.getSingleResult();
-        } catch (NoResultException e) {
-            Categoria nuevaCategoria = new Categoria();
-            nuevaCategoria.setNombre(nombre);
-            em.persist(nuevaCategoria);
-            return nuevaCategoria;
-        }
-    }
-
-    private Ubicacion findOrCreateUbicacion(EntityManager em, double latitud, double longitud, String pais, String ciudad, String localidad) {
-        TypedQuery<Ubicacion> query = em.createQuery("SELECT u FROM Ubicacion u WHERE u.latitud = :latitud AND u.longitud = :longitud", Ubicacion.class);
-        query.setParameter("latitud", latitud);
-        query.setParameter("longitud", longitud);
-        try {
-            return query.getSingleResult();
-        } catch (NoResultException e) {
-            Ubicacion nuevaUbicacion = new Ubicacion(latitud, longitud, pais, ciudad, localidad);
-            em.persist(nuevaUbicacion);
-            return nuevaUbicacion;
-        }
-    }
 }

@@ -1,13 +1,14 @@
 package modelo.Colecciones;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
+import java.util.*;
 import java.util.ArrayList;
-import java.util.ArrayList;
-import java.util.List;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -24,15 +25,14 @@ public class Hecho {
     private String titulo;
 
 
-    @Column (name = "descripcion")
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-
-    @ManyToOne(fetch = FetchType.EAGER)
+        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
@@ -53,7 +53,7 @@ public class Hecho {
     private Origen origen;
 
     @Column (name = "visible")
-    private Boolean visible;
+    private Boolean visible; //TODO: esto no tendria que ir
 
     @Column (name = "anonimo")
     private Boolean anonimo;
@@ -61,28 +61,35 @@ public class Hecho {
     @ManyToOne
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
-
+    @JsonIgnore
     @OneToMany(
             mappedBy = "hecho",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
-            fetch = FetchType.EAGER
+            fetch = FetchType.LAZY
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
-
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_contenido",
             joinColumns = { @JoinColumn(name = "hecho_id") },
             inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
     )
-    private List<ContenidoMultimedia> multimedias = new ArrayList<>();
+    private List<ContenidoMultimedia> multimedias = new ArrayList<>();//TODO: esto nunca se usa
 
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "hecho_coleccion",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "coleccion_id") }
+    )
+    private List<Coleccion> colecciones = new ArrayList<>();
 
-
-
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JsonIgnore
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_etiqueta",
             joinColumns = { @JoinColumn(name = "hecho_id") },
@@ -90,7 +97,9 @@ public class Hecho {
     )
     private List<Etiqueta> etiquetas = new ArrayList<>();
 
-
+    @JsonIgnore
+    @ManyToMany(mappedBy = "hechosConsensuados", fetch = FetchType.LAZY)
+    private List<Coleccion> coleccionesConsensuadas = new ArrayList<>();
 
 
 
@@ -107,6 +116,26 @@ public class Hecho {
         this.contenidosMultimedia = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
     }
+
+    public Hecho(String titulo, String descripcion, LocalDate fechaHecho, Ubicacion ubicacion, Categoria categoria, Origen origen) {
+        this();
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.fechaHecho = fechaHecho;
+        this.ubicacion = ubicacion;
+        this.categoria = categoria;
+        this.origen = origen;
+
+
+
+        if (this.ubicacion != null) {
+            this.ubicacion.agregarHecho(this);
+        }
+        if (this.categoria != null) {
+            this.categoria.getHechos().add(this);
+        }
+    }
+
 
     public List<ContenidoMultimedia> getContenidosMultimedia() {
         return contenidosMultimedia;
@@ -218,6 +247,11 @@ public class Hecho {
         return titulo.equals(h.getTitulo());
     }
 
+    //hacer el getHechos
+    public List<Hecho> getHechos() {
+        return new ArrayList<>();
+    }
+
     public Long getId() { return id;    }
 
     public void setId(Long id) {this.id = id;}
@@ -228,6 +262,33 @@ public class Hecho {
         }
         this.contenidosMultimedia.add(contenido);
     }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", this.id); // Asumo que se llama id_hecho según tu DER
+        map.put("titulo", this.titulo);
+        map.put("descripcion", this.descripcion);
+        map.put("fechaHecho", this.fechaHecho);
+        map.put("fechaCarga", this.fechaCarga);
+
+        // Mapear relaciones simples (evitar mapear la entidad completa)
+        if(this.categoria != null) {
+            map.put("categoria", this.categoria.getNombre());
+        }
+        if(this.ubicacion != null) {
+            map.put("ubicacion", Map.of(
+                    "latitud", this.ubicacion.getLatitud(),
+                    "longitud", this.ubicacion.getLongitud()
+            ));
+        }
+        if(this.colecciones != null) {
+            List<String> handles = colecciones.stream().map(Coleccion::getHandler).toList();
+            map.put("colecciones", handles);
+        }
+
+        return map;
+    }
+
 
 
 
