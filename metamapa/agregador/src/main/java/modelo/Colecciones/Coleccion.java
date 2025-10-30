@@ -34,7 +34,7 @@ public class Coleccion {
     public List<Hecho> obtenerHechos() {
         ArrayList<Hecho> listaHechos;
 
-        listaHechos = Agregador.getInstancia().getHechos();
+        listaHechos = (ArrayList<Hecho>) Agregador.getInstancia().getHechos();
 
         ArrayList<Hecho> hechosColeccion = filtrador.filtrarHechos(listaHechos, criteriosDePertenencia);
 
