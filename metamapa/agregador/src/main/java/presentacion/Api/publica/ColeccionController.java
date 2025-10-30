@@ -69,9 +69,20 @@ public class   ColeccionController {
         }
 
         Coleccion coleccion = coleccionOpt.get();
-        List<Hecho> hechos = RepositorioHechos.getInstancia().findAll(); // Trae TODOS los hechos
+
+        ModoNavegacion modo = ctx.queryParamAsClass("modo", ModoNavegacion.class)
+                .getOrDefault(ModoNavegacion.IRRESTRICTA);
+
+        List<Hecho> hechos;
+        if(modo == ModoNavegacion.CURADA) {
+            hechos = coleccion.getHechosConsensuados();
+        } else {
+            hechos = coleccion.getHechos();
+        }
         // Obtenemos la instancia del Singleton
         Filtrador filtrador = Filtrador.getInstancia();
+
+
 
         // 1. Filtrar por criterios de la COLECCIÓN (con chequeo null)
         List<CriterioDePertenencia> criteriosColeccion = coleccion.getCriteriosDePertenencia();
@@ -112,25 +123,12 @@ public class   ColeccionController {
         // }
 
 
-        ModoNavegacion modo = ctx.queryParamAsClass("modo", ModoNavegacion.class)
-                .getOrDefault(ModoNavegacion.IRRESTRICTA);
-
-        List<Hecho> hechosFinales;
-        if (modo == ModoNavegacion.CURADA) {
-            // TODO: Asegurarse que cumpleConsenso maneje bien la lista hechosFiltrados
-            hechosFinales = hechosFiltrados.stream()
-                    .filter(coleccion::cumpleConsenso)
-                    .collect(Collectors.toList());
-        } else {
-            hechosFinales = hechosFiltrados;
-        }
-
         // 5. Responder con DTOs
 
-        if (hechosFinales == null) {
-            hechosFinales = new ArrayList<>();
+        if (hechosFiltrados == null) {
+            hechosFiltrados = new ArrayList<>();
         }
-        List<Object> hechosDTO = hechosFinales.stream()
+        List<Object> hechosDTO = hechosFiltrados.stream()
                 .map(Hecho::toMap)
                 .collect(Collectors.toList());
 
