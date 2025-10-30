@@ -95,6 +95,10 @@ public class Main {
         System.out.println("Programando Tarea de Agregación...");
         Timer timer = new Timer(true); // true para que sea un hilo "daemon"
         Agregador tareaAgregador = Agregador.getInstancia();
+      //  DataSeeder.seedIfEmpty();
+
+        //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
+       // util.PruebaNormalizacion.probarNormalizacionManual();
 
         // Definimos el delay inicial y el período
         long delayInicial = 10000; // 10 segundos (para dar tiempo a que JPA y el server inicien)
