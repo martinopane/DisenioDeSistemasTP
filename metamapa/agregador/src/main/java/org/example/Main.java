@@ -89,7 +89,7 @@ public class Main {
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         // DataSeeder.seedIfEmpty();
 
-
+        /*
         // Programar la tarea del Agregador para que se ejecute periódicamente
         System.out.println("Programando Tarea de Agregación...");
         Timer timer = new Timer(true); // true para que sea un hilo "daemon"
@@ -106,6 +106,7 @@ public class Main {
 
         System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 5 minutos.");
         // --- FIN CÓDIGO AÑADIDO ---
+        */
 
 
         JavalinValidation.register(LocalDate.class, s -> {
