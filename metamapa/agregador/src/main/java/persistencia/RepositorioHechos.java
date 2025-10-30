@@ -7,7 +7,7 @@ import modelo.Colecciones.Fuentes.Fuente;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
-import presentacion.Api.publica.HechoParaMapaDTO; // ¡Importa el DTO!
+import presentacion.Api.publica.HechoParaMapaDTO;
 import java.util.List;
 
 

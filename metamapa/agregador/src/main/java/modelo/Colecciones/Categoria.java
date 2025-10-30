@@ -12,7 +12,7 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column (name = "nombre")
+    @Column (name = "nombre", nullable = false)
     private String nombre;
 
     @JsonIgnore
@@ -21,8 +21,13 @@ public class Categoria {
 
     // Constructor
     public Categoria() {
-        this.hechos = new HashSet<>();
+
     }
+
+    public Categoria(String nombreNormalizado) {
+        this.nombre = nombreNormalizado;
+    }
+
 
 
     public Long getId() {
@@ -37,10 +42,7 @@ public class Categoria {
         return nombre;
     }
 
-    public Categoria(String nombre) {
-        this();
-        this.nombre = nombre;
-    }
+
 
     public void setNombre(String nombre) {
         this.nombre = nombre;

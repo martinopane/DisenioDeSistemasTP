@@ -1472,31 +1472,31 @@ estadisticas|schema||estadisticas||UPDATE|G</Grants>
     <schema id="554" parent="1" name="agregador">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="555" parent="1" name="cargador_dinamico_1">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="556" parent="1" name="estadisticas">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="557" parent="1" name="information_schema">
       <AutoIntrospectionLevel>2</AutoIntrospectionLevel>
       <LastIntrospectionLevel>2</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <schema id="558" parent="1" name="log">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="559" parent="1" name="mysql">
@@ -1504,19 +1504,19 @@ estadisticas|schema||estadisticas||UPDATE|G</Grants>
       <Grants>global_priv|||mariadb.sys|localhost|DELETE|G
 global_priv|||mariadb.sys|localhost|SELECT|G</Grants>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="560" parent="1" name="performance_schema">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <schema id="561" parent="1" name="sys">
       <AutoIntrospectionLevel>2</AutoIntrospectionLevel>
       <LastIntrospectionLevel>2</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-10-30.22:09:28</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-10-30.23:23:43</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <user id="562" parent="1" name="agregador"/>
@@ -5456,12 +5456,13 @@ transactional
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
     <column id="1024" parent="580" name="id">
-      <AutoIncrement>6</AutoIncrement>
+      <AutoIncrement>13</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
     <column id="1025" parent="580" name="nombre">
+      <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
@@ -5825,7 +5826,7 @@ transactional
       <Type>btree</Type>
     </index>
     <column id="1103" parent="591" name="id">
-      <AutoIncrement>5</AutoIncrement>
+      <AutoIncrement>12</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
@@ -6022,7 +6023,7 @@ transactional
       <UnderlyingIndexName>UK_9elbbw05ogx8uroqh1nv9s2l</UnderlyingIndexName>
     </key>
     <column id="1147" parent="594" name="id_ubicacion">
-      <AutoIncrement>5</AutoIncrement>
+      <AutoIncrement>12</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>

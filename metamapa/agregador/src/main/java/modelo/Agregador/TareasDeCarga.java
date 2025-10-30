@@ -1,11 +1,14 @@
 package modelo.Agregador;
 
 import modelo.Colecciones.*;
-import modelo.Colecciones.Fuentes.Fuente; // Importar Fuente
-import modelo.Colecciones.Fuentes.TipoFuente; // Importar TipoFuente
-import persistencia.*; // Importar todos los repositorios
+import modelo.Colecciones.Fuentes.Fuente;
+import modelo.Colecciones.Fuentes.TipoFuente;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+
+
+import modelo.Colecciones.Hecho;
+import persistencia.*;
 
 import java.util.ArrayList;
 import java.util.List; // Importar List

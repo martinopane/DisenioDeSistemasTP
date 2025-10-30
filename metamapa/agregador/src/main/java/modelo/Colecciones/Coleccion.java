@@ -263,5 +263,11 @@ public class Coleccion {
         List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
         return this.consenso.consensuado(hecho, new ArrayList<>(fuentesDisponibles));
     }
+
+
+
+    public long  getId() {
+        return id_coleccion;
+    }
 }
 
