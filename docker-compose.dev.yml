@@ -34,7 +34,8 @@ services:
       - "80:80"
       - "443:443"
     networks:
-      - traefik-net
+      traefik-net:
+        ipv4_address: 172.18.2.2
       #metamapa-net:
       #keycloak-net:
     extra_hosts:
@@ -62,7 +63,7 @@ services:
       - "--log.filePath=/var/log/traefik.log"
       - "--log.level=DEBUG"
     environment:
-      - TZ=America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # For Docker provider
@@ -90,8 +91,8 @@ services:
       - 8080
       - 8081
     networks:
-      - traefik-net
       - metamapa-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -121,6 +122,7 @@ services:
 
     depends_on:
       - db_metamapa
+      - traefik
     restart: unless-stopped
     volumes:
       - ./metamapa/agregador/opt/app/target/:/app/target/
@@ -141,8 +143,8 @@ services:
       - 5006
       - 8082
     networks:
-      - traefik-net
       - metamapa-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -169,6 +171,7 @@ services:
 
     depends_on:
       - db_metamapa
+      - traefik
     restart: unless-stopped
     volumes:
       - ./metamapa/estadisticas/opt/app/target/:/app/target/
@@ -189,8 +192,8 @@ services:
       - 5007
       - 8083
     networks:
-      - traefik-net
       - metamapa-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -217,6 +220,7 @@ services:
 
     depends_on:
       - db_metamapa
+      - traefik
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_dinamico/opt/1/app/target/:/app/target/
@@ -237,8 +241,8 @@ services:
       - 5008
       - 8084
     networks:
-      - traefik-net
       - metamapa-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -275,8 +279,8 @@ services:
       - 5009
       - 8085
     networks:
-      - traefik-net
       - metamapa-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -293,6 +297,8 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
 
+    depends_on:
+      - traefik
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_proxy/opt/1/app/target/:/app/target/
@@ -339,9 +345,9 @@ services:
     expose:
         - 80
     networks:
+      - keycloak-net
       - traefik-net
       #- metamapa-net
-      - keycloak-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     labels:
@@ -367,10 +373,10 @@ services:
       - "--db-username=keycloak"
       - "--db-password=asd123"
 
-      #- "--hostname=https://keycloak-dev.metamapa.com:443"
-      - "--hostname=http://localhost:8088"
-      #- "--hostname-admin=https://keycloak-dev.metamapa.com:443"
-      - "--hostname-admin=http://localhost:8088"
+      - "--hostname=https://keycloak-dev.metamapa.com:443"
+      #- "--hostname=http://localhost:8088"
+      - "--hostname-admin=https://keycloak-dev.metamapa.com:443"
+      #- "--hostname-admin=http://localhost:8088"
       #- "--hostname-debug=keycloak-dev.metamapa.com"
       #- "--hostname-debug=localhost"
 
@@ -385,9 +391,9 @@ services:
       - "--http-management-port=9000"
       - "--http-management-scheme=inherited"
 
-      - "--proxy-headers=forwarded" # x-forwarded
+      - "--proxy-headers=xforwarded"
       - "--proxy-protocol-enabled=false"
-      #- "--proxy-trusted-addresses="
+      - "--proxy-trusted-addresses=172.18.2.2"
 
       - "--log=console,file" # syslog
       - "--log-async=false"
@@ -464,9 +470,9 @@ services:
       KC_HTTP_MANAGEMENT_PORT: 9000
       KC_HTTP_MANAGEMENT_SCHEME: "inherited"
 
-      KC_PROXY_HEADERS: "forwarded" # x-forwarded
+      KC_PROXY_HEADERS: "xforwarded"
       KC_PROXY_PROTOCOL_ENABLED: "false"
-      #KC_PROXY_TRUSTED_ADDRESSES: ""
+      KC_PROXY_TRUSTED_ADDRESSES: "172.18.2.2"
 
       KC_LOG: "console,file" # syslog
       KC_LOG_ASYNC: "false"
@@ -516,6 +522,7 @@ services:
       TZ: "America/Argentina/Buenos_Aires"
     depends_on:
       - db_keycloak
+      - traefik
     restart: unless-stopped
     volumes:
       - kc_data:/opt/keycloak/data
@@ -571,6 +578,33 @@ services:
       - kc_db_data:/var/lib/postgresql/data
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
+
+
+  whoami:
+    container_name: whoami-dev
+    image: "traefik/whoami"
+    ports:
+      - "8090:80"
+    networks:
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=Host(`whoami-dev.metamapa.com`)"
+      - "traefik.http.routers.whoami.entrypoints=websecure"
+      - "traefik.http.routers.whoami.tls=true"
+    #command:
+       #- --port=80
+       #- --name=iamfoo
+    environment:
+
+      PRUEBA: prueba
+
+    depends_on:
+      - traefik
+    restart: unless-stopped
+
 
 volumes:
   kc_db_data:
