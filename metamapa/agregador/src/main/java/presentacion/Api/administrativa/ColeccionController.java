@@ -1,9 +1,7 @@
 package presentacion.Api.administrativa;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.*;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -12,8 +10,7 @@ import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Cuenta;
 import modelo.Consenso.Consenso;
 import modelo.Consenso.ConsensoFactory;
-import modelo.Criterios.CriterioCategoria;
-import modelo.Criterios.CriterioDePertenencia;
+import modelo.Criterios.*;
 import persistencia.RepositorioColecciones;
 
 public class ColeccionController {
@@ -101,7 +98,7 @@ public class ColeccionController {
 
             // --- 1. Preparar los objetos ---
             Consenso consenso = ConsensoFactory.crear((String) body.get("consenso"));
-            List<CriterioDePertenencia> criterios = parsearCriterios(body);
+            List<CriterioDePertenencia> criterios = parsearCriterios((List<Map<String, Object>>) body.get("criterios"));
             Cuenta creador = null; // TODO: Implementar autenticación para obtener la cuenta admin
 
             // --- 2. Crear y guardar ---
@@ -143,7 +140,7 @@ public class ColeccionController {
             coleccion.setDescripcion((String) body.get("descripcion"));
             coleccion.setHandler((String) body.get("handle")); // Ppodría necesitar validación extra
             coleccion.setConsenso(ConsensoFactory.crear((String) body.get("consenso")));
-            coleccion.setCriteriosDePertenencia(parsearCriterios(body));
+            coleccion.setCriteriosDePertenencia(parsearCriterios((List<Map<String, Object>>) body.get("criterios")));
 
             repo.actualizarColeccion(coleccion);
             ctx.status(HttpStatus.OK).json(coleccion.toMap());
@@ -188,8 +185,9 @@ public class ColeccionController {
                 modificado = true;
             }
             // "Agregar o quitar fuentes" se implementa cambiando los criterios
-            if (body.containsKey("criterio_categoria") /* || body.containsKey("otros_criterios") */) {
-                coleccion.setCriteriosDePertenencia(parsearCriterios(body));
+            if (body.containsKey("criterios") /* || body.containsKey("otros_criterios") */) {
+                List<Map<String, Object>> criterios = (List<Map<String, Object>>) body.get("criterios");
+                coleccion.setCriteriosDePertenencia(parsearCriterios(criterios));
                 modificado = true;
             }
 
@@ -226,16 +224,38 @@ public class ColeccionController {
 
 
 
-    private static List<CriterioDePertenencia> parsearCriterios(Map<String, Object> body) {
+    private static List<CriterioDePertenencia> parsearCriterios(List<Map<String, Object>> criteriosRaw) {
         List<CriterioDePertenencia> criterios = new ArrayList<>();
 
-        // Manejar criterio de categoría
-        if (body.containsKey("criterio_categoria")) {
-            String categoriaCriterio = (String) body.get("criterio_categoria");
-            if (categoriaCriterio != null && !categoriaCriterio.isEmpty()) {
-                criterios.add(new CriterioCategoria(categoriaCriterio)); //
+        for (Map<String, Object> c : criteriosRaw) {
+            String tipo = (String) c.get("tipo");
+
+            switch (tipo.toLowerCase()) {
+                case "categoria":
+                    String nombreCat = (String) c.get("categoria");
+                    if (nombreCat != null) {
+                        criterios.add(new CriterioCategoria(nombreCat));
+                    }
+                    break;
+                case "fechahecho":
+                    LocalDate desde = (LocalDate) c.get("fechaDesde");
+                    LocalDate hasta = (LocalDate) c.get("fechaHasta");
+                    criterios.add(new CriterioFechaHecho(desde, hasta));
+                    break;
+                case "fechaCarga":
+                    desde = (LocalDate) c.get("fechaDesde");
+                    hasta = (LocalDate) c.get("fechaHasta");
+                    criterios.add(new CriterioFechaCarga(desde, hasta));
+                    break;
+                case "Origen":
+                    String origen = (String) c.get("origen");
+                    criterios.add(new CriterioOrigen(origen));
+                    break;
+                default:
+                    System.out.println("Criterio no reconocido: " + tipo);
             }
         }
+
 
         // TODO: Añadir más criterios si se necesitan (fecha, ubicación, etc.)
         // if (body.containsKey("criterio_fecha_desde")) { ... }
