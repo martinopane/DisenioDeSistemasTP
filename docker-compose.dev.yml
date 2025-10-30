@@ -105,9 +105,9 @@ services:
 
       DB_HOST: db_metamapa
       DB_PORT: 3306
+      DB_USER: agregador
+      DB_PASS: agregador
       DB_SCHEMA: agregador
-      DB_USER: root
-      DB_PASS: foobarbaz
       DB_TABLE_PREFIX: mm_
       DB_CHARSET: utf8mb4
 
@@ -206,9 +206,9 @@ services:
 
       DB_HOST: db_metamapa
       DB_PORT: 3306
+      DB_USER: cargador_dinamico_1
+      DB_PASS: cargador_dinamico_1
       DB_SCHEMA: cargador_dinamico_1
-      DB_USER: root
-      DB_PASS: foobarbaz
       DB_TABLE_PREFIX: mm_
       DB_CHARSET: utf8mb4
 
@@ -259,6 +259,8 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
 
+    depends_on:
+      - traefik
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_estatico/opt/1/app/target/:/app/target/
