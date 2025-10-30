@@ -44,8 +44,7 @@ public class Agregador extends TimerTask {
 
     @Override
     public void run(){
-        // --- ¡CAMBIO AQUÍ! ---
-        // Llamamos al nuevo método que carga TODAS las fuentes
+
         TareasDeCarga.ejecutarCargas();
     }
 }
