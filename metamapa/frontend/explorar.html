@@ -49,11 +49,12 @@
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Ubicación</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Categoría</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Multimedia</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Acciones</th>
                 </tr>
                 </thead>
                 <tbody id="tabla-hechos-body" class="bg-slate-800 divide-y divide-gray-700">
                 <tr>
-                    <td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 text-center">Cargando datos...</td>
+                    <td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 text-center">Cargando datos...</td>
                 </tr>
                 </tbody>
             </table>
@@ -63,9 +64,56 @@
 
 
 <script>
+    // 3. NUEVA FUNCIÓN PARA ENVIAR LA SOLICITUD POST
+    function solicitarEliminacion(idHecho) {
+        // Pedimos al usuario un motivo para la eliminación
+        const descripcion = prompt("Por favor, ingrese el motivo de la solicitud de eliminación (ej: Hecho duplicado, información incorrecta):");
+
+        // Si el usuario cancela o no escribe nada, detenemos la ejecución
+        if (descripcion === null || descripcion.trim() === "") {
+            alert("La solicitud fue cancelada. Debe proveer una descripción.");
+            return;
+        }
+
+        // Preparamos el body del POST según tu especificación
+        const bodyData = {
+            id_hecho: String(idHecho), // El ejemplo usaba un string "5"
+            descripcion: descripcion
+        };
+
+        console.log("Enviando solicitud:", bodyData);
+
+        // Realizamos la llamada POST a la API
+        fetch('http://localhost:8080/solicitudes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(bodyData)
+        })
+            .then(response => {
+                // Verificamos el status 201 Created
+                if (response.status === 201) {
+                    return response.json();
+                } else {
+                    // Si hay otro status, lanzamos un error
+                    return response.text().then(text => { throw new Error('Error en la solicitud: ' + response.status + " " + response.statusText + " | " + text) });
+                }
+            })
+            .then(data => {
+                // Mostramos alerta de éxito con el ID de la solicitud creada
+                alert(`Solicitud de eliminación creada con éxito. ID de Solicitud: ${data.id}`);
+                console.log('Solicitud creada:', data);
+            })
+            .catch(error => {
+                console.error('Error al crear la solicitud:', error);
+                alert('Error al crear la solicitud. Ver la consola para más detalles.');
+            });
+    }
+
+
     document.addEventListener('DOMContentLoaded', function() {
-        // (Tu script de fetch existente)
-        fetch('http://localhost:8080/hechos') // Asegúrate que este puerto es el del agregador
+        fetch('http://localhost:8080/hechos')
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Error al cargar los hechos: ' + response.statusText);
@@ -77,17 +125,16 @@
                 tbody.innerHTML = '';
 
                 if (data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 text-center">No hay hechos para mostrar.</td></tr>';
+                    // Ajustado el colspan a 6
+                    tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 text-center">No hay hechos para mostrar.</td></tr>';
                     return;
                 }
 
                 data.forEach(hecho => {
                     const tr = document.createElement('tr');
 
-                    // Ajuste: El `Hecho.java` que me pasaste no tiene 'categoria.nombre', usa `categoria`
-                    // y `fechaHecho` en lugar de `fechaInicio`.
-                    const categoria = hecho.categoria ? hecho.categoria : 'N/A'; // Ajustado
-                    const fechaInicio = hecho.fechaHecho ? new Date(hecho.fechaHecho).toLocaleDateString() : 'N/A'; // Ajustado
+                    const categoria = hecho.categoria ? hecho.categoria : 'N/A';
+                    const fechaInicio = hecho.fechaHecho ? new Date(hecho.fechaHecho).toLocaleDateString() : 'N/A';
 
                     const ubicacion = hecho.ubicacion;
                     let ubicacionHtml = '<span class="text-gray-500">N/A</span>';
@@ -100,9 +147,7 @@
                     }
 
                     let multimediaHtml = '<span class="text-gray-500">N/A</span>';
-                    // Ajuste: El `Hecho.java` que me pasaste usa `contenidosMultimedia`
                     if (hecho.contenidosMultimedia && hecho.contenidosMultimedia.length > 0) {
-                        // (La lógica interna para encontrar el primer media parece estar bien en tu script)
                         const primerMedia = hecho.contenidosMultimedia.find(media => media.url);
                         if (primerMedia) {
                             multimediaHtml = `<img src="${primerMedia.url}" alt="Multimedia" class="w-16 h-16 object-cover rounded shadow-md" onerror="this.style.display='none'; this.nextSibling.style.display='block'">
@@ -110,12 +155,23 @@
                         }
                     }
 
+                    // 4. NUEVA CELDA CON EL BOTÓN DE ELIMINAR
+                    // Asumimos que el objeto 'hecho' tiene una propiedad 'id'
+                    const accionesHtml = `
+                        <button onclick="solicitarEliminacion(${hecho.id})"
+                                class="bg-red-600 hover:bg-red-700 text-white font-semibold py-1 px-3 rounded-lg text-xs transition duration-300 whitespace-nowrap">
+                            Solicitar Eliminación
+                        </button>
+                    `;
+
+                    // 5. ACTUALIZAMOS EL INNERHTML PARA INCLUIR LA NUEVA CELDA
                     tr.innerHTML = `
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${hecho.titulo || 'Sin título'}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${fechaInicio}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${ubicacionHtml}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${categoria}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${multimediaHtml}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${accionesHtml}</td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -123,7 +179,8 @@
             .catch(error => {
                 console.error('Error en el fetch:', error);
                 const tbody = document.getElementById('tabla-hechos-body');
-                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-red-400 text-center">Error al cargar los datos.</td></tr>`;
+                // Ajustado el colspan a 6
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-red-400 text-center">Error al cargar los datos.</td></tr>`;
             });
     });
 </script>
