@@ -14,24 +14,38 @@ services:
       context: .
       dockerfile: ./metamapa/estadisticas/Dockerfile
 
-  cargador_estatico:
+  cargador_estatico_1:
     env_file:
       - .env
     build:
       context: .
       dockerfile: ./metamapa/cargador_estatico/Dockerfile
 
-
-  cargador_dinamico:
+  cargador_dinamico_1:
     env_file:
       - .env
     build:
       context: .
       dockerfile: ./metamapa/cargador_dinamico/Dockerfile
 
-  cargador_proxy:
+  cargador_proxy_1:
     env_file:
       - .env
     build:
       context: .
       dockerfile: ./metamapa/cargador_proxy/Dockerfile
+
+
+  keycloak:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./keycloak/Dockerfile
+
+  db_keycloak:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: ./keycloak/db/Dockerfile

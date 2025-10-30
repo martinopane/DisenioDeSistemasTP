@@ -5,7 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import modelo.Colecciones.ExternalUbicacion;
+import modelo.Colecciones.ExternalUbicacion; // Asegúrate que este import sea correcto
+import modelo.Colecciones.Ubicacion;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
@@ -15,60 +16,89 @@ import org.apache.hc.core5.http.io.entity.EntityUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List; // Importar List
+import java.util.Map; // Importar Map
 
 public class ConexionCargadores {
     private final String urlEstatica;
-    private final String urlDinamica;
+    private final String urlDinamica; // <-- NUEVA VARIABLE
     private final ObjectMapper objectMapper;
     private final CloseableHttpClient httpClient;
 
-    // Ya no necesitamos el servicio de ubicación aquí
-    // private final ExternalUbicacion servicioUbicacion;
-
     public ConexionCargadores() {
-        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico:8084/hechos";
-        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico:8085/hechos";
-
+        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico_1:8084/hechos";
+        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico_1:8085/hechos";
+ 
         this.objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         this.httpClient = HttpClients.createDefault();
-        // this.servicioUbicacion = ExternalUbicacion.getInstancia(); // Ya no va aquí
     }
 
-    /**
-     * Obtiene los Hechos como DTOs (datos crudos) desde el servicio estático.
-     * La normalización se hará en TareasDeCarga.
-     */
+    // Método existente para la carga estática (sin cambios)
     public ArrayList<HechoDTO> obtenerHechosEstatica() {
-        System.out.println("Intentando conectar a: " + urlEstatica);
+        System.out.println("Conectando a cargador estático: " + urlEstatica);
         HttpGet request = new HttpGet(urlEstatica);
-
         try (CloseableHttpResponse response = httpClient.execute(request)) {
-            HttpEntity entity = response.getEntity();
-            if (entity != null) {
-                String result = EntityUtils.toString(entity);
-                TypeReference<ArrayList<HechoDTO>> typeRef = new TypeReference<>() {};
-                return objectMapper.readValue(result, typeRef);
+            int statusCode = response.getCode();
+            System.out.println("Respuesta del cargador estático: " + statusCode);
+            if (statusCode >= 200 && statusCode < 300) {
+                HttpEntity entity = response.getEntity();
+                String jsonResponse = EntityUtils.toString(entity);
+                return objectMapper.readValue(jsonResponse, new TypeReference<ArrayList<HechoDTO>>() {});
+            } else {
+                System.err.println("Error al obtener hechos del cargador estático. Código: " + statusCode);
             }
         } catch (Exception e) {
-            System.err.println("Fallo grave de I/O en la conexión con el cargador estático (" + urlEstatica + "): " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Fallo I/O en conexión con cargador estático (" + urlEstatica + "): " + e.getMessage());
+        }
+        return new ArrayList<>();
+    }
+
+    // --- NUEVO MÉTODO para la carga dinámica ---
+    public List<HechoDTO> obtenerHechosDinamica() {
+        System.out.println("Conectando a cargador dinámico: " + urlDinamica);
+        HttpGet request = new HttpGet(urlDinamica);
+        try (CloseableHttpResponse response = httpClient.execute(request)) {
+            int statusCode = response.getCode();
+            System.out.println("Respuesta del cargador dinámico: " + statusCode);
+            if (statusCode >= 200 && statusCode < 300) {
+                HttpEntity entity = response.getEntity();
+                String jsonResponse = EntityUtils.toString(entity);
+
+                // El JSON del cargador_dinamico puede ser más complejo
+                // (ej. Categoria y Ubicacion son objetos anidados)
+                return objectMapper.readValue(jsonResponse, new TypeReference<List<HechoDTO>>() {});
+            } else {
+                System.err.println("Error al obtener hechos del cargador dinámico. Código: " + statusCode);
+            }
+        } catch (Exception e) {
+            System.err.println("Fallo I/O en conexión con cargador dinámico (" + urlDinamica + "): " + e.getMessage());
         }
         return new ArrayList<>();
     }
 
 
+    // --- DTO MODIFICADO para aceptar objetos anidados ---
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class HechoDTO {
         public String titulo;
         public String descripcion;
-        public String origen;
+        public String origen; // Enum como String
         public LocalDate fechaHecho;
+
+        // Campos para JSON simple (estático)
         public String categoria;
         public Double latitud;
         public Double longitud;
+
+        // Campos para JSON anidado (dinámico)
+
+        public CategoriaDTO categoriaObj;
+
+        public UbicacionDTO ubicacionObj;
 
         // Getters y Setters
         public String getTitulo() { return titulo; }
@@ -79,13 +109,54 @@ public class ConexionCargadores {
         public void setOrigen(String origen) { this.origen = origen; }
         public LocalDate getFechaHecho() { return fechaHecho; }
         public void setFechaHecho(LocalDate fechaHecho) { this.fechaHecho = fechaHecho; }
-        public String getCategoria() { return categoria; }
+
+        // --- Lógica para obtener el nombre de la categoría ---
+        public String getCategoriaNombre() {
+            if (this.categoriaObj != null && this.categoriaObj.getNombre() != null) {
+                return this.categoriaObj.getNombre(); // Fuente dinámica
+            }
+            return this.categoria; // Fuente estática
+        }
+        // Setters para que Jackson pueda deserializar
         public void setCategoria(String categoria) { this.categoria = categoria; }
+        public void setCategoriaObj(CategoriaDTO categoriaObj) { this.categoriaObj = categoriaObj; }
+
+
+        // --- Lógica para obtener latitud/longitud ---
+        public Double getLatitud() {
+            if (this.ubicacionObj != null && this.ubicacionObj.getLatitud() != null) {
+                return this.ubicacionObj.getLatitud(); // Fuente dinámica
+            }
+            return this.latitud; // Fuente estática
+        }
+        public Double getLongitud() {
+            if (this.ubicacionObj != null && this.ubicacionObj.getLongitud() != null) {
+                return this.ubicacionObj.getLongitud(); // Fuente dinámica
+            }
+            return this.longitud; // Fuente estática
+        }
+
+        public void setLatitud(Double latitud) { this.latitud = latitud; }
+        public void setLongitud(Double longitud) { this.longitud = longitud; }
+        public void setUbicacionObj(UbicacionDTO ubicacionObj) { this.ubicacionObj = ubicacionObj; }
+    }
+
+    // DTO anidado para Categoria (de fuente dinámica)
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class CategoriaDTO {
+        public String nombre;
+        public String getNombre() { return nombre; }
+        public void setNombre(String nombre) { this.nombre = nombre; }
+    }
+
+    // DTO anidado para Ubicacion (de fuente dinámica)
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class UbicacionDTO {
+        public Double latitud;
+        public Double longitud;
         public Double getLatitud() { return latitud; }
         public void setLatitud(Double latitud) { this.latitud = latitud; }
         public Double getLongitud() { return longitud; }
         public void setLongitud(Double longitud) { this.longitud = longitud; }
     }
-
-
 }

@@ -45,7 +45,7 @@ public class Coleccion {
     private List<CriterioDePertenencia> criteriosDePertenencia = new ArrayList<>();
 
     @JsonIgnore
-    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "hecho_coleccion_consensuado",
             joinColumns = @JoinColumn(name = "coleccion_id"),
@@ -169,8 +169,25 @@ public class Coleccion {
     }
 
 
+    public String getTipoConsenso() {
+        return tipoConsenso;
+    }
 
+    public void setTipoConsenso(String tipoConsenso) {
+        this.tipoConsenso = tipoConsenso;
+    }
 
+    public List<Hecho> getHechosConsensuados() {
+        return hechosConsensuados;
+    }
+
+    public void setHechosConsensuados(List<Hecho> hechosConsensuados) {
+        this.hechosConsensuados = hechosConsensuados;
+    }
+
+    public void setHechos(List<Hecho> hechos) {
+        this.hechos = hechos;
+    }
 
     public static boolean esValida(Coleccion coleccion, List<String> errores) {
 

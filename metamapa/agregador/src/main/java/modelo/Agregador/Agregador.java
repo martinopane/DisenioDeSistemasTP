@@ -3,7 +3,6 @@ package modelo.Agregador;
 import modelo.Criterios.Filtrador;
 import modelo.Colecciones.Hecho;
 
-
 import java.util.ArrayList;
 import java.util.TimerTask;
 
@@ -45,6 +44,7 @@ public class Agregador extends TimerTask {
 
     @Override
     public void run(){
-        TareasDeCarga.ejecutarCargaEstatica();
+
+        TareasDeCarga.ejecutarCargas();
     }
 }

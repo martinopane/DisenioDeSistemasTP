@@ -54,6 +54,7 @@ build:
 	-f docker-compose.yml -f docker-compose.$(app_env).yml \
 	build \
 	--build-arg env=$(app_env)
+#--no-cache agregador
 #--no-cache
 
 # Iniciar el backend

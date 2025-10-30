@@ -11,7 +11,7 @@ import modelo.Colecciones.Coleccion;
 public class  RepositorioColecciones {
     private static RepositorioColecciones instancia;
 
-    // Constructor privado para evitar instanciación externa
+
     private RepositorioColecciones() {
 
     }
@@ -29,8 +29,11 @@ public class  RepositorioColecciones {
     public List<Coleccion> getColecciones() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // "FROM Coleccion" usa el nombre de la CLASE (la entidad)
-            return em.createQuery("FROM Coleccion", Coleccion.class).getResultList();
+
+            return em.createQuery(
+                    "SELECT DISTINCT c FROM Coleccion c LEFT JOIN FETCH c.criteriosDePertenencia",
+                    Coleccion.class
+            ).getResultList();
         } finally {
             em.close();
         }
@@ -39,12 +42,17 @@ public class  RepositorioColecciones {
     public Optional<Coleccion> getColeccion(String handleBuscado) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            Coleccion coleccion = em.createQuery("FROM Coleccion WHERE handle = :handle", Coleccion.class)
+
+            Coleccion coleccion = em.createQuery(
+                            "SELECT c FROM Coleccion c LEFT JOIN FETCH c.criteriosDePertenencia WHERE c.handle = :handle",
+                            Coleccion.class
+                    )
                     .setParameter("handle", handleBuscado)
                     .getSingleResult();
+
             return Optional.of(coleccion);
         } catch (NoResultException e) {
-            return Optional.empty(); // No se encontró
+            return Optional.empty();
         } finally {
             em.close();
         }
