@@ -82,6 +82,7 @@ public class Main {
 
         presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
+        presentacion.Api.administrativa.HechoController.addRoutes(api_administrativa);
         presentacion.Api.publica.HechoController.addRoutes(api_publica);
 
 
