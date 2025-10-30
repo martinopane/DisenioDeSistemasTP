@@ -19,7 +19,7 @@ public class EstadoAceptado extends EstadoSolicitud {
     }
 
 
-    // Se actualiza la firma del método para que coincida con la clase padre.
+
     @Override
     public void rechazar(SolicitudEliminacion solicitud, Cuenta admin) {
 

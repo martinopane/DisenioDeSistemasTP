@@ -21,7 +21,7 @@ public class TareasDeCarga {
     public static void ejecutarCargas() {
         System.out.println("Iniciando tarea de carga desde TODAS las fuentes...");
 
-        // 1. OBTENER DATOS CRUDOS (DTOs) DE TODAS LAS FUENTES
+
         ConexionCargadores conexion = new ConexionCargadores();
 
         List<ConexionCargadores.HechoDTO> hechosEstaticosDTO = conexion.obtenerHechosEstatica();
@@ -41,7 +41,7 @@ public class TareasDeCarga {
         System.out.println("Total hechos a procesar: " + todosHechosDTO.size() + ". Optimizando la validación...");
 
 
-        // 2. OPTIMIZACIÓN: Cargar cachés de validación (igual que antes)
+        // 2. OPTIMIZACIÓN: Cargar cachés de validación
         RepositorioHechos repoHechos = RepositorioHechos.getInstancia();
         Set<String> titulosExistentes = repoHechos.findAllTitulos();
         System.out.println("Caché de Títulos cargada: " + titulosExistentes.size() + " existentes.");
@@ -78,7 +78,7 @@ public class TareasDeCarga {
                     continue; // Saltar duplicado o inválido
                 }
 
-                // 3.2. Normalizar Origen (Convertir String a Enum)
+                // 3.2. Normalizar Origen
                 Origen origenEnum;
                 try {
                     origenEnum = Origen.valueOf(dto.getOrigen().toUpperCase());
@@ -95,7 +95,7 @@ public class TareasDeCarga {
                 } else if (origenEnum == Origen.CONTRIBUYENTE) {
                     tipoFuenteDto = TipoFuente.DINAMICA;
                 } else {
-                    // Si hay otros orígenes (PROXY, MANUAL), añádelos aquí
+
                     System.err.println("No se pudo determinar TipoFuente para Origen: " + origenEnum + ". Omitiendo hecho.");
                     continue;
                 }
@@ -103,19 +103,19 @@ public class TareasDeCarga {
 
 
 
-                String nombreCategoria = dto.getCategoriaNombre(); // Usar el getter inteligente del DTO
+                String nombreCategoria = dto.getCategoriaNombre();
                 if (nombreCategoria == null) nombreCategoria = "Desconocida";
 
                 Categoria categoriaNormalizada = mapaCategorias.get(nombreCategoria);
                 if (categoriaNormalizada == null) {
-                    categoriaNormalizada = new Categoria(nombreCategoria); // Asumiendo constructor con nombre
+                    categoriaNormalizada = new Categoria(nombreCategoria);
                     em.persist(categoriaNormalizada);
                     mapaCategorias.put(nombreCategoria, categoriaNormalizada);
                 }
 
 
-                Double lat = dto.getLatitud(); // Usar getter inteligente
-                Double lon = dto.getLongitud(); // Usar getter inteligente
+                Double lat = dto.getLatitud();
+                Double lon = dto.getLongitud();
 
                 if (lat == null || lon == null) {
                     System.err.println("Hecho omitido (coordenadas nulas): " + dto.getTitulo());
@@ -127,10 +127,10 @@ public class TareasDeCarga {
                 Ubicacion ubicacionNormalizada = mapaUbicaciones.get(coordsKey);
 
                 if (ubicacionNormalizada == null) {
-                    // No está en caché, la creamos
+
                     ubicacionNormalizada = new Ubicacion(lat, lon);
 
-                    // (Opcional) Enriquecer con API externa
+
                     try {
                         Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
                         ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
@@ -154,12 +154,12 @@ public class TareasDeCarga {
                         categoriaNormalizada,
                         origenEnum
                 );
-                hecho.setFuente(fuenteNormalizada); // Asignar la fuente
+                hecho.setFuente(fuenteNormalizada);
 
                 // 3.7. Persistir y manejar BATCH
-                em.persist(hecho); // Usamos persist porque el Hecho es nuevo
+                em.persist(hecho);
                 hechosNuevos++;
-                titulosExistentes.add(hecho.getTitulo()); // Actualizar caché de títulos
+                titulosExistentes.add(hecho.getTitulo());
 
                 if (hechosNuevos % BATCH_SIZE == 0) {
                     System.out.println("Procesando lote... " + hechosNuevos + " hechos guardados.");
@@ -201,7 +201,7 @@ public class TareasDeCarga {
             em.persist(fuente); // Persistir dentro de la transacción actual
             mapaFuentes.put(tipo, fuente); // Añadir al caché local
         } else {
-            // Si la fuente viene del caché pero no está gestionada por la sesión actual, hacer merge
+
             if (!em.contains(fuente)) {
                 fuente = em.merge(fuente);
             }

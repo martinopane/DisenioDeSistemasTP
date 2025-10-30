@@ -20,17 +20,13 @@ public class RepositorioCategorias {
         return instancia;
     }
 
-    /**
-     * Obtiene todas las categorías y las devuelve en un Map
-     * donde la clave es el nombre de la categoría.
-     * @return Un Map<String, Categoria>
-     */
+
     public Map<String, Categoria> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             List<Categoria> categorias = em.createQuery("FROM Categoria", Categoria.class).getResultList();
 
-            // Convierte la lista en un mapa para búsqueda rápida O(1)
+
             return categorias.stream()
                     .collect(Collectors.toMap(Categoria::getNombre, Function.identity()));
         } finally {
