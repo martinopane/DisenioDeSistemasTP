@@ -1,110 +1,124 @@
 package logica;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+
 import java.time.LocalDate;
-import java.util.List;
+import java.util.*;
+import java.util.ArrayList;
 
+import jakarta.persistence.*;
+import logica.Fuentes.Fuente;
+
+@Entity
+@Table(name = "hechos")
+@Inheritance (strategy = InheritanceType.JOINED)
 public class Hecho {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column (name = "titulo")
     private String titulo;
+
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
-    private String categoria;
-    private int longitud;
-    private int latitud;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria; // Placeholder
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "ubicacion_id")
+    private Ubicacion ubicacion; // Placeholder
+
+    @Column (name = "fecha_hecho")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaHecho;
+
+    @Column (name = "fecha_carga")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaCarga;
-    private List<ContenidoMultimedia> multimedias;
-    private Persona contribuyente;
-    private boolean anonimo;
 
-    public Hecho(String titulo, String descripcion, String categoria, int longitud, int latitud, LocalDate fechaHecho, LocalDate fechaCarga, List<ContenidoMultimedia> multimedias, Persona contribuyente, boolean anonimo) {
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.longitud = longitud;
-        this.latitud = latitud;
-        this.fechaHecho = fechaHecho;
-        this.fechaCarga = fechaCarga;
-        this.multimedias = multimedias;
-        this.contribuyente = contribuyente;
-        this.anonimo = anonimo;
+    @Enumerated(EnumType.STRING)
+    @Column (name = "origen")
+    private Origen origen;
+
+    @Column (name = "visible")
+    private Boolean visible;
+
+    @Column (name = "anonimo")
+    private Boolean anonimo;
+
+
+     @ManyToOne
+     @JoinColumn(name = "fuente_id")
+     private Fuente fuente;
+
+    @OneToMany(
+            mappedBy = "hecho",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.EAGER
+    )
+    private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "hecho_etiqueta",
+            joinColumns = { @JoinColumn(name = "hecho_id") },
+            inverseJoinColumns = { @JoinColumn(name = "etiqueta_id") }
+    )
+    private List<Etiqueta> etiquetas = new ArrayList<>();
+
+    public Hecho() {
+        this.fechaCarga = LocalDate.now();
+        this.visible = true;
+        this.anonimo = false;
+        this.contenidosMultimedia = new ArrayList<>();
+        this.etiquetas = new ArrayList<>();
     }
 
-    public String getTitulo() {
-        return titulo;
-    }
 
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
-    }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
+    public Long getId() { return id;    }
+    public void setId(Long id) {this.id = id;}
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
+    public void setFuente(Fuente fuente) {this.fuente = fuente;}
+    public Fuente getFuente() {return fuente;}
 
-    public String getCategoria() {
-        return categoria;
-    }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public Categoria getCategoria() { return categoria; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+    public Ubicacion getUbicacion() { return ubicacion; }
+    public void setUbicacion(Ubicacion ubicacion) { this.ubicacion = ubicacion; }
+    public LocalDate getFechaHecho() { return fechaHecho; }
+    public void setFechaHecho(LocalDate fechaHecho) { this.fechaHecho = fechaHecho; }
+    public LocalDate getFechaCarga() { return fechaCarga; }
+    public void setFechaCarga(LocalDate fechaCarga) { this.fechaCarga = fechaCarga; }
+    public Origen getOrigen() { return origen; }
+    public void setOrigen(Origen origen) { this.origen = origen; }
+    public Boolean getVisible() { return visible; }
+    public void setVisible(Boolean visible) { this.visible = visible; }
+    public Boolean getAnonimo() { return anonimo; }
+    public void setAnonimo(Boolean anonimo) { this.anonimo = anonimo; }
+    public List<ContenidoMultimedia> getContenidosMultimedia() { return contenidosMultimedia; }
+    public void setContenidosMultimedia(List<ContenidoMultimedia> contenidosMultimedia) { this.contenidosMultimedia = contenidosMultimedia; }
+    public List<Etiqueta> getEtiquetas() { return etiquetas; }
+    public void setEtiquetas(List<Etiqueta> etiquetas) { this.etiquetas = etiquetas; }
 
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
-    }
 
-    public int getLongitud() {
-        return longitud;
-    }
-
-    public void setLongitud(int longitud) {
-        this.longitud = longitud;
-    }
-
-    public int getLatitud() {
-        return latitud;
-    }
-
-    public void setLatitud(int latitud) {
-        this.latitud = latitud;
-    }
-
-    public LocalDate getFechaHecho() {
-        return fechaHecho;
-    }
-
-    public void setFechaHecho(LocalDate fechaHecho) {
-        this.fechaHecho = fechaHecho;
-    }
-
-    public LocalDate getFechaCarga() {
-        return fechaCarga;
-    }
-
-    public void setFechaCarga(LocalDate fechaCarga) {
-        this.fechaCarga = fechaCarga;
-    }
-
-    public List<ContenidoMultimedia> getMultimedias() {
-        return multimedias;
-    }
-
-    public void setMultimedias(List<ContenidoMultimedia> multimedias) {
-        this.multimedias = multimedias;
-    }
-
-    public Persona getContribuyente() {
-        return contribuyente;
-    }
-
-    public void setContribuyente(Persona contribuyente) {
-        this.contribuyente = contribuyente;
-    }
-
-    public boolean isAnonimo() {
-        return anonimo;
-    }
-
-    public void setAnonimo(boolean anonimo) {
-        this.anonimo = anonimo;
+    public void agregarMultimedia(ContenidoMultimedia contenido) {
+        if (this.contenidosMultimedia == null) {
+            this.contenidosMultimedia = new ArrayList<>();
+        }
+        this.contenidosMultimedia.add(contenido);
     }
 }

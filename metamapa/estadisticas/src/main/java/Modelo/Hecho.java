@@ -2,13 +2,13 @@ package Modelo;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 
 public class Hecho {
-    private Provincia provincia;
+    private String provincia;
     private Categoria categoria;
     private Date fechaHecho;
-    private int cantidadSpam;
+    private Boolean esSpam;
+    private ArrayList<String> colecciones;
 
     public int obtenerHora(){
         return fechaHecho.getHours();
@@ -20,25 +20,19 @@ public class Hecho {
 
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho) {
+    public Hecho(String provincia, Categoria categoria, Date fechaHecho, Boolean esSpam) {
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
-        this.cantidadSpam = 0;
+        this.esSpam = esSpam;
+        this.colecciones = new ArrayList<>();
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho, int cantidadSpam) {
-        this.provincia = provincia;
-        this.categoria = categoria;
-        this.fechaHecho = fechaHecho;
-        this.cantidadSpam = cantidadSpam;
-    }
-
-    public Provincia getProvincia() {
+    public String getProvincia() {
         return provincia;
     }
 
-    public void setProvincia(Provincia provincia) {
+    public void setProvincia(String provincia) {
         this.provincia = provincia;
     }
 
@@ -58,11 +52,19 @@ public class Hecho {
         this.fechaHecho = fechaHecho;
     }
 
-    public int getCantidadSpam() {
-        return cantidadSpam;
+    public Boolean getEsSpam() {
+        return esSpam;
     }
 
-    public void setCantidadSpam(int cantidadSpam) {
-        this.cantidadSpam = cantidadSpam;
+    public void setEsSpam(Boolean esSpam) {
+        this.esSpam = esSpam;
+    }
+
+    public ArrayList<String> getColecciones() {
+        return colecciones;
+    }
+
+    public void setColecciones(ArrayList<String> colecciones) {
+        this.colecciones = colecciones;
     }
 }

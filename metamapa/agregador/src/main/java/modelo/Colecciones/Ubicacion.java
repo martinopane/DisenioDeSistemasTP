@@ -13,15 +13,24 @@ public class Ubicacion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_ubicacion")
     private Long id;
 
-
+    @Column(name = "latitud")
     private Double latitud;
-    private Double longitud;
-    private String pais;
-    private String ciudad;
-    private String localidad;
 
+    @Column(name = "longitud")
+    private Double longitud;
+
+
+    @Column(name = "pais")
+    private String pais;
+
+    @Column(name = "provincia")
+    private String provincia;
+
+    @Column(name = "localidad")
+    private String localidad;
     @Transient
     private ExternalUbicacion externalUbicacion;
 
@@ -34,28 +43,27 @@ public class Ubicacion {
         this.hechos = new HashSet<>();
     }
 
-    public Ubicacion(Double latitud, Double longitud, String pais, String ciudad, String localidad) {
+    public Ubicacion(Double latitud, Double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
-        this.pais = pais;
-        this.ciudad = ciudad;
-        this.localidad = localidad;
     }
 
 
-
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
     public Double getLatitud() {
         return latitud;
     }
-
     public void setLatitud(Double latitud) {
         this.latitud = latitud;
     }
-
     public Double getLongitud() {
         return longitud;
     }
-
     public void setLongitud(Double longitud) {
         this.longitud = longitud;
     }
@@ -63,26 +71,40 @@ public class Ubicacion {
     public String getPais() {
         return pais;
     }
-
     public void setPais(String pais) {
         this.pais = pais;
     }
-
-    public String getCiudad() {
-        return ciudad;
+    public String getProvincia() {
+        return provincia;
     }
-
-    public void setCiudad(String ciudad) {
-        this.ciudad = ciudad;
+    public void setProvincia(String provincia) {
+        this.provincia = provincia;
     }
-
     public String getLocalidad() {
         return localidad;
     }
-
     public void setLocalidad(String localidad) {
         this.localidad = localidad;
     }
 
+    public void agregarHecho(Hecho hecho) {
+        if (this.hechos == null) {
+            this.hechos = new HashSet<>();
+        }
+        this.hechos.add(hecho);
 
-}
+        if (hecho.getUbicacion() != this) {
+            hecho.setUbicacion(this);
+        }
+         }
+
+
+    @Transient // Asegura que JPA ignore este método
+    public String getCoordenadasKey() {
+               return this.latitud + "," + this.longitud;
+     }
+    }
+
+
+
+

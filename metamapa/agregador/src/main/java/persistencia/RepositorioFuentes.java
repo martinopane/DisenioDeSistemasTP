@@ -9,6 +9,7 @@ import jakarta.persistence.NoResultException;
 
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -52,6 +53,16 @@ public class RepositorioFuentes {
             em.getTransaction().begin();
             em.persist(fuente);
             em.getTransaction().commit();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Fuente> findAll() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            return em.createQuery("FROM Fuente", Fuente.class).getResultList();
         } finally {
             em.close();
         }

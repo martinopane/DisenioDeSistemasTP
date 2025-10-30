@@ -1,17 +1,23 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import io.javalin.Javalin;
+import io.javalin.plugin.bundled.RouteOverviewPlugin;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        Javalin api = Javalin.create(javalinConfig -> {
+                            javalinConfig.plugins.enableCors(cors -> {
+                                cors.add(it -> it.anyHost());
+                            }); // para poder hacer requests de un dominio a otro
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
+
+                            javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
+                        }
+                )
+                //.get("/", ctx -> ctx.result("Hello World"))
+                .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
+
+        Control.ProxyController.addRoutes(api);
     }
 }

@@ -9,9 +9,7 @@ import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
 
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class RepositorioHechos {
 
@@ -31,33 +29,79 @@ public class RepositorioHechos {
     }
 
     public void save(Hecho hecho) {
-        // Se obtiene un EntityManager solo para esta operación
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             em.persist(hecho);
             em.getTransaction().commit();
         } finally {
-            // Se cierra el EntityManager para liberar la conexión
+
             em.close();
         }
     }
 
-
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // Se usa el EntityManager para la consulta
-            return em.createQuery("FROM Hecho", Hecho.class).getResultList();
+
+            return em.createQuery(
+                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion",
+                    Hecho.class
+            ).getResultList();
+
         } finally {
             em.close();
         }
     }
 
-    public Hecho findById(Integer id) {
+
+
+/* POSIBLE ERROR LOOP HINBBERNATE AGREGADOR
+    public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.find(Hecho.class, id);
+            List<Hecho> resultados = em.createQuery("FROM Hecho", Hecho.class).getResultList();
+            return resultados != null ? resultados : new ArrayList<>();
+        } finally {
+            em.close();
+        }
+    }
+
+ */
+
+    /**
+     * Obtiene todos los títulos de los hechos existentes en la base de datos.
+     * Se usa para optimizar la carga masiva, evitando N+1 consultas.
+     * @return Un Set<String> con todos los títulos.
+     */
+    public Set<String> findAllTitulos() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<String> titulos = em.createQuery("SELECT h.titulo FROM Hecho h", String.class)
+                    .getResultList();
+
+            return new HashSet<>(titulos);
+        } finally {
+            em.close();
+        }
+    }
+
+    public Optional<Hecho> findById(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Hecho hecho = em.find(Hecho.class, id);
+            return Optional.ofNullable(hecho);
+        } finally {
+            em.close();
+        }
+    }
+
+    public long count() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("SELECT COUNT(h) FROM Hecho h", Long.class)
+                    .getSingleResult();
         } finally {
             em.close();
         }
