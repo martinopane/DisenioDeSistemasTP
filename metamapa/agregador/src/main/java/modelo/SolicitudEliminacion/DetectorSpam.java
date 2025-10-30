@@ -6,9 +6,8 @@ import jakarta.persistence.*;
 public class DetectorSpam {
     private static DetectorSpam instancia;
 
-    // Constructor privado para evitar instanciación externa
     private DetectorSpam() {
-        // inicialización
+
     }
 
     public static DetectorSpam getInstancia() {
@@ -20,7 +19,7 @@ public class DetectorSpam {
 
     public Boolean esSpam(String descripcion) {
 
-        // Esto nos permite crear solicitudes normales sin que sean rechazadas.
+
         if (descripcion == null || descripcion.trim().isEmpty()) {
             return false;
         }

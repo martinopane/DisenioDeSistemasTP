@@ -2,8 +2,10 @@ package presentacion.Api.publica;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 
+import jakarta.persistence.EntityManager;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
@@ -21,17 +23,28 @@ import java.util.stream.Collectors;
 
 public class HechoController {
 
-
-    // Instanciamos los repositorios que vamos a necesitar
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
     private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
 
+
+    public static void addRoutes(Javalin app) {
+        // Operaciones CRUD sobre los hechos
+        app.get("/hechos", HechoController::consultarHechosHandler);
+        app.get("/hechos/mapa", HechoController::consultarHechosParaMapaHandler);
+        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler);
+        app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
+        app.post("/solicitudes", HechoController::crearSolicitudHandler);
+        app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
+
+
+    }
+
     private static Fuente obtenerFuenteDeContribuciones() {
 
-        TipoFuente tipo = TipoFuente.DINAMICA; //solo gestiono los de la api publica
+        TipoFuente tipo = TipoFuente.DINAMICA;
         RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
 
-          Optional<Fuente> fuenteOpt = repositorioFuentes.findByTipoFuente(tipo);
+        Optional<Fuente> fuenteOpt = repositorioFuentes.findByTipoFuente(tipo);
 
         if (fuenteOpt.isPresent()) {
             return fuenteOpt.get();
@@ -45,27 +58,9 @@ public class HechoController {
 
     }
 
-
-    public static void addRoutes(Javalin app) {
-
-
-        // Operaciones CRUD sobre los hechos
-        app.get("/hechos", HechoController::consultarHechosHandler);
-        app.get("/hechos/mapa", HechoController::consultarHechosParaMapaHandler); // <--- ESPECÍFICA (VA PRIMERO)
-        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler); // <--- GENÉRICA (VA SEGUNDO)
-        // Operación PÚBLICA para crear una solicitud de eliminación
-
-        app.post("/solicitudes", HechoController::crearSolicitudHandler);
-        // Reportar un hecho
-        app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
-
-
-
-    }
-
     private static void consultarHechosHandler(Context ctx) {
 
-        List <Hecho> hechos = repositorioHechos.findAll();
+        List<Hecho> hechos = repositorioHechos.findAll();
         ctx.json(hechos);
 
     }
@@ -75,9 +70,10 @@ public class HechoController {
         List<HechoParaMapaDTO> hechosParaMapa = repositorioHechos.obtenerHechosParaMapa();
         ctx.json(hechosParaMapa);
     }
+
     private static void consultarHechoHandler(Context ctx) {
 
-        Long idHecho=Long.parseLong(ctx.pathParam("idHecho"));
+        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
         Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
 
         if (hecho != null) {
@@ -149,5 +145,13 @@ public class HechoController {
         ctx.status(HttpStatus.NOT_IMPLEMENTED).result("Funcionalidad de reporte no implementada.");
     }
 
+    private static void buscarHechosPorTextoHandler(Context ctx) {
+        // 1. Obtener el parámetro de consulta "texto"
+        String textoBusqueda = ctx.queryParam("texto");
 
+        List<Hecho> hechosEncontrados = repositorioHechos.buscarPorTextoLibre(textoBusqueda);
+
+        ctx.json(hechosEncontrados);
+        ctx.status(HttpStatus.OK);
+    }
 }

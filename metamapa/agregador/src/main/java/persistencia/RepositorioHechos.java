@@ -16,12 +16,12 @@ import java.util.*;
 public class RepositorioHechos {
 
     private static RepositorioHechos instancia;
-
+    private EntityManager entityManager;
 
     private RepositorioHechos(){
-            }
+    }
 
-    // Metodo estático para obtener la instancia única
+
     public static RepositorioHechos getInstancia() {
         if (instancia == null) {
             instancia = new RepositorioHechos();
@@ -42,9 +42,6 @@ public class RepositorioHechos {
         }
     }
 
-    /**
-     * Obtiene solo los datos necesarios para el mapa de forma eficiente.
-     */
     public List<HechoParaMapaDTO> obtenerHechosParaMapa() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -75,25 +72,6 @@ public class RepositorioHechos {
     }
 
 
-
-/* POSIBLE ERROR LOOP HINBBERNATE AGREGADOR
-    public List<Hecho> findAll() {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            List<Hecho> resultados = em.createQuery("FROM Hecho", Hecho.class).getResultList();
-            return resultados != null ? resultados : new ArrayList<>();
-        } finally {
-            em.close();
-        }
-    }
-
- */
-
-    /**
-     * Obtiene todos los títulos de los hechos existentes en la base de datos.
-     * Se usa para optimizar la carga masiva, evitando N+1 consultas.
-     * @return Un Set<String> con todos los títulos.
-     */
     public Set<String> findAllTitulos() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -135,6 +113,41 @@ public class RepositorioHechos {
         }
     }
 
+    public List<Hecho> buscarTodos() {
+        TypedQuery<Hecho> query = entityManager.createQuery("SELECT h FROM Hecho h", Hecho.class);
+        return query.getResultList();
+    }
+
+    public List<Hecho> buscarPorTextoLibre(String texto) {
+
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            // 2. Manejar búsqueda vacía
+            if (texto == null || texto.trim().isEmpty()) {
+
+                return findAll();
+            }
+
+
+            String consulta = "SELECT h FROM Hecho h " +
+                    "JOIN FETCH h.categoria " +
+                    "JOIN FETCH h.ubicacion " +
+                    "WHERE LOWER(h.titulo) LIKE LOWER(:textoBusqueda) " +
+                    "OR LOWER(h.descripcion) LIKE LOWER(:textoBusqueda)";
+
+            TypedQuery<Hecho> query = em.createQuery(consulta, Hecho.class);
+            query.setParameter("textoBusqueda", "%" + texto + "%");
+
+            return query.getResultList();
+
+        } finally {
+
+            if (em != null) {
+                em.close();
+            }
+        }
+    }
     public boolean existeHechoConTitulo(String titulo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
