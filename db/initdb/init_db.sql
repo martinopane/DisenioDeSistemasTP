@@ -41,15 +41,15 @@ GRANT ALL PRIVILEGES ON estadisticas.* TO 'estadisticas'@'%';
 FLUSH PRIVILEGES;
 
 --
--- Current Database: `fuente_dinamica`
+-- Current Database: `cargador_dinamico_1`
 --
 
-/*!40000 DROP DATABASE IF EXISTS `fuente_dinamica`*/;
+/*!40000 DROP DATABASE IF EXISTS `cargador_dinamico_1`*/;
 
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `fuente_dinamica` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `cargador_dinamico_1` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
 
-CREATE USER IF NOT EXISTS 'fuente_dinamica'@'%' IDENTIFIED BY 'fuente_dinamica';
-GRANT ALL PRIVILEGES ON fuente_dinamica.* TO 'fuente_dinamica'@'%';
+CREATE USER IF NOT EXISTS 'cargador_dinamico_1'@'%' IDENTIFIED BY 'cargador_dinamico_1';
+GRANT ALL PRIVILEGES ON cargador_dinamico_1.* TO 'cargador_dinamico_1'@'%';
 FLUSH PRIVILEGES;
 
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
