@@ -354,9 +354,9 @@ services:
       - "host.docker.internal:host-gateway"
     labels:
       - "traefik.enable=true"
+      - "traefik.http.routers.keycloak.rule=Host(`keycloak-dev.metamapa.com`)"
       - "traefik.http.routers.keycloak.entrypoints=websecure"
       - "traefik.http.routers.keycloak.tls=true"
-      - "traefik.http.routers.keycloak.rule=Host(`keycloak-dev.metamapa.com`)"
     entrypoint: /usr/local/bin/entrypoint.sh
     command:
       - "start"
@@ -593,7 +593,7 @@ services:
     container_name: whoami-dev
     image: "traefik/whoami"
     ports:
-      - "8090:80"
+      - "8089:80"
     networks:
       - traefik-net
     extra_hosts:

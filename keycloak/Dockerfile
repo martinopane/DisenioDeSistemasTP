@@ -64,4 +64,4 @@ COPY --from=builder /opt/keycloak/ /opt/keycloak/
 # Agrego variable para que no cachee desde acá
 ARG CACHEBUST
 
-COPY --chmod=550 ./keycloak/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=550 ./entrypoint.sh /usr/local/bin/entrypoint.sh
