@@ -6,12 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
+import modelo.Colecciones.Categoria;
 
 public class RepositorioCategorias {
 
     private static RepositorioCategorias instancia;
 
-    private RepositorioCategorias() {}
+    private RepositorioCategorias() {
+
+    }
 
     public static RepositorioCategorias getInstancia() {
         if (instancia == null) {
@@ -20,21 +25,32 @@ public class RepositorioCategorias {
         return instancia;
     }
 
-    /**
-     * Obtiene todas las categorías y las devuelve en un Map
-     * donde la clave es el nombre de la categoría.
-     * @return Un Map<String, Categoria>
-     */
+
     public Map<String, Categoria> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             List<Categoria> categorias = em.createQuery("FROM Categoria", Categoria.class).getResultList();
 
-            // Convierte la lista en un mapa para búsqueda rápida O(1)
+
             return categorias.stream()
                     .collect(Collectors.toMap(Categoria::getNombre, Function.identity()));
         } finally {
             em.close();
+        }
+    }
+
+
+    public Categoria buscarPorNombre(String nombre) {
+        EntityManager entityManager = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Categoria> query = entityManager.createQuery(
+                    "SELECT c FROM Categoria c WHERE c.nombre = :nombre", Categoria.class);
+            query.setParameter("nombre", nombre);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            entityManager.close();
         }
     }
 

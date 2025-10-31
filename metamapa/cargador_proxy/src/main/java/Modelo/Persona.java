@@ -16,6 +16,9 @@ public class Persona {
         this.fechaNacimiento = fechaNacimiento;
     }
 
+    public Persona() {
+    }
+
     public int calcularEdad() {
         if (fechaNacimiento == null) {
             return 0;

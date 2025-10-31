@@ -9,35 +9,61 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.List;
 
-
 public class ProxyController {
     public static void addRoutes(Javalin app) {
-        app.get("/hechos", ProxyController::consultarHechosHandler); //obtener todos los hechos
-        app.get("/fuentes", ProxyController::consultarFuentesHandler); //ver las integraciones
-        app.post("/fuentes", ProxyController::cargarFuenteHandler); //cargar una integracion nueva
-        app.delete("/fuentes", ProxyController::eliminarFuente); //borrar una integracion
+        app.get("/hechos", ProxyController::consultarHechosHandler);
+        app.get("/fuentes", ProxyController::consultarFuentesHandler);
+        app.post("/fuentes", ProxyController::cargarFuenteHandler);
+        app.delete("/fuentes/{nombre}", ProxyController::eliminarFuente);
     }
 
-    public static void consultarHechosHandler(Context ctx) throws JsonProcessingException {
-        Cargador cargador = new Cargador( null);
+
+    public static void consultarHechosHandler(Context ctx) {
+
+        List<FuenteIntegrada> fuentes = PersistenciaJSON.leer();
+
+
+        Cargador cargador = new Cargador(fuentes);
+
+
         List<Hecho> hechos = cargador.devolverHechos();
+
+
         ctx.json(hechos);
     }
 
-    public static void cargarFuenteHandler(Context ctx)  {
-        String body = ctx.body();
+    public static void cargarFuenteHandler(Context ctx) {
         FuenteIntegrada fuente = ctx.bodyAsClass(FuenteIntegrada.class);
-        PersistenciaJSON.guardar(fuente);
-        ctx.status(200);
+
+
+        List<FuenteIntegrada> fuentes = PersistenciaJSON.leer();
+
+
+        fuentes.removeIf(f -> f.getUrl().equalsIgnoreCase(fuente.getUrl()));
+        fuentes.add(fuente);
+
+        PersistenciaJSON.guardar(fuentes);
+        ctx.status(200).json(fuentes);
     }
 
-    public static void consultarFuentesHandler(Context ctx)  {
+    public static void consultarFuentesHandler(Context ctx) {
         ctx.json(PersistenciaJSON.leer());
     }
 
-    public static void eliminarFuente(Context ctx)  {
-        String nombre = ctx.pathParam("nombre");
-        PersistenciaJSON.eliminar(nombre);
-        ctx.status(200);
+    public static void eliminarFuente(Context ctx) {
+        String nombreFuente = ctx.pathParam("nombre");
+
+        List<FuenteIntegrada> fuentes = PersistenciaJSON.leer();
+
+
+        boolean removed = fuentes.removeIf(f -> f.getUrl().contains(nombreFuente));
+
+        if(removed) {
+            PersistenciaJSON.guardar(fuentes);
+            ctx.status(200).json(fuentes);
+        } else {
+            ctx.status(404).result("Fuente no encontrada");
+        }
+
     }
 }

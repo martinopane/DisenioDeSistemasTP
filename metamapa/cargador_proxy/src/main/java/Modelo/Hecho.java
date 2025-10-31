@@ -7,14 +7,16 @@ public class Hecho {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private int longitud;
-    private int latitud;
+    private double latitud;
+    private double longitud;
     private LocalDate fechaHecho;
     private LocalDate fechaCarga;
     private List<ContenidoMultimedia> multimedias;
     private Persona contribuyente;
     private boolean anonimo;
 
+    public Hecho() {
+    }
 
 
     public Hecho(String titulo, String descripcion, String categoria, int longitud, int latitud, LocalDate fechaHecho, LocalDate fechaCarga, List<ContenidoMultimedia> multimedias, Persona contribuyente, boolean anonimo) {
@@ -54,19 +56,19 @@ public class Hecho {
         this.categoria = categoria;
     }
 
-    public int getLongitud() {
+    public double  getLongitud() {
         return longitud;
     }
 
-    public void setLongitud(int longitud) {
+    public void setLongitud(Double longitud) {
         this.longitud = longitud;
     }
 
-    public int getLatitud() {
+    public double  getLatitud() {
         return latitud;
     }
 
-    public void setLatitud(int latitud) {
+    public void setLatitud(Double latitud) {
         this.latitud = latitud;
     }
 

@@ -132,15 +132,27 @@ public class SolicitudEliminacion {
     }
 
     public void aceptar(Cuenta admin) {
+
+        /*
+       // TEST SOLIC ELIMIANCION AMRCO ERROR ACA
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoAceptado();
         this.estado.handle(this, admin);
+          */
+        this.estado.aceptar(this, admin); //  delegO al estado actual
+
     }
 
     public void rechazar(Cuenta admin) {
+
+       /*
+
         this.fechaResolucion = LocalDate.now();
         this.estado = new EstadoRechazado();
         this.estado.handle(this, admin );
+        */
+        this.estado.rechazar(this, admin);
+
     }
 
     public Map<String, Object> toMap() {
