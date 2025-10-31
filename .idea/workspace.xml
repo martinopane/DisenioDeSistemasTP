@@ -4,23 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/keycloak/db/dumps/.gitkeep" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/keycloak/db/initdb/.gitkeep" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
+    <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Justfile" beforeDir="false" afterPath="$PROJECT_DIR$/Justfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.dev.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cargador_dinamico/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_dinamico/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" afterDir="false" />
     </list>
-    <list id="86548a56-2e89-4991-aa4d-ade7eeacca03" name="Changes by Fernando" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -29,8 +16,6 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Enum" />
-        <option value="Interface" />
         <option value="Class" />
       </list>
     </option>
@@ -54,14 +39,10 @@
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
 }</component>
-  <component name="ProblemsViewState">
-    <option name="selectedTabId" value="CurrentFile" />
-  </component>
   <component name="ProjectColorInfo">{
-  &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 6
 }</component>
-  <component name="ProjectId" id="33rLWiEDkJVTN1EuJMFYBLEN46H" />
+  <component name="ProjectId" id="34nPsaR5UYbhGkOwCJjOutB65rG" />
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="1" id="Add" />
   </component>
@@ -71,61 +52,110 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.Agregador.executor": "Debug",
-    "Application.Estadisticas.executor": "Debug",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Remote JVM Debug.Agregador.executor": "Debug",
+    "JUnit.ConsensoFactoryTest.executor": "Run",
+    "JUnit.ConsensoMayoriaSimpleTest.executor": "Run",
+    "JUnit.FiltradorTest.executor": "Run",
+    "JUnit.HechoTest.executor": "Run",
+    "JUnit.SolicitudEliminacionTest.executor": "Run",
+    "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "SHELLCHECK.PATH": "C:\\Users\\Fernando\\AppData\\Roaming\\JetBrains\\IntelliJIdea2025.1\\plugins\\Shell Script\\shellcheck.exe",
     "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Bruno/2025/utn/Diseño de sistemas/Tp/dds-2025-tpa-metamapa/metamapa/cargador_proxy/src/main/java/Modelo",
     "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
+    "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "httpClient",
     "vue.rearranger.settings.migration": "true"
-  },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "postgresql",
-      "mariadb"
-    ]
   }
 }]]></component>
-  <component name="RecentsManager">
-    <key name="CopyFile.RECENT_KEYS">
-      <recent name="C:\Bruno\2025\utn\Diseño de sistemas\Tp\dds-2025-tpa-metamapa\metamapa\cargador_proxy\src\main\java\Modelo" />
-      <recent name="C:\Users\Fernando\dds-2025-tpa-metamapa\metamapa\estadisticas" />
-      <recent name="C:\Users\Fernando\dds-2025-tpa-metamapa\db\dumps" />
-    </key>
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\Pablo\Desktop\UTN\DDS\TP\tp\dds-2025-tpa-metamapa\metamapa\cargador_estatico\src\main\resources\data" />
-      <recent name="C:\Users\Pablo\Desktop\UTN\DDS\TP\tp\dds-2025-tpa-metamapa\metamapa\cargador_estatico\src\main\resources" />
-    </key>
-  </component>
-  <component name="RunManager">
-    <configuration name="Agregador" type="Remote">
-      <option name="USE_SOCKET_TRANSPORT" value="true" />
-      <option name="SERVER_MODE" value="false" />
-      <option name="SHMEM_ADDRESS" />
-      <option name="HOST" value="localhost" />
-      <option name="PORT" value="5005" />
-      <option name="AUTO_RESTART" value="false" />
-      <RunnerSettings RunnerId="Debug">
-        <option name="DEBUG_PORT" value="5005" />
-        <option name="LOCAL" value="false" />
-      </RunnerSettings>
-      <method v="2" />
+  <component name="RunManager" selected="JUnit.ConsensoMayoriaSimpleTest">
+    <configuration name="ConsensoFactoryTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Consenso.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Consenso" />
+      <option name="MAIN_CLASS_NAME" value="Consenso.ConsensoFactoryTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
     </configuration>
+    <configuration name="ConsensoMayoriaSimpleTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Consenso.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Consenso" />
+      <option name="MAIN_CLASS_NAME" value="Consenso.ConsensoMayoriaSimpleTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FiltradorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Criterios.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Criterios" />
+      <option name="MAIN_CLASS_NAME" value="Criterios.FiltradorTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HechoTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Colecciones.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Colecciones" />
+      <option name="MAIN_CLASS_NAME" value="Colecciones.HechoTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SolicitudEliminacionTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="modelo.SolicitudEliminacion.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="modelo.SolicitudEliminacion" />
+      <option name="MAIN_CLASS_NAME" value="modelo.SolicitudEliminacion.SolicitudEliminacionTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
+        <item itemvalue="JUnit.ConsensoFactoryTest" />
+        <item itemvalue="JUnit.HechoTest" />
+        <item itemvalue="JUnit.FiltradorTest" />
+        <item itemvalue="JUnit.SolicitudEliminacionTest" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -135,52 +165,22 @@
       </set>
     </attachedChunks>
   </component>
-  <component name="SvnConfiguration">
-    <configuration>C:\Users\bcala\AppData\Roaming\Subversion</configuration>
+  <component name="StructureViewState">
+    <option name="selectedTab" value="Logical" />
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="6544b05c-362e-4b94-8ef4-3e0ac6e8baf0" name="Changes" comment="" />
-      <created>1760070278623</created>
+      <changelist id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="" />
+      <created>1761846571558</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1760070278623</updated>
-      <workItem from="1760070279584" duration="947000" />
-      <workItem from="1760071333476" duration="136000" />
-      <workItem from="1760072038693" duration="80000" />
-      <workItem from="1760072138533" duration="117000" />
-      <workItem from="1760073711075" duration="12099000" />
-      <workItem from="1760127621599" duration="12373000" />
-      <workItem from="1760371744485" duration="10145000" />
-      <workItem from="1760397417572" duration="177000" />
-      <workItem from="1760397608797" duration="10855000" />
-      <workItem from="1760413721587" duration="1008000" />
-      <workItem from="1760414742673" duration="308000" />
-      <workItem from="1760415064076" duration="98000" />
-      <workItem from="1760415174024" duration="864000" />
-      <workItem from="1760456784221" duration="18815000" />
-      <workItem from="1760558678399" duration="7071000" />
-      <workItem from="1760765170711" duration="15969000" />
-      <workItem from="1761628927527" duration="25379000" />
+      <updated>1761846571558</updated>
+      <workItem from="1761846573515" duration="1227000" />
+      <workItem from="1761848578200" duration="384000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
-  </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-  <component name="XSLT-Support.FileAssociations.UIState">
-    <expand />
-    <select />
   </component>
 </project>

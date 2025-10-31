@@ -1,23 +1,29 @@
 package org.example;
 
+import Control.ProxyController;
 import io.javalin.Javalin;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 
 public class Main {
     public static void main(String[] args) {
+
+        // Obtenemos el puerto de la variable de entorno, si no existe, usamos 8085
+        String port = System.getenv("PROXY_API_PORT");
+        int apiPort = (port != null) ? Integer.parseInt(port) : 8085;
+
         Javalin api = Javalin.create(javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
                                 cors.add(it -> it.anyHost());
-                            }); // para poder hacer requests de un dominio a otro
-
+                            });
                             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
 
-                            javalinConfig.staticFiles.add("/static"); //recursos estaticos (HTML, CSS, JS, IMG)
                         }
                 )
-                //.get("/", ctx -> ctx.result("Hello World"))
-                .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
+                .start(apiPort);
 
-        Control.ProxyController.addRoutes(api);
+        System.out.println("Servicio Proxy iniciado en el puerto: " + apiPort);
+
+
+        ProxyController.addRoutes(api);
     }
 }

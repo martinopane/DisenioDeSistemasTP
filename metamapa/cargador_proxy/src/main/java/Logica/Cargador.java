@@ -2,71 +2,60 @@ package Logica;
 
 import Modelo.Hecho;
 import Persistencia.FuenteIntegrada;
-import Persistencia.PersistenciaJSON;
 import Persistencia.TipoFuente;
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.List;
 
 public class Cargador {
-     private Date fechaUltimaConsulta;
-     private ArrayList<Integracion> integraciones;
 
-     public ArrayList<Hecho> devolverHechos() throws JsonProcessingException {
-         ArrayList<Hecho> hechos = new ArrayList<>();
 
-         actualizarIntegraciones();
+    private List<FuenteIntegrada> fuentes;
 
-         for (Integracion integracion : integraciones) {
-             hechos.addAll(integracion.importarHechos());
-         }
 
-         return hechos;
-     }
-
-     public void actualizarIntegraciones(){
-         integraciones = new ArrayList<>();
-
-         ArrayList<FuenteIntegrada> fuenteIntegraciones = (ArrayList<FuenteIntegrada>) PersistenciaJSON.leer();
-         ArrayList<Integracion> integracionesActuales = new ArrayList<>();
-
-         for (FuenteIntegrada fuente : fuenteIntegraciones) {
-             Integracion integracion = new Integracion(fuente.getUrl());
-             if(fuente.getTipo() == TipoFuente.METAMAPA){
-                 integracion.setTipoIntegracion(new FuenteMetaMapa());
-             }
-             else{
-                 integracion.setTipoIntegracion(new FuenteDemo());
-             }
-             integracionesActuales.add(integracion);
-         }
-         setIntegraciones(integracionesActuales);
-     }
-
-    /* ---- CONSTRUCTORES, GETTERS Y SETTERS ---- */
-
-    public Cargador(Date fechaUltimaConsulta) {
-        this.fechaUltimaConsulta = fechaUltimaConsulta;
+    public Cargador(List<FuenteIntegrada> fuentes) {
+        if (fuentes == null) {
+            this.fuentes = new ArrayList<>();
+        } else {
+            this.fuentes = fuentes;
+        }
     }
 
-    public Date getFechaUltimaConsulta() {
-        return fechaUltimaConsulta;
+    public List<Hecho> devolverHechos() {
+        List<Hecho> hechosTotales = new ArrayList<>();
+
+        for (FuenteIntegrada fuente : this.fuentes) {
+
+            TipoIntegracion estrategia = crearEstrategia(fuente.getTipo());
+            if (estrategia == null) continue;
+
+            try {
+
+                System.out.println("Importando hechos desde: " + fuente.getUrl());
+                ArrayList<Hecho> hechosImportados = estrategia.importarHechos(fuente.getUrl());
+
+                hechosTotales.addAll(hechosImportados);
+
+            } catch (Exception e) {
+                System.err.println("Error al importar desde la fuente: " + fuente.getUrl());
+                e.printStackTrace();
+            }
+        }
+        return hechosTotales;
     }
 
-    public void setFechaUltimaConsulta(Date fechaUltimaConsulta) {
-        this.fechaUltimaConsulta = fechaUltimaConsulta;
+    /**
+     * Factory Method para decidir qué "traductor" (estrategia) usar.
+     */
+    private TipoIntegracion crearEstrategia(TipoFuente tipo) {
+        switch (tipo) {
+            case METAMAPA:
+                return new FuenteMetaMapa();
+            case DEMO:
+                return new FuenteDemo();
+            default:
+                System.err.println("Tipo de fuente no soportado: " + tipo);
+                return null;
+        }
     }
-
-    public ArrayList<Integracion> getIntegraciones() {
-        return integraciones;
-    }
-
-    public void setIntegraciones(ArrayList<Integracion> integraciones) {
-        this.integraciones = integraciones;
-    }
-
-    /* ------------------------------------------ */
 }
-
-

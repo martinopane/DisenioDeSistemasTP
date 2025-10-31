@@ -1,130 +1,184 @@
 package modelo.Agregador;
 
 import modelo.Colecciones.*;
-import persistencia.JPAUtil;
-import persistencia.RepositorioCategorias;
-import persistencia.RepositorioHechos;
-import persistencia.RepositorioUbicaciones;
+import modelo.Colecciones.Fuentes.Fuente;
+import modelo.Colecciones.Fuentes.TipoFuente;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
+
+import modelo.Colecciones.Hecho;
+import persistencia.*;
+
 import java.util.ArrayList;
+import java.util.List; // Importar List
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors; // Importar Collectors
 
 public class TareasDeCarga {
 
-    private static final int BATCH_SIZE = 100;
+    private static final int BATCH_SIZE = 1;
 
-    public static void ejecutarCargaEstatica() {
-        System.out.println("Iniciando tarea de carga desde el servicio estático...");
 
-        // 1. OBTENER DATOS CRUDOS (DTOs)
+    public static void ejecutarCargas() {
+        System.out.println("Iniciando tarea de carga desde TODAS las fuentes...");
+
+
         ConexionCargadores conexion = new ConexionCargadores();
-        ArrayList<ConexionCargadores.HechoDTO> hechosDTO = conexion.obtenerHechosEstatica();
-        System.out.println("Se obtuvieron " + hechosDTO.size() + " hechos. Optimizando la validación...");
+
+        List<ConexionCargadores.HechoDTO> hechosEstaticosDTO = conexion.obtenerHechosEstatica();
+        System.out.println("Se obtuvieron " + hechosEstaticosDTO.size() + " hechos estáticos.");
+
+        List<ConexionCargadores.HechoDTO> hechosDinamicosDTO = conexion.obtenerHechosDinamica(); // <-- NUEVA LLAMADA
+        System.out.println("Se obtuvieron " + hechosDinamicosDTO.size() + " hechos dinámicos.");
+
+        // Combinar ambas listas
+        List<ConexionCargadores.HechoDTO> todosHechosDTO = new ArrayList<>(hechosEstaticosDTO);
+        todosHechosDTO.addAll(hechosDinamicosDTO);
+
+        if (todosHechosDTO.isEmpty()) {
+            System.out.println("No se encontraron nuevos hechos en ninguna fuente. Tarea finalizada.");
+            return;
+        }
+        System.out.println("Total hechos a procesar: " + todosHechosDTO.size() + ". Optimizando la validación...");
+
 
         // 2. OPTIMIZACIÓN: Cargar cachés de validación
         RepositorioHechos repoHechos = RepositorioHechos.getInstancia();
         Set<String> titulosExistentes = repoHechos.findAllTitulos();
-        System.out.println("Se encontraron " + titulosExistentes.size() + " títulos existentes (Caché de Hechos).");
+        System.out.println("Caché de Títulos cargada: " + titulosExistentes.size() + " existentes.");
 
         RepositorioCategorias repoCategorias = RepositorioCategorias.getInstancia();
         Map<String, Categoria> mapaCategorias = repoCategorias.findAllAsMap();
-        System.out.println("Se encontraron " + mapaCategorias.size() + " categorías existentes (Caché de Categorías).");
+        System.out.println("Caché de Categorías cargada: " + mapaCategorias.size() + " existentes.");
 
         RepositorioUbicaciones repoUbicaciones = RepositorioUbicaciones.getInstancia();
         Map<String, Ubicacion> mapaUbicaciones = repoUbicaciones.findAllAsMap();
-        System.out.println("Se encontraron " + mapaUbicaciones.size() + " ubicaciones existentes (Caché de Ubicaciones).");
+        System.out.println("Caché de Ubicaciones cargada: " + mapaUbicaciones.size() + " existentes.");
+
+
+        RepositorioFuentes repoFuentes = RepositorioFuentes.get();
+        Map<TipoFuente, Fuente> mapaFuentes = repoFuentes.findAllAsMap();
+        System.out.println("Caché de Fuentes cargada: " + mapaFuentes.size() + " existentes.");
 
         ExternalUbicacion servicioUbicacion = ExternalUbicacion.getInstancia();
-
-        // 3. PROCESAMIENTO Y BATCH
-        int hechosNuevos = 0;
         int apiCalls = 0;
+        int hechosNuevos = 0;
+
         EntityManager em = null;
         EntityTransaction tx = null;
 
         try {
-            em = JPAUtil.getEntityManagerFactory().createEntityManager();
+            em = JPAUtil.getEntityManager();
             tx = em.getTransaction();
             tx.begin();
 
-            for (int i = 0; i < hechosDTO.size(); i++) {
-                ConexionCargadores.HechoDTO dto = hechosDTO.get(i);
+            for (ConexionCargadores.HechoDTO dto : todosHechosDTO) {
 
-                if (dto.getLatitud() == null || dto.getLongitud() == null) {
-                    System.err.println("Coordenadas nulas para el hecho: " + dto.getTitulo() + ". Saltando hecho.");
+                // 3.1. Validar si el hecho ya existe por título
+                if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty() || titulosExistentes.contains(dto.getTitulo())) {
+                    continue; // Saltar duplicado o inválido
+                }
+
+                // 3.2. Normalizar Origen
+                Origen origenEnum;
+                try {
+                    origenEnum = Origen.valueOf(dto.getOrigen().toUpperCase());
+                } catch (IllegalArgumentException | NullPointerException e) {
+                    System.err.println("Origen inválido: " + dto.getOrigen() + ". Usando CONTRIBUYENTE.");
+
+                    origenEnum = Origen.CONTRIBUYENTE;
+                }
+
+
+                TipoFuente tipoFuenteDto;
+                if (origenEnum == Origen.DATASET) {
+                    tipoFuenteDto = TipoFuente.ESTATICA;
+                } else if (origenEnum == Origen.CONTRIBUYENTE) {
+                    tipoFuenteDto = TipoFuente.DINAMICA;
+                } else {
+
+                    System.err.println("No se pudo determinar TipoFuente para Origen: " + origenEnum + ". Omitiendo hecho.");
                     continue;
                 }
+                Fuente fuenteNormalizada = asegurarFuente(em, mapaFuentes, tipoFuenteDto);
 
-                if (!titulosExistentes.contains(dto.getTitulo())) {
 
-                    // 3.2. Normalizar Categoría
-                    Categoria categoriaNormalizada = mapaCategorias.get(dto.getCategoria());
-                    if (categoriaNormalizada == null) {
-                        categoriaNormalizada = new Categoria(dto.getCategoria());
-                        mapaCategorias.put(dto.getCategoria(), categoriaNormalizada);
-                    }
 
-                    // 3.3. LÓGICA DE UBICACIÓN
-                    String coordsKey = dto.getLatitud() + "," + dto.getLongitud();
-                    Ubicacion ubicacionNormalizada = mapaUbicaciones.get(coordsKey);
+                String nombreCategoria = dto.getCategoriaNombre();
+                if (nombreCategoria == null) nombreCategoria = "Desconocida";
 
-                    if (ubicacionNormalizada == null) {
-                         // apiCalls++;
-                       // ubicacionNormalizada = servicioUbicacion.obtenerUbicacionNormalizada(dto.getLatitud(), dto.getLongitud());
-
-                       //agrego para hacerlo soin tardiccuion via api
-                        System.out.println("Cache miss para Ubicacion. Creando entidad parcial para: " + coordsKey);
-                        ubicacionNormalizada = new Ubicacion(dto.getLatitud(), dto.getLongitud());
-                        mapaUbicaciones.put(coordsKey, ubicacionNormalizada);
-                        /// /////////////////////////
-                        if (ubicacionNormalizada != null) {
-                            mapaUbicaciones.put(coordsKey, ubicacionNormalizada);
-                        } else {
-                            System.err.println("¡API de Ubicación falló para " + coordsKey + "! Saltando hecho: " + dto.getTitulo());
-                            continue;
-                        }
-                    }
-
-                    // 3.4. Normalizar Origen
-                    Origen origenEnum;
-                    try {
-                        origenEnum = Origen.valueOf(dto.getOrigen().toUpperCase());
-                    } catch (Exception e) {
-                        origenEnum = Origen.DATASET;
-                    }
-
-                    // 3.5. Crear la entidad Hecho
-                    Hecho hecho = new Hecho(
-                            dto.getTitulo(),
-                            dto.getDescripcion(),
-                            dto.getFechaHecho(),
-                            ubicacionNormalizada,
-                            categoriaNormalizada,
-                            origenEnum
-                    );
-
-                    // 3.6. Persistir y manejar BATCH
-                    em.merge(hecho);
-                    hechosNuevos++;
-                    titulosExistentes.add(hecho.getTitulo());
-
-                    if (hechosNuevos > 0 && hechosNuevos % BATCH_SIZE == 0) {
-                        System.out.println("Procesando lote... " + hechosNuevos + " hechos guardados. (Llamadas API hasta ahora: " + apiCalls + ")");
-                        em.flush();
-                        em.clear();
-                    }
+                Categoria categoriaNormalizada = mapaCategorias.get(nombreCategoria);
+                if (categoriaNormalizada == null) {
+                    categoriaNormalizada = new Categoria(nombreCategoria);
+                    em.persist(categoriaNormalizada);
+                    mapaCategorias.put(nombreCategoria, categoriaNormalizada);
                 }
 
 
-            }
+                Double lat = dto.getLatitud();
+                Double lon = dto.getLongitud();
 
+                if (lat == null || lon == null) {
+                    System.err.println("Hecho omitido (coordenadas nulas): " + dto.getTitulo());
+                    continue; // Saltar si no hay coordenadas
+                }
+
+
+                String coordsKey = lat + "," + lon;
+                Ubicacion ubicacionNormalizada = mapaUbicaciones.get(coordsKey);
+
+                if (ubicacionNormalizada == null) {
+
+                    ubicacionNormalizada = new Ubicacion(lat, lon);
+
+
+                    try {
+                        Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
+                        ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
+                        ubicacionNormalizada.setProvincia(ubiEnriquecida.getProvincia());
+                        apiCalls++;
+                    } catch (Exception e) {
+                        System.err.println("Fallo API ubicación: " + e.getMessage());
+                    }
+
+                    em.persist(ubicacionNormalizada);
+                    mapaUbicaciones.put(coordsKey, ubicacionNormalizada);
+                }
+
+
+                // 3.6. Crear la entidad Hecho (del agregador)
+                Hecho hecho = new Hecho(
+                        dto.getTitulo(),
+                        dto.getDescripcion(),
+                        dto.getFechaHecho(),
+                        ubicacionNormalizada,
+                        categoriaNormalizada,
+                        origenEnum
+                );
+                hecho.setFuente(fuenteNormalizada);
+
+                // 3.7. Persistir y manejar BATCH
+                em.persist(hecho);
+                hechosNuevos++;
+                titulosExistentes.add(hecho.getTitulo());
+
+                if (hechosNuevos % BATCH_SIZE == 0) {
+                    System.out.println("Procesando lote... " + hechosNuevos + " hechos guardados.");
+                    tx.commit(); // Confirmar lote
+                    tx.begin(); // Empezar nueva transacción
+                    // Limpiar el caché de persistencia de primer nivel
+                    em.clear();
+                    // Recargar cachés (opcional, pero más seguro si las relaciones se complican)
+                    // mapaCategorias = repoCategorias.findAllAsMap();
+                    // mapaUbicaciones = repoUbicaciones.findAllAsMap();
+                    // mapaFuentes = repoFuentes.findAllAsMap();
+                }
+            }
 
             tx.commit();
             System.out.println("Commit final realizado.");
-
 
         } catch (Exception e) {
             if (tx != null && tx.isActive()) {
@@ -133,10 +187,28 @@ public class TareasDeCarga {
             }
             e.printStackTrace();
         } finally {
-            if (em != null) em.close();
+            if (em != null && em.isOpen()) em.close();
         }
 
-        System.out.println("Tarea de carga finalizada. Hechos nuevos guardados: " + hechosNuevos + " de " + hechosDTO.size() + " recibidos.");
-        System.out.println("Se realizaron un total de " + apiCalls + " llamadas a la API de ubicación (en lugar de " + hechosDTO.size() + ").");
+        System.out.println("Tarea de carga finalizada. Hechos nuevos guardados: " + hechosNuevos + " de " + todosHechosDTO.size() + " recibidos.");
+        System.out.println("Se realizaron " + apiCalls + " llamadas a la API de ubicación.");
+    }
+
+    // Método helper para buscar o crear fuentes DENTRO de la transacción
+    private static Fuente asegurarFuente(EntityManager em, Map<TipoFuente, Fuente> mapaFuentes, TipoFuente tipo) {
+        Fuente fuente = mapaFuentes.get(tipo);
+        if (fuente == null) {
+            System.out.println("Fuente no encontrada en caché/BD para tipo: " + tipo + ". Creando...");
+            fuente = new Fuente();
+            fuente.setTipoFuente(tipo);
+            em.persist(fuente); // Persistir dentro de la transacción actual
+            mapaFuentes.put(tipo, fuente); // Añadir al caché local
+        } else {
+
+            if (!em.contains(fuente)) {
+                fuente = em.merge(fuente);
+            }
+        }
+        return fuente;
     }
 }
