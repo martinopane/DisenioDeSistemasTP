@@ -6,10 +6,12 @@ import modelo.Normalizacion.Normalizador;
 import modelo.Normalizacion.NormalizarCategoria;
 import modelo.Normalizacion.NormalizarFecha;
 import modelo.Normalizacion.NormalizarUbicacion;
+import modelo.Normalizacion.NormalizarEtiqueta;
 import persistencia.JPAUtil;
 import persistencia.RepositorioCategorias;
 import persistencia.RepositorioHechos;
 import persistencia.RepositorioUbicaciones;
+import persistencia.RepositorioEtiquetas;
 import java.util.List;
 
 // fin de imports añadidos :)
@@ -56,6 +58,7 @@ public class Agregador extends TimerTask {
             RepositorioHechos repoHechos =RepositorioHechos.getInstancia();
             RepositorioCategorias repoCategorias = RepositorioCategorias.getInstancia();
             RepositorioUbicaciones repoUbicaciones = RepositorioUbicaciones.getInstancia();
+            RepositorioEtiquetas repoEtiquetas = new RepositorioEtiquetas(em);
 
             // 3. Creamos la instancia del Agregador pasándole los repos
             instancia = new Agregador(repoHechos, repoCategorias);
@@ -64,6 +67,7 @@ public class Agregador extends TimerTask {
             instancia.agregarNormalizador(new NormalizarCategoria(repoCategorias));
             instancia.agregarNormalizador(new NormalizarUbicacion(repoUbicaciones));
             instancia.agregarNormalizador(new NormalizarFecha());
+            instancia.agregarNormalizador(new NormalizarEtiqueta(repoEtiquetas));
         }
 
         return instancia;
