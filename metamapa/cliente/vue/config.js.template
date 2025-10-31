@@ -1,0 +1,9 @@
+window.__APP_CONFIG__ = {
+  API_URL: "${API_URL}",
+  OAUTH: {
+    ISSUER: "${OAUTH_ISSUER}",
+    CLIENT_ID: "${OAUTH_CLIENT_ID}",
+    SCOPE: "${OAUTH_SCOPE}",
+    REDIRECT_URI: "${OAUTH_REDIRECT_URI}"
+  }
+};
