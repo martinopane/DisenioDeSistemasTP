@@ -6,14 +6,13 @@ FROM maven:${MAVEN_TAG} AS builder
 
 WORKDIR /app/
 
-COPY ./metamapa/cargador_dinamico/pom.xml /app/pom.xml
+COPY ./pom.xml /app/pom.xml
 RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
-COPY ./metamapa/cargador_dinamico/src/ /app/src/
+COPY ./src/ /app/src/
 
-COPY ./metamapa/cargador_dinamico/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
-RUN chmod 550 /usr/local/bin/entrypoint.sh
+COPY --chmod=550 ./entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
 RUN ["/usr/local/bin/entrypoint.sh"]
 
 ################################################################################
@@ -73,5 +72,4 @@ WORKDIR /app/target/
 # Agrego variable para que no cachee desde acá
 ARG CACHEBUST
 
-COPY ./metamapa/cargador_dinamico/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
-RUN chmod 550 /usr/local/bin/entrypoint.sh
+COPY --chmod=550 ./entrypoint.jre.sh /usr/local/bin/entrypoint.sh
