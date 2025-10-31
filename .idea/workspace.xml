@@ -69,7 +69,7 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager" selected="JUnit.FiltradorTest">
+  <component name="RunManager" selected="JUnit.HechoTest">
     <configuration name="FiltradorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="agregador" />
       <extension name="coverage">
@@ -80,6 +80,21 @@
       </extension>
       <option name="PACKAGE_NAME" value="Criterios" />
       <option name="MAIN_CLASS_NAME" value="Criterios.FiltradorTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HechoTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="Colecciones.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="Colecciones" />
+      <option name="MAIN_CLASS_NAME" value="Colecciones.HechoTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -116,6 +131,7 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.HechoTest" />
         <item itemvalue="JUnit.FiltradorTest" />
         <item itemvalue="JUnit.SolicitudEliminacionTest" />
         <item itemvalue="JUnit.modelo.SolicitudEliminacion in agregador" />
