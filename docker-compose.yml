@@ -1,5 +1,12 @@
 services:
 
+  cliente_vue:
+    env_file:
+      - .env
+    build:
+      context: ./metamapa/cliente/vue/
+      dockerfile: ./Dockerfile
+
   agregador:
     env_file:
       - .env

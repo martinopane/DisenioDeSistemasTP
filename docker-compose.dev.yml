@@ -76,6 +76,37 @@ services:
       - ./traefik/user-credentials:/user-credentials:ro
 
 
+  cliente_vue:
+    container_name: cliente_vue-dev
+    build:
+      args:
+        app_env: dev
+    image: "cliente_vue:${CLIENTE_TAG}"
+    ports:
+      - "8090:80"
+    expose:
+      - 80
+    networks:
+      - metamapa-net
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cliente.rule=Host(`metamapa.com`)"
+      - "traefik.http.routers.cliente.entrypoints=websecure"
+      - "traefik.http.routers.cliente.tls=true"
+    entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    depends_on:
+      - db_metamapa
+      - traefik
+    restart: unless-stopped
+    #volumes:
+      #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
+      #- ./metamapa/cliente/public/:/usr/share/nginx/html/:ro
+
+
   agregador:
     container_name: agregador-dev
     build:
