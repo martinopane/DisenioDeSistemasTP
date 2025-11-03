@@ -1,45 +1,53 @@
 # Variables de configuracion
-app_env := dev
+APP_ENV:=dev
 
-agregador_service := agregador
-agregador_exec_user := root
+AGREGADOR_SERVICE:=agregador
+AGREGADOR_EXEC_USER:=root
 
-cargador_dinamico_service := cargador_dinamico_1
-cargador_dinamico_exec_user := root
+CARGADOR_DINAMICO_SERVICE:=cargador_dinamico_1
+CARGADOR_DINAMICO_EXEC_USER:=root
 
-cargador_estatico_service := cargador_estatico_1
-cargador_estatico_exec_user := root
+CARGADOR_ESTATICO_SERVICE:=cargador_estatico_1
+CARGADOR_ESTATICO_EXEC_USER:=root
 
-cargador_proxy_service := cargador_proxy_1
-cargador_proxy_exec_user := root
+CARGADOR_PROXY_SERVICE:=cargador_proxy_1
+CARGADOR_PROXY_EXEC_USER:=root
 
-estadisticas_service := estadisticas
-estadisticas_exec_user := root
+ESTADISTICAS_SERVICE:=estadisticas
+ESTADISTICAS_EXEC_USER:=root
 
-db_service := db_metamapa
-db_exec_user := root
+DB_SERVICE:=db_metamapa
+DB_EXEC_USER:=root
 
-db_host := localhost
-db_port := 3330
-db_user := root
-db_pass := foobarbaz
-db_schema := agregador
-db_dump_schemas := agregador estadisticas cargador_dinamico_1
+DB_HOST:=localhost
+DB_PORT:=3330
+DB_USER:=root
+DB_PASS:=foobarbaz
+DB_SCHEMA:=agregador
+DB_DUMP_SCHEMAS:=agregador estadisticas cargador_dinamico_1
 
-db_host_client_program := mysql
-db_exec_client_program := mariadb
-db_host_dump_program := mysqldump
-db_exec_dump_program := mariadb-dump
-db_dump_options := --add-drop-database --add-drop-table --triggers --add-drop-trigger --routines --events
-db_dump_path := ./db/dumps
+DB_HOST_CLIENT_PROGRAM:=mysql
+DB_EXEC_CLIENT_PROGRAM:=mariadb
+DB_HOST_DUMP_PROGRAM:=mysqldump
+DB_EXEC_DUMP_PROGRAM:=mariadb-dump
+DB_DUMP_OPTIONS:=--add-drop-database --add-drop-table --triggers --add-drop-trigger --routines --events
+DB_DUMP_PATH:=./db/dumps
 
-docker := docker
+DOCKER:=docker
 
-command := bash
-schema := agregador
-script := ./db/scripts/init_db.sql
-query := SELECT 1;
-databases := $(db_dump_schemas)
+
+COMMAND:=bash
+SCHEMA:=agregador
+SCRIPT:=./db/scripts/init_db.sql
+QUERY:=SELECT 1;
+DATABASES:=$(DB_DUMP_SCHEMAS)
+SERVICES:=
+
+NO_CACHE:=
+
+
+##########################################################################################
+
 
 .PHONY: default
 #default:
@@ -48,324 +56,616 @@ databases := $(db_dump_schemas)
 # Construir las imagenes
 .PHONY: build
 build:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	--progress plain \
-	-f docker-compose.yml -f docker-compose.$(app_env).yml \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
-	--build-arg env=$(app_env)
-#--no-cache agregador
-#--no-cache
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(SERVICES)
 
 # Iniciar el backend
 .PHONY: deploy
 deploy:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	--progress plain \
-	-f docker-compose.yml -f docker-compose.$(app_env).yml \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	up \
+	$(SERVICES) \
 	-d
 
 # Detener el backend
 .PHONY: down
 down:
-	$(docker) \
+	$(DOCKER) \
 	compose \
-	-f docker-compose.yml -f docker-compose.$(app_env).yml \
-	down
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(SERVICES)
 
 # Reiniciar el backend
 .PHONY: restart
-restart: down deploy
-# $(docker) compose -f docker-compose.yml -f docker-compose.$(app_env).yml restart
+restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(SERVICES)
 
 .PHONY: logs
 logs:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	logs \
+	$(SERVICES) \
 	--follow
 
 
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: agregador-build
+agregador-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(AGREGADOR_SERVICE)
+
+# Iniciar el backend
+.PHONY: agregador-deploy
+agregador-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(AGREGADOR_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: agregador-down
+agregador-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(AGREGADOR_SERVICE)
+
+# Reiniciar el backend
+.PHONY: agregador-restart
+agregador-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(AGREGADOR_SERVICE)
+
 .PHONY: agregador-logs
 agregador-logs:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	logs \
 	--follow \
-	$(agregador_service)
+	$(AGREGADOR_SERVICE)
 
 # Ejecutar comando dentro de contenedor
 .PHONY: agregador-exec
 agregador-exec:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
-	--user $(agregador_exec_user) \
-	$(agregador_service) \
-	$(command)
+	--user $(AGREGADOR_EXEC_USER) \
+	$(AGREGADOR_SERVICE) \
+	$(COMMAND)
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 .PHONY: agregador-exec-shell
 agregador-exec-shell:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(agregador_exec_user) \
-	$(agregador_service) \
+	--user $(AGREGADOR_EXEC_USER) \
+	$(AGREGADOR_SERVICE) \
 	bash
 
 .PHONY: agregador-exec-script
 agregador-exec-script:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(agregador_exec_user) \
-	$(agregador_service) \
+	--user $(AGREGADOR_EXEC_USER) \
+	$(AGREGADOR_SERVICE) \
 	/bin/sh -c '/home/scripts/script.sh'
 
 
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: cargador_dinamico-build
+cargador_dinamico-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(CARGADOR_DINAMICO_SERVICE)
+
+# Iniciar el backend
+.PHONY: cargador_dinamico-deploy
+cargador_dinamico-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(CARGADOR_DINAMICO_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: cargador_dinamico-down
+cargador_dinamico-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(CARGADOR_DINAMICO_SERVICE)
+
+# Reiniciar el backend
+.PHONY: cargador_dinamico-restart
+cargador_dinamico-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(CARGADOR_DINAMICO_SERVICE)
+
 .PHONY: cargador_dinamico-logs
 cargador_dinamico-logs:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	logs \
 	--follow \
-	$(cargador_dinamico_service)
+	$(CARGADOR_DINAMICO_SERVICE)
 
 # Ejecutar comando dentro de contenedor
 .PHONY: cargador_dinamico-exec
 cargador_dinamico-exec:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
-	--user $(cargador_estatico_exec_user) \
-	$(cargador_dinamico_service) \
+	--user $(CARGADOR_DINAMICO_EXEC_USER) \
+	$(CARGADOR_DINAMICO_SERVICE) \
 	$(comamand)
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 .PHONY: cargador_dinamico-exec-shell
 cargador_dinamico-exec-shell:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(cargador_dinamico_exec_user) \
-	$(cargador_dinamico_service) \
+	--user $(CARGADOR_DINAMICO_EXEC_USER) \
+	$(CARGADOR_DINAMICO_SERVICE) \
 	bash
 
 
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: cargador_estatico-build
+cargador_estatico-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(CARGADOR_ESTATICO_SERVICE)
+
+# Iniciar el backend
+.PHONY: cargador_estatico-deploy
+cargador_estatico-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(CARGADOR_ESTATICO_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: cargador_estatico-down
+cargador_estatico-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(CARGADOR_ESTATICO_SERVICE)
+
+# Reiniciar el backend
+.PHONY: cargador_estatico-restart
+cargador_estatico-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(CARGADOR_ESTATICO_SERVICE)
+
 .PHONY: cargador_estatico-logs
 cargador_estatico-logs:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	logs \
 	--follow \
-	$(cargador_estatico_service)
+	$(CARGADOR_ESTATICO_SERVICE)
 
 # Ejecutar comando dentro de contenedor
 .PHONY: cargador_estatico-exec
 cargador_estatico-exec:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
-	--user $(cargador_estatico_exec_user) \
-	$(cargador_estatico_service) \
+	--user $(CARGADOR_ESTATICO_EXEC_USER) \
+	$(CARGADOR_ESTATICO_SERVICE) \
 	$(comamand)
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 .PHONY: cargador_estatico-exec-shell
 cargador_estatico-exec-shell:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(cargador_estatico_exec_user) \
-	$(cargador_estatico_service) \
+	--user $(CARGADOR_ESTATICO_EXEC_USER) \
+	$(CARGADOR_ESTATICO_SERVICE) \
 	bash
 
 
-.PHONY: estadisticas-logs
-estadisticas-logs:
-	$(docker) \
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: cargador_proxy-build
+cargador_proxy-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(CARGADOR_PROXY_SERVICE)
+
+# Iniciar el backend
+.PHONY: cargador_proxy-deploy
+cargador_proxy-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(CARGADOR_PROXY_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: cargador_proxy-down
+cargador_proxy-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(CARGADOR_PROXY_SERVICE)
+
+# Reiniciar el backend
+.PHONY: cargador_proxy-restart
+cargador_proxy-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(CARGADOR_PROXY_SERVICE)
+
+.PHONY: cargador_proxy-logs
+cargador_proxy-logs:
+	$(DOCKER) \
 	compose \
 	logs \
 	--follow \
-	$(estadisticas_service)
+	$(CARGADOR_PROXY_SERVICE)
+
+# Ejecutar comando dentro de contenedor
+.PHONY: cargador_proxy-exec
+cargador_proxy-exec:
+	$(DOCKER) \
+	compose \
+	exec \
+	--user $(CARGADOR_PROXY_EXEC_USER) \
+	$(CARGADOR_PROXY_SERVICE) \
+	$(comamand)
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+.PHONY: cargador_proxy-exec-shell
+cargador_proxy-exec-shell:
+	$(DOCKER) \
+	compose \
+	exec \
+	-i -t \
+	--user $(CARGADOR_PROXY_EXEC_USER) \
+	$(CARGADOR_PROXY_SERVICE) \
+	bash
+
+
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: estadisticas-build
+estadisticas-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(ESTADISTICAS_SERVICE)
+
+# Iniciar el backend
+.PHONY: estadisticas-deploy
+estadisticas-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(ESTADISTICAS_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: estadisticas-down
+estadisticas-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(ESTADISTICAS_SERVICE)
+
+# Reiniciar el backend
+.PHONY: estadisticas-restart
+estadisticas-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(ESTADISTICAS_SERVICE)
+
+.PHONY: estadisticas-logs
+estadisticas-logs:
+	$(DOCKER) \
+	compose \
+	logs \
+	--follow \
+	$(ESTADISTICAS_SERVICE)
 
 # Ejecutar comando dentro de contenedor
 .PHONY: estadisticas-exec
 estadisticas-exec:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
-	--user $(estadisticas_exec_user) \
-	$(estadisticas_service) \
-	$(command)
+	--user $(ESTADISTICAS_EXEC_USER) \
+	$(ESTADISTICAS_SERVICE) \
+	$(COMMAND)
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 .PHONY: estadisticas-exec-shell
 estadisticas-exec-shell:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(estadisticas_exec_user) \
-	$(estadisticas_service) \
+	--user $(ESTADISTICAS_EXEC_USER) \
+	$(ESTADISTICAS_SERVICE) \
 	bash
 
 .PHONY: estadisticas-exec-script
 estadisticas-exec-script:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(estadisticas_exec_user) \
-	$(estadisticas_service) \
+	--user $(ESTADISTICAS_EXEC_USER) \
+	$(ESTADISTICAS_SERVICE) \
 	/bin/sh -c '/home/scripts/script.sh'
 
 
+##########################################################################################
+
+
+# Iniciar el backend
+.PHONY: db-deploy
+db-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(DB_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: db-down
+db-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(DB_SERVICE)
+
+# Reiniciar el backend
+.PHONY: db-restart
+db-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(DB_SERVICE)
+
 .PHONY: db-logs
 db-logs:
-	$(docker) \
+	$(DOCKER) \
 	compose \
-	-f docker-compose.yml -f docker-compose.$(app_env).yml \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	logs \
 	--follow \
-	$(db_service)
+	$(DB_SERVICE)
 
 .PHONY: db-exec
 db-exec:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
-	--user $(db_exec_user) \
-	$(db_service) \
-	$(command)
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	$(COMMAND)
 
 .PHONY: db-exec-shell
 db-exec-shell:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(db_exec_user) \
-	$(db_service) \
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
 	bash
 
 
 .PHONY: db-exec-client
 db-exec-client:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-i -t \
-	--user $(db_exec_user) \
-	$(db_service) \
-	sh -c 'exec $(db_exec_client_program) -u"$(db_user)" -p"$(db_pass)" $(schema)'
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA)'
 
 .PHONY: db-exec-query
 db-exec-query:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-T \
-	--user $(db_exec_user) \
-	$(db_service) \
-	sh -c 'exec $(db_exec_client_program) -u"$(db_user)" -p"$(db_pass)" $(schema) -e"$(query)"'
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA) -e"$(QUERY)"'
 
 .PHONY: db-exec-script
 db-exec-script:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-T \
-	--user $(db_exec_user) \
-	$(db_service) \
-	sh -c 'exec $(db_exec_client_program) -u"$(db_user)" -p"$(db_pass)" $(schema)' \
-	< $(script)
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA)' \
+	< $(SCRIPT)
 
 .PHONY: db-exec-dump-all-databases
 db-exec-dump-all-databases:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-T \
-	--user $(db_exec_user) \
-	$(db_service) \
-	sh -c 'exec $(db_exec_dump_program) -u"$(db_user)" -p"$(db_pass)" $(db_dump_options) --all-databases' \
-	> "$(db_dump_path)/all-databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	sh -c 'exec $(DB_EXEC_DUMP_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DUMP_OPTIONS) --all-databases' \
+	> "$(DB_DUMP_PATH)/all-databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 .PHONY: db-exec-dump-databases
 db-exec-dump-databases:
-	$(docker) \
+	$(DOCKER) \
 	compose \
 	exec \
 	-T \
-	--user $(db_exec_user) \
-	$(db_service) \
-	sh -c 'exec $(db_exec_dump_program) -u"$(db_user)" -p"$(db_pass)" $(db_dump_options) --databases $(databases)' \
-	> "$(db_dump_path)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+	--user $(DB_EXEC_USER) \
+	$(DB_SERVICE) \
+	sh -c 'exec $(DB_EXEC_DUMP_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DUMP_OPTIONS) --databases $(DATABASES)' \
+	> "$(DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
 .PHONY: db-host-client
 db-host-client:
-	$(db_host_client_program) \
-	-h'$(db_host)' \
-	-P'$(db_port)' \
-	-u'$(db_user)' \
-	-p'$(db_pass)' \
+	$(DB_HOST_CLIENT_PROGRAM) \
+	-h'$(DB_HOST)' \
+	-P'$(DB_PORT)' \
+	-u'$(DB_USER)' \
+	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(schema)
+	$(SCHEMA)
 
 .PHONY: db-host-query
 db-host-query:
-	$(db_host_client_program) \
-	-h'$(db_host)' \
-	-P'$(db_port)' \
-	-u'$(db_user)' \
-	-p'$(db_pass)' \
+	$(DB_HOST_CLIENT_PROGRAM) \
+	-h'$(DB_HOST)' \
+	-P'$(DB_PORT)' \
+	-u'$(DB_USER)' \
+	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(schema) \
-	-e"$(query)"
+	$(SCHEMA) \
+	-e"$(QUERY)"
 
 .PHONY: db-host-script
 db-host-script:
-	$(db_host_client_program) \
-	-h'$(db_host)' \
-	-P'$(db_port)' \
-	-u'$(db_user)' \
-	-p'$(db_pass)' \
+	$(DB_HOST_CLIENT_PROGRAM) \
+	-h'$(DB_HOST)' \
+	-P'$(DB_PORT)' \
+	-u'$(DB_USER)' \
+	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(schema) \
-	< $(script)
+	$(SCHEMA) \
+	< $(SCRIPT)
 
 .PHONY:db-host-dump-all-databases
 db-host-dump-all-databases:
-	$(db_host_dump_program) \
-	-h'$(db_host)' \
-	-P'$(db_port)' \
-	-u'$(db_user)' \
-	-p'$(db_pass)' \
+	$(DB_HOST_DUMP_PROGRAM) \
+	-h'$(DB_HOST)' \
+	-P'$(DB_PORT)' \
+	-u'$(DB_USER)' \
+	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(db_dump_options) \
+	$(DB_DUMP_OPTIONS) \
 	--all-databases \
-	> "$(db_dump_path)/all-databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+	> "$(DB_DUMP_PATH)/all-databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 .PHONY: db-host-dump-databases
 db-host-dump-databases:
-	$(db_host_dump_program) \
-	-h'$(db_host)' \
-	-P'$(db_port)' \
-	-u'$(db_user)' \
-	-p'$(db_pass)' \
+	$(DB_HOST_DUMP_PROGRAM) \
+	-h'$(DB_HOST)' \
+	-P'$(DB_PORT)' \
+	-u'$(DB_USER)' \
+	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(db_dump_options) \
-	--databases $(databases) \
-	> "$(db_dump_path)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+	$(DB_DUMP_OPTIONS) \
+	--databases $(DATABASES) \
+	> "$(DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
+
+##########################################################################################
 
 
 #: Cambiar a rama main
