@@ -120,7 +120,7 @@ install-linux-hosts:
 
 # Instalar los certificados necesarios para que traefik funcione
 # 1. Creamos la carpeta de los certificados
-# 2.
+# 2. Cambiamos de directorio a la carpeta de los certificados
 # 3. Le damos permisos
 # 4. Crear la clave privada de tu CA
 # 5. Crear el certificado raíz (CA)
@@ -161,7 +161,7 @@ build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(SERVICES)
 
 # Iniciar el backend
@@ -214,7 +214,7 @@ cliente-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(CLIENTE_SERVICE)
 
 # Iniciar el backend
@@ -288,7 +288,7 @@ agregador-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(AGREGADOR_SERVICE)
 
 # Iniciar el backend
@@ -372,7 +372,7 @@ cargador_dinamico-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(CARGADOR_DINAMICO_SERVICE)
 
 # Iniciar el backend
@@ -446,7 +446,7 @@ cargador_estatico-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(CARGADOR_ESTATICO_SERVICE)
 
 # Iniciar el backend
@@ -520,7 +520,7 @@ cargador_proxy-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(CARGADOR_PROXY_SERVICE)
 
 # Iniciar el backend
@@ -594,7 +594,7 @@ estadisticas-build:
 	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
 	build \
 	$(if $(NO_CACHE),--no-cache,) \
-	--build-arg env=$(APP_ENV) \
+	--build-arg app_env=$(APP_ENV) \
 	$(ESTADISTICAS_SERVICE)
 
 # Iniciar el backend
