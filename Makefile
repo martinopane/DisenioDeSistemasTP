@@ -33,6 +33,9 @@ KEYCLOAK_CERT_DIR:=keycloak/certs/metamapa/metamapa.com
 
 APP_ENV:=dev
 
+CLIENTE_SERVICE:=cliente
+CLIENTE_EXEC_USER:=root
+
 AGREGADOR_SERVICE:=agregador
 AGREGADOR_EXEC_USER:=root
 
@@ -197,6 +200,80 @@ logs:
 	logs \
 	$(SERVICES) \
 	--follow
+
+
+##########################################################################################
+
+
+# Construir las imagenes
+.PHONY: cliente-build
+cliente-build:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	build \
+	$(if $(NO_CACHE),--no-cache,) \
+	--build-arg env=$(APP_ENV) \
+	$(CLIENTE_SERVICE)
+
+# Iniciar el backend
+.PHONY: cliente-deploy
+cliente-deploy:
+	$(DOCKER) \
+	compose \
+	--progress plain \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	up \
+	$(CLIENTE_SERVICE) \
+	-d
+
+# Detener el backend
+.PHONY: cliente-down
+cliente-down:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	down \
+	$(CLIENTE_SERVICE)
+
+# Reiniciar el backend
+.PHONY: cliente-restart
+cliente-restart:
+	$(DOCKER) \
+	compose \
+	-f docker-compose.yml -f docker-compose.$(APP_ENV).yml \
+	restart \
+	$(CLIENTE_SERVICE)
+
+.PHONY: cliente-logs
+cliente-logs:
+	$(DOCKER) \
+	compose \
+	logs \
+	--follow \
+	$(CLIENTE_SERVICE)
+
+# Ejecutar comando dentro de contenedor
+.PHONY: cliente-exec
+cliente-exec:
+	$(DOCKER) \
+	compose \
+	exec \
+	--user $(CLIENTE_EXEC_USER) \
+	$(CLIENTE_SERVICE) \
+	$(COMMAND)
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+.PHONY: cliente-exec-shell
+cliente-exec-shell:
+	$(DOCKER) \
+	compose \
+	exec \
+	-i -t \
+	--user $(CLIENTE_EXEC_USER) \
+	$(CLIENTE_SERVICE) \
+	bash
 
 
 ##########################################################################################
