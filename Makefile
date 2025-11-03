@@ -4,13 +4,13 @@ app_env := dev
 agregador_service := agregador
 agregador_exec_user := root
 
-cargador_dinamico_service := cargador_dinamico
+cargador_dinamico_service := cargador_dinamico_1
 cargador_dinamico_exec_user := root
 
-cargador_estatico_service := cargador_estatico
+cargador_estatico_service := cargador_estatico_1
 cargador_estatico_exec_user := root
 
-cargador_proxy_service := cargador_proxy
+cargador_proxy_service := cargador_proxy_1
 cargador_proxy_exec_user := root
 
 estadisticas_service := estadisticas
@@ -24,7 +24,7 @@ db_port := 3330
 db_user := root
 db_pass := foobarbaz
 db_schema := agregador
-db_dump_schemas := agregador fuente_dinamica estadisticas
+db_dump_schemas := agregador estadisticas cargador_dinamico_1
 
 db_host_client_program := mysql
 db_exec_client_program := mariadb
