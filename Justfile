@@ -1,375 +1,788 @@
 #set windows-shell := ['bash', '-c']
 
 # Variables de configuracion
-app_env := 'dev'
 
-agregador_service := 'agregador'
-agregador_exec_user := 'root'
+TRAEFIK_CERT_DIR:='traefik/certs/metamapa'
 
-cargador_dinamico_service := 'cargador_dinamico_1'
-cargador_dinamico_exec_user := 'root'
+TRAEFIK_EXT:='''
+'authorityKeyIdentifier=keyid,issuer' \
+'basicConstraints=CA:FALSE' \
+'keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment' \
+'subjectAltName = @alt_names' \
+'' \
+'[alt_names]' \
+'DNS.1 = metamapa.com' \
+'DNS.2 = *.metamapa.com' \
+'''
 
-cargador_estatico_service := 'cargador_estatico_1'
-cargador_estatico_exec_user := 'root'
+HOSTS:='''
+'$(1) metamapa.com' \
+'$(1) traefik-dev.metamapa.com' \
+'$(1) cliente-dev.metamapa.com' \
+'$(1) agregador-dev.metamapa.com' \
+'$(1) estadisticas-dev.metamapa.com' \
+'$(1) traefik-dev.metamapa.com' \
+'$(1) cargador_dinamico_1-dev.metamapa.com' \
+'$(1) cargador_estatico_1-dev.metamapa.com' \
+'$(1) cargador_proxy_1-dev.metamapa.com' \
+'$(1) keycloak-dev.metamapa.com' \
+'$(1) whoami-dev.metamapa.com'
+'''
 
-cargador_proxy_service := 'cargador_proxy_1'
-cargador_proxy_exec_user := 'root'
+KEYCLOAK_CERT_DIR:='keycloak/certs/metamapa/metamapa.com'
 
-estadisticas_service := 'estadisticas'
-estadisticas_exec_user := 'root'
 
-db_service := 'db_metamapa'
-db_exec_user := 'root'
+APP_ENV:='dev'
 
-db_host := 'localhost'
-db_port := '3330'
-db_user := 'root'
-db_pass := 'foobarbaz'
-db_schema := 'agregador'
-db_dump_schemas := 'agregador estadisticas cargador_dinamico_1'
+CLIENTE_SERVICE:='cliente'
+CLIENTE_EXEC_USER:='root'
 
-db_host_client_program := 'mysql'
-db_exec_client_program := 'mariadb'
-db_host_dump_program := 'mysqldump'
-db_exec_dump_program := 'mariadb-dump'
-db_dump_options := '--add-drop-database --add-drop-table --triggers --add-drop-trigger --routines --events'
-db_dump_path := './db/dumps'
+AGREGADOR_SERVICE:='agregador'
+AGREGADOR_EXEC_USER:='root'
 
-docker := 'docker'
+CARGADOR_DINAMICO_SERVICE:='cargador_dinamico_1'
+CARGADOR_DINAMICO_EXEC_USER:='root'
+
+CARGADOR_ESTATICO_SERVICE:='cargador_estatico_1'
+CARGADOR_ESTATICO_EXEC_USER:='root'
+
+CARGADOR_PROXY_SERVICE:='cargador_proxy_1'
+CARGADOR_PROXY_EXEC_USER:='root'
+
+ESTADISTICAS_SERVICE:='estadisticas'
+ESTADISTICAS_EXEC_USER:='root'
+
+DB_SERVICE:='db_metamapa'
+DB_EXEC_USER:='root'
+
+DB_HOST:='localhost'
+DB_PORT:='3330'
+DB_USER:='root'
+DB_PASS:='foobarbaz'
+DB_SCHEMA:='agregador'
+DB_DUMP_SCHEMAS:='agregador estadisticas cargador_dinamico_1'
+
+DB_HOST_CLIENT_PROGRAM:='mysql'
+DB_EXEC_CLIENT_PROGRAM:='mariadb'
+DB_HOST_DUMP_PROGRAM:='mysqldump'
+DB_EXEC_DUMP_PROGRAM:='mariadb-dump'
+DB_DUMP_OPTIONS:='--add-drop-database --add-drop-table --triggers --add-drop-trigger --routines --events'
+DB_DUMP_PATH:='db/dumps'
+
+KC_DB_SERVICE:='db_keycloak'
+KC_DB_EXEC_USER:='root'
+
+KC_DB_HOST:='localhost'
+KC_DB_PORT:='5433'
+KC_DB_USER:='keycloak'
+KC_DB_PASS:='asd123'
+KC_DB_SCHEMA:='keycloak'
+KC_DB_DUMP_SCHEMAS:='keycloak'
+
+KC_DB_HOST_CLIENT_PROGRAM:='psql'
+KC_DB_EXEC_CLIENT_PROGRAM:='psql'
+KC_DB_HOST_DUMP_PROGRAM:='pg_dump'
+KC_DB_EXEC_DUMP_PROGRAM:='pg_dump'
+KC_DB_DUMP_OPTIONS:=''
+KC_DB_DUMP_PATH:='keycloak/db/dumps'
+
+DOCKER:='docker'
+
+
+NO_CACHE := ""
+
+
+##########################################################################################
+
 
 # Al ejecutar `just` sin comandos muestra el listado de comandos disponibles
 _default:
     @just --list --unsorted
 
-#: Construir las imagenes base
-build:
-    {{docker}} \
-    compose \
-    --progress plain \
-    -f docker-compose.yml -f docker-compose.{{app_env}}.yml \
-    build \
-    --build-arg app_env={{app_env}} \
-    --build-arg app_debug='0'
-#--no-cache
 
-#: Contruir las imagenes con debugger
-build-debug:
-    {{docker}} \
+##########################################################################################
+
+
+install-windows-hosts:
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[C:\Windows\System32\drivers\etc\hosts] || [/c/Windows/System32/drivers/etc/hosts]'
+	@printf '%s\n' {{ replace(HOSTS, '$(1)', '127.0.0.1') }}
+
+install-linux-hosts:
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[/etc/hosts]'
+	@printf '%s\n' {{ replace(HOSTS, '$(1)', '172.18.2.2') }}
+
+# Instalar los certificados necesarios para que traefik funcione
+# 1. Creamos la carpeta de los certificados
+# 2. Cambiamos de directorio a la carpeta de los certificados
+# 3. Le damos permisos
+# 4. Crear la clave privada de tu CA
+# 5. Crear el certificado raíz (CA)
+# 6. Crear clave privada para el dominio
+# 7. Crear el CSR (solicitud de firma)}
+# 8. Crear archivo de configuración de extensiones (SAN)
+# 9. Firmar el certificado con tu CA
+install-traefik-certs:
+    mkdir -p {{TRAEFIK_CERT_DIR}} ; \
+    cd {{TRAEFIK_CERT_DIR}} ; \
+    chmod 777 -R . ; \
+    openssl genrsa -out rootCA.key 2048 ; \
+    MSYS_NO_PATHCONV=1 openssl req -x509 -new -nodes -key rootCA.key -sha256 -days 1825 -out rootCA.pem -subj "/C=AR/ST=CABA/L=Buenos Aires/O=UTN/CN=FRBA Local Root CA" ; \
+    openssl genrsa -out metamapa.com.key 2048 ; \
+    MSYS_NO_PATHCONV=1 openssl req -new -key metamapa.com.key -out metamapa.com.csr -subj "/C=AR/ST=CABA/L=Buenos Aires/O=UTN/CN=metamapa.com" ; \
+    @printf '%s\n' {{TRAEFIK_EXT}} > metamapa.ext ; \
+    openssl x509 -req -in metamapa.com.csr -CA rootCA.pem -CAkey rootCA.key -CAcreateserial -out metamapa.com.crt -days 825 -sha256 -extfile metamapa.ext
+
+
+# Crear certificados autofirmados para proxy reverso
+install-keycloak-certs:
+    mkdir -p {{KEYCLOAK_CERT_DIR}}
+    keytool -genkey -alias 127.0.0.1 -keyalg RSA -keypass asd123 -storepass asd123 -keystore {{KEYCLOAK_CERT_DIR}}/keystore.jks
+    keytool -export -alias 127.0.0.1 -storepass asd123 -file {{KEYCLOAK_CERT_DIR}}/server.cer -keystore {{KEYCLOAK_CERT_DIR}}/keystore.jks
+    keytool -import -v -trustcacerts -alias 127.0.0.1 -file {{KEYCLOAK_CERT_DIR}}/server.cer -keystore {{KEYCLOAK_CERT_DIR}}/cert.jks -keypass asd123 -storepass asd123
+
+
+##########################################################################################
+
+
+#: Construir las imagenes base
+build +services="":
+    {{DOCKER}} \
     compose \
     --progress plain \
-    -f docker-compose.yml -f docker-compose.{{app_env}}.yml \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
     build \
-    --build-arg app_env={{app_env}} \
-    --build-arg app_debug='1'
-#--no-cache
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{services}}
 
 #: Iniciar el backend
-deploy:
-    {{docker}} \
+deploy +services="":
+    {{DOCKER}} \
     compose \
     --progress plain \
-    -f docker-compose.yml -f docker-compose.{{app_env}}.yml \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
     up \
+    {{services}} \
     -d
 
 #: Detener el backend
-down:
-    {{docker}} \
+down +services="":
+    {{DOCKER}} \
     compose \
-    -f docker-compose.yml -f docker-compose.{{app_env}}.yml \
-    down
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{services}}
 
 #: Reiniciar el backend
-restart: down deploy
-# {{docker}} compose -f docker-compose.yml -f docker-compose.{{app_env}}.yml restart
+restart +services="":
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{services}}
 
-logs:
-    {{docker}} \
+logs +services="":
+    {{DOCKER}} \
     compose \
     logs \
+    {{services}} \
     --follow
 
 
-agregador-logs:
-    {{docker}} \
+##########################################################################################
+
+
+#: Construir las imagenes base
+cliente-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{CLIENTE_SERVICE}}
+
+#: Iniciar el backend
+cliente-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{CLIENTE_SERVICE}} \
+    -d
+
+#: Detener el backend
+cliente-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{CLIENTE_SERVICE}}
+
+#: Reiniciar el backend
+cliente-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{CLIENTE_SERVICE}}
+
+cliente-logs:
+    {{DOCKER}} \
     compose \
     logs \
     --follow \
-    {{agregador_service}}
+    {{CLIENTE_SERVICE}}
 
 # Ejecutar comando dentro de contenedor
-agregador-exec +command:
-    {{docker}} \
+cliente-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{agregador_exec_user}} \
-    {{agregador_service}} \
-    {{command}}
+    --user {{CLIENTE_EXEC_USER}} \
+    {{CLIENTE_SERVICE}} \
+    {{COMMAND}}
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
-agregador-exec-shell:
-    {{docker}} \
+cliente-exec-shell:
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{agregador_exec_user}} \
-    {{agregador_service}} \
+    --user {{CLIENTE_EXEC_USER}} \
+    {{CLIENTE_SERVICE}} \
+    bash
+
+
+##########################################################################################
+
+
+#: Construir las imagenes base
+agregador-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{AGREGADOR_SERVICE}}
+
+#: Iniciar el backend
+agregador-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{AGREGADOR_SERVICE}} \
+    -d
+
+#: Detener el backend
+agregador-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{AGREGADOR_SERVICE}}
+
+#: Reiniciar el backend
+agregador-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{AGREGADOR_SERVICE}}
+
+agregador-logs:
+    {{DOCKER}} \
+    compose \
+    logs \
+    --follow \
+    {{AGREGADOR_SERVICE}}
+
+# Ejecutar comando dentro de contenedor
+agregador-exec +COMMAND:
+    {{DOCKER}} \
+    compose \
+    exec \
+    --user {{AGREGADOR_EXEC_USER}} \
+    {{AGREGADOR_SERVICE}} \
+    {{COMMAND}}
+
+#: Ejecuta una shell/consola/terminal dentro del contenedor
+agregador-exec-shell:
+    {{DOCKER}} \
+    compose \
+    exec \
+    -i -t \
+    --user {{AGREGADOR_EXEC_USER}} \
+    {{AGREGADOR_SERVICE}} \
     bash
 
 agregador-exec-script:
     MSYS_NO_PATHCONV=1 \
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{agregador_exec_user}} \
-    {{agregador_service}} \
+    --user {{AGREGADOR_EXEC_USER}} \
+    {{AGREGADOR_SERVICE}} \
     /bin/sh -c '/home/scripts/script.sh'
 
 
+##########################################################################################
+
+
+#: Construir las imagenes base
+cargador_dinamico-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{CARGADOR_DINAMICO_SERVICE}}
+
+#: Iniciar el backend
+cargador_dinamico-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{CARGADOR_DINAMICO_SERVICE}} \
+    -d
+
+#: Detener el backend
+cargador_dinamico-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{CARGADOR_DINAMICO_SERVICE}}
+
+#: Reiniciar el backend
+cargador_dinamico-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{CARGADOR_DINAMICO_SERVICE}}
+
 cargador_dinamico-logs:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     logs \
     --follow \
-    {{cargador_dinamico_service}}
+    {{CARGADOR_DINAMICO_SERVICE}}
 
 # Ejecutar comando dentro de contenedor
-cargador_dinamico-exec +command:
-    {{docker}} \
+cargador_dinamico-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{cargador_dinamico_exec_user}} \
-    {{cargador_dinamico_service}} \
-    {{command}}
+    --user {{CARGADOR_DINAMICO_EXEC_USER}} \
+    {{CARGADOR_DINAMICO_SERVICE}} \
+    {{COMMAND}}
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 cargador_dinamico-exec-shell:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{cargador_dinamico_exec_user}} \
-    {{cargador_dinamico_service}} \
+    --user {{CARGADOR_DINAMICO_EXEC_USER}} \
+    {{CARGADOR_DINAMICO_SERVICE}} \
     bash
 
 
+##########################################################################################
+
+
+#: Construir las imagenes base
+cargador_estatico-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{CARGADOR_ESTATICO_SERVICE}}
+
+#: Iniciar el backend
+cargador_estatico-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{CARGADOR_ESTATICO_SERVICE}} \
+    -d
+
+#: Detener el backend
+cargador_estatico-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{CARGADOR_ESTATICO_SERVICE}}
+
+#: Reiniciar el backend
+cargador_estatico-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{CARGADOR_ESTATICO_SERVICE}}
+
 cargador_estatico-logs:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     logs \
     --follow \
-    {{cargador_estatico_service}}
+    {{CARGADOR_ESTATICO_SERVICE}}
 
 # Ejecutar comando dentro de contenedor
-cargador_estatico-exec +command:
-    {{docker}} \
+cargador_estatico-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{cargador_estatico_exec_user}} \
-    {{cargador_estatico_service}} \
-    {{command}}
+    --user {{CARGADOR_ESTATICO_EXEC_USER}} \
+    {{CARGADOR_ESTATICO_SERVICE}} \
+    {{COMMAND}}
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 cargador_estatico-exec-shell:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{cargador_estatico_exec_user}} \
-    {{cargador_estatico_service}} \
+    --user {{CARGADOR_ESTATICO_EXEC_USER}} \
+    {{CARGADOR_ESTATICO_SERVICE}} \
     bash
 
 
+##########################################################################################
+
+
+#: Construir las imagenes base
+cargador_proxy-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{CARGADOR_PROXY_SERVICE}}
+
+#: Iniciar el backend
+cargador_proxy-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{CARGADOR_PROXY_SERVICE}} \
+    -d
+
+#: Detener el backend
+cargador_proxy-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{CARGADOR_PROXY_SERVICE}}
+
+#: Reiniciar el backend
+cargador_proxy-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{CARGADOR_PROXY_SERVICE}}
+
 cargador_proxy-logs:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     logs \
     --follow \
-    {{cargador_proxy_service}}
+    {{CARGADOR_PROXY_SERVICE}}
 
 # Ejecutar comando dentro de contenedor
-cargador_proxy-exec +command:
-    {{docker}} \
+cargador_proxy-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{cargador_proxy_exec_user}} \
-    {{cargador_proxy_service}} \
-    {{command}}
+    --user {{CARGADOR_PROXY_EXEC_USER}} \
+    {{CARGADOR_PROXY_SERVICE}} \
+    {{COMMAND}}
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 cargador_proxy-exec-shell:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{cargador_proxy_exec_user}} \
-    {{cargador_proxy_service}} \
+    --user {{CARGADOR_PROXY_EXEC_USER}} \
+    {{CARGADOR_PROXY_SERVICE}} \
     bash
 
 
+##########################################################################################
+
+
+#: Construir las imagenes base
+estadisticas-build:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    build \
+    {{ if NO_CACHE != "" { "--no-cache" } else { "" } }} \
+    --build-arg app_env={{APP_ENV}} \
+    {{ESTADISTICAS_SERVICE}}
+
+#: Iniciar el backend
+estadisticas-deploy:
+    {{DOCKER}} \
+    compose \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{ESTADISTICAS_SERVICE}} \
+    -d
+
+#: Detener el backend
+estadisticas-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{ESTADISTICAS_SERVICE}}
+
+#: Reiniciar el backend
+estadisticas-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{ESTADISTICAS_SERVICE}}
+
 estadisticas-logs:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     logs \
     --follow \
-    {{estadisticas_service}}
+    {{ESTADISTICAS_SERVICE}}
 
 # Ejecutar comando dentro de contenedor
-estadisticas-exec +command:
-    {{docker}} \
+estadisticas-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{estadisticas_exec_user}} \
-    {{estadisticas_service}} \
-    {{command}}
+    --user {{ESTADISTICAS_EXEC_USER}} \
+    {{ESTADISTICAS_SERVICE}} \
+    {{COMMAND}}
 
 #: Ejecuta una shell/consola/terminal dentro del contenedor
 estadisticas-exec-shell:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{estadisticas_exec_user}} \
-    {{estadisticas_service}} \
+    --user {{ESTADISTICAS_EXEC_USER}} \
+    {{ESTADISTICAS_SERVICE}} \
     bash
 
 estadisticas-exec-script:
     MSYS_NO_PATHCONV=1 \
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{estadisticas_exec_user}} \
-    {{estadisticas_service}} \
+    --user {{ESTADISTICAS_EXEC_USER}} \
+    {{ESTADISTICAS_SERVICE}} \
     /bin/sh -c '/home/scripts/script.sh'
 
 
-db-logs:
-    {{docker}} \
+##########################################################################################
+
+
+#: Iniciar el backend
+db-deploy:
+    {{DOCKER}} \
     compose \
-    -f docker-compose.yml -f docker-compose.{{app_env}}.yml \
+    --progress plain \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    up \
+    {{DB_SERVICE}} \
+    -d
+
+#: Detener el backend
+db-down:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    down \
+    {{DB_SERVICE}}
+
+#: Reiniciar el backend
+db-restart:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
+    restart \
+    {{DB_SERVICE}}
+
+db-logs:
+    {{DOCKER}} \
+    compose \
+    -f docker-compose.yml -f docker-compose.{{APP_ENV}}.yml \
     logs \
     --follow \
-    {{db_service}}
+    {{DB_SERVICE}}
 
-db-exec +command:
-    {{docker}} \
+db-exec +COMMAND:
+    {{DOCKER}} \
     compose \
     exec \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    {{command}}
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    {{COMMAND}}
 
 db-exec-shell:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{db_exec_user}} \
-    {{db_service}} \
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
     bash
 
 
-db-exec-client schema=db_schema:
-    {{docker}} \
+db-exec-client SCHEMA=DB_SCHEMA:
+    {{DOCKER}} \
     compose \
     exec \
     -i -t \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    sh -c 'exec {{db_exec_client_program}} -u"{{db_user}}" -p"{{db_pass}}" {{schema}}'
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    sh -c 'exec {{DB_EXEC_CLIENT_PROGRAM}} -u"{{DB_USER}}" -p"{{DB_PASS}}" {{SCHEMA}}'
 
-db-exec-query query schema=db_schema:
-    {{docker}} \
+db-exec-query QUERY SCHEMA=DB_SCHEMA:
+    {{DOCKER}} \
     compose \
     exec \
     -T \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    sh -c 'exec {{db_exec_client_program}} -u"{{db_user}}" -p"{{db_pass}}" {{schema}} -e"{{query}}"'
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    sh -c 'exec {{DB_EXEC_CLIENT_PROGRAM}} -u"{{DB_USER}}" -p"{{DB_PASS}}" {{SCHEMA}} -e"{{QUERY}}"'
 
-db-exec-script script schema=db_schema:
-    {{docker}} \
+db-exec-script SCRIPT SCHEMA=DB_SCHEMA:
+    {{DOCKER}} \
     compose \
     exec \
     -T \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    sh -c 'exec {{db_exec_client_program}} -u"{{db_user}}" -p"{{db_pass}}" {{schema}}' \
-    < {{script}}
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    sh -c 'exec {{DB_EXEC_CLIENT_PROGRAM}} -u"{{DB_USER}}" -p"{{DB_PASS}}" {{SCHEMA}}' \
+    < {{SCRIPT}}
 
 db-exec-dump-all-databases:
-    {{docker}} \
+    {{DOCKER}} \
     compose \
     exec \
     -T \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    sh -c 'exec {{db_exec_dump_program}} -u"{{db_user}}" -p"{{db_pass}}" {{db_dump_options}} --all-databases' \
-    > "{{db_dump_path}}/all-databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    sh -c 'exec {{DB_EXEC_DUMP_PROGRAM}} -u"{{DB_USER}}" -p"{{DB_PASS}}" {{DB_DUMP_OPTIONS}} --all-databases' \
+    > "{{DB_DUMP_PATH}}/all-databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
-db-exec-dump-databases +databases=db_dump_schemas:
-    {{docker}} \
+db-exec-dump-databases +DATABASES=DB_DUMP_SCHEMAS:
+    {{DOCKER}} \
     compose \
     exec \
     -T \
-    --user {{db_exec_user}} \
-    {{db_service}} \
-    sh -c 'exec {{db_exec_dump_program}} -u"{{db_user}}" -p"{{db_pass}}" {{db_dump_options}} --databases {{databases}}' \
-    > "{{db_dump_path}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+    --user {{DB_EXEC_USER}} \
+    {{DB_SERVICE}} \
+    sh -c 'exec {{DB_EXEC_DUMP_PROGRAM}} -u"{{DB_USER}}" -p"{{DB_PASS}}" {{DB_DUMP_OPTIONS}} --databases {{DATABASES}}' \
+    > "{{DB_DUMP_PATH}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
-db-host-client schema=db_schema:
-    {{db_host_client_program}} \
-    -h'{{db_host}}' \
-    -P'{{db_port}}' \
-    -u'{{db_user}}' \
-    -p'{{db_pass}}' \
+db-host-client SCHEMA=DB_SCHEMA:
+    {{DB_HOST_CLIENT_PROGRAM}} \
+    -h'{{DB_HOST}}' \
+    -P'{{DB_PORT}}' \
+    -u'{{DB_USER}}' \
+    -p'{{DB_PASS}}' \
     --skip-ssl \
-    {{schema}}
+    {{SCHEMA}}
 
-db-host-query query schema=db_schema:
-    {{db_host_client_program}} \
-    -h'{{db_host}}' \
-    -P'{{db_port}}' \
-    -u'{{db_user}}' \
-    -p'{{db_pass}}' \
+db-host-query QUERY SCHEMA=DB_SCHEMA:
+    {{DB_HOST_CLIENT_PROGRAM}} \
+    -h'{{DB_HOST}}' \
+    -P'{{DB_PORT}}' \
+    -u'{{DB_USER}}' \
+    -p'{{DB_PASS}}' \
     --skip-ssl \
-    {{schema}} \
-    -e"{{query}}"
+    {{SCHEMA}} \
+    -e"{{QUERY}}"
 
-db-host-script script schema=db_schema:
-    {{db_host_client_program}} \
-    -h'{{db_host}}' \
-    -P'{{db_port}}' \
-    -u'{{db_user}}' \
-    -p'{{db_pass}}' \
+db-host-script SCRIPT SCHEMA=DB_SCHEMA:
+    {{DB_HOST_CLIENT_PROGRAM}} \
+    -h'{{DB_HOST}}' \
+    -P'{{DB_PORT}}' \
+    -u'{{DB_USER}}' \
+    -p'{{DB_PASS}}' \
     --skip-ssl \
-    {{schema}} \
-    < {{script}}
+    {{SCHEMA}} \
+    < {{SCRIPT}}
 
 db-host-dump-all-databases:
-    {{db_host_dump_program}} \
-    -h'{{db_host}}' \
-    -P'{{db_port}}' \
-    -u'{{db_user}}' \
-    -p'{{db_pass}}' \
+    {{DB_HOST_DUMP_PROGRAM}} \
+    -h'{{DB_HOST}}' \
+    -P'{{DB_PORT}}' \
+    -u'{{DB_USER}}' \
+    -p'{{DB_PASS}}' \
     --skip-ssl \
-    {{db_dump_options}} \
+    {{DB_DUMP_OPTIONS}} \
     --all-databases \
-    > "{{db_dump_path}}/all-databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+    > "{{DB_DUMP_PATH}}/all-databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
-db-host-dump-databases +databases=db_dump_schemas:
-    {{db_host_dump_program}} \
-    -h'{{db_host}}' \
-    -P'{{db_port}}' \
-    -u'{{db_user}}' \
-    -p'{{db_pass}}' \
+db-host-dump-databases +DATABASES=DB_DUMP_SCHEMAS:
+    {{DB_HOST_DUMP_PROGRAM}} \
+    -h'{{DB_HOST}}' \
+    -P'{{DB_PORT}}' \
+    -u'{{DB_USER}}' \
+    -p'{{DB_PASS}}' \
     --skip-ssl \
-    {{db_dump_options}} \
-    --databases {{databases}} \
-    > "{{db_dump_path}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+    {{DB_DUMP_OPTIONS}} \
+    --databases {{DATABASES}} \
+    > "{{DB_DUMP_PATH}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
+
+##########################################################################################
+
+
+kc_db-exec-dump-databases +DATABASES=KC_DB_DUMP_SCHEMAS:
+    MSYS_NO_PATHCONV=1 \
+    {{DOCKER}} \
+    compose \
+    exec \
+    -T \
+    --user {{KC_DB_EXEC_USER}} \
+    {{KC_DB_SERVICE}} \
+    sh -c 'exec {{KC_DB_EXEC_DUMP_PROGRAM}} {{KC_DB_DUMP_OPTIONS}} {{DATABASES}}' \
+    > "{{KC_DB_DUMP_PATH}}/databases_dump_$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
+
+##########################################################################################
 
 
 #: Cambiar a rama main
