@@ -255,7 +255,6 @@ services:
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_dinamico/opt/1/app/target/:/app/target/
-      #- ./metamapa/cargador_dinamico/opt/1/var/log/cron/:/var/log/cron/
       - ./metamapa/cargador_dinamico/public/:/app/public/
       - ./metamapa/cargador_dinamico/data/:/app/data/
 
@@ -295,7 +294,6 @@ services:
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_estatico/opt/1/app/target/:/app/target/
-      #- ./metamapa/cargador_estatico/opt/1/var/log/cron/:/var/log/cron/
       - ./metamapa/cargador_estatico/public/:/app/public/
       - ./metamapa/cargador_estatico/data/:/app/data/
 
@@ -335,7 +333,6 @@ services:
     restart: unless-stopped
     volumes:
       - ./metamapa/cargador_proxy/opt/1/app/target/:/app/target/
-      #- ./metamapa/cargador_proxy/opt/1/var/log/cron/:/var/log/cron/
       - ./metamapa/cargador_proxy/public/:/app/public/
       - ./metamapa/cargador_proxy/data/:/app/data/
 
@@ -558,29 +555,7 @@ services:
       - traefik
     restart: unless-stopped
     volumes:
-      - kc_data:/opt/keycloak/data
-
-  oauth2-proxy:
-    container_name: oauth2-proxy-dev
-    image: quay.io/oauth2-proxy/oauth2-proxy:latest
-    ports:
-      - "4180:4180"
-    networks:
-      - keycloak-net
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    environment:
-      OAUTH2_PROXY_PROVIDER: oidc
-      OAUTH2_PROXY_CLIENT_ID: my-client-id
-      OAUTH2_PROXY_CLIENT_SECRET: my-client-secret
-      OAUTH2_PROXY_ISSUER_URL: https://keycloak-dev.metamapa.com:443/realms/myrealm
-      OAUTH2_PROXY_COOKIE_SECRET: "random-32-bytes-base64"
-      OAUTH2_PROXY_COOKIE_SECURE: "false"   # true en prod con HTTPS
-      OAUTH2_PROXY_REDIRECT_URL: http://localhost:4180/oauth2/callback
-      OAUTH2_PROXY_UPSTREAMS: "http://app:3000/"
-    depends_on:
-      - keycloak
-    restart: unless-stopped
+      - ./keycloak/opt/keycloak/data/:/opt/keycloak/data/
 
   db_keycloak:
     container_name: db-keycloak
@@ -613,37 +588,8 @@ services:
 
     restart: unless-stopped
     volumes:
-      #- './keycloak/db/initdb/keycloak.sql:/docker-entrypoint-initdb.d/init.sql'
-      - './keycloak/db/initdb/:/docker-entrypoint-initdb.d/'
-      #- kc_db_data:/var/lib/postgresql/data
+      #- ./keycloak/db/initdb/keycloak.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./keycloak/db/initdb/:/docker-entrypoint-initdb.d/
+      #- ./keycloak/db/opt/var/lib/postgresql/data/:/var/lib/postgresql/data/
       #- /etc/localtime:/etc/localtime:ro
       #- /etc/timezone:/etc/timezone:ro
-
-
-  whoami:
-    container_name: whoami-dev
-    image: "traefik/whoami"
-    ports:
-      - "8089:80"
-    networks:
-      - traefik-net
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.whoami.rule=Host(`whoami-dev.metamapa.com`)"
-      - "traefik.http.routers.whoami.entrypoints=websecure"
-      - "traefik.http.routers.whoami.tls=true"
-    #command:
-       #- --port=80
-       #- --name=iamfoo
-    #environment:
-
-    depends_on:
-      - traefik
-    restart: unless-stopped
-
-
-volumes:
-  kc_db_data:
-  kc_data:
