@@ -1,4 +1,36 @@
 # Variables de configuracion
+
+TRAEFIK_CERT_DIR:=traefik/certs/metamapa
+
+define TRAEFIK_EXT
+'authorityKeyIdentifier=keyid,issuer' \
+'basicConstraints=CA:FALSE' \
+'keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment' \
+'subjectAltName = @alt_names' \
+'' \
+'[alt_names]' \
+'DNS.1 = metamapa.com' \
+'DNS.2 = *.metamapa.com'
+endef
+
+define HOSTS
+'$(1) metamapa.com' \
+'$(1) traefik-dev.metamapa.com' \
+'$(1) cliente-dev.metamapa.com' \
+'$(1) agregador-dev.metamapa.com' \
+'$(1) estadisticas-dev.metamapa.com' \
+'$(1) traefik-dev.metamapa.com' \
+'$(1) cargador_dinamico_1-dev.metamapa.com' \
+'$(1) cargador_estatico_1-dev.metamapa.com' \
+'$(1) cargador_proxy_1-dev.metamapa.com' \
+'$(1) keycloak-dev.metamapa.com' \
+'$(1) whoami-dev.metamapa.com'
+endef
+
+
+KEYCLOAK_CERT_DIR:=keycloak/certs/metamapa/metamapa.com
+
+
 APP_ENV:=dev
 
 AGREGADOR_SERVICE:=agregador
@@ -31,14 +63,31 @@ DB_EXEC_CLIENT_PROGRAM:=mariadb
 DB_HOST_DUMP_PROGRAM:=mysqldump
 DB_EXEC_DUMP_PROGRAM:=mariadb-dump
 DB_DUMP_OPTIONS:=--add-drop-database --add-drop-table --triggers --add-drop-trigger --routines --events
-DB_DUMP_PATH:=./db/dumps
+DB_DUMP_PATH:=db/dumps
+
+KC_DB_SERVICE:=db_keycloak
+KC_DB_EXEC_USER:=root
+
+KC_DB_HOST:=localhost
+KC_DB_PORT:=5433
+KC_DB_USER:=keycloak
+KC_DB_PASS:=asd123
+KC_DB_SCHEMA:=keycloak
+KC_DB_DUMP_SCHEMAS:=keycloak
+
+KC_DB_HOST_CLIENT_PROGRAM:=psql
+KC_DB_EXEC_CLIENT_PROGRAM:=psql
+KC_DB_HOST_DUMP_PROGRAM:=pg_dump
+KC_DB_EXEC_DUMP_PROGRAM:=pg_dump
+KC_DB_DUMP_OPTIONS:=
+KC_DB_DUMP_PATH:=keycloak/db/dumps
 
 DOCKER:=docker
 
 
 COMMAND:=bash
 SCHEMA:=agregador
-SCRIPT:=./db/scripts/init_db.sql
+SCRIPT:=db/scripts/init_db.sql
 QUERY:=SELECT 1;
 DATABASES:=$(DB_DUMP_SCHEMAS)
 SERVICES:=
@@ -52,6 +101,53 @@ NO_CACHE:=
 .PHONY: default
 #default:
 #@awk -F: '/^[a-zA-Z0-9_-]+:/ {print $$1}' $(MAKEFILE_LIST) | grep -v '^default$$' | sort
+
+
+##########################################################################################
+
+.PHONY: install-windows-hosts
+install-windows-hosts:
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[C:\Windows\System32\drivers\etc\hosts] || [/c/Windows/System32/drivers/etc/hosts]' ;
+	@printf '%s\n' $(call HOSTS,127.0.0.1) ;
+
+.PHONY: install-linux-hosts
+install-linux-hosts:
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[/etc/hosts]' ;
+	@printf '%s\n' $(call HOSTS,172.18.2.2) ;
+
+# Instalar los certificados necesarios para que traefik funcione
+# 1. Creamos la carpeta de los certificados
+# 2.
+# 3. Le damos permisos
+# 4. Crear la clave privada de tu CA
+# 5. Crear el certificado raíz (CA)
+# 6. Crear clave privada para el dominio
+# 7. Crear el CSR (solicitud de firma)}
+# 8. Crear archivo de configuración de extensiones (SAN)
+# 9. Firmar el certificado con tu CA
+.PHONY: install-traefik-certs
+install-traefik-certs:
+	mkdir -p $(TRAEFIK_CERT_DIR) ; \
+	cd $(TRAEFIK_CERT_DIR) ; \
+	chmod 777 -R . ; \
+	openssl genrsa -out rootCA.key 2048 ; \
+	MSYS_NO_PATHCONV=1 openssl req -x509 -new -nodes -key rootCA.key -sha256 -days 1825 -out rootCA.pem -subj "/C=AR/ST=CABA/L=Buenos Aires/O=UTN/CN=FRBA Local Root CA" ; \
+	openssl genrsa -out metamapa.com.key 2048 ; \
+	MSYS_NO_PATHCONV=1 openssl req -new -key metamapa.com.key -out metamapa.com.csr -subj "/C=AR/ST=CABA/L=Buenos Aires/O=UTN/CN=metamapa.com" ; \
+	printf '%s\n' $(TRAEFIK_EXT) > metamapa.ext ; \
+	openssl x509 -req -in metamapa.com.csr -CA rootCA.pem -CAkey rootCA.key -CAcreateserial -out metamapa.com.crt -days 825 -sha256 -extfile metamapa.ext ;
+
+# Crear certificados autofirmados para proxy reverso
+.PHONY: install-keycloak-certs
+install-keycloak-certs:
+	mkdir -p $(KEYCLOAK_CERT_DIR)
+	keytool -genkey -alias 127.0.0.1 -keyalg RSA -keypass asd123 -storepass asd123 -keystore $(KEYCLOAK_CERT_DIR)/keystore.jks
+	keytool -export -alias 127.0.0.1 -storepass asd123 -file $(KEYCLOAK_CERT_DIR)/server.cer -keystore $(KEYCLOAK_CERT_DIR)/keystore.jks
+	keytool -import -v -trustcacerts -alias 127.0.0.1 -file $(KEYCLOAK_CERT_DIR)/server.cer -keystore $(KEYCLOAK_CERT_DIR)/cert.jks -keypass asd123 -storepass asd123
+
+
+##########################################################################################
+
 
 # Construir las imagenes
 .PHONY: build
@@ -663,6 +759,21 @@ db-host-dump-databases:
 	$(DB_DUMP_OPTIONS) \
 	--databases $(DATABASES) \
 	> "$(DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
+
+
+##########################################################################################
+
+
+.PHONY: kc_db-exec-dump-databases
+kc_db-exec-dump-databases:
+	$(DOCKER) \
+	compose \
+	exec \
+	-T \
+	--user $(KC_DB_EXEC_USER) \
+	$(KC_DB_SERVICE) \
+	sh -c 'exec $(KC_DB_EXEC_DUMP_PROGRAM) $(KC_DB_DUMP_OPTIONS) $(DATABASES)' \
+	> "$(KC_DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
 ##########################################################################################
