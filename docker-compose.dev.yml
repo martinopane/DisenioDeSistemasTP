@@ -76,12 +76,12 @@ services:
       - ./traefik/user-credentials:/user-credentials:ro
 
 
-  cliente_vue:
-    container_name: cliente_vue-dev
+  cliente:
+    container_name: cliente-dev
     build:
       args:
         app_env: dev
-    image: "cliente_vue:${CLIENTE_TAG}"
+    image: "cliente:${CLIENTE_TAG}"
     ports:
       - "8090:80"
     expose:
