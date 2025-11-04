@@ -17,15 +17,18 @@
 /metamapa/estadisticas/opt/
 /metamapa/estadisticas/data/
 
-/db/initdb/
 /db/dumps/
-/db/log/
+/db/initdb/
+/db/opt/
 
 /traefik/certs/
+/traefik/opt/
 
-/keycloak/db/initdb/
+/keycloak/opt/
+
 /keycloak/db/dumps/
-/keycloak/db/log/
+/keycloak/db/initdb/
+/keycloak/db/opt/
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
