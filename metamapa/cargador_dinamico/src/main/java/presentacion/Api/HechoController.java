@@ -3,6 +3,7 @@ package presentacion.Api;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import io.javalin.http.NotFoundResponse;
 import io.javalin.http.UploadedFile;
 import jakarta.persistence.EntityManager;
 
@@ -22,7 +23,7 @@ public class HechoController {
 
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
     private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
-    // REVISAR:::: SACAMOS RepositorioFuentes de aquí
+    private static RepositorioContenidoMultimedia repoMultimedia = new RepositorioContenidoMultimedia();
 
     private static Fuente obtenerFuenteDeContribuciones() {
         TipoFuente tipo = TipoFuente.DINAMICA;
@@ -45,10 +46,11 @@ public class HechoController {
         app.get("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::consultarSolicitudEliminacionHandler);
         app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacionHandler);
         app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacionHandler);
+        app.get("/api/multimedia/{id}", HechoController::getContenidoMultimedia);
     }
 
 
-    // --- Métodos de Solicitudes (sin cambios) ---
+
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
         Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
         Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
@@ -168,7 +170,7 @@ public class HechoController {
     }
 
 
-    // --- MÉTODO MODIFICADO ---
+
     public static void crearHechoConMultimedia(Context ctx) {
 
         // 1. Obtener parámetros del formulario
@@ -197,7 +199,7 @@ public class HechoController {
             Categoria categoria = new Categoria();
             categoria.setNombre(categoriaNombre);
 
-            // NO obtenemos la fuente aquí
+
 
             // 3. Crear el Hecho (sin fuente asignada aún)
             Hecho nuevoHecho = new Hecho();
@@ -224,8 +226,7 @@ public class HechoController {
                 nuevoHecho.agregarMultimedia(multimedia); // El Hecho maneja la relación bidireccional
             }
 
-            // 5. Guardar y responder (Pasamos el TipoFuente al repositorio)
-            // ¡CAMBIO CLAVE!
+
             repositorioHechos.saveConFuente(nuevoHecho, TipoFuente.DINAMICA);
 
             ctx.status(201).json(nuevoHecho);
@@ -236,5 +237,24 @@ public class HechoController {
             ctx.status(500).result("Error interno al procesar el hecho: " + e.getMessage());
             e.printStackTrace(); // Imprime el stack trace en los logs del contenedor
         }
+    }
+
+    public static void getContenidoMultimedia(Context ctx) {
+        long id = ctx.pathParamAsClass("id", Long.class).get();
+        ContenidoMultimedia media = repoMultimedia.findById(id);
+
+        if (media == null) {
+            throw new NotFoundResponse("Multimedia no encontrada con ID: " + id);
+        }
+
+        if (media.getDatos() == null) {
+            throw new NotFoundResponse("Multimedia sin datos (bytes nulos) con ID: " + id);
+        }
+
+        // 1. Establecemos el tipo de contenido (ej: "image/jpeg", "image/png")
+        ctx.contentType(media.getTipoMime());
+
+        // 2. Devolvemos los bytes crudos
+        ctx.result(media.getDatos());
     }
 }
