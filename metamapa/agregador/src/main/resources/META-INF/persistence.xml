@@ -11,7 +11,7 @@
 
     <class>modelo.Colecciones.Cuenta</class>
 
-    <class>modelo.Colecciones.Persona</class>
+
     <class>modelo.Colecciones.Coleccion</class>
     <class>modelo.Colecciones.Hecho</class>
     <class>modelo.Colecciones.Ubicacion</class>
