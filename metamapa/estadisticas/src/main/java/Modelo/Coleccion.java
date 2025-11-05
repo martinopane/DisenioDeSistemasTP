@@ -5,26 +5,32 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Coleccion {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+    @Column(unique = true)
     private String handle;
-    private List<EstadisticaProvincia> estadisticaProvincias;
+    @OneToMany(mappedBy = "coleccion")
+    private List<EstadisticaProvinciaColeccion> estadisticaProvincias;
+    @ManyToOne
     private Provincia provinciaMasReportada;
 
     public Provincia provinciaMasReportada(){
-        Provincia provinciaMasReportada = new Provincia("");
-        int cantidadMasReportada = 0;
-
-        for (EstadisticaProvincia e : estadisticaProvincias) {
-            if(e.getCantidad() >= cantidadMasReportada){
-                cantidadMasReportada = e.getCantidad();
-                provinciaMasReportada = e.getProvincia();
-            }
-        }
-        return provinciaMasReportada;
+        return estadisticaProvincias.stream()
+                .max(java.util.Comparator.comparingInt(EstadisticaProvincia::getCantidad))
+                .map(EstadisticaProvincia::getProvincia)
+                .orElse(null);
     }
 
     public void calcularEstadistica(Hecho hecho){
-        for(EstadisticaProvincia e : estadisticaProvincias){
+        if(estadisticaProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia()))){
+            EstadisticaProvinciaColeccion nuevaEstadistica = new EstadisticaProvinciaColeccion(new Provincia(hecho.getProvincia()), 0, this);
+            estadisticaProvincias.add(nuevaEstadistica);
+        }
+
+        for (EstadisticaProvinciaColeccion e : estadisticaProvincias) {
             e.calcularEstadistica(hecho);
         }
     }
@@ -44,7 +50,7 @@ public class Coleccion {
         estadisticaProvincias = new ArrayList<>();
     }
 
-    public Coleccion(String handle, List<EstadisticaProvincia> estadisticaProvincias) {
+    public Coleccion(String handle, List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
         this.handle = handle;
         this.estadisticaProvincias = estadisticaProvincias;
     }
@@ -53,7 +59,7 @@ public class Coleccion {
         return handle;
     }
 
-    public List<EstadisticaProvincia> getEstadisticaProvincias() {
+    public List<EstadisticaProvinciaColeccion> getEstadisticaProvincias() {
         return estadisticaProvincias;
     }
 
@@ -61,11 +67,11 @@ public class Coleccion {
         this.handle = handle;
     }
 
-    public void setEstadisticaProvincias(List<EstadisticaProvincia> estadisticaProvincias) {
+    public void setEstadisticaProvincias(List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
         this.estadisticaProvincias = estadisticaProvincias;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvincia provincia) {
+    public void addEstadisticaProvincia(EstadisticaProvinciaColeccion provincia) {
         estadisticaProvincias.add(provincia);
     }
 

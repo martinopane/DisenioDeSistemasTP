@@ -20,7 +20,7 @@ public class BDUtils {
             props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
             props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
             // Propiedades de Hibernate que también son necesarias
-            props.put("hibernate.hbm2ddl.auto", "update");
+            props.put("hibernate.hbm2ddl.auto", "create-drop");
             props.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
 
             // Se crea el EntityManagerFactory usando el nombre de la unidad Y el mapa de propiedades

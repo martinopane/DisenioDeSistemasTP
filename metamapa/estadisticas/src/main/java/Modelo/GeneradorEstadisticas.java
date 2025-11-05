@@ -16,17 +16,14 @@ public class GeneradorEstadisticas extends TimerTask {
     @Override
     public void run() {
         try {
-            generarEstadisticas();
+            List<Hecho> hechos = importador.importarHechos();
+            generarEstadisticas(hechos);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void generarEstadisticas() throws JsonProcessingException {
-        importador = new Importador();
-        System.out.println("Comenzando Importación.");
-        List<Hecho> hechos = importador.importarHechos();
-
+    public void generarEstadisticas(List<Hecho> hechos) throws JsonProcessingException {
         /*categorias = conexionDB.getCategorias();
         colecciones = conexionDB.getColecciones();*/
 
@@ -38,8 +35,6 @@ public class GeneradorEstadisticas extends TimerTask {
             estadisticasColecciones(h);
             estadisticasGenerales.calcularEstadistica(h);
         }
-
-        System.out.println("Estadisticas generadas.");
 
         estadisticasGenerales.calcularEstadisticaCategoria(categorias);
 

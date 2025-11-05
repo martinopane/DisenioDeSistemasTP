@@ -1,6 +1,7 @@
 package Persistencia.Repositorios;
 
 
+import Modelo.Coleccion;
 import Persistencia.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -22,51 +23,52 @@ public class RepositorioColecciones {
         return instancia;
     }
 
-    public ColeccionEntidad insert (ColeccionEntidad coleccionEntidad) {
+    public Coleccion insert (Coleccion coleccionEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             em.persist(coleccionEntidad);
             em.getTransaction().commit();
         } catch (PersistenceException e){
-            System.out.println("Ya existe una coleccion con ese handle");
+            e.printStackTrace();
+            System.out.println("Execpcion:" + e.getMessage());
         }
 
         return coleccionEntidad;
     }
 
-    public ColeccionEntidad findById (Integer id) {
+    public Coleccion findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(ColeccionEntidad.class, id);
+            return em.find(Coleccion.class, id);
         }
         catch (NoResultException e){
             return null;
         }
     }
 
-    public ColeccionEntidad findByHandle (String handle) {
+    public Coleccion findByHandle (String handle) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(ColeccionEntidad.class, handle);
+            return em.find(Coleccion.class, handle);
         }
         catch (NoResultException e){
             return null;
         }
     }
 
-    public List<ColeccionEntidad> listAll () {
+    public List<Coleccion> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM ColeccionEntidad", ColeccionEntidad.class).getResultList();
+            return em.createQuery("FROM Coleccion", Coleccion.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM ColeccionEntidad WHERE id = :id", ColeccionEntidad.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM Coleccion WHERE id = :id", Coleccion.class).setParameter("id", id).executeUpdate();
         }
     }
 
-    public void update (ColeccionEntidad coleccionEntidad) {
+    public void update (Coleccion coleccionEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             em.merge(coleccionEntidad);
