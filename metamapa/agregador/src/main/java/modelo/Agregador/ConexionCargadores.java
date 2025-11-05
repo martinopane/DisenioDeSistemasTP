@@ -1,7 +1,10 @@
 package modelo.Agregador;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -27,7 +30,7 @@ public class ConexionCargadores {
 
     public ConexionCargadores() {
         this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico_1:8084/hechos";
-        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico_1:8085/hechos";
+        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico_1:8083/api/hechos";
  
         this.objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -57,6 +60,16 @@ public class ConexionCargadores {
         return new ArrayList<>();
     }
 
+    public List<ContenidoMultimediaDTO> contenidosMultimedia;
+
+    public List<ContenidoMultimediaDTO> getContenidosMultimedia() {
+        return contenidosMultimedia;
+    }
+
+    public void setContenidosMultimedia(List<ContenidoMultimediaDTO> contenidosMultimedia) {
+        this.contenidosMultimedia = contenidosMultimedia;
+    }
+
     // --- NUEVO MÉTODO para la carga dinámica ---
     public List<HechoDTO> obtenerHechosDinamica() {
         System.out.println("Conectando a cargador dinámico: " + urlDinamica);
@@ -81,26 +94,34 @@ public class ConexionCargadores {
     }
 
 
-    // --- DTO MODIFICADO para aceptar objetos anidados ---
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class HechoDTO {
         public String titulo;
         public String descripcion;
-        public String origen; // Enum como String
+        public String origen;
         public LocalDate fechaHecho;
 
-        // Campos para JSON simple (estático)
+
+        @JsonIgnore
         public String categoria;
+
         public Double latitud;
         public Double longitud;
+        public List<ContenidoMultimediaDTO> contenidosMultimedia;
 
-        // Campos para JSON anidado (dinámico)
-
+        @JsonIgnore
         public CategoriaDTO categoriaObj;
-
+        @JsonIgnore
         public UbicacionDTO ubicacionObj;
 
-        // Getters y Setters
+
+        public List<ContenidoMultimediaDTO> getContenidosMultimedia() {
+            return contenidosMultimedia;
+        }
+
+        public void setContenidosMultimedia(List<ContenidoMultimediaDTO> contenidosMultimedia) {
+            this.contenidosMultimedia = contenidosMultimedia;
+        }
         public String getTitulo() { return titulo; }
         public void setTitulo(String titulo) { this.titulo = titulo; }
         public String getDescripcion() { return descripcion; }
@@ -113,21 +134,21 @@ public class ConexionCargadores {
         // --- Lógica para obtener el nombre de la categoría ---
         public String getCategoriaNombre() {
             if (this.categoriaObj != null && this.categoriaObj.getNombre() != null) {
-                return this.categoriaObj.getNombre(); // Fuente dinámica
+                return this.categoriaObj.getNombre();
             }
-            return this.categoria; // Fuente estática
+            return this.categoria;
         }
-        // Setters para que Jackson pueda deserializar
+
         public void setCategoria(String categoria) { this.categoria = categoria; }
         public void setCategoriaObj(CategoriaDTO categoriaObj) { this.categoriaObj = categoriaObj; }
 
 
-        // --- Lógica para obtener latitud/longitud ---
+
         public Double getLatitud() {
             if (this.ubicacionObj != null && this.ubicacionObj.getLatitud() != null) {
-                return this.ubicacionObj.getLatitud(); // Fuente dinámica
+                return this.ubicacionObj.getLatitud();
             }
-            return this.latitud; // Fuente estática
+            return this.latitud;
         }
         public Double getLongitud() {
             if (this.ubicacionObj != null && this.ubicacionObj.getLongitud() != null) {
@@ -136,12 +157,47 @@ public class ConexionCargadores {
             return this.longitud; // Fuente estática
         }
 
-        public void setLatitud(Double latitud) { this.latitud = latitud; }
-        public void setLongitud(Double longitud) { this.longitud = longitud; }
-        public void setUbicacionObj(UbicacionDTO ubicacionObj) { this.ubicacionObj = ubicacionObj; }
+        @JsonProperty("latitud")
+        public void setLatitud(Double latitud) {
+            this.latitud = latitud;
+        }
+
+        @JsonProperty("longitud")
+        public void setLongitud(Double longitud) {
+            this.longitud = longitud;
+        }
+
+        @JsonProperty("ubicacion")
+        public void setUbicacionObj(UbicacionDTO ubicacionObj) {
+            this.ubicacionObj = ubicacionObj;
+        }
+
+        @JsonProperty("categoria")
+        public void setCategoriaPolimorfica(JsonNode node) {
+            if (node == null) return;
+
+            if (node.isTextual()) {
+
+                this.categoria = node.asText();
+                this.categoriaObj = null;
+            } else if (node.isObject()) {
+
+                ObjectMapper tempMapper = new ObjectMapper();
+                tempMapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+                this.categoriaObj = tempMapper.convertValue(node, CategoriaDTO.class);
+                this.categoria = null;
+            }
+        }
+
+
+
+
+
+
     }
 
-    // DTO anidado para Categoria (de fuente dinámica)
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CategoriaDTO {
         public String nombre;
@@ -149,7 +205,7 @@ public class ConexionCargadores {
         public void setNombre(String nombre) { this.nombre = nombre; }
     }
 
-    // DTO anidado para Ubicacion (de fuente dinámica)
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class UbicacionDTO {
         public Double latitud;
@@ -159,4 +215,26 @@ public class ConexionCargadores {
         public Double getLongitud() { return longitud; }
         public void setLongitud(Double longitud) { this.longitud = longitud; }
     }
+
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class ContenidoMultimediaDTO {
+        public String nombre;
+        public String tipoMime;
+        public String url;
+
+        // Getters y Setters
+        public String getNombre() { return nombre; }
+        public void setNombre(String nombre) { this.nombre = nombre; }
+
+        public String getTipoMime() { return tipoMime; }
+        public void setTipoMime(String tipoMime) { this.tipoMime = tipoMime; }
+
+        public String getUrl() { return url; }
+        public void setUrl(String url) { this.url = url; }
+    }
+
+
+
 }
+

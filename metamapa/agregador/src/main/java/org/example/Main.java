@@ -90,29 +90,21 @@ public class Main {
         //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
         // DataSeeder.seedIfEmpty();
 
-        /*
+        //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
+        // util.PruebaNormalizacion.probarNormalizacionManual();
+
+        //===================TIMER QUE EJECUTA LA CARGA DE DINAMICO Y ESTATICO===================
         // Programar la tarea del Agregador para que se ejecute periódicamente
         System.out.println("Programando Tarea de Agregación...");
-        Timer timer = new Timer(true); // true para que sea un hilo "daemon"
+        Timer timer = new Timer(true);
         Agregador tareaAgregador = Agregador.getInstancia();
-      //  DataSeeder.seedIfEmpty();
 
-        //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
-       // util.PruebaNormalizacion.probarNormalizacionManual();
+        long delayInicial = 10000;
+        long periodo = 300;
 
-        // Definimos el delay inicial y el período
-        long delayInicial = 10000; // 10 segundos (para dar tiempo a que JPA y el server inicien)
-        long periodo = 3000;     // 5 minutos (5 * 60 * 1000 = 300,000 ms)
-
-        // Programar la tarea:
-        // Se ejecutará por primera vez después de 'delayInicial'
-        // y luego se repetirá cada 'periodo'.
         timer.scheduleAtFixedRate(tareaAgregador, delayInicial, periodo);
 
-        System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 5 minutos.");
-        // --- FIN CÓDIGO AÑADIDO ---
-        */
-
+        System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 3 HORAS.");
 
         JavalinValidation.register(LocalDate.class, s -> {
             try {
@@ -127,7 +119,7 @@ public class Main {
 
                 return ModoNavegacion.valueOf(s.toUpperCase());
             } catch (IllegalArgumentException e) {
-                // Si el valor no es "CURADA" ni "IRRESTRICTA" (ignorando mayúsculas/minúsculas)
+
                 throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
             }
         });

@@ -47,8 +47,15 @@ public class HechoController {
         app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacionHandler);
         app.patch("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::modificarSolicitudEliminacionHandler);
         app.get("/api/multimedia/{id}", HechoController::getContenidoMultimedia);
+        app.get("/api/hechos", HechoController::consultarHechosHandler);
     }
 
+    private static void consultarHechosHandler(Context ctx) {
+
+        List<Hecho> hechos = repositorioHechos.findAll();
+        ctx.json(hechos);
+        ctx.status(HttpStatus.OK);
+    }
 
 
     private static void consultarSolicitudesEliminacionHandler(Context ctx) {
@@ -100,7 +107,7 @@ public class HechoController {
         long idSolicitante = idSolicitanteInt.longValue();
 
         EntityManager em = JPAUtil.getEntityManager();
-        Cuenta solicitante; // Usando el placeholder de logica.Cuenta
+        Cuenta solicitante;
         try {
             solicitante = em.find(Cuenta.class, idSolicitante);
         } finally {
@@ -135,7 +142,7 @@ public class HechoController {
         }
 
         Map<String, Object> body = ctx.bodyAsClass(Map.class);
-        String accion = (String) body.get("accion"); // "aprobar" o "rechazar"
+        String accion = (String) body.get("accion");
         Integer idAdminInt = (Integer) body.get("id_admin");
 
         if (idAdminInt == null || accion == null) {
@@ -210,7 +217,7 @@ public class HechoController {
             nuevoHecho.setUbicacion(ubicacion);
             nuevoHecho.setCategoria(categoria);
             nuevoHecho.setOrigen(Origen.CONTRIBUYENTE);
-            // fuenteDeCarga se asignará en el repositorio
+
             nuevoHecho.setVisible(true);
             nuevoHecho.setAnonimo(false);
 
@@ -221,9 +228,9 @@ public class HechoController {
                         archivo.filename(),
                         archivo.contentType(),
                         archivo.content().readAllBytes(),
-                        nuevoHecho // Importante asignar el hecho aquí
+                        nuevoHecho
                 );
-                nuevoHecho.agregarMultimedia(multimedia); // El Hecho maneja la relación bidireccional
+                nuevoHecho.agregarMultimedia(multimedia);
             }
 
 
@@ -251,10 +258,10 @@ public class HechoController {
             throw new NotFoundResponse("Multimedia sin datos (bytes nulos) con ID: " + id);
         }
 
-        // 1. Establecemos el tipo de contenido (ej: "image/jpeg", "image/png")
+
         ctx.contentType(media.getTipoMime());
 
-        // 2. Devolvemos los bytes crudos
+
         ctx.result(media.getDatos());
     }
 }

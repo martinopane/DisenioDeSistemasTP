@@ -27,15 +27,16 @@ public class TareasDeCarga {
 
         ConexionCargadores conexion = new ConexionCargadores();
 
-        List<ConexionCargadores.HechoDTO> hechosEstaticosDTO = conexion.obtenerHechosEstatica();
-        System.out.println("Se obtuvieron " + hechosEstaticosDTO.size() + " hechos estáticos.");
-
-        List<ConexionCargadores.HechoDTO> hechosDinamicosDTO = conexion.obtenerHechosDinamica(); // <-- NUEVA LLAMADA
+        List<ConexionCargadores.HechoDTO> hechosDinamicosDTO = conexion.obtenerHechosDinamica();
         System.out.println("Se obtuvieron " + hechosDinamicosDTO.size() + " hechos dinámicos.");
 
-        // Combinar ambas listas
-        List<ConexionCargadores.HechoDTO> todosHechosDTO = new ArrayList<>(hechosEstaticosDTO);
-        todosHechosDTO.addAll(hechosDinamicosDTO);
+       List<ConexionCargadores.HechoDTO> hechosEstaticosDTO = conexion.obtenerHechosEstatica();
+       System.out.println("Se obtuvieron " + hechosEstaticosDTO.size() + " hechos estáticos.");
+
+        List<ConexionCargadores.HechoDTO> todosHechosDTO = new ArrayList<>(hechosDinamicosDTO);
+         todosHechosDTO.addAll(hechosDinamicosDTO);
+         todosHechosDTO.addAll(hechosEstaticosDTO);
+
 
         if (todosHechosDTO.isEmpty()) {
             System.out.println("No se encontraron nuevos hechos en ninguna fuente. Tarea finalizada.");
@@ -43,8 +44,6 @@ public class TareasDeCarga {
         }
         System.out.println("Total hechos a procesar: " + todosHechosDTO.size() + ". Optimizando la validación...");
 
-
-        // 2. OPTIMIZACIÓN: Cargar cachés de validación
         RepositorioHechos repoHechos = RepositorioHechos.getInstancia();
         Set<String> titulosExistentes = repoHechos.findAllTitulos();
         System.out.println("Caché de Títulos cargada: " + titulosExistentes.size() + " existentes.");
@@ -122,7 +121,7 @@ public class TareasDeCarga {
 
                 if (lat == null || lon == null) {
                     System.err.println("Hecho omitido (coordenadas nulas): " + dto.getTitulo());
-                    continue; // Saltar si no hay coordenadas
+                    continue;
                 }
 
 
@@ -148,7 +147,7 @@ public class TareasDeCarga {
                 }
 
 
-                // 3.6. Crear la entidad Hecho (del agregador)
+
                 Hecho hecho = new Hecho(
                         dto.getTitulo(),
                         dto.getDescripcion(),
@@ -158,17 +157,31 @@ public class TareasDeCarga {
                         origenEnum
                 );
                 hecho.setFuente(fuenteNormalizada);
+                if (dto.getContenidosMultimedia() != null) {
 
-                // 3.7. Persistir y manejar BATCH
+                    for (ConexionCargadores.ContenidoMultimediaDTO mediaDTO : dto.getContenidosMultimedia()) {
+
+
+                        modelo.Colecciones.ContenidoMultimedia media = new modelo.Colecciones.ContenidoMultimedia();
+                        media.setNombre(mediaDTO.getNombre());
+                        media.setTipoMime(mediaDTO.getTipoMime());
+                        media.setUrl(mediaDTO.getUrl());
+
+
+                        hecho.agregarMultimedia(media);
+                    }
+                }
+
+
                 em.persist(hecho);
                 hechosNuevos++;
                 titulosExistentes.add(hecho.getTitulo());
 
                 if (hechosNuevos % BATCH_SIZE == 0) {
                     System.out.println("Procesando lote... " + hechosNuevos + " hechos guardados.");
-                    tx.commit(); // Confirmar lote
-                    tx.begin(); // Empezar nueva transacción
-                    // Limpiar el caché de persistencia de primer nivel
+                    tx.commit();
+                    tx.begin();
+
                     em.clear();
                     // Recargar cachés (opcional, pero más seguro si las relaciones se complican)
                     // mapaCategorias = repoCategorias.findAllAsMap();
@@ -194,15 +207,14 @@ public class TareasDeCarga {
         System.out.println("Se realizaron " + apiCalls + " llamadas a la API de ubicación.");
     }
 
-    // Método helper para buscar o crear fuentes DENTRO de la transacción
     private static Fuente asegurarFuente(EntityManager em, Map<TipoFuente, Fuente> mapaFuentes, TipoFuente tipo) {
         Fuente fuente = mapaFuentes.get(tipo);
         if (fuente == null) {
             System.out.println("Fuente no encontrada en caché/BD para tipo: " + tipo + ". Creando...");
             fuente = new Fuente();
             fuente.setTipoFuente(tipo);
-            em.persist(fuente); // Persistir dentro de la transacción actual
-            mapaFuentes.put(tipo, fuente); // Añadir al caché local
+            em.persist(fuente);
+            mapaFuentes.put(tipo, fuente);
         } else {
 
             if (!em.contains(fuente)) {
