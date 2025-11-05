@@ -291,6 +291,7 @@ agregador-build:
 	--build-arg app_env=$(APP_ENV) \
 	$(AGREGADOR_SERVICE)
 
+
 # Iniciar el backend
 .PHONY: agregador-deploy
 agregador-deploy:

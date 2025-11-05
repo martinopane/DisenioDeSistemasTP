@@ -261,17 +261,18 @@ public class Hecho {
             this.contenidosMultimedia = new ArrayList<>();
         }
         this.contenidosMultimedia.add(contenido);
+        contenido.setHecho(this);
     }
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("id", this.id); // Asumo que se llama id_hecho según tu DER
+        map.put("id", this.id);
         map.put("titulo", this.titulo);
         map.put("descripcion", this.descripcion);
         map.put("fechaHecho", this.fechaHecho);
         map.put("fechaCarga", this.fechaCarga);
 
-        // Mapear relaciones simples (evitar mapear la entidad completa)
+
         if(this.categoria != null) {
             map.put("categoria", this.categoria.getNombre());
         }
