@@ -27,14 +27,14 @@ public class EstadisticasController {
 
     private static void provinciaMasReportadaPorColeccionHandler(Context ctx) throws Exception {
         String handle = ctx.pathParam("handle");
-        ColeccionEntidad coleccion = RepositorioColecciones.get().findByHandle(handle);
+        Coleccion coleccion = RepositorioColecciones.get().findByHandle(handle);
 
         if (coleccion == null) {
             ctx.status(404).result("Colección no encontrada");
             return;
         }
        
-        ProvinciaEntidad provincia = coleccion.getProvincia();
+        Provincia provincia = coleccion.getProvinciaMasReportada();
 
         if (provincia == null) {
             ctx.status(404).result("No hay datos de provincia para esta colección");
@@ -45,7 +45,7 @@ public class EstadisticasController {
     }
 
     private static void categoriaMasReportadaHandler(Context ctx) throws Exception {
-        List<CategoriaEntidad> categorias = RepositorioCategorias.get().listAll();
+        List<Categoria> categorias = RepositorioCategorias.get().listAll();
 
         if (categorias == null || categorias.isEmpty()) {
             ctx.status(404).result("No se encontraron categorías");
@@ -53,10 +53,10 @@ public class EstadisticasController {
         }
 
      
-        Optional<CategoriaEntidad> masReportada = categorias.stream()
+        Optional<Categoria> masReportada = categorias.stream()
                 .max(Comparator.comparingInt(c ->
                         c.getEstadisticaHoras().stream()
-                                .mapToInt(EstadisticaHoraEntidad::getCantidad)
+                                .mapToInt(EstadisticaHora::getCantidad)
                                 .sum()
                 ));
 
@@ -70,7 +70,7 @@ public class EstadisticasController {
     private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) throws Exception {
         String nombreCategoria = ctx.pathParam("nombre");
         // Asumiendo que findByName busca por el nombre (String)
-        CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
+        Categoria categoria = RepositorioCategorias.get().findByName(nombreCategoria);
 
         if (categoria == null) {
             ctx.status(404).result("Categoría no encontrada");
@@ -78,7 +78,7 @@ public class EstadisticasController {
         }
 
         
-        ProvinciaEntidad provincia = categoria.getProvinciaMasReportada();
+        Provincia provincia = categoria.getProvinciaMasReportada();
 
         if (provincia == null) {
             ctx.status(404).result("No hay datos de provincia para esta categoría");
@@ -91,7 +91,7 @@ public class EstadisticasController {
 
     private static void horaMasFrecuentePorCategoriaHandler(Context ctx) throws Exception {
         String nombreCategoria = ctx.pathParam("nombre");
-        CategoriaEntidad categoria = RepositorioCategorias.get().findByName(nombreCategoria);
+        Categoria categoria = RepositorioCategorias.get().findByName(nombreCategoria);
 
         if (categoria == null) {
             ctx.status(404).result("Categoría no encontrada");
@@ -111,7 +111,7 @@ public class EstadisticasController {
     }
 
     private static void consultarTotalSpamHandler(Context ctx) throws Exception {
-        EstadisticasGeneralesEntidad estadisticas = RepositorioEstadisticasGenerales.get().getReciente();
+        EstadisticasGenerales estadisticas = RepositorioEstadisticasGenerales.get().getReciente();
 
         if (estadisticas == null) {
             ctx.status(404).result("Estadísticas generales no encontradas");

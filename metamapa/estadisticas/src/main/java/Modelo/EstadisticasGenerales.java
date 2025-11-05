@@ -1,13 +1,17 @@
 package Modelo;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 
+@Entity
 public class EstadisticasGenerales extends Estadistica {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
+    @OneToOne
     private Categoria categoriaMasReportada;
     private int cantidadSpam;
 
@@ -37,8 +41,8 @@ public class EstadisticasGenerales extends Estadistica {
     public EstadisticasGenerales() {
     }
 
-    public EstadisticasGenerales(Date fecha, Categoria categoriaMasReportada, int cantidadSpam) {
-        super(fecha);
+    public EstadisticasGenerales(Categoria categoriaMasReportada, int cantidadSpam) {
+        super();
         this.categoriaMasReportada = categoriaMasReportada;
         this.cantidadSpam = cantidadSpam;
     }

@@ -4,7 +4,7 @@ import Persistencia.*;
 import Modelo.*;
 
 public class Mapper {
-    public static CategoriaEntidad mapCategoria(Categoria c){
+    /*public static CategoriaEntidad mapCategoria(Categoria c){
         //buscar provincia entidad
         return null;
     }
@@ -19,5 +19,5 @@ public class Mapper {
 
     public static Coleccion mapColeccion(ColeccionEntidad c){
         return new Coleccion(c.getHandle());
-    }
+    }*/
 }

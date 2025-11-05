@@ -1,11 +1,14 @@
 package Modelo;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.util.Date;
 
 
+@MappedSuperclass
 public abstract class Estadistica {
+    @CreationTimestamp
     private Date fecha;
 
     public void calcularEstadistica(Hecho hecho){

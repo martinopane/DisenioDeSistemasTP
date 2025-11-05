@@ -20,6 +20,14 @@ public class Hecho {
 
     }
 
+    public Hecho(String provincia, Categoria categoria, Date fechaHecho, Boolean esSpam, ArrayList<String> handles) {
+        this.provincia = provincia;
+        this.categoria = categoria;
+        this.fechaHecho = fechaHecho;
+        this.esSpam = esSpam;
+        this.colecciones = handles;
+    }
+
     public Hecho(String provincia, Categoria categoria, Date fechaHecho, Boolean esSpam) {
         this.provincia = provincia;
         this.categoria = categoria;

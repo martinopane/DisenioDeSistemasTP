@@ -1,8 +1,7 @@
 package Persistencia.Repositorios;
 
+import Modelo.EstadisticaHora;
 import Persistencia.BDUtils;
-import Persistencia.EstadisticaHoraEntidad;
-import Persistencia.EstadisticaProvinciaEntidadColeccion;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -21,7 +20,7 @@ public class RepositorioEstadisticaHora {
         return instancia;
     }
 
-    public void insert(EstadisticaHoraEntidad estadisticaHora) {
+    public void insert(EstadisticaHora estadisticaHora) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             em.persist(estadisticaHora);
@@ -29,23 +28,23 @@ public class RepositorioEstadisticaHora {
         }
     }
 
-    public EstadisticaHoraEntidad findById (Integer id) {
+    public EstadisticaHora findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(EstadisticaHoraEntidad.class, id);
+            return em.find(EstadisticaHora.class, id);
         }
     }
 
-    public List<EstadisticaHoraEntidad> listAll () {
+    public List<EstadisticaHora> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM EstadisticaHoraEntidad ", EstadisticaHoraEntidad.class).getResultList();
+            return em.createQuery("FROM EstadisticaHora ", EstadisticaHora.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM EstadisticaHoraEntidad WHERE id = :id", EstadisticaHoraEntidad.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM EstadisticaHora WHERE id = :id", EstadisticaHora.class).setParameter("id", id).executeUpdate();
         }
     }
 }

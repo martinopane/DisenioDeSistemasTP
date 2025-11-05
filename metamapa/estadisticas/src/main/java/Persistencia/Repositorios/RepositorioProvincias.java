@@ -1,7 +1,10 @@
 package Persistencia.Repositorios;
 
+import Modelo.Provincia;
 import Persistencia.*;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
+import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
@@ -19,31 +22,62 @@ public class RepositorioProvincias {
         return instancia;
     }
 
-    public void insert (ProvinciaEntidad provinciaEntidad) {
+    public Provincia insert (Provincia provinciaEntidad) {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
             em.persist(provinciaEntidad);
             em.getTransaction().commit();
+        } catch (PersistenceException e) {
+            System.out.println(e.getMessage());
         }
+
+        return provinciaEntidad;
     }
 
-    public ProvinciaEntidad findById (Integer id) {
+    public Provincia saveOrGetProvincia(Provincia provincia) {
+        EntityManager em = BDUtils.getEntityManager();
+        BDUtils.comenzarTransaccion(em);
+
+        TypedQuery<Provincia> query = em.createQuery(
+                "SELECT p FROM Provincia p WHERE p.nombre = :nombre", Provincia.class);
+        query.setParameter("nombre", provincia.getNombre());
+
+        List<Provincia> existentes = query.getResultList();
+        if (!existentes.isEmpty()) {
+            return existentes.get(0);
+        }
+
+        em.persist(provincia);
+        em.getTransaction().commit();
+        em.close();
+        return provincia;
+    }
+
+    public Provincia findById (Integer id) {
         try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(ProvinciaEntidad.class, id);
+            return em.find(Provincia.class, id);
         }
     }
 
-    public List<ProvinciaEntidad> listAll () {
+    public List<Provincia> listAll () {
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            return em.createQuery("FROM ProvinciaEntidad ", ProvinciaEntidad.class).getResultList();
+            return em.createQuery("FROM Provincia ", Provincia.class).getResultList();
         }
     }
 
     public void delete (Integer id){
         try (EntityManager em = BDUtils.getEntityManager()) {
             em.getTransaction().begin();
-            em.createQuery("DELETE FROM ProvinciaEntidad WHERE id = :id", ProvinciaEntidad.class).setParameter("id", id).executeUpdate();
+            em.createQuery("DELETE FROM Provincia WHERE id = :id", Provincia.class).setParameter("id", id).executeUpdate();
+        }
+    }
+
+    public void update (Provincia provinciaEntidad) {
+        try (EntityManager em = BDUtils.getEntityManager()) {
+            em.getTransaction().begin();
+            em.merge(provinciaEntidad);
+            em.getTransaction().commit();
         }
     }
 }

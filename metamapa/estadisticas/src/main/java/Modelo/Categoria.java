@@ -1,14 +1,23 @@
 package Modelo;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-
+@Entity
 public class Categoria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+    @Column(unique = true)
     private String nombre;
-    private List<EstadisticaProvincia> estadisticasProvincias;
+    @OneToMany(mappedBy = "categoria")
+    private List<EstadisticaProvinciaCategoria> estadisticasProvincias;
+    @OneToMany(mappedBy = "categoria")
     private List<EstadisticaHora> estadisticaHoras;
+    @ManyToOne
     private Provincia provinciaMasReportada;
     private int horaMasReportada;
 
@@ -25,14 +34,15 @@ public class Categoria {
     public void calcularEstadisticas(Hecho hecho){
         System.out.println("Calculando estadisticas de categoria " + nombre + ".");
         if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia()))){
-            EstadisticaProvincia nuevaEstadistica = new EstadisticaProvincia(Calendar.getInstance().getTime(), new Provincia(hecho.getProvincia()), 0);
+            EstadisticaProvinciaCategoria nuevaEstadistica = new EstadisticaProvinciaCategoria(new Provincia(hecho.getProvincia()), 0, this);
+            estadisticasProvincias.add(nuevaEstadistica);
         }
 
         for(EstadisticaHora e : estadisticaHoras){
             e.calcularEstadistica(hecho);
         }
 
-        for (EstadisticaProvincia e : estadisticasProvincias) {
+        for (EstadisticaProvinciaCategoria e : estadisticasProvincias) {
             e.calcularEstadistica(hecho);
         }
     }
@@ -68,7 +78,7 @@ public class Categoria {
         estadisticaHoras = estadisticaHorasInicializada();
     }
 
-    public Categoria(String nombre, List<EstadisticaProvincia> estadisticasProvincias, List<EstadisticaHora> estadisticaHoras) {
+    public Categoria(String nombre, List<EstadisticaProvinciaCategoria> estadisticasProvincias, List<EstadisticaHora> estadisticaHoras) {
         this.nombre = nombre;
         this.estadisticasProvincias = estadisticasProvincias;
         this.estadisticaHoras = estadisticaHoras;
@@ -78,7 +88,7 @@ public class Categoria {
         return nombre;
     }
 
-    public List<EstadisticaProvincia> getEstadisticasProvincias() {
+    public List<EstadisticaProvinciaCategoria> getEstadisticasProvincias() {
         return estadisticasProvincias;
     }
 
@@ -90,7 +100,7 @@ public class Categoria {
         this.nombre = nombre;
     }
 
-    public void setEstadisticasProvincias(List<EstadisticaProvincia> estadisticasProvincias) {
+    public void setEstadisticasProvincias(List<EstadisticaProvinciaCategoria> estadisticasProvincias) {
         this.estadisticasProvincias = estadisticasProvincias;
     }
 
@@ -98,7 +108,7 @@ public class Categoria {
         this.estadisticaHoras = estadisticaHoras;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvincia estadistica){
+    public void addEstadisticaProvincia(EstadisticaProvinciaCategoria estadistica){
         estadisticasProvincias.add(estadistica);
     }
 

@@ -4,10 +4,14 @@ import jakarta.persistence.*;
 
 import java.util.Date;
 
-public class EstadisticaProvincia extends Estadistica {
+@MappedSuperclass
+public abstract class EstadisticaProvincia extends Estadistica {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne
     private Provincia provincia;
     private int cantidad;
-
 
     public void calcularEstadistica(Hecho hecho) {
         if(hecho.getProvincia().equals(provincia.getNombre())){
@@ -21,8 +25,8 @@ public class EstadisticaProvincia extends Estadistica {
 
     }
 
-    public EstadisticaProvincia(Date fecha, Provincia provincia, int cantidad) {
-        super(fecha);
+    public EstadisticaProvincia(Provincia provincia, int cantidad) {
+        super();
         this.provincia = provincia;
         this.cantidad = cantidad;
     }
