@@ -13,4 +13,5 @@ public class HechoDTO {
     public String pais = "Argentina"; // Podemos asignar valores por defecto aquí
     public String ciudad = "Desconocido";
     public String localidad = "Desconocido";
+    public String origen;
 }

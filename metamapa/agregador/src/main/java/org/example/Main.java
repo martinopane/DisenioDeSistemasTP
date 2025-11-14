@@ -93,6 +93,7 @@ public class Main {
         //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
         // util.PruebaNormalizacion.probarNormalizacionManual();
 
+       /*
         //===================TIMER QUE EJECUTA LA CARGA DE DINAMICO Y ESTATICO===================
         // Programar la tarea del Agregador para que se ejecute periódicamente
         System.out.println("Programando Tarea de Agregación...");
@@ -105,6 +106,8 @@ public class Main {
         timer.scheduleAtFixedRate(tareaAgregador, delayInicial, periodo);
 
         System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 3 HORAS.");
+
+        */
 
         JavalinValidation.register(LocalDate.class, s -> {
             try {
