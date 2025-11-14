@@ -51,6 +51,7 @@ public class ConversorCSV implements Conversor {
                         dto.latitud = Double.parseDouble(fila[3].trim());
                         dto.longitud = Double.parseDouble(fila[4].trim());
                         dto.fechaHecho = LocalDate.parse(fila[5].trim(), dateFormatter);
+                        dto.origen = "DATASET";
                         hechos.add(dto);
 
                     } catch (Exception e) {

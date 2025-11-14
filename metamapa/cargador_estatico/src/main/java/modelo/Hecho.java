@@ -11,6 +11,7 @@ public class Hecho {
     private LocalDate fechaCarga;
     private LocalDate fechaHecho;
 
+
     public Hecho() {
 
     }
