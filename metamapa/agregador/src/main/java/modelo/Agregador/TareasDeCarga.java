@@ -133,13 +133,28 @@ public class TareasDeCarga {
                     ubicacionNormalizada = new Ubicacion(lat, lon);
 
 
-                    try {
-                        Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
-                        ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
-                        ubicacionNormalizada.setProvincia(ubiEnriquecida.getProvincia());
-                        apiCalls++;
+
+                        try {
+                            System.out.println("Llamando a API de ubicación para: " + lat + "," + lon);
+                            Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
+                            ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
+                            ubicacionNormalizada.setProvincia(ubiEnriquecida.getProvincia());
+                            ubicacionNormalizada.setLocalidad(ubiEnriquecida.getLocalidad());
+                            apiCalls++;
+
+                            try {
+                                Thread.sleep(1000);
+                            } catch (InterruptedException ie) {
+                                System.err.println("La pausa de Rate-Limit fue interrumpida. Continuando...");
+                                Thread.currentThread().interrupt();
+                            }
+
+
                     } catch (Exception e) {
                         System.err.println("Fallo API ubicación: " + e.getMessage());
+                            ubicacionNormalizada.setPais("Desconocido");
+                            ubicacionNormalizada.setProvincia("Desconocido");
+                            ubicacionNormalizada.setLocalidad("Desconocida");
                     }
 
                     em.persist(ubicacionNormalizada);
