@@ -1472,31 +1472,31 @@ estadisticas|schema||estadisticas||UPDATE|G</Grants>
     <schema id="554" parent="1" name="agregador">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:39:16</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:53:40</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="555" parent="1" name="cargador_dinamico_1">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="556" parent="1" name="estadisticas">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="557" parent="1" name="information_schema">
       <AutoIntrospectionLevel>2</AutoIntrospectionLevel>
       <LastIntrospectionLevel>2</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <schema id="558" parent="1" name="log">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="559" parent="1" name="mysql">
@@ -1504,19 +1504,19 @@ estadisticas|schema||estadisticas||UPDATE|G</Grants>
       <Grants>global_priv|||mariadb.sys|localhost|DELETE|G
 global_priv|||mariadb.sys|localhost|SELECT|G</Grants>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <schema id="560" parent="1" name="performance_schema">
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <schema id="561" parent="1" name="sys">
       <AutoIntrospectionLevel>2</AutoIntrospectionLevel>
       <LastIntrospectionLevel>2</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2025-11-04.22:38:57</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2025-11-14.17:08:24</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb3_general_ci</CollationName>
     </schema>
     <user id="562" parent="1" name="agregador"/>
@@ -1734,12 +1734,12 @@ global_priv|||mariadb.sys|localhost|SELECT|G</Grants>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </table>
-    <table id="611" parent="556" name="Provincia">
+    <table id="611" parent="556" name="EstadisticasGenerales_SEQ">
       <DetailsLevel>3</DetailsLevel>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </table>
-    <table id="612" parent="556" name="hibernate_sequences">
+    <table id="612" parent="556" name="Provincia">
       <DetailsLevel>3</DetailsLevel>
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
@@ -5451,7 +5451,7 @@ transactional
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
     <column id="1023" parent="580" name="id">
-      <AutoIncrement>25</AutoIncrement>
+      <AutoIncrement>2</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
@@ -5546,991 +5546,989 @@ transactional
       <Position>5</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1044" parent="582" name="hecho_id">
-      <NotNull>1</NotNull>
+    <column id="1044" parent="582" name="url_referencia">
       <Position>6</Position>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
+    <column id="1045" parent="582" name="hecho_id">
+      <NotNull>1</NotNull>
+      <Position>7</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1045" parent="582" name="FK78o79polnlv5cq01x109g7a6q">
+    <foreign-key id="1046" parent="582" name="FK78o79polnlv5cq01x109g7a6q">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <index id="1046" parent="582" name="PRIMARY">
+    <index id="1047" parent="582" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1047" parent="582" name="FK78o79polnlv5cq01x109g7a6q">
+    <index id="1048" parent="582" name="FK78o79polnlv5cq01x109g7a6q">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1048" parent="582" name="PRIMARY">
+    <key id="1049" parent="582" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1049" parent="583" name="id_contribuyente">
+    <column id="1050" parent="583" name="id_contribuyente">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1050" parent="583" name="apellido">
+    <column id="1051" parent="583" name="apellido">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1051" parent="583" name="fecha_nacimiento">
+    <column id="1052" parent="583" name="fecha_nacimiento">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1052" parent="583" name="nombre">
+    <column id="1053" parent="583" name="nombre">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1053" parent="583" name="PRIMARY">
+    <index id="1054" parent="583" name="PRIMARY">
       <ColNames>id_contribuyente</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1054" parent="583" name="PRIMARY">
+    <key id="1055" parent="583" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1055" parent="584" name="id_usuario">
+    <column id="1056" parent="584" name="id_usuario">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1056" parent="584" name="defaultAnonimo">
+    <column id="1057" parent="584" name="defaultAnonimo">
       <Position>2</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1057" parent="584" name="esAdmin">
+    <column id="1058" parent="584" name="esAdmin">
       <Position>3</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1058" parent="584" name="pass">
+    <column id="1059" parent="584" name="pass">
       <Position>4</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1059" parent="584" name="nombre_usuario">
+    <column id="1060" parent="584" name="nombre_usuario">
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1060" parent="584" name="id_contribuyente">
+    <column id="1061" parent="584" name="id_contribuyente">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1061" parent="584" name="FKmggbpucqr59srh85xjj878p5l">
+    <foreign-key id="1062" parent="584" name="FKmggbpucqr59srh85xjj878p5l">
       <ColNames>id_contribuyente</ColNames>
       <RefColNames>id_contribuyente</RefColNames>
       <RefTableName>contribuyente</RefTableName>
     </foreign-key>
-    <index id="1062" parent="584" name="PRIMARY">
+    <index id="1063" parent="584" name="PRIMARY">
       <ColNames>id_usuario</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1063" parent="584" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
+    <index id="1064" parent="584" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
       <ColNames>nombre_usuario</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1064" parent="584" name="UK_r020i6w9qim2kioccrrk3yacs">
+    <index id="1065" parent="584" name="UK_r020i6w9qim2kioccrrk3yacs">
       <ColNames>id_contribuyente</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1065" parent="584" name="PRIMARY">
+    <key id="1066" parent="584" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1066" parent="584" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
+    <key id="1067" parent="584" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
       <UnderlyingIndexName>UK_1ctmgjso1gj2scf7wnyilb6u4</UnderlyingIndexName>
     </key>
-    <key id="1067" parent="584" name="UK_r020i6w9qim2kioccrrk3yacs">
+    <key id="1068" parent="584" name="UK_r020i6w9qim2kioccrrk3yacs">
       <UnderlyingIndexName>UK_r020i6w9qim2kioccrrk3yacs</UnderlyingIndexName>
     </key>
-    <column id="1068" parent="585" name="id">
+    <column id="1069" parent="585" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1069" parent="585" name="nombreEtiqueta">
+    <column id="1070" parent="585" name="nombreEtiqueta">
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1070" parent="585" name="PRIMARY">
+    <index id="1071" parent="585" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1071" parent="585" name="PRIMARY">
+    <key id="1072" parent="585" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1072" parent="586" name="id">
+    <column id="1073" parent="586" name="id">
       <AutoIncrement>2</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1073" parent="586" name="tipoFuente">
+    <column id="1074" parent="586" name="tipoFuente">
       <Position>2</Position>
       <StoredType>enum(&apos;ESTATICA&apos;, &apos;DINAMICA&apos;, &apos;PROXY&apos;)|0e</StoredType>
     </column>
-    <index id="1074" parent="586" name="PRIMARY">
+    <index id="1075" parent="586" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1075" parent="586" name="UK_1i12l82sq9itlu8bf8xim50qv">
+    <index id="1076" parent="586" name="UK_1i12l82sq9itlu8bf8xim50qv">
       <ColNames>tipoFuente</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1076" parent="586" name="PRIMARY">
+    <key id="1077" parent="586" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1077" parent="586" name="UK_1i12l82sq9itlu8bf8xim50qv">
+    <key id="1078" parent="586" name="UK_1i12l82sq9itlu8bf8xim50qv">
       <UnderlyingIndexName>UK_1i12l82sq9itlu8bf8xim50qv</UnderlyingIndexName>
     </key>
-    <column id="1078" parent="587" name="hecho_id">
+    <column id="1079" parent="587" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1079" parent="587" name="coleccion_id">
+    <column id="1080" parent="587" name="coleccion_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1080" parent="587" name="FK9udljhnl6v9qtyylpkht2whon">
+    <foreign-key id="1081" parent="587" name="FK9udljhnl6v9qtyylpkht2whon">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1081" parent="587" name="FKf7y6vt2wuxtngwuquqjv7jeiq">
+    <foreign-key id="1082" parent="587" name="FKf7y6vt2wuxtngwuquqjv7jeiq">
       <ColNames>coleccion_id</ColNames>
       <RefColNames>id_coleccion</RefColNames>
       <RefTableName>coleccion</RefTableName>
     </foreign-key>
-    <index id="1082" parent="587" name="FK9udljhnl6v9qtyylpkht2whon">
+    <index id="1083" parent="587" name="FK9udljhnl6v9qtyylpkht2whon">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1083" parent="587" name="FKf7y6vt2wuxtngwuquqjv7jeiq">
+    <index id="1084" parent="587" name="FKf7y6vt2wuxtngwuquqjv7jeiq">
       <ColNames>coleccion_id</ColNames>
       <Type>btree</Type>
     </index>
-    <column id="1084" parent="588" name="coleccion_id">
+    <column id="1085" parent="588" name="coleccion_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1085" parent="588" name="hecho_id">
+    <column id="1086" parent="588" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1086" parent="588" name="FKfydtrwe8na6d6m4gfw2ht53a6">
+    <foreign-key id="1087" parent="588" name="FKfydtrwe8na6d6m4gfw2ht53a6">
       <ColNames>coleccion_id</ColNames>
       <RefColNames>id_coleccion</RefColNames>
       <RefTableName>coleccion</RefTableName>
     </foreign-key>
-    <foreign-key id="1087" parent="588" name="FKt00fygskopmjw5ynrbmfiy2fv">
+    <foreign-key id="1088" parent="588" name="FKt00fygskopmjw5ynrbmfiy2fv">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <index id="1088" parent="588" name="FKfydtrwe8na6d6m4gfw2ht53a6">
+    <index id="1089" parent="588" name="FKfydtrwe8na6d6m4gfw2ht53a6">
       <ColNames>coleccion_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1089" parent="588" name="FKt00fygskopmjw5ynrbmfiy2fv">
+    <index id="1090" parent="588" name="FKt00fygskopmjw5ynrbmfiy2fv">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <column id="1090" parent="589" name="hecho_id">
+    <column id="1091" parent="589" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1091" parent="589" name="contenido_id">
+    <column id="1092" parent="589" name="contenido_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1092" parent="589" name="FKa0o220iik5el9d32kdk1gljrg">
+    <foreign-key id="1093" parent="589" name="FKa0o220iik5el9d32kdk1gljrg">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1093" parent="589" name="FKd3hthnoa9d7ma02a6m0b6epuv">
+    <foreign-key id="1094" parent="589" name="FKd3hthnoa9d7ma02a6m0b6epuv">
       <ColNames>contenido_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>contenido_multimedia</RefTableName>
     </foreign-key>
-    <index id="1094" parent="589" name="FKa0o220iik5el9d32kdk1gljrg">
+    <index id="1095" parent="589" name="FKa0o220iik5el9d32kdk1gljrg">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1095" parent="589" name="FKd3hthnoa9d7ma02a6m0b6epuv">
+    <index id="1096" parent="589" name="FKd3hthnoa9d7ma02a6m0b6epuv">
       <ColNames>contenido_id</ColNames>
       <Type>btree</Type>
     </index>
-    <column id="1096" parent="590" name="hecho_id">
+    <column id="1097" parent="590" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1097" parent="590" name="etiqueta_id">
+    <column id="1098" parent="590" name="etiqueta_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1098" parent="590" name="FK9d7lvsnxv35oyuorwjqqboy48">
+    <foreign-key id="1099" parent="590" name="FK9d7lvsnxv35oyuorwjqqboy48">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1099" parent="590" name="FKcuvg88l88yp5o6nywt59ilq6j">
+    <foreign-key id="1100" parent="590" name="FKcuvg88l88yp5o6nywt59ilq6j">
       <ColNames>etiqueta_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>etiquetas</RefTableName>
     </foreign-key>
-    <index id="1100" parent="590" name="FK9d7lvsnxv35oyuorwjqqboy48">
+    <index id="1101" parent="590" name="FK9d7lvsnxv35oyuorwjqqboy48">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1101" parent="590" name="FKcuvg88l88yp5o6nywt59ilq6j">
+    <index id="1102" parent="590" name="FKcuvg88l88yp5o6nywt59ilq6j">
       <ColNames>etiqueta_id</ColNames>
       <Type>btree</Type>
     </index>
-    <column id="1102" parent="591" name="id">
-      <AutoIncrement>27</AutoIncrement>
+    <column id="1103" parent="591" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1103" parent="591" name="anonimo">
+    <column id="1104" parent="591" name="anonimo">
       <Position>2</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1104" parent="591" name="descripcion">
+    <column id="1105" parent="591" name="descripcion">
       <Position>3</Position>
       <StoredType>text|0s</StoredType>
     </column>
-    <column id="1105" parent="591" name="fecha_carga">
+    <column id="1106" parent="591" name="fecha_carga">
       <Position>4</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1106" parent="591" name="fecha_hecho">
+    <column id="1107" parent="591" name="fecha_hecho">
       <Position>5</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1107" parent="591" name="origen">
+    <column id="1108" parent="591" name="origen">
       <Position>6</Position>
       <StoredType>enum(&apos;CARGA_MANUAL&apos;, &apos;DATASET&apos;, &apos;CONTRIBUYENTE&apos;)|0e</StoredType>
     </column>
-    <column id="1108" parent="591" name="titulo">
+    <column id="1109" parent="591" name="titulo">
       <Position>7</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1109" parent="591" name="visible">
+    <column id="1110" parent="591" name="visible">
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1110" parent="591" name="categoria_id">
+    <column id="1111" parent="591" name="categoria_id">
       <Position>9</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1111" parent="591" name="fuente_id">
+    <column id="1112" parent="591" name="fuente_id">
       <Position>10</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1112" parent="591" name="ubicacion_id">
+    <column id="1113" parent="591" name="ubicacion_id">
       <Position>11</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1113" parent="591" name="FKlhemojtl2q1lt0rq2el9jw5yh">
+    <foreign-key id="1114" parent="591" name="FKlhemojtl2q1lt0rq2el9jw5yh">
       <ColNames>categoria_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>categorias</RefTableName>
     </foreign-key>
-    <foreign-key id="1114" parent="591" name="FKasljagofm6imhtylfg4xp992e">
+    <foreign-key id="1115" parent="591" name="FKasljagofm6imhtylfg4xp992e">
       <ColNames>fuente_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>fuentes</RefTableName>
     </foreign-key>
-    <foreign-key id="1115" parent="591" name="FK80r0mstsqx9jgd0yrmsypwanm">
+    <foreign-key id="1116" parent="591" name="FK80r0mstsqx9jgd0yrmsypwanm">
       <ColNames>ubicacion_id</ColNames>
       <RefColNames>id_ubicacion</RefColNames>
       <RefTableName>ubicaciones</RefTableName>
     </foreign-key>
-    <index id="1116" parent="591" name="PRIMARY">
+    <index id="1117" parent="591" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1117" parent="591" name="FKlhemojtl2q1lt0rq2el9jw5yh">
+    <index id="1118" parent="591" name="FKlhemojtl2q1lt0rq2el9jw5yh">
       <ColNames>categoria_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1118" parent="591" name="FKasljagofm6imhtylfg4xp992e">
+    <index id="1119" parent="591" name="FKasljagofm6imhtylfg4xp992e">
       <ColNames>fuente_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1119" parent="591" name="FK80r0mstsqx9jgd0yrmsypwanm">
+    <index id="1120" parent="591" name="FK80r0mstsqx9jgd0yrmsypwanm">
       <ColNames>ubicacion_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1120" parent="591" name="PRIMARY">
+    <key id="1121" parent="591" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1121" parent="592" name="id">
+    <column id="1122" parent="592" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="1122" parent="592" name="descripcion">
+    <column id="1123" parent="592" name="descripcion">
       <Position>2</Position>
       <StoredType>text|0s</StoredType>
     </column>
-    <column id="1123" parent="592" name="fecha_resolucion">
+    <column id="1124" parent="592" name="fecha_resolucion">
       <Position>3</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1124" parent="592" name="fecha_solicitud">
+    <column id="1125" parent="592" name="fecha_solicitud">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1125" parent="592" name="estado_id">
+    <column id="1126" parent="592" name="estado_id">
       <Position>5</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1126" parent="592" name="hecho_id">
+    <column id="1127" parent="592" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1127" parent="592" name="resuelto_por_id">
+    <column id="1128" parent="592" name="resuelto_por_id">
       <Position>7</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1128" parent="592" name="id_solicitante">
+    <column id="1129" parent="592" name="id_solicitante">
       <Position>8</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1129" parent="592" name="FK6vrx3a2mnrhsl9e3756iky5wx">
+    <foreign-key id="1130" parent="592" name="FK6vrx3a2mnrhsl9e3756iky5wx">
       <ColNames>estado_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>EstadoSolicitud</RefTableName>
     </foreign-key>
-    <foreign-key id="1130" parent="592" name="FK8qqvdan0s04sao993dnui29hs">
+    <foreign-key id="1131" parent="592" name="FK8qqvdan0s04sao993dnui29hs">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1131" parent="592" name="FKabjhtesowoks4atjmcwsaiuab">
+    <foreign-key id="1132" parent="592" name="FKabjhtesowoks4atjmcwsaiuab">
       <ColNames>resuelto_por_id</ColNames>
       <RefColNames>id_usuario</RefColNames>
       <RefTableName>cuentas</RefTableName>
     </foreign-key>
-    <foreign-key id="1132" parent="592" name="FKtgytng8svutpqtwstkr2by5a9">
+    <foreign-key id="1133" parent="592" name="FKtgytng8svutpqtwstkr2by5a9">
       <ColNames>id_solicitante</ColNames>
       <RefColNames>id_usuario</RefColNames>
       <RefTableName>cuentas</RefTableName>
     </foreign-key>
-    <index id="1133" parent="592" name="PRIMARY">
+    <index id="1134" parent="592" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1134" parent="592" name="UK_9elbbw05ogx8uroqh1nv9s2l">
+    <index id="1135" parent="592" name="UK_9elbbw05ogx8uroqh1nv9s2l">
       <ColNames>estado_id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1135" parent="592" name="FK8qqvdan0s04sao993dnui29hs">
+    <index id="1136" parent="592" name="FK8qqvdan0s04sao993dnui29hs">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1136" parent="592" name="FKabjhtesowoks4atjmcwsaiuab">
+    <index id="1137" parent="592" name="FKabjhtesowoks4atjmcwsaiuab">
       <ColNames>resuelto_por_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1137" parent="592" name="FKtgytng8svutpqtwstkr2by5a9">
+    <index id="1138" parent="592" name="FKtgytng8svutpqtwstkr2by5a9">
       <ColNames>id_solicitante</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1138" parent="592" name="PRIMARY">
+    <key id="1139" parent="592" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1139" parent="592" name="UK_9elbbw05ogx8uroqh1nv9s2l">
+    <key id="1140" parent="592" name="UK_9elbbw05ogx8uroqh1nv9s2l">
       <UnderlyingIndexName>UK_9elbbw05ogx8uroqh1nv9s2l</UnderlyingIndexName>
     </key>
-    <column id="1140" parent="593" name="id_ubicacion">
-      <AutoIncrement>27</AutoIncrement>
+    <column id="1141" parent="593" name="id_ubicacion">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1141" parent="593" name="latitud">
+    <column id="1142" parent="593" name="latitud">
       <Position>2</Position>
       <StoredType>double|0s</StoredType>
     </column>
-    <column id="1142" parent="593" name="localidad">
+    <column id="1143" parent="593" name="localidad">
       <Position>3</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1143" parent="593" name="longitud">
+    <column id="1144" parent="593" name="longitud">
       <Position>4</Position>
       <StoredType>double|0s</StoredType>
     </column>
-    <column id="1144" parent="593" name="pais">
+    <column id="1145" parent="593" name="pais">
       <Position>5</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1145" parent="593" name="provincia">
+    <column id="1146" parent="593" name="provincia">
       <Position>6</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1146" parent="593" name="PRIMARY">
+    <index id="1147" parent="593" name="PRIMARY">
       <ColNames>id_ubicacion</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1147" parent="593" name="PRIMARY">
+    <key id="1148" parent="593" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1148" parent="594" name="estado_solicitud">
+    <column id="1149" parent="594" name="estado_solicitud">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(31)|0s</StoredType>
     </column>
-    <column id="1149" parent="594" name="id">
+    <column id="1150" parent="594" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <index id="1150" parent="594" name="PRIMARY">
+    <index id="1151" parent="594" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1151" parent="594" name="PRIMARY">
+    <key id="1152" parent="594" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1152" parent="595" name="id">
-      <AutoIncrement>2</AutoIncrement>
+    <column id="1153" parent="595" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1153" parent="595" name="nombre">
+    <column id="1154" parent="595" name="nombre">
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1154" parent="595" name="PRIMARY">
+    <index id="1155" parent="595" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1155" parent="595" name="PRIMARY">
+    <key id="1156" parent="595" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1156" parent="596" name="id">
-      <AutoIncrement>2</AutoIncrement>
+    <column id="1157" parent="596" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1157" parent="596" name="datos">
+    <column id="1158" parent="596" name="datos">
       <Position>2</Position>
       <StoredType>longblob|0s</StoredType>
     </column>
-    <column id="1158" parent="596" name="fechaSubida">
+    <column id="1159" parent="596" name="fechaSubida">
       <Position>3</Position>
       <StoredType>datetime(6)|0s</StoredType>
     </column>
-    <column id="1159" parent="596" name="nombre_archivo">
+    <column id="1160" parent="596" name="nombre_archivo">
       <Position>4</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1160" parent="596" name="tipo_mime">
+    <column id="1161" parent="596" name="tipo_mime">
       <Position>5</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1161" parent="596" name="hecho_id">
+    <column id="1162" parent="596" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1162" parent="596" name="FK78o79polnlv5cq01x109g7a6q">
+    <foreign-key id="1163" parent="596" name="FK78o79polnlv5cq01x109g7a6q">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <index id="1163" parent="596" name="PRIMARY">
+    <index id="1164" parent="596" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1164" parent="596" name="FK78o79polnlv5cq01x109g7a6q">
+    <index id="1165" parent="596" name="FK78o79polnlv5cq01x109g7a6q">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1165" parent="596" name="PRIMARY">
+    <key id="1166" parent="596" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1166" parent="597" name="id_contribuyente">
+    <column id="1167" parent="597" name="id_contribuyente">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1167" parent="597" name="apellido">
+    <column id="1168" parent="597" name="apellido">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1168" parent="597" name="fecha_nacimiento">
+    <column id="1169" parent="597" name="fecha_nacimiento">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1169" parent="597" name="nombre">
+    <column id="1170" parent="597" name="nombre">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1170" parent="597" name="PRIMARY">
+    <index id="1171" parent="597" name="PRIMARY">
       <ColNames>id_contribuyente</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1171" parent="597" name="PRIMARY">
+    <key id="1172" parent="597" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1172" parent="598" name="id_usuario">
+    <column id="1173" parent="598" name="id_usuario">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1173" parent="598" name="defaultAnonimo">
+    <column id="1174" parent="598" name="defaultAnonimo">
       <Position>2</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1174" parent="598" name="esAdmin">
+    <column id="1175" parent="598" name="esAdmin">
       <Position>3</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1175" parent="598" name="pass">
+    <column id="1176" parent="598" name="pass">
       <Position>4</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1176" parent="598" name="nombre_usuario">
+    <column id="1177" parent="598" name="nombre_usuario">
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1177" parent="598" name="id_contribuyente">
+    <column id="1178" parent="598" name="id_contribuyente">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1178" parent="598" name="FKmggbpucqr59srh85xjj878p5l">
+    <foreign-key id="1179" parent="598" name="FKmggbpucqr59srh85xjj878p5l">
       <ColNames>id_contribuyente</ColNames>
       <RefColNames>id_contribuyente</RefColNames>
       <RefTableName>contribuyente</RefTableName>
     </foreign-key>
-    <index id="1179" parent="598" name="PRIMARY">
+    <index id="1180" parent="598" name="PRIMARY">
       <ColNames>id_usuario</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1180" parent="598" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
+    <index id="1181" parent="598" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
       <ColNames>nombre_usuario</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1181" parent="598" name="UK_r020i6w9qim2kioccrrk3yacs">
+    <index id="1182" parent="598" name="UK_r020i6w9qim2kioccrrk3yacs">
       <ColNames>id_contribuyente</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1182" parent="598" name="PRIMARY">
+    <key id="1183" parent="598" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1183" parent="598" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
+    <key id="1184" parent="598" name="UK_1ctmgjso1gj2scf7wnyilb6u4">
       <UnderlyingIndexName>UK_1ctmgjso1gj2scf7wnyilb6u4</UnderlyingIndexName>
     </key>
-    <key id="1184" parent="598" name="UK_r020i6w9qim2kioccrrk3yacs">
+    <key id="1185" parent="598" name="UK_r020i6w9qim2kioccrrk3yacs">
       <UnderlyingIndexName>UK_r020i6w9qim2kioccrrk3yacs</UnderlyingIndexName>
     </key>
-    <column id="1185" parent="599" name="id">
+    <column id="1186" parent="599" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1186" parent="599" name="nombreEtiqueta">
+    <column id="1187" parent="599" name="nombreEtiqueta">
       <Position>2</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <index id="1187" parent="599" name="PRIMARY">
+    <index id="1188" parent="599" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1188" parent="599" name="PRIMARY">
+    <key id="1189" parent="599" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1189" parent="600" name="id">
-      <AutoIncrement>2</AutoIncrement>
+    <column id="1190" parent="600" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1190" parent="600" name="tipo_fuente">
+    <column id="1191" parent="600" name="tipo_fuente">
       <Position>2</Position>
       <StoredType>enum(&apos;ESTATICA&apos;, &apos;DINAMICA&apos;, &apos;PROXY&apos;)|0e</StoredType>
     </column>
-    <index id="1191" parent="600" name="PRIMARY">
+    <index id="1192" parent="600" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1192" parent="600" name="PRIMARY">
+    <key id="1193" parent="600" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1193" parent="601" name="hecho_id">
+    <column id="1194" parent="601" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1194" parent="601" name="etiqueta_id">
+    <column id="1195" parent="601" name="etiqueta_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1195" parent="601" name="FK9d7lvsnxv35oyuorwjqqboy48">
+    <foreign-key id="1196" parent="601" name="FK9d7lvsnxv35oyuorwjqqboy48">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1196" parent="601" name="FKcuvg88l88yp5o6nywt59ilq6j">
+    <foreign-key id="1197" parent="601" name="FKcuvg88l88yp5o6nywt59ilq6j">
       <ColNames>etiqueta_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>etiquetas</RefTableName>
     </foreign-key>
-    <index id="1197" parent="601" name="FK9d7lvsnxv35oyuorwjqqboy48">
+    <index id="1198" parent="601" name="FK9d7lvsnxv35oyuorwjqqboy48">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1198" parent="601" name="FKcuvg88l88yp5o6nywt59ilq6j">
+    <index id="1199" parent="601" name="FKcuvg88l88yp5o6nywt59ilq6j">
       <ColNames>etiqueta_id</ColNames>
       <Type>btree</Type>
     </index>
-    <column id="1199" parent="602" name="id">
-      <AutoIncrement>2</AutoIncrement>
+    <column id="1200" parent="602" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1200" parent="602" name="anonimo">
+    <column id="1201" parent="602" name="anonimo">
       <Position>2</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1201" parent="602" name="descripcion">
+    <column id="1202" parent="602" name="descripcion">
       <Position>3</Position>
       <StoredType>text|0s</StoredType>
     </column>
-    <column id="1202" parent="602" name="fecha_carga">
+    <column id="1203" parent="602" name="fecha_carga">
       <Position>4</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1203" parent="602" name="fecha_hecho">
+    <column id="1204" parent="602" name="fecha_hecho">
       <Position>5</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1204" parent="602" name="origen">
+    <column id="1205" parent="602" name="origen">
       <Position>6</Position>
       <StoredType>enum(&apos;CARGA_MANUAL&apos;, &apos;DATASET&apos;, &apos;CONTRIBUYENTE&apos;)|0e</StoredType>
     </column>
-    <column id="1205" parent="602" name="titulo">
+    <column id="1206" parent="602" name="titulo">
       <Position>7</Position>
       <StoredType>varchar(255)|0s</StoredType>
     </column>
-    <column id="1206" parent="602" name="visible">
+    <column id="1207" parent="602" name="visible">
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="1207" parent="602" name="categoria_id">
+    <column id="1208" parent="602" name="categoria_id">
       <Position>9</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1208" parent="602" name="fuente_id">
+    <column id="1209" parent="602" name="fuente_id">
       <Position>10</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1209" parent="602" name="ubicacion_id">
+    <column id="1210" parent="602" name="ubicacion_id">
       <Position>11</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1210" parent="602" name="FKlhemojtl2q1lt0rq2el9jw5yh">
+    <foreign-key id="1211" parent="602" name="FKlhemojtl2q1lt0rq2el9jw5yh">
       <ColNames>categoria_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>categorias</RefTableName>
     </foreign-key>
-    <foreign-key id="1211" parent="602" name="FKig0d7my1pqk030dve1qbba8iw">
+    <foreign-key id="1212" parent="602" name="FKig0d7my1pqk030dve1qbba8iw">
       <ColNames>fuente_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>fuente</RefTableName>
     </foreign-key>
-    <foreign-key id="1212" parent="602" name="FK24krjw61246i6kgbgvf6ynxko">
+    <foreign-key id="1213" parent="602" name="FK24krjw61246i6kgbgvf6ynxko">
       <ColNames>ubicacion_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>ubicacion</RefTableName>
     </foreign-key>
-    <index id="1213" parent="602" name="PRIMARY">
+    <index id="1214" parent="602" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1214" parent="602" name="FKlhemojtl2q1lt0rq2el9jw5yh">
+    <index id="1215" parent="602" name="FKlhemojtl2q1lt0rq2el9jw5yh">
       <ColNames>categoria_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1215" parent="602" name="FKig0d7my1pqk030dve1qbba8iw">
+    <index id="1216" parent="602" name="FKig0d7my1pqk030dve1qbba8iw">
       <ColNames>fuente_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1216" parent="602" name="FK24krjw61246i6kgbgvf6ynxko">
+    <index id="1217" parent="602" name="FK24krjw61246i6kgbgvf6ynxko">
       <ColNames>ubicacion_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1217" parent="602" name="PRIMARY">
+    <key id="1218" parent="602" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1218" parent="603" name="id">
+    <column id="1219" parent="603" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="1219" parent="603" name="descripcion">
+    <column id="1220" parent="603" name="descripcion">
       <Position>2</Position>
       <StoredType>text|0s</StoredType>
     </column>
-    <column id="1220" parent="603" name="fecha_resolucion">
+    <column id="1221" parent="603" name="fecha_resolucion">
       <Position>3</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1221" parent="603" name="fecha_solicitud">
+    <column id="1222" parent="603" name="fecha_solicitud">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>date|0s</StoredType>
     </column>
-    <column id="1222" parent="603" name="estado_id">
+    <column id="1223" parent="603" name="estado_id">
       <Position>5</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1223" parent="603" name="hecho_id">
+    <column id="1224" parent="603" name="hecho_id">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1224" parent="603" name="resuelto_por_id">
+    <column id="1225" parent="603" name="resuelto_por_id">
       <Position>7</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1225" parent="603" name="id_solicitante">
+    <column id="1226" parent="603" name="id_solicitante">
       <Position>8</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1226" parent="603" name="FK6vrx3a2mnrhsl9e3756iky5wx">
+    <foreign-key id="1227" parent="603" name="FK6vrx3a2mnrhsl9e3756iky5wx">
       <ColNames>estado_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>EstadoSolicitud</RefTableName>
     </foreign-key>
-    <foreign-key id="1227" parent="603" name="FK8qqvdan0s04sao993dnui29hs">
+    <foreign-key id="1228" parent="603" name="FK8qqvdan0s04sao993dnui29hs">
       <ColNames>hecho_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>hechos</RefTableName>
     </foreign-key>
-    <foreign-key id="1228" parent="603" name="FKabjhtesowoks4atjmcwsaiuab">
+    <foreign-key id="1229" parent="603" name="FKabjhtesowoks4atjmcwsaiuab">
       <ColNames>resuelto_por_id</ColNames>
       <RefColNames>id_usuario</RefColNames>
       <RefTableName>cuentas</RefTableName>
     </foreign-key>
-    <foreign-key id="1229" parent="603" name="FKtgytng8svutpqtwstkr2by5a9">
+    <foreign-key id="1230" parent="603" name="FKtgytng8svutpqtwstkr2by5a9">
       <ColNames>id_solicitante</ColNames>
       <RefColNames>id_usuario</RefColNames>
       <RefTableName>cuentas</RefTableName>
     </foreign-key>
-    <index id="1230" parent="603" name="PRIMARY">
+    <index id="1231" parent="603" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1231" parent="603" name="UK_9elbbw05ogx8uroqh1nv9s2l">
+    <index id="1232" parent="603" name="UK_9elbbw05ogx8uroqh1nv9s2l">
       <ColNames>estado_id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1232" parent="603" name="FK8qqvdan0s04sao993dnui29hs">
+    <index id="1233" parent="603" name="FK8qqvdan0s04sao993dnui29hs">
       <ColNames>hecho_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1233" parent="603" name="FKabjhtesowoks4atjmcwsaiuab">
+    <index id="1234" parent="603" name="FKabjhtesowoks4atjmcwsaiuab">
       <ColNames>resuelto_por_id</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="1234" parent="603" name="FKtgytng8svutpqtwstkr2by5a9">
+    <index id="1235" parent="603" name="FKtgytng8svutpqtwstkr2by5a9">
       <ColNames>id_solicitante</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1235" parent="603" name="PRIMARY">
+    <key id="1236" parent="603" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1236" parent="603" name="UK_9elbbw05ogx8uroqh1nv9s2l">
+    <key id="1237" parent="603" name="UK_9elbbw05ogx8uroqh1nv9s2l">
       <UnderlyingIndexName>UK_9elbbw05ogx8uroqh1nv9s2l</UnderlyingIndexName>
     </key>
-    <column id="1237" parent="604" name="id">
-      <AutoIncrement>2</AutoIncrement>
-      <NotNull>1</NotNull>
-      <Position>1</Position>
-      <StoredType>bigint(20)|0s</StoredType>
-    </column>
-    <column id="1238" parent="604" name="latitud">
-      <Position>2</Position>
-      <StoredType>double|0s</StoredType>
-    </column>
-    <column id="1239" parent="604" name="longitud">
-      <Position>3</Position>
-      <StoredType>double|0s</StoredType>
-    </column>
-    <index id="1240" parent="604" name="PRIMARY">
-      <ColNames>id</ColNames>
-      <Type>btree</Type>
-      <Unique>1</Unique>
-    </index>
-    <key id="1241" parent="604" name="PRIMARY">
-      <NameSurrogate>1</NameSurrogate>
-      <Primary>1</Primary>
-      <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
-    </key>
-    <column id="1242" parent="605" name="id">
+    <column id="1238" parent="604" name="id">
       <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
+    <column id="1239" parent="604" name="latitud">
+      <Position>2</Position>
+      <StoredType>double|0s</StoredType>
+    </column>
+    <column id="1240" parent="604" name="longitud">
+      <Position>3</Position>
+      <StoredType>double|0s</StoredType>
+    </column>
+    <index id="1241" parent="604" name="PRIMARY">
+      <ColNames>id</ColNames>
+      <Type>btree</Type>
+      <Unique>1</Unique>
+    </index>
+    <key id="1242" parent="604" name="PRIMARY">
+      <NameSurrogate>1</NameSurrogate>
+      <Primary>1</Primary>
+      <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
+    </key>
     <column id="1243" parent="605" name="horaMasReportada">
       <NotNull>1</NotNull>
-      <Position>2</Position>
+      <Position>1</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="1244" parent="605" name="nombre">
+    <column id="1244" parent="605" name="id">
+      <AutoIncrement>3</AutoIncrement>
       <NotNull>1</NotNull>
-      <Position>3</Position>
-      <StoredType>varchar(255)|0s</StoredType>
-    </column>
-    <column id="1245" parent="605" name="provinciaMasReportada_id">
-      <Position>4</Position>
+      <Position>2</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1246" parent="605" name="FKqj7hv0918aowih17jupea6po7">
+    <column id="1245" parent="605" name="provinciaMasReportada_id">
+      <Position>3</Position>
+      <StoredType>bigint(20)|0s</StoredType>
+    </column>
+    <column id="1246" parent="605" name="nombre">
+      <Position>4</Position>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
+    <foreign-key id="1247" parent="605" name="FKqj7hv0918aowih17jupea6po7">
       <ColNames>provinciaMasReportada_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Provincia</RefTableName>
     </foreign-key>
-    <index id="1247" parent="605" name="PRIMARY">
+    <index id="1248" parent="605" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1248" parent="605" name="UK_g22h6awq25eaqohosg6icwj8b">
+    <index id="1249" parent="605" name="UK_g22h6awq25eaqohosg6icwj8b">
       <ColNames>nombre</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1249" parent="605" name="UK_exwxe9g5rog6rsnyxh5eii5tl">
+    <index id="1250" parent="605" name="FKqj7hv0918aowih17jupea6po7">
       <ColNames>provinciaMasReportada_id</ColNames>
       <Type>btree</Type>
-      <Unique>1</Unique>
     </index>
-    <key id="1250" parent="605" name="PRIMARY">
+    <key id="1251" parent="605" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1251" parent="605" name="UK_g22h6awq25eaqohosg6icwj8b">
+    <key id="1252" parent="605" name="UK_g22h6awq25eaqohosg6icwj8b">
       <UnderlyingIndexName>UK_g22h6awq25eaqohosg6icwj8b</UnderlyingIndexName>
     </key>
-    <key id="1252" parent="605" name="UK_exwxe9g5rog6rsnyxh5eii5tl">
-      <UnderlyingIndexName>UK_exwxe9g5rog6rsnyxh5eii5tl</UnderlyingIndexName>
-    </key>
     <column id="1253" parent="606" name="id">
-      <AutoIncrement>1</AutoIncrement>
+      <AutoIncrement>3</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1254" parent="606" name="handle">
-      <NotNull>1</NotNull>
+    <column id="1254" parent="606" name="provinciaMasReportada_id">
       <Position>2</Position>
-      <StoredType>varchar(255)|0s</StoredType>
-    </column>
-    <column id="1255" parent="606" name="provincia_id">
-      <Position>3</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1256" parent="606" name="FK3oj9to06dsnlv6sxjk5d6a1na">
-      <ColNames>provincia_id</ColNames>
+    <column id="1255" parent="606" name="handle">
+      <Position>3</Position>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
+    <foreign-key id="1256" parent="606" name="FK593mpha62liebi7l0r0ht22gp">
+      <ColNames>provinciaMasReportada_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Provincia</RefTableName>
     </foreign-key>
@@ -6544,10 +6542,9 @@ transactional
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1259" parent="606" name="UK_ajuqqei5s8j08dn1dtfkaeyk3">
-      <ColNames>provincia_id</ColNames>
+    <index id="1259" parent="606" name="FK593mpha62liebi7l0r0ht22gp">
+      <ColNames>provinciaMasReportada_id</ColNames>
       <Type>btree</Type>
-      <Unique>1</Unique>
     </index>
     <key id="1260" parent="606" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
@@ -6557,235 +6554,248 @@ transactional
     <key id="1261" parent="606" name="UK_5x9yjqx2nb7dcox54xpy1rpcs">
       <UnderlyingIndexName>UK_5x9yjqx2nb7dcox54xpy1rpcs</UnderlyingIndexName>
     </key>
-    <key id="1262" parent="606" name="UK_ajuqqei5s8j08dn1dtfkaeyk3">
-      <UnderlyingIndexName>UK_ajuqqei5s8j08dn1dtfkaeyk3</UnderlyingIndexName>
-    </key>
-    <column id="1263" parent="607" name="id">
+    <column id="1262" parent="607" name="cantidad">
       <NotNull>1</NotNull>
       <Position>1</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="1263" parent="607" name="hora">
+      <NotNull>1</NotNull>
+      <Position>2</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="1264" parent="607" name="categoria_id">
+      <Position>3</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1264" parent="607" name="fecha">
-      <Position>2</Position>
+    <column id="1265" parent="607" name="fecha">
+      <Position>4</Position>
       <StoredType>datetime(6)|0s</StoredType>
     </column>
-    <column id="1265" parent="607" name="cantidad">
+    <column id="1266" parent="607" name="id">
+      <AutoIncrement>49</AutoIncrement>
       <NotNull>1</NotNull>
-      <Position>3</Position>
-      <StoredType>int(11)|0s</StoredType>
-    </column>
-    <column id="1266" parent="607" name="hora">
-      <NotNull>1</NotNull>
-      <Position>4</Position>
-      <StoredType>int(11)|0s</StoredType>
-    </column>
-    <column id="1267" parent="607" name="categoria_id">
       <Position>5</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1268" parent="607" name="FKeprcuq2ewvouf62q3fye1l9qr">
+    <foreign-key id="1267" parent="607" name="FKeprcuq2ewvouf62q3fye1l9qr">
       <ColNames>categoria_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Categoria</RefTableName>
     </foreign-key>
-    <index id="1269" parent="607" name="PRIMARY">
+    <index id="1268" parent="607" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1270" parent="607" name="UK_m10td7er2n55hnxask2y0puvo">
+    <index id="1269" parent="607" name="FKeprcuq2ewvouf62q3fye1l9qr">
       <ColNames>categoria_id</ColNames>
       <Type>btree</Type>
-      <Unique>1</Unique>
     </index>
-    <key id="1271" parent="607" name="PRIMARY">
+    <key id="1270" parent="607" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1272" parent="607" name="UK_m10td7er2n55hnxask2y0puvo">
-      <UnderlyingIndexName>UK_m10td7er2n55hnxask2y0puvo</UnderlyingIndexName>
-    </key>
-    <column id="1273" parent="608" name="id">
+    <column id="1271" parent="608" name="cantidad">
       <NotNull>1</NotNull>
       <Position>1</Position>
-      <StoredType>bigint(20)|0s</StoredType>
-    </column>
-    <column id="1274" parent="608" name="fecha">
-      <Position>2</Position>
-      <StoredType>datetime(6)|0s</StoredType>
-    </column>
-    <column id="1275" parent="608" name="cantidad">
-      <NotNull>1</NotNull>
-      <Position>3</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="1276" parent="608" name="provinciaEntidad_id">
+    <column id="1272" parent="608" name="categoria_id">
+      <Position>2</Position>
+      <StoredType>bigint(20)|0s</StoredType>
+    </column>
+    <column id="1273" parent="608" name="fecha">
+      <Position>3</Position>
+      <StoredType>datetime(6)|0s</StoredType>
+    </column>
+    <column id="1274" parent="608" name="id">
+      <AutoIncrement>3</AutoIncrement>
+      <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1277" parent="608" name="categoria_id">
+    <column id="1275" parent="608" name="provincia_id">
       <Position>5</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1278" parent="608" name="FKi9p87pdia7u6w6lv0fpti36ks">
-      <ColNames>provinciaEntidad_id</ColNames>
+    <foreign-key id="1276" parent="608" name="FK9qbcqll5txj8k6wwnys0nkj6d">
+      <ColNames>categoria_id</ColNames>
+      <RefColNames>id</RefColNames>
+      <RefTableName>Categoria</RefTableName>
+    </foreign-key>
+    <foreign-key id="1277" parent="608" name="FK2o8sk0luaptscnueiydhl9jp7">
+      <ColNames>provincia_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Provincia</RefTableName>
     </foreign-key>
-    <foreign-key id="1279" parent="608" name="FK9qbcqll5txj8k6wwnys0nkj6d">
-      <ColNames>categoria_id</ColNames>
-      <RefColNames>id</RefColNames>
-      <RefTableName>Categoria</RefTableName>
-    </foreign-key>
-    <index id="1280" parent="608" name="PRIMARY">
+    <index id="1278" parent="608" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1281" parent="608" name="UK_ogy569c4frrbtyi9b9knx04o7">
-      <ColNames>provinciaEntidad_id</ColNames>
-      <Type>btree</Type>
-      <Unique>1</Unique>
-    </index>
-    <index id="1282" parent="608" name="FK9qbcqll5txj8k6wwnys0nkj6d">
+    <index id="1279" parent="608" name="FK9qbcqll5txj8k6wwnys0nkj6d">
       <ColNames>categoria_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1283" parent="608" name="PRIMARY">
+    <index id="1280" parent="608" name="FK2o8sk0luaptscnueiydhl9jp7">
+      <ColNames>provincia_id</ColNames>
+      <Type>btree</Type>
+    </index>
+    <key id="1281" parent="608" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1284" parent="608" name="UK_ogy569c4frrbtyi9b9knx04o7">
-      <UnderlyingIndexName>UK_ogy569c4frrbtyi9b9knx04o7</UnderlyingIndexName>
-    </key>
+    <column id="1282" parent="609" name="cantidad">
+      <NotNull>1</NotNull>
+      <Position>1</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="1283" parent="609" name="coleccion_id">
+      <Position>2</Position>
+      <StoredType>bigint(20)|0s</StoredType>
+    </column>
+    <column id="1284" parent="609" name="fecha">
+      <Position>3</Position>
+      <StoredType>datetime(6)|0s</StoredType>
+    </column>
     <column id="1285" parent="609" name="id">
+      <AutoIncrement>3</AutoIncrement>
       <NotNull>1</NotNull>
-      <Position>1</Position>
-      <StoredType>bigint(20)|0s</StoredType>
-    </column>
-    <column id="1286" parent="609" name="fecha">
-      <Position>2</Position>
-      <StoredType>datetime(6)|0s</StoredType>
-    </column>
-    <column id="1287" parent="609" name="cantidad">
-      <NotNull>1</NotNull>
-      <Position>3</Position>
-      <StoredType>int(11)|0s</StoredType>
-    </column>
-    <column id="1288" parent="609" name="provinciaEntidad_id">
       <Position>4</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <column id="1289" parent="609" name="coleccion_id">
+    <column id="1286" parent="609" name="provincia_id">
       <Position>5</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1290" parent="609" name="FKh4cqk9853xvww9w8oqpa1w9k1">
-      <ColNames>provinciaEntidad_id</ColNames>
-      <RefColNames>id</RefColNames>
-      <RefTableName>Provincia</RefTableName>
-    </foreign-key>
-    <foreign-key id="1291" parent="609" name="FK6pghdxtu8o9tp18jpcxpr0fh">
+    <foreign-key id="1287" parent="609" name="FK6pghdxtu8o9tp18jpcxpr0fh">
       <ColNames>coleccion_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Coleccion</RefTableName>
     </foreign-key>
-    <index id="1292" parent="609" name="PRIMARY">
+    <foreign-key id="1288" parent="609" name="FK16rypslil8d0omhtrdhfmo0l9">
+      <ColNames>provincia_id</ColNames>
+      <RefColNames>id</RefColNames>
+      <RefTableName>Provincia</RefTableName>
+    </foreign-key>
+    <index id="1289" parent="609" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="1293" parent="609" name="UK_ldhy8xe2tn2l6oxppbmukpcq4">
-      <ColNames>provinciaEntidad_id</ColNames>
-      <Type>btree</Type>
-      <Unique>1</Unique>
-    </index>
-    <index id="1294" parent="609" name="FK6pghdxtu8o9tp18jpcxpr0fh">
+    <index id="1290" parent="609" name="FK6pghdxtu8o9tp18jpcxpr0fh">
       <ColNames>coleccion_id</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="1295" parent="609" name="PRIMARY">
+    <index id="1291" parent="609" name="FK16rypslil8d0omhtrdhfmo0l9">
+      <ColNames>provincia_id</ColNames>
+      <Type>btree</Type>
+    </index>
+    <key id="1292" parent="609" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <key id="1296" parent="609" name="UK_ldhy8xe2tn2l6oxppbmukpcq4">
-      <UnderlyingIndexName>UK_ldhy8xe2tn2l6oxppbmukpcq4</UnderlyingIndexName>
-    </key>
-    <column id="1297" parent="610" name="id">
+    <column id="1293" parent="610" name="cantidadSpam">
       <NotNull>1</NotNull>
       <Position>1</Position>
-      <StoredType>bigint(20)|0s</StoredType>
-    </column>
-    <column id="1298" parent="610" name="fecha">
-      <Position>2</Position>
-      <StoredType>datetime(6)|0s</StoredType>
-    </column>
-    <column id="1299" parent="610" name="cantidadSpam">
-      <NotNull>1</NotNull>
-      <Position>3</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="1300" parent="610" name="categoriaMasReportada_id">
+    <column id="1294" parent="610" name="categoriaMasReportada_id">
+      <Position>2</Position>
+      <StoredType>bigint(20)|0s</StoredType>
+    </column>
+    <column id="1295" parent="610" name="fecha">
+      <Position>3</Position>
+      <StoredType>datetime(6)|0s</StoredType>
+    </column>
+    <column id="1296" parent="610" name="id">
+      <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
-    <foreign-key id="1301" parent="610" name="FKcqkl62v89fogsqoaueng0sjyf">
+    <foreign-key id="1297" parent="610" name="FKcqkl62v89fogsqoaueng0sjyf">
       <ColNames>categoriaMasReportada_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>Categoria</RefTableName>
     </foreign-key>
-    <index id="1302" parent="610" name="PRIMARY">
-      <ColNames>id</ColNames>
-      <Type>btree</Type>
-      <Unique>1</Unique>
-    </index>
-    <index id="1303" parent="610" name="UK_ec8b4ugnplwrmrs75p857et9f">
+    <index id="1298" parent="610" name="UK_ec8b4ugnplwrmrs75p857et9f">
       <ColNames>categoriaMasReportada_id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1304" parent="610" name="PRIMARY">
-      <NameSurrogate>1</NameSurrogate>
-      <Primary>1</Primary>
-      <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
-    </key>
-    <key id="1305" parent="610" name="UK_ec8b4ugnplwrmrs75p857et9f">
-      <UnderlyingIndexName>UK_ec8b4ugnplwrmrs75p857et9f</UnderlyingIndexName>
-    </key>
-    <column id="1306" parent="611" name="id">
-      <AutoIncrement>1</AutoIncrement>
-      <NotNull>1</NotNull>
-      <Position>1</Position>
-      <StoredType>bigint(20)|0s</StoredType>
-    </column>
-    <column id="1307" parent="611" name="nombre">
-      <Position>2</Position>
-      <StoredType>varchar(255)|0s</StoredType>
-    </column>
-    <index id="1308" parent="611" name="PRIMARY">
+    <index id="1299" parent="610" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="1309" parent="611" name="PRIMARY">
+    <key id="1300" parent="610" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="1310" parent="612" name="sequence_name">
+    <key id="1301" parent="610" name="UK_ec8b4ugnplwrmrs75p857et9f">
+      <UnderlyingIndexName>UK_ec8b4ugnplwrmrs75p857et9f</UnderlyingIndexName>
+    </key>
+    <column id="1302" parent="611" name="next_not_cached_value">
       <NotNull>1</NotNull>
       <Position>1</Position>
-      <StoredType>varchar(255)|0s</StoredType>
+      <StoredType>bigint(21)|0s</StoredType>
     </column>
-    <column id="1311" parent="612" name="next_val">
+    <column id="1303" parent="611" name="minimum_value">
+      <NotNull>1</NotNull>
       <Position>2</Position>
+      <StoredType>bigint(21)|0s</StoredType>
+    </column>
+    <column id="1304" parent="611" name="maximum_value">
+      <NotNull>1</NotNull>
+      <Position>3</Position>
+      <StoredType>bigint(21)|0s</StoredType>
+    </column>
+    <column id="1305" parent="611" name="start_value">
+      <Comment>start value when sequences is created or value if RESTART is used</Comment>
+      <NotNull>1</NotNull>
+      <Position>4</Position>
+      <StoredType>bigint(21)|0s</StoredType>
+    </column>
+    <column id="1306" parent="611" name="increment">
+      <Comment>increment value</Comment>
+      <NotNull>1</NotNull>
+      <Position>5</Position>
+      <StoredType>bigint(21)|0s</StoredType>
+    </column>
+    <column id="1307" parent="611" name="cache_size">
+      <NotNull>1</NotNull>
+      <Position>6</Position>
+      <StoredType>bigint(21) unsigned|0s</StoredType>
+    </column>
+    <column id="1308" parent="611" name="cycle_option">
+      <Comment>0 if no cycles are allowed, 1 if the sequence should begin a new cycle when maximum_value is passed</Comment>
+      <NotNull>1</NotNull>
+      <Position>7</Position>
+      <StoredType>tinyint(1) unsigned|0s</StoredType>
+    </column>
+    <column id="1309" parent="611" name="cycle_count">
+      <Comment>How many cycles have been done</Comment>
+      <NotNull>1</NotNull>
+      <Position>8</Position>
+      <StoredType>bigint(21)|0s</StoredType>
+    </column>
+    <column id="1310" parent="612" name="id">
+      <AutoIncrement>2</AutoIncrement>
+      <NotNull>1</NotNull>
+      <Position>1</Position>
       <StoredType>bigint(20)|0s</StoredType>
     </column>
+    <column id="1311" parent="612" name="nombre">
+      <Position>2</Position>
+      <StoredType>varchar(255)|0s</StoredType>
+    </column>
     <index id="1312" parent="612" name="PRIMARY">
-      <ColNames>sequence_name</ColNames>
+      <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
