@@ -1,26 +1,36 @@
-<template>
-  <main class="container">
-    <h1>¡Hola mundo! 👋</h1>
-    <!-- <p>API_URL desde config.js: {{ config.API_URL }}</p> -->
-  </main>
-</template>
-
 <script setup>
-const config = window.__APP_CONFIG__ || { API_URL: '(no definido)' };
+import { ref, onMounted, onUnmounted } from 'vue';
+import { login, getUser, logout } from './auth/authService.js';
+import { mgr } from './auth/authService.js';
+
+const user = ref(null);
+
+const loadUser = async () => {
+  user.value = await getUser();
+};
+
+const handleUserLoaded = (event) => {
+  if (event && event.detail) {
+    user.value = event.detail;
+  }
+};
+
+onMounted(() => {
+  loadUser();
+  mgr.events.addUserLoaded(loadUser);
+  window.addEventListener('user-loaded', handleUserLoaded);
+});
+
+onUnmounted(() => {
+  mgr.events.removeUserLoaded(loadUser);
+  window.removeEventListener('user-loaded', handleUserLoaded);
+});
+
+function handleLogout() {
+  logout();
+}
 </script>
 
-<style>
-body {
-  font-family: sans-serif;
-  background: #f8fafc;
-  color: #333;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-}
-h1 {
-  color: #42b883;
-}
-</style>
+<template>
+  <router-view />
+</template>
