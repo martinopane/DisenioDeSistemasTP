@@ -12,6 +12,7 @@
 /metamapa/cargador_proxy/opt/
 /metamapa/cargador_proxy/data/
 
+/metamapa/cliente/node_modules/
 /metamapa/cliente/opt/
 
 /metamapa/estadisticas/opt/
