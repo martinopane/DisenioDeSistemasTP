@@ -30,6 +30,7 @@ services:
   traefik:
     image: traefik:v3.1
     container_name: traefik-dev
+    hostname: 'traefik'
     ports:
       - "80:80"
       - "443:443"
@@ -82,6 +83,7 @@ services:
       args:
         app_env: dev
     image: "cliente:${CLIENTE_TAG}"
+    hostname: 'cliente'
     ports:
       - "8090:80"
     expose:
@@ -115,6 +117,7 @@ services:
       args:
         app_env: dev
     image: "agregador:${AGREGADOR_TAG}"
+    hostname: 'agregador'
     ports:
       - "5005:5005"
       - "8080:8080"
@@ -171,6 +174,7 @@ services:
       args:
         app_env: dev
     image: "estadisticas:${ESTADISTICAS_TAG}"
+    hostname: 'estadisticas'
     ports:
       - "5006:5006"
       - "8082:8082"
@@ -222,6 +226,7 @@ services:
       args:
         app_env: dev
     image: "cargador_dinamico:${CARGADOR_DINAMICO_TAG}"
+    hostname: 'cargador_dinamico_1'
     ports:
       - "5007:5007"
       - "8083:8083"
@@ -272,6 +277,7 @@ services:
       args:
         app_env: dev
     image: "cargador_estatico:${CARGADOR_ESTATICO_TAG}"
+    hostname: 'cargador_estatico_1'
     ports:
       - "5008:5008"
       - "8084:8084"
@@ -313,6 +319,7 @@ services:
       args:
         app_env: dev
     image: "cargador_proxy:${CARGADOR_PROXY_TAG}"
+    hostname: 'cargador_proxy_1'
     ports:
       - "5009:5009"
       - "8085:8085"
@@ -351,6 +358,7 @@ services:
   db_metamapa:
     container_name: db-metamapa
     image: mariadb:latest
+    hostname: 'db_metamapa'
     ports:
       - "3330:3306"
     expose:
@@ -380,6 +388,7 @@ services:
       args:
         app_env: dev
     image: "keycloak:${KEYCLOAK_TAG}"
+    hostname: 'keycloak'
     ports:
       - "8088:8080"
       - "9000:9000"
@@ -575,6 +584,7 @@ services:
       args:
         app_env: dev
     image: "postgres:${POSTGRES_TAG}"
+    hostname: 'db_keycloak'
     ports:
       - "5433:5432"
     expose:
