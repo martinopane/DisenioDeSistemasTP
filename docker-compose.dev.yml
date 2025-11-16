@@ -93,7 +93,7 @@ services:
       - "host.docker.internal:host-gateway"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.cliente.rule=Host(`metamapa.com`)"
+      - "traefik.http.routers.cliente.rule=Host(`cliente-dev.metamapa.com`)"
       - "traefik.http.routers.cliente.entrypoints=websecure"
       - "traefik.http.routers.cliente.tls=true"
     entrypoint: /usr/local/bin/entrypoint.sh
