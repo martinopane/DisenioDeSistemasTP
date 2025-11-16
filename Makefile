@@ -19,11 +19,11 @@ define HOSTS
 '$(1) cliente-dev.metamapa.com' \
 '$(1) agregador-dev.metamapa.com' \
 '$(1) estadisticas-dev.metamapa.com' \
-'$(1) traefik-dev.metamapa.com' \
 '$(1) cargador_dinamico_1-dev.metamapa.com' \
 '$(1) cargador_estatico_1-dev.metamapa.com' \
 '$(1) cargador_proxy_1-dev.metamapa.com' \
 '$(1) keycloak-dev.metamapa.com' \
+'$(1) mailpit-dev.metamapa.com'
 '$(1) whoami-dev.metamapa.com'
 endef
 
@@ -89,10 +89,11 @@ DOCKER:=docker
 
 
 COMMAND:=bash
-SCHEMA:=agregador
-SCRIPT:=db/scripts/init_db.sql
-QUERY:=SELECT 1;
-DATABASES:=$(DB_DUMP_SCHEMAS)
+DB_DATABASE:=$(DB_SCHEMA)
+DB_DUMP_DATABASES:=$(DB_DUMP_SCHEMAS)
+DB_SCRIPT:=db/scripts/init_db.sql
+DB_QUERY:=SELECT 1;
+KC_DB_DUMP_DATABASES:=$(KC_DB_DUMP_SCHEMAS)
 SERVICES:=
 
 NO_CACHE:=
@@ -273,7 +274,7 @@ cliente-exec-shell:
 	-i -t \
 	--user $(CLIENTE_EXEC_USER) \
 	$(CLIENTE_SERVICE) \
-	bash
+	sh
 
 
 ##########################################################################################
@@ -736,7 +737,7 @@ db-exec-client:
 	-i -t \
 	--user $(DB_EXEC_USER) \
 	$(DB_SERVICE) \
-	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA)'
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DATABASE)'
 
 .PHONY: db-exec-query
 db-exec-query:
@@ -746,7 +747,7 @@ db-exec-query:
 	-T \
 	--user $(DB_EXEC_USER) \
 	$(DB_SERVICE) \
-	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA) -e"$(QUERY)"'
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DATABASE) -e"$(DB_QUERY)"'
 
 .PHONY: db-exec-script
 db-exec-script:
@@ -756,8 +757,8 @@ db-exec-script:
 	-T \
 	--user $(DB_EXEC_USER) \
 	$(DB_SERVICE) \
-	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(SCHEMA)' \
-	< $(SCRIPT)
+	sh -c 'exec $(DB_EXEC_CLIENT_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DATABASE)' \
+	< $(DB_SCRIPT)
 
 .PHONY: db-exec-dump-all-databases
 db-exec-dump-all-databases:
@@ -778,7 +779,7 @@ db-exec-dump-databases:
 	-T \
 	--user $(DB_EXEC_USER) \
 	$(DB_SERVICE) \
-	sh -c 'exec $(DB_EXEC_DUMP_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DUMP_OPTIONS) --databases $(DATABASES)' \
+	sh -c 'exec $(DB_EXEC_DUMP_PROGRAM) -u"$(DB_USER)" -p"$(DB_PASS)" $(DB_DUMP_OPTIONS) --databases $(DB_DUMP_DATABASES)' \
 	> "$(DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
@@ -790,7 +791,7 @@ db-host-client:
 	-u'$(DB_USER)' \
 	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(SCHEMA)
+	$(DB_DATABASE)
 
 .PHONY: db-host-query
 db-host-query:
@@ -800,8 +801,8 @@ db-host-query:
 	-u'$(DB_USER)' \
 	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(SCHEMA) \
-	-e"$(QUERY)"
+	$(DB_DATABASE) \
+	-e"$(DB_QUERY)"
 
 .PHONY: db-host-script
 db-host-script:
@@ -811,8 +812,8 @@ db-host-script:
 	-u'$(DB_USER)' \
 	-p'$(DB_PASS)' \
 	--skip-ssl \
-	$(SCHEMA) \
-	< $(SCRIPT)
+	$(DB_DATABASE) \
+	< $(DB_SCRIPT)
 
 .PHONY:db-host-dump-all-databases
 db-host-dump-all-databases:
@@ -835,7 +836,7 @@ db-host-dump-databases:
 	-p'$(DB_PASS)' \
 	--skip-ssl \
 	$(DB_DUMP_OPTIONS) \
-	--databases $(DATABASES) \
+	--databases $(DB_DUMP_DATABASES) \
 	> "$(DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
@@ -850,7 +851,7 @@ kc_db-exec-dump-databases:
 	-T \
 	--user $(KC_DB_EXEC_USER) \
 	$(KC_DB_SERVICE) \
-	sh -c 'exec $(KC_DB_EXEC_DUMP_PROGRAM) $(KC_DB_DUMP_OPTIONS) $(DATABASES)' \
+	sh -c 'exec $(KC_DB_EXEC_DUMP_PROGRAM) $(KC_DB_DUMP_OPTIONS) $(KC_DB_DUMP_DATABASES)' \
 	> "$(KC_DB_DUMP_PATH)/databases_dump_$$(date +"%Y-%m-%d_%H-%M-%S").sql"
 
 
