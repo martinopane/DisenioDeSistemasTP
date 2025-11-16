@@ -617,3 +617,125 @@ services:
       #- ./keycloak/db/opt/var/lib/postgresql/data/:/var/lib/postgresql/data/
       #- /etc/localtime:/etc/localtime:ro
       #- /etc/timezone:/etc/timezone:ro
+
+
+  #Before using traefik, you must have a traefik service running and configured with the smtp entrypoint,
+  #which simply could listen for example on port 25.
+  #in this case, you MUST set the smtp port to 25 (that is the traefik entrypoint for smtp) and the hostname
+  #to mailpit-dev.metamapa.com plus the ssl/tls directive.
+  mailpit:
+    image: axllent/mailpit:v1.25.1
+    container_name: mailpit-dev
+    hostname: 'mailpit' #mailpit-host
+    #network_mode: "bridge"
+    ports:
+      - "8025:8025"   # Web UI
+      - "1025:1025"   # SMTP
+      - "1110:1110"   # POP3
+    networks:
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      # WEB GUI
+      #- "traefik.tcp.routers.mailpit_gui.entrypoints=web-secure"
+      - "traefik.http.routers.mailpit_gui.rule=Host(`mailpit-dev.metamapa.com`)"
+      - "traefik.http.routers.mailpit_gui.entrypoints=websecure"
+      - "traefik.http.routers.mailpit_gui.tls=true"
+      - "traefik.http.routers.mailpit_gui.service=svc_mailpit_gui"
+      - "traefik.http.services.svc_mailpit_gui.loadbalancer.server.port=8025"
+      # SMTP SERVER
+      # tls true is needed to use HostSNI
+      - "traefik.tcp.routers.mailpit_smtp.tls=false" # true
+      # You must specify HostSNI, if "*" or specific hostname, depends on your needs
+      #- "traefik.tcp.routers.mailpit_smtp.rule=HostSNI(`*`)"
+      - "traefik.tcp.routers.mailpit_smtp.rule=HostSNI(`mailpit-dev.metamapa.com`)"
+      - "traefik.tcp.routers.mailpit_smtp.entrypoints=smtp"
+      - "traefik.tcp.routers.mailpit_smtp.service=mailpit_smtp"
+      - "traefik.tcp.services.mailpit_smtp.loadbalancer.server.port=1025"
+      #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].main=mailpit-dev.metamapa.com"
+      #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].sans="
+      #- "traefik.tcp.routers.mailpit_smtp.tls.passthrough=true"
+    environment:
+
+      TZ: America/Argentina/Buenos_Aires
+
+      # General
+      MP_DATABASE: /db/mailpit.db
+      MP_LABEL: mailpit
+      MP_TENANT_ID: mp
+      MP_MAX_MESSAGES: 5000
+      MP_MAX_AGE: 30d
+      MP_USE_MESSAGE_DATES: false
+      MP_IGNORE_DUPLICATE_IDS: false
+      MP_LOG_FILE: /log/mailpit.log
+      MP_QUIET: false
+      MP_VERBOSE: true
+
+      # Web UI & API
+      MP_UI_BIND_ADDR: 0.0.0.0:8025
+      MP_WEBROOT: /
+      #MP_UI_AUTH_FILE: /auth/ui_auth_file
+      MP_UI_AUTH: "dev:asd123"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: false
+      #MP_ENABLE_SPAMASSASSIN: "spamassassin:783"
+      #MP_UI_TLS_CERT: /certs/cert.pem
+      #MP_UI_TLS_KEY: /certs/key.pem
+      MP_ALLOW_UNTRUSTED_TLS: false
+      MP_DISABLE_HTTP_COMPRESSION: false
+      MP_HIDE_DELETE_ALL_BUTTON: false
+      #MP_API_CORS: "*"
+
+      # SMTP server
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1025
+      #MP_SMTP_AUTH_FILE: /auth/smtp_auth_file
+      #MP_SMTP_AUTH: "dev:asd123"
+      MP_SMTP_AUTH_ACCEPT_ANY: true
+      #MP_SMTP_TLS_CERT: /certs/cert.pem
+      #MP_SMTP_TLS_KEY: /certs/key.pem
+      MP_SMTP_REQUIRE_STARTTLS: false
+      MP_SMTP_REQUIRE_TLS: false
+      MP_SMTP_AUTH_ALLOW_INSECURE: true
+      MP_SMTP_STRICT_RFC_HEADERS: false
+      MP_SMTP_MAX_RECIPIENTS: 100
+      MP_SMTP_DISABLE_RDNS: false
+
+      # SMTP relay
+      #MP_SMTP_RELAY_CONFIG:
+      MP_SMTP_RELAY_ALL: false
+      #MP_SMTP_RELAY_MATCHING:
+
+
+      # SMTP forwarding
+      #MP_SMTP_FORWARD_CONFIG:
+
+      # Chaos
+      #MP_ENABLE_CHAOS: false
+      #MP_CHAOS_TRIGGERS:
+
+      # POP3 server
+      MP_POP3_BIND_ADDR: 0.0.0.0:1110
+      #MP_POP3_AUTH_FILE: /auth/pop3_auth_file
+      MP_POP3_AUTH: "dev:dev metamapa:metamapa"
+      #MP_POP3_TLS_CERT: /certs/cert.pem
+      #MP_POP3_TLS_KEY: /certs/key.pem
+
+      # Tagging
+      #MP_TAG:
+      #MP_TAGS_CONFIG:
+      #MP_TAGS_TITLE_CASE: false
+      #MP_TAGS_DISABLE:
+
+      # Webhook
+      #MP_WEBHOOK_URL: "https://example.com/webhook.php"
+      MP_WEBHOOK_LIMIT: 1
+
+    depends_on:
+      - traefik
+    restart: unless-stopped
+    volumes:
+      - ./mailpit/db/:/db/
+      - ./mailpit/log/:/log/
+      - ./mailpit/auth/:/auth/
+      - ./mailpit/certs/:/certs/
