@@ -577,6 +577,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./keycloak/opt/keycloak/data/:/opt/keycloak/data/
+      - ./keycloak/themes/metamapa/:/opt/keycloak/themes/metamapa/
+
 
   db_keycloak:
     container_name: db-keycloak
