@@ -21,11 +21,11 @@ HOSTS:='''
 '$(1) cliente-dev.metamapa.com' \
 '$(1) agregador-dev.metamapa.com' \
 '$(1) estadisticas-dev.metamapa.com' \
-'$(1) traefik-dev.metamapa.com' \
 '$(1) cargador_dinamico_1-dev.metamapa.com' \
 '$(1) cargador_estatico_1-dev.metamapa.com' \
 '$(1) cargador_proxy_1-dev.metamapa.com' \
 '$(1) keycloak-dev.metamapa.com' \
+'$(1) mailpit-dev.metamapa.com' \
 '$(1) whoami-dev.metamapa.com'
 '''
 
@@ -253,7 +253,7 @@ cliente-exec-shell:
     -i -t \
     --user {{CLIENTE_EXEC_USER}} \
     {{CLIENTE_SERVICE}} \
-    bash
+    sh
 
 
 ##########################################################################################
