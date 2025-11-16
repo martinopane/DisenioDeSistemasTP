@@ -1,9 +1,7 @@
-window.__APP_CONFIG__ = {
-  API_URL: "${API_URL}",
-  OAUTH: {
-    ISSUER: "${OAUTH_ISSUER}",
-    CLIENT_ID: "${OAUTH_CLIENT_ID}",
-    SCOPE: "${OAUTH_SCOPE}",
-    REDIRECT_URI: "${OAUTH_REDIRECT_URI}"
-  }
+// (entrypoint.sh debe generar /config.js a partir de esta plantilla)
+window.__RUNTIME_CONFIG__ = {
+  issuer: "https://keycloak-dev.metamapa.com/realms/metamapa",
+  clientId: "metamapa-dev",
+  redirectUri: window.location.origin + "/callback", // debe coincidir con Keycloak
+  postLogoutRedirectUri: window.location.origin + "/"
 };
