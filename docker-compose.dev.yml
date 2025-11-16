@@ -107,7 +107,7 @@ services:
     restart: unless-stopped
     volumes:
       #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
-      #- ./metamapa/cliente/public/:/usr/share/nginx/html/:ro
+      - ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
 
