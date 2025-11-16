@@ -30,6 +30,9 @@
 /keycloak/db/initdb/
 /keycloak/db/opt/
 
+/mailpit/db/
+/mailpit/log/
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
