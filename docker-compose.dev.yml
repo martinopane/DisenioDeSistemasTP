@@ -91,6 +91,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cliente.rule=Host(`cliente-dev.metamapa.com`)"
@@ -102,9 +103,10 @@ services:
       - db_metamapa
       - traefik
     restart: unless-stopped
-    #volumes:
+    volumes:
       #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
       #- ./metamapa/cliente/public/:/usr/share/nginx/html/:ro
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
 
   agregador:
@@ -126,6 +128,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.agregador.rule=Host(`agregador-dev.metamapa.com`)"
@@ -160,6 +163,7 @@ services:
       - ./metamapa/agregador/opt/var/log/cron/:/var/log/cron/
       - ./metamapa/agregador/public/:/app/public/
       - ./metamapa/agregador/data/:/app/data/
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   estadisticas:
     container_name: estadisticas-dev
@@ -178,6 +182,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.estadisticas.rule=Host(`estadisticas-dev.metamapa.com`)"
@@ -209,6 +214,7 @@ services:
       - ./metamapa/estadisticas/opt/var/log/cron/:/var/log/cron/
       - ./metamapa/estadisticas/public/:/app/public/
       - ./metamapa/estadisticas/data/:/app/data/
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_dinamico_1:
     container_name: cargador_dinamico_1-dev
@@ -227,6 +233,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_dinamico_1.rule=Host(`cargador_dinamico_1-dev.metamapa.com`)"
@@ -257,6 +264,7 @@ services:
       - ./metamapa/cargador_dinamico/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_dinamico/public/:/app/public/
       - ./metamapa/cargador_dinamico/data/:/app/data/
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_estatico_1:
     container_name: cargador_estatico_1-dev
@@ -275,6 +283,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`cargador_estatico_1-dev.metamapa.com`)"
@@ -296,6 +305,7 @@ services:
       - ./metamapa/cargador_estatico/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_estatico/public/:/app/public/
       - ./metamapa/cargador_estatico/data/:/app/data/
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_proxy_1:
     container_name: cargador_proxy_1-dev
@@ -314,6 +324,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "keycloak-dev.metamapa.com:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_proxy_1.rule=Host(`cargador_proxy_1-dev.metamapa.com`)"
@@ -335,6 +346,7 @@ services:
       - ./metamapa/cargador_proxy/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_proxy/public/:/app/public/
       - ./metamapa/cargador_proxy/data/:/app/data/
+      - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   db_metamapa:
     container_name: db-metamapa
