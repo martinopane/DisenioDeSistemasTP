@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oRaWO6J4LN91ZnPjGBzRkSKN1JSTI9OBBylk6SgdpNctmdUOc0BtHNZOfEGfojD
+\restrict lCJ2uoh7nMqsMSEkpNrG7rnHLyP3yXpyEc8z7zcyPUHVsJcypbNzCGZfkmqYQZ2
 
 -- Dumped from database version 15.15 (Debian 15.15-1.pgdg13+1)
 -- Dumped by pg_dump version 15.15 (Debian 15.15-1.pgdg13+1)
@@ -2119,7 +2119,7 @@ f57b4fd2-f11a-474f-8917-98653cd589b0	0b7c8d7d-bac6-41a6-90d6-20e08d99d917	allowe
 9eb16b12-051f-49fa-b98a-a20d3bbaea75	0b7c8d7d-bac6-41a6-90d6-20e08d99d917	allowed-protocol-mapper-types	oidc-full-name-mapper
 d4d784e0-4366-457a-80aa-50bc5d1d6603	0b7c8d7d-bac6-41a6-90d6-20e08d99d917	allowed-protocol-mapper-types	oidc-usermodel-property-mapper
 85c6139a-08a7-4c03-84ae-58773d9734af	dd998c29-a986-4a2d-9977-bb5ac3604882	allow-default-scopes	true
-c3bbf9e3-2df6-4567-b2e6-e9921a16d187	e510e07f-c84a-4da6-8d1f-c961d7d196ae	kc.user.profile.config	{"attributes":[{"name":"username","displayName":"${username}","validations":{"length":{"min":3,"max":255},"username-prohibited-characters":{},"up-username-not-idn-homograph":{}},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"email","displayName":"${email}","validations":{"email":{},"length":{"max":255}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"firstName","displayName":"${firstName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"lastName","displayName":"${lastName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"birthday","displayName":"${profile.attributes.birthday}","validations":{"iso-date":{}},"annotations":{},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false}],"groups":[{"name":"user-metadata","displayHeader":"User metadata","displayDescription":"Attributes, which refer to user metadata"}]}
+e8e51aef-5897-4c02-af6c-df33550b0782	e510e07f-c84a-4da6-8d1f-c961d7d196ae	kc.user.profile.config	{"attributes":[{"name":"username","displayName":"${username}","validations":{"length":{"min":3,"max":255},"username-prohibited-characters":{},"up-username-not-idn-homograph":{}},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"email","displayName":"${email}","validations":{"email":{},"length":{"max":255}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"firstName","displayName":"${firstName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"lastName","displayName":"${lastName}","validations":{"length":{"max":255},"person-name-prohibited-characters":{}},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false},{"name":"birthdate","displayName":"${profile.attributes.birthdate}","validations":{"iso-date":{}},"annotations":{},"required":{"roles":["user"]},"permissions":{"view":["admin","user"],"edit":["admin","user"]},"multivalued":false,"defaultValue":"1970-12-31"}],"groups":[{"name":"user-metadata","displayHeader":"User metadata","displayDescription":"Attributes, which refer to user metadata"}]}
 \.
 
 
@@ -2214,6 +2214,7 @@ dc83939a-e05f-42dd-a83c-3e342fed9bcf	cffda139-4643-44c7-a1e3-bfbc54091fd7
 COPY public.credential (id, salt, type, user_id, created_date, user_label, secret_data, credential_data, priority, version) FROM stdin;
 e4f40c74-1267-49ec-8043-c7804cdc62ec	\N	password	92546fa8-469f-4f87-9613-6441e211f934	1763251150021	My password	{"value":"hmO8xoZR2cvt4LTWCAL8tz0yDk73k5gtwQtmyQEnFdg=","salt":"V7fgIhSiKdIhtlMji43gAA==","additionalParameters":{}}	{"hashIterations":5,"algorithm":"argon2","additionalParameters":{"hashLength":["32"],"memory":["7168"],"type":["id"],"version":["1.3"],"parallelism":["1"]}}	10	1
 05602e8c-b3b3-4f91-8307-6aceb388e08a	\N	password	2e833ed8-04a5-493e-8138-5ae54f27fdd7	1763253802147	My password	{"value":"RDfU46UVu7PgXprEFeajDIitQL3A0QuDCbbY8X4cwDM=","salt":"a5/1A/Z6XAPlbqD+6tSsIw==","additionalParameters":{}}	{"hashIterations":5,"algorithm":"argon2","additionalParameters":{"hashLength":["32"],"memory":["7168"],"type":["id"],"version":["1.3"],"parallelism":["1"]}}	10	3
+702341e7-ef35-4bdc-9b55-c13f95e84402	\N	password	88b994be-9ca3-4f9e-9f4e-170f29aad7a3	1763291144103	\N	{"value":"xYTj2sbTFY9bKTuZRx323L1FpU5HwaIB9N+yBc9uD94=","salt":"0238Dfcf2NwMKP4JLHvLZg==","additionalParameters":{}}	{"hashIterations":5,"algorithm":"argon2","additionalParameters":{"hashLength":["32"],"memory":["7168"],"type":["id"],"version":["1.3"],"parallelism":["1"]}}	10	0
 \.
 
 
@@ -2569,7 +2570,7 @@ COPY public.idp_mapper_config (idp_mapper_id, value, name) FROM stdin;
 --
 
 COPY public.jgroups_ping (address, name, cluster_name, ip, coord) FROM stdin;
-uuid://00000000-0000-0000-0000-000000000004	53a40b452853-40533	ISPN	172.18.2.6:7800	t
+uuid://00000000-0000-0000-0000-000000000005	keycloak-40116	ISPN	172.18.2.9:7800	t
 \.
 
 
@@ -2684,7 +2685,6 @@ zv4io	26.4.5	1763250828
 --
 
 COPY public.offline_client_session (user_session_id, client_id, offline_flag, "timestamp", data, client_storage_provider, external_client_id, version) FROM stdin;
-fc32437d-8f93-dde4-fc04-d6f1c067ca62	3bc10d46-f019-4520-867f-a08bd65d35fc	0	1763259179	{"authMethod":"openid-connect","redirectUri":"https://keycloak-dev.metamapa.com/admin/master/console/#/metamapa/realm-settings/themes","notes":{"clientId":"3bc10d46-f019-4520-867f-a08bd65d35fc","iss":"https://keycloak-dev.metamapa.com/realms/master","startedAt":"1763257560","response_type":"code","level-of-authentication":"-1","code_challenge_method":"S256","nonce":"9ddb7398-8c28-4bb9-95e6-5cfcef72bb59","response_mode":"query","scope":"openid","userSessionStartedAt":"1763257560","redirect_uri":"https://keycloak-dev.metamapa.com/admin/master/console/#/metamapa/realm-settings/themes","state":"81d16d29-71f6-4b0c-9cc7-34ace4bc5d78","code_challenge":"Q9BXAVkprXWRvRfinEERiUIWUFdqnPPleVaN8i5pZp4","SSO_AUTH":"true"}}	local	local	11
 \.
 
 
@@ -2693,7 +2693,6 @@ fc32437d-8f93-dde4-fc04-d6f1c067ca62	3bc10d46-f019-4520-867f-a08bd65d35fc	0	1763
 --
 
 COPY public.offline_user_session (user_session_id, user_id, realm_id, created_on, offline_flag, data, last_session_refresh, broker_session_id, version) FROM stdin;
-fc32437d-8f93-dde4-fc04-d6f1c067ca62	92546fa8-469f-4f87-9613-6441e211f934	4d0f72ca-22f7-4629-8072-19b75e031b32	1763257560	0	{"ipAddress":"172.18.2.1","authMethod":"openid-connect","rememberMe":false,"started":0,"notes":{"KC_DEVICE_NOTE":"eyJpcEFkZHJlc3MiOiIxNzIuMTguMi4xIiwib3MiOiJXaW5kb3dzIiwib3NWZXJzaW9uIjoiMTAiLCJicm93c2VyIjoiQ2hyb21lLzE0Mi4wLjAiLCJkZXZpY2UiOiJPdGhlciIsImxhc3RBY2Nlc3MiOjAsIm1vYmlsZSI6ZmFsc2V9","AUTH_TIME":"1763257560","authenticators-completed":"{\\"85d9846a-e062-4908-b5eb-e6950b9a5a5b\\":1763257559,\\"af51bee3-c707-4e2c-a974-d3616a4d98de\\":1763258354}"},"state":"LOGGED_IN"}	1763259179	\N	11
 \.
 
 
@@ -3373,6 +3372,8 @@ f9fd75aa-a315-4a93-ba9f-5bf8c1c9b03a	jboss-logging
 --
 
 COPY public.realm_localizations (realm_id, locale, texts) FROM stdin;
+f9fd75aa-a315-4a93-ba9f-5bf8c1c9b03a	en	{"profile.attributes.birthdate":"Birthdate"}
+f9fd75aa-a315-4a93-ba9f-5bf8c1c9b03a	es	{"profile.attributes.birthdate":"Fecha de nacimiento"}
 \.
 
 
@@ -3589,7 +3590,7 @@ COPY public.scope_policy (scope_id, policy_id) FROM stdin;
 
 COPY public.server_config (server_config_key, value, version) FROM stdin;
 crt_jgroups	{"prvKey":"MIIEpAIBAAKCAQEAxsNZTSzQeV7xu6o04l1QtX5JjGOF6tt6IXKBX0vfmX72mfwG/KiIUl9p7Hk6fCA9jgUmRKTEWt56vz+Qq6eBzdC7jo7gI2XoYnxPvIIO0++MhGE80OBpWyUZiI52Fxwlpb8bm9BPnFqaQfwMWXFnF1P/pt9eYHAnxNw+SjHkpvSqN/mHBHpXETNHCphiIYWLtx9ha+0zn1+b8ZIsFKIV9F3vuBVZ5VSVQMrvFUYEAVWQFUh8WDNMU/h+5GAiA5fmcgimjT1EWFzV/h2jrZBuB4hB757IQBdGsJl5q/bxEr21pc/7I76dG2tFyPh7cWUOv3stnh1vUBDsbE72mZDgewIDAQABAoIBADb5iAUa/IxdUNH9mUP02GJijBgq3LrhOo3uvE6tzyoG3lEnzozqVk4mOsdfnmf/iNbzoKqCwhZ6C4xDGhIIMhRJg97BsMfJo3U9+dXjSROgYYap2GbTcwB1KfNFp+7rZ5RI3+uAOcy+mITgoE/K2F8w6fhvNozI6I7/9bCSzTHJ5FN2PXwFN1l0rRkDDJs2eqiI4RcRbZsBW2dgIwZx+MqlRhHRb4MI3eB4sUQ1E2b2c5XzhrVecDN6p6iXi0rbp2hNj0BWgQlehV9Nr8gWCnM+Tdv+qZX72k3DcqLQrTdx71aAxgtiCK0RvQB0V3SZGmmXVvZMTgEbMYXgAnv/e50CgYEA422RWj9Xk4uYRReelNe1M6ylk61AvGfe6qK44ihBB3ck5S0mP43ToJpbmp8JIK/esrDmvuFH4SpWuH94pnneUtDsB3jQXlOaenBZG6UE5+ulWP3atTeEEYPVUybFWiyFiczCzh4FAipcyE0B4UnuQQnCxqXpSmra0NP26kFMCY8CgYEA37vfm0WEj2JwXp8TgteruZEfp68lLefJQCpllnYtToOTxWqieytXydh/9NRgcOS0lN1vbEmE7V7ZbLIY9spfoXwNuI1QfCBY/WQwWE0LPpJzwO/We4UtALalLFQDW4Kvhw4L3JxsTWXj2+aPASAlxdrPjIx/hzwfDqof0dGxDFUCgYEAr3KRVWvUJdDlETgdcHnQIiMoQPrBHBeNkrkho+al9Bpn7hycix7gid9Kl8fkhMDoLjXmbI7iosPEzuQXsWYGqyDdVQ5QwNQCMj6Fn5v4YuoZTsPXe0Fuswxe/5zDVsNN6XZ7OgNSnc8McMFnl+Mu2CGtjw3jITO5xqweqazh+eUCgYAiyKW6ETPLywUnYNn6tKcpIYvnWQ6RtYCPbkf+/X6Lv18hCTQbrCBo7DTwjngz9QqyPj8NedylvuJUyNeivtHhXFURxT6nHaxYMNRnVgsSflhqvZ798zWM79h8LM+c0ZOSjrd/Y/5ehiHH1W+UQDg/K4arFkjZcJpvgDmUOGKrRQKBgQCBQgYJni3QeAy/6WFYfgBYvhDuk9vN4Bo3IMgh6XtT6+17tAVB3/MFHMnTrj8/jbOHK6WUKrO/B0C35iMqZ70lUeHlbQb41Hh1zRY30L9Uhfs7ZX4sBLlOKWg4YRGm5YFuPms9nbHrTLV9WOsCDyTBX5FxsL/CwzuJ/LCTQl7QNQ==","pubKey":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxsNZTSzQeV7xu6o04l1QtX5JjGOF6tt6IXKBX0vfmX72mfwG/KiIUl9p7Hk6fCA9jgUmRKTEWt56vz+Qq6eBzdC7jo7gI2XoYnxPvIIO0++MhGE80OBpWyUZiI52Fxwlpb8bm9BPnFqaQfwMWXFnF1P/pt9eYHAnxNw+SjHkpvSqN/mHBHpXETNHCphiIYWLtx9ha+0zn1+b8ZIsFKIV9F3vuBVZ5VSVQMrvFUYEAVWQFUh8WDNMU/h+5GAiA5fmcgimjT1EWFzV/h2jrZBuB4hB757IQBdGsJl5q/bxEr21pc/7I76dG2tFyPh7cWUOv3stnh1vUBDsbE72mZDgewIDAQAB","crt":"MIICnTCCAYUCBgGaifBqkjANBgkqhkiG9w0BAQsFADASMRAwDgYDVQQDDAdqZ3JvdXBzMB4XDTI1MTExNTIzNTIwNVoXDTI2MDExNDIzNTM0NVowEjEQMA4GA1UEAwwHamdyb3VwczCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMbDWU0s0Hle8buqNOJdULV+SYxjherbeiFygV9L35l+9pn8BvyoiFJfaex5OnwgPY4FJkSkxFreer8/kKungc3Qu46O4CNl6GJ8T7yCDtPvjIRhPNDgaVslGYiOdhccJaW/G5vQT5xamkH8DFlxZxdT/6bfXmBwJ8TcPkox5Kb0qjf5hwR6VxEzRwqYYiGFi7cfYWvtM59fm/GSLBSiFfRd77gVWeVUlUDK7xVGBAFVkBVIfFgzTFP4fuRgIgOX5nIIpo09RFhc1f4do62QbgeIQe+eyEAXRrCZeav28RK9taXP+yO+nRtrRcj4e3FlDr97LZ4db1AQ7GxO9pmQ4HsCAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAeeHD8mTy6rq5/q7FPetkmHJYNITI65KMKMFPXdockvQH/6ZEuphml0wbKYXBqnAPVknVtBrgDf2dR4gm0dEE8POmhDOoNEkLzCqXfUewi/lXoawrYOUcxcn2nF2YnWh0DgzNpyItkRCVf748MiSX7MqEQ5helcY0X0w1llvc5W73zK1GPWDRgL9bU62JwguKLYl3SvUvndkLTmMGeBD/SEIwe1A8z+3+HSzFcCyN1DWn1Em1T2gixaTEUnkl38beUSs59IszbqeRifHvGjX0oS/TVz7331bXlQ8YEPeCw9W31ZIJ2Fp5bphmk1EeiNPLsWW+WsbvwSykEQ854BcR3Q==","alias":"1703a67a-8394-4343-9719-4a33ac3ab1de","generatedMillis":1763250826082}	0
-JGROUPS_ADDRESS_SEQUENCE	4	4
+JGROUPS_ADDRESS_SEQUENCE	5	5
 \.
 
 
@@ -3598,6 +3599,10 @@ JGROUPS_ADDRESS_SEQUENCE	4	4
 --
 
 COPY public.user_attribute (name, value, user_id, id, long_value_hash, long_value_hash_lower_case, long_value) FROM stdin;
+birthday	1999-10-01	2e833ed8-04a5-493e-8138-5ae54f27fdd7	28e4535e-6dcf-4a04-ae22-6c78414de9a9	\N	\N	\N
+locale	es	2e833ed8-04a5-493e-8138-5ae54f27fdd7	1483d0a8-4598-4cee-a369-0c55f65436d4	\N	\N	\N
+birthdate	1970-12-31	88b994be-9ca3-4f9e-9f4e-170f29aad7a3	306402b0-9730-4e77-bfde-5a8c5dea753d	\N	\N	\N
+locale	es	88b994be-9ca3-4f9e-9f4e-170f29aad7a3	65b5ff7e-3170-474c-99ed-f8cc6beea80f	\N	\N	\N
 \.
 
 
@@ -3624,6 +3629,7 @@ COPY public.user_consent_client_scope (user_consent_id, scope_id) FROM stdin;
 COPY public.user_entity (id, email, email_constraint, email_verified, enabled, federation_link, first_name, last_name, realm_id, username, created_timestamp, service_account_client_link, not_before) FROM stdin;
 2e833ed8-04a5-493e-8138-5ae54f27fdd7	fmaqueda@frba.utn.edu.ar	fmaqueda@frba.utn.edu.ar	t	t	\N	Fernando Daniel	Maqueda	f9fd75aa-a315-4a93-ba9f-5bf8c1c9b03a	fmaqueda	1763253745390	\N	0
 92546fa8-469f-4f87-9613-6441e211f934	dev@metamapa.com	dev@metamapa.com	f	t	\N	\N	\N	4d0f72ca-22f7-4629-8072-19b75e031b32	dev	1763251131641	\N	0
+88b994be-9ca3-4f9e-9f4e-170f29aad7a3	pmorosini@frba.utn.edu.ar	pmorosini@frba.utn.edu.ar	t	t	\N	Pablo Ariel	Morosini	f9fd75aa-a315-4a93-ba9f-5bf8c1c9b03a	pmorosini	1763291144042	\N	0
 \.
 
 
@@ -3683,6 +3689,7 @@ COPY public.user_role_mapping (role_id, user_id) FROM stdin;
 0b483fe7-0d0b-49de-921c-d78c14f19eef	92546fa8-469f-4f87-9613-6441e211f934
 8165480b-2bde-4d33-b943-f85a20669068	92546fa8-469f-4f87-9613-6441e211f934
 2bc2ae90-0c09-4b47-8019-605789ea3a78	2e833ed8-04a5-493e-8138-5ae54f27fdd7
+2bc2ae90-0c09-4b47-8019-605789ea3a78	88b994be-9ca3-4f9e-9f4e-170f29aad7a3
 \.
 
 
@@ -3694,6 +3701,8 @@ COPY public.web_origins (client_id, value) FROM stdin;
 3bc10d46-f019-4520-867f-a08bd65d35fc	+
 d8c9aba6-f739-47ab-ad8d-1eade4d9c355	+
 5a3aacb6-d697-4661-99bd-0587d2820ca3	https://cliente-dev.metamapa.com
+5a3aacb6-d697-4661-99bd-0587d2820ca3	https://cliente-dev.metamapa.com/
+5a3aacb6-d697-4661-99bd-0587d2820ca3	https://cliente-dev.metamapa.com/*
 \.
 
 
@@ -5789,5 +5798,5 @@ ALTER TABLE ONLY public.identity_provider_config
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oRaWO6J4LN91ZnPjGBzRkSKN1JSTI9OBBylk6SgdpNctmdUOc0BtHNZOfEGfojD
+\unrestrict lCJ2uoh7nMqsMSEkpNrG7rnHLyP3yXpyEc8z7zcyPUHVsJcypbNzCGZfkmqYQZ2
 
