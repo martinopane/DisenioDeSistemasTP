@@ -14,8 +14,12 @@ else
     :
 fi
 
+mkdir -p /var/log/metamapa/cargador_dinamico/
+touch /var/log/metamapa/cargador_dinamico/cargador_dinamico.log
+chown -R root:root /var/log/metamapa/cargador_dinamico/
+
 # Logs al stdout de Docker para monitoreo
-#tail -F /var/log/foobar.log | stdbuf -oL sed 's?^?[un/log] ?' >> /proc/1/fd/1 2>&1 &
+tail -F /var/log/metamapa/cargador_dinamico/cargador_dinamico.log | stdbuf -oL sed 's?^?[cargador_dinamico] ?' >> /proc/1/fd/1 2>&1 &
 
 # Guarda las variables de entorno
 env >> /etc/environment

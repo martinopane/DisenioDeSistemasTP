@@ -14,8 +14,12 @@ else
     :
 fi
 
+mkdir -p /var/log/metamapa/cargador_proxy/
+touch /var/log/metamapa/cargador_proxy/cargador_proxy.log
+chown -R root:root /var/log/metamapa/cargador_proxy/
+
 # Logs al stdout de Docker para monitoreo
-#tail -F /var/log/foobar.log | stdbuf -oL sed 's?^?[un/log] ?' >> /proc/1/fd/1 2>&1 &
+tail -F /var/log/metamapa/cargador_proxy/cargador_proxy.log | stdbuf -oL sed 's?^?[cargador_proxy] ?' >> /proc/1/fd/1 2>&1 &
 
 # Guarda las variables de entorno
 env >> /etc/environment
