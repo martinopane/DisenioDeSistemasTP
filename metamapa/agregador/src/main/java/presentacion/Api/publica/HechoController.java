@@ -14,6 +14,7 @@ import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
 import modelo.Colecciones.Fuentes.TipoFuente;
 import persistencia.RepositorioSolicitudes;
+import modelo.Agregador.Agregador;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,25 +37,12 @@ public class HechoController {
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
 
+        app.post("/api/debug/sincronizar", ctx -> {
 
-    }
+            Agregador.getInstancia().run();
+            ctx.result("Sincronización disparada correctamente.");
+        });
 
-    private static Fuente obtenerFuenteDeContribuciones() {
-
-        TipoFuente tipo = TipoFuente.DINAMICA;
-        RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
-
-        Optional<Fuente> fuenteOpt = repositorioFuentes.findByTipoFuente(tipo);
-
-        if (fuenteOpt.isPresent()) {
-            return fuenteOpt.get();
-        } else {
-
-            Fuente nuevaFuente = new Fuente();
-            nuevaFuente.setTipoFuente(tipo);
-            repositorioFuentes.save(nuevaFuente);
-            return nuevaFuente;
-        }
 
     }
 
@@ -124,20 +112,6 @@ public class HechoController {
         }
     }
 
-    private static void consultarSolicitudesDeUnHechoHandler(Context ctx) {
-        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
-        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
-        if (hecho == null) {
-            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado.");
-            return;
-        }
-
-        // Usamos tu método 'obtenerPorHecho'
-        List<SolicitudEliminacion> solicitudes = repositorioSolicitudes.obtenerPorHecho(hecho);
-
-        // Convertimos a DTOs
-        ctx.json(solicitudes.stream().map(SolicitudEliminacion::toMap).collect(Collectors.toList()));
-    }
 
     private static void reportarHechoHandler(Context ctx) {
         String hechoId = ctx.pathParam("idHecho");
@@ -146,7 +120,7 @@ public class HechoController {
     }
 
     private static void buscarHechosPorTextoHandler(Context ctx) {
-        // 1. Obtener el parámetro de consulta "texto"
+
         String textoBusqueda = ctx.queryParam("texto");
 
         List<Hecho> hechosEncontrados = repositorioHechos.buscarPorTextoLibre(textoBusqueda);

@@ -153,6 +153,8 @@ install-keycloak-certs:
 ##########################################################################################
 
 
+
+
 # Construir las imagenes
 .PHONY: build
 build:
@@ -202,6 +204,11 @@ logs:
 	$(SERVICES) \
 	--follow
 
+.PHONY: sincronizar
+sincronizar:
+	@echo "Forzando sincro de fuentes..."
+	@curl -X POST http://localhost:8080/api/debug/sincronizar
+	@echo "\n"
 
 ##########################################################################################
 
