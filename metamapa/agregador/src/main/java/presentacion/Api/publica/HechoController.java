@@ -2,21 +2,20 @@ package presentacion.Api.publica;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 
-import jakarta.persistence.EntityManager;
 import modelo.Colecciones.Cuenta;
-import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
+import modelo.Colecciones.Ubicacion;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
-import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
-import modelo.Colecciones.Fuentes.TipoFuente;
+
 import persistencia.RepositorioSolicitudes;
 import modelo.Agregador.Agregador;
+import modelo.Colecciones.ExternalUbicacion;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,6 +36,8 @@ public class HechoController {
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
 
+        //Es para en el fron cuando creo el hecho me muestre provincia pais y no solo lat y long
+        app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
         app.post("/api/debug/sincronizar", ctx -> {
 
             Agregador.getInstancia().run();
@@ -47,10 +48,20 @@ public class HechoController {
     }
 
     private static void consultarHechosHandler(Context ctx) {
+        System.out.println("--> GET /hechos solicitado. Consultando DB..."); // LOG 1
+        try {
+            List<Hecho> hechos = repositorioHechos.findAll();
+            System.out.println("<-- Hechos encontrados: " + hechos.size()); // LOG 2
 
-        List<Hecho> hechos = repositorioHechos.findAll();
-        ctx.json(hechos);
-
+            if (hechos.isEmpty()) {
+                ctx.json(new ArrayList<>());
+            } else {
+                ctx.json(hechos);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error al obtener hechos");
+        }
     }
 
     private static void consultarHechosParaMapaHandler(Context ctx) {
@@ -128,4 +139,25 @@ public class HechoController {
         ctx.json(hechosEncontrados);
         ctx.status(HttpStatus.OK);
     }
+
+    private static void lookupUbicacionHandler(Context ctx) {
+        try {
+            Double lat = Double.parseDouble(ctx.queryParam("lat"));
+            Double lon = Double.parseDouble(ctx.queryParam("lon"));
+
+
+            Ubicacion ubicacion = ExternalUbicacion.getInstancia().obtenerUbicacionNormalizada(lat, lon);
+
+
+            ctx.json(Map.of(
+                    "pais", ubicacion.getPais() != null ? ubicacion.getPais() : "Desconocido",
+                    "provincia", ubicacion.getProvincia() != null ? ubicacion.getProvincia() : "Desconocido",
+                    "localidad", ubicacion.getLocalidad() != null ? ubicacion.getLocalidad() : "Desconocida"
+            ));
+        } catch (Exception e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("Coordenadas inválidas o servicio no disponible");
+        }
+    }
+
+
 }
