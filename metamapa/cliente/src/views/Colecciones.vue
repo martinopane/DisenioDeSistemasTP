@@ -1,75 +1,92 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 py-10 w-full">
+  <div class="container mx-auto p-8">
 
-    <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+    <div class="flex justify-between items-center mb-10">
       <div>
-        <h1 class="text-3xl font-bold text-white mb-2">Colecciones</h1>
-        <p class="text-slate-400 text-lg">Explorá las colecciones de hechos disponibles.</p>
+        <h1 class="text-4xl font-bold text-slate-900">Colecciones</h1>
+        <p class="text-slate-500 mt-2">Explora grupos de eventos curados por la comunidad</p>
       </div>
-      <button class="mt-4 md:mt-0 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg shadow transition">
-        + Crear Colección
-      </button>
+
+      <div class="relative">
+        <input
+            type="text"
+            placeholder="Buscar colección..."
+            class="pl-10 pr-4 py-2 border border-slate-300 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm w-64"
+        >
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
     </div>
 
-    <div v-if="cargando" class="text-center py-20">
-      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500 mx-auto"></div>
-      <p class="text-slate-500 mt-4">Cargando datos...</p>
+    <div v-if="cargando" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
     </div>
 
-    <div v-else-if="colecciones.length === 0" class="bg-slate-800 p-8 rounded-lg text-center border border-slate-700">
-      <p class="text-slate-400 text-xl">No se encontraron colecciones.</p>
-    </div>
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-for="col in colecciones" :key="col.id" class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-slate-100 group flex flex-col">
 
-      <div v-for="col in colecciones" :key="col.id" class="bg-[#1e293b] border border-slate-700 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 flex flex-col h-full">
+        <div class="h-3 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
 
         <div class="p-6 flex-grow">
-          <h5 class="text-xl font-bold text-white mb-1">{{ col.titulo || 'Sin Título' }}</h5>
-          <h6 class="text-sm text-indigo-400 font-mono mb-4">{{ col.handle || '#' }}</h6>
-          <p class="text-slate-400 text-sm leading-relaxed line-clamp-3">
+          <div class="flex justify-between items-start mb-4">
+                <span class="bg-blue-50 text-blue-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">
+                    {{ col.categoria || 'General' }}
+                </span>
+            <span class="text-slate-400 text-xs flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Actualizado hace 2d
+                </span>
+          </div>
+
+          <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
+            {{ col.nombre }}
+          </h2>
+
+          <p class="text-slate-600 text-sm leading-relaxed line-clamp-3">
             {{ col.descripcion || 'Sin descripción disponible.' }}
           </p>
         </div>
 
-        <div class="px-6 py-4 bg-slate-900/50 border-t border-slate-700 flex justify-between items-center">
-          <button @click="verDetalle(col.id)" class="text-slate-300 hover:text-white text-sm font-medium transition flex items-center">
-            Ver Hechos <span class="ml-1 text-indigo-500">&rarr;</span>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-slate-500 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0121 18.382V7.618a1 1 0 01-1.447-.894L15 7m0 13V7m0 0L9 7"></path></svg>
+            <span class="font-semibold">{{ col.cantidadHechos || 0 }}</span> hechos
+          </div>
+
+          <button class="text-blue-600 hover:text-blue-800 text-sm font-bold flex items-center gap-1 transition-transform transform hover:translate-x-1">
+            Explorar
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
           </button>
-          <span class="text-xs text-slate-600 bg-slate-800 px-2 py-1 rounded border border-slate-700">
-               {{ col.cantidadHechos || 0 }} items
-            </span>
         </div>
 
       </div>
-
     </div>
+
+    <div v-if="!cargando && colecciones.length === 0" class="text-center py-20 bg-white rounded-xl border border-dashed border-slate-300">
+      <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+      <h3 class="mt-2 text-sm font-medium text-slate-900">No hay colecciones</h3>
+      <p class="mt-1 text-sm text-slate-500">Se el primero en crear una nueva colección.</p>
+    </div>
+
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import apiClient from '../api/axiosClient'; // Usamos tu cliente real
-import { useRouter } from 'vue-router';
+import axiosClient from '../api/axiosClient';
 
 const colecciones = ref([]);
 const cargando = ref(true);
-const router = useRouter();
 
 onMounted(async () => {
   try {
-    const res = await apiClient.get('/colecciones');
-    colecciones.value = res.data;
-  } catch (e) {
-    console.error("Error:", e);
+    // Asegúrate de que este endpoint exista en tu backend
+    const response = await axiosClient.get('/colecciones');
+    colecciones.value = response.data;
+  } catch (error) {
+    console.error("Error cargando colecciones", error);
   } finally {
     cargando.value = false;
   }
 });
-
-const verDetalle = (id) => {
-  // Aquí redirigirías a la vista de detalle
-  // router.push(`/colecciones/${id}`);
-  console.log("Ver colección", id);
-};
 </script>

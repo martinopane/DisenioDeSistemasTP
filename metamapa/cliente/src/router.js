@@ -3,6 +3,7 @@ import Home from './views/Home.vue';
 import Colecciones from './views/Colecciones.vue';
 import Mapa from './views/Mapa.vue';
 import Callback from './views/Callback.vue';
+import CrearHecho from './views/CrearHecho.vue';
 import authService from './auth/authService';
 
 const routes = [
@@ -19,11 +20,23 @@ const routes = [
     meta: { requiresAuth: false } // <--- PÚBLICO
   },
   {
+    path: '/nuevo-hecho',
+    name: 'CrearHecho',
+    component: CrearHecho,
+    meta: { requiresAuth: false } // <--- PRIVADO
+  },
+
+  {
     path: '/mapa',
     name: 'Mapa',
     component: Mapa,
     meta: { requiresAuth: false } // <--- PÚBLICO
   },
+
+
+
+
+
   {
     path: '/callback',
     name: 'Callback',
