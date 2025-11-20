@@ -116,7 +116,9 @@ services:
     restart: unless-stopped
     volumes:
       #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
-     # - ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
+      #- ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
+      - ./metamapa/cliente/opt/var/log/metamapa/cliente/:/var/log/metamapa/cliente/
+
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
 
@@ -175,6 +177,7 @@ services:
       - ./metamapa/agregador/opt/var/log/cron/:/var/log/cron/
       - ./metamapa/agregador/public/:/app/public/
       - ./metamapa/agregador/data/:/app/data/
+      - ./metamapa/agregador/opt/var/log/metamapa/agregador/:/var/log/metamapa/agregador/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   estadisticas:
@@ -227,6 +230,7 @@ services:
       - ./metamapa/estadisticas/opt/var/log/cron/:/var/log/cron/
       - ./metamapa/estadisticas/public/:/app/public/
       - ./metamapa/estadisticas/data/:/app/data/
+      - ./metamapa/estadisticas/opt/var/log/metamapa/estadisticas/:/var/log/metamapa/estadisticas/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_dinamico_1:
@@ -278,6 +282,7 @@ services:
       - ./metamapa/cargador_dinamico/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_dinamico/public/:/app/public/
       - ./metamapa/cargador_dinamico/data/:/app/data/
+      - ./metamapa/cargador_dinamico/opt/var/log/metamapa/cargador_dinamico/:/var/log/metamapa/cargador_dinamico/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_estatico_1:
@@ -320,6 +325,7 @@ services:
       - ./metamapa/cargador_estatico/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_estatico/public/:/app/public/
       - ./metamapa/cargador_estatico/data/:/app/data/
+      - ./metamapa/cargador_estatico/opt/var/log/metamapa/cargador_estatico/:/var/log/metamapa/cargador_estatico/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_proxy_1:
@@ -362,6 +368,7 @@ services:
       - ./metamapa/cargador_proxy/opt/1/app/target/:/app/target/
       - ./metamapa/cargador_proxy/public/:/app/public/
       - ./metamapa/cargador_proxy/data/:/app/data/
+      - ./metamapa/cargador_proxy/opt/var/log/metamapa/cargador_proxy/:/var/log/metamapa/cargador_proxy/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   db_metamapa:

@@ -6,10 +6,10 @@
 
     <!--<groupId>ar.edu.utn.frba.dds</groupId>-->
     <groupId>org.example</groupId>
-    <artifactId>agregador</artifactId>
+    <artifactId>cargador_dinamico</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
-    <name>Componente Agregador - Metamapa - TP Anual - Diseño de Sistemas de Información - UTN FRBA - 2025</name>
+    <name>Componente Cargador Dinamico - Metamapa - TP Anual - Diseño de Sistemas de Información - UTN FRBA - 2025</name>
     <url>https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa</url>
     <properties>
         <java.version>21</java.version>
@@ -26,6 +26,12 @@
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-api</artifactId>
                 <version>${slf4j.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>2.15.2</version>
             </dependency>
 
             <dependency>
@@ -48,7 +54,8 @@
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>
             <artifactId>httpclient5</artifactId>
-            <version>5.3.1</version> </dependency>
+            <version>5.3.1</version>
+        </dependency>
 
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -57,6 +64,18 @@
         </dependency>
 
 
+
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-java</artifactId>
+            <version>3.14.5</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-objectmapper-jackson</artifactId>
+            <version>3.14.5</version>
+        </dependency>
 
         <dependency>
             <groupId>org.apache.cxf</groupId>
@@ -438,6 +457,13 @@
             <scope>test</scope>
         </dependency>
 
+                <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>5.11.0</version> <scope>test</scope>
+        </dependency>
+
+
     </dependencies>
 
     <build>
@@ -459,7 +485,6 @@
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>3.6.0</version>
                 <configuration>
-                    <finalName>agregador</finalName>
                     <finalName>cargador_dinamico</finalName>
                     <appendAssemblyId>false</appendAssemblyId>
                     <archive>
