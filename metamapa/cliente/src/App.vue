@@ -10,7 +10,13 @@
 
         <nav class="flex flex-col md:flex-row items-center gap-6">
 
+          <router-link to="/novedades" class="nav-link flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+            Novedades
+          </router-link>
+
           <router-link to="/colecciones" class="nav-link">Colecciones</router-link>
+
           <router-link to="/mapa" class="nav-link">Ver Mapa</router-link>
 
           <router-link
@@ -70,7 +76,6 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-// Importamos las funciones del servicio de autenticación
 import { getUser, login, logout, mgr, isLoggedIn } from './auth/authService';
 import { useRouter } from 'vue-router';
 
@@ -82,7 +87,6 @@ const hacerLogin = async () => {
   console.log("🔵 Click en Login -> Redirigiendo a Keycloak...");
   try {
     await login();
-    // Esto redirige al navegador, por lo que el código debajo no se ejecuta inmediatamente
   } catch (error) {
     console.error("🔴 Error al iniciar login:", error);
   }
@@ -94,7 +98,7 @@ const hacerLogout = async () => {
 };
 
 onMounted(async () => {
-  // 1. Verificar estado inicial
+  // 1. Verificar estado inicial de sesión
   if (await isLoggedIn()) {
     usuario.value = await getUser();
     console.log("✅ Usuario ya logueado:", usuario.value?.profile?.email);
@@ -102,7 +106,7 @@ onMounted(async () => {
     console.log("⚪ No hay sesión activa.");
   }
 
-  // 2. Escuchar eventos de la librería OIDC
+  // 2. Escuchar eventos de OIDC (Keycloak)
   mgr.events.addUserLoaded((user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;

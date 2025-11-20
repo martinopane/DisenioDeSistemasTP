@@ -5,11 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/public/config.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/public/config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.dev.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/nginx.conf" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/nginx.conf" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -189,7 +190,7 @@
       <workItem from="1761846573515" duration="1227000" />
       <workItem from="1761848578200" duration="384000" />
       <workItem from="1762270846345" duration="1348000" />
-      <workItem from="1763660482686" duration="2308000" />
+      <workItem from="1763660482686" duration="4227000" />
     </task>
     <servers />
   </component>
