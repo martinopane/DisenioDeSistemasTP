@@ -16,7 +16,7 @@ import java.util.*;
 public class RepositorioHechos {
 
     private static RepositorioHechos instancia;
-    private EntityManager entityManager;
+
 
     private RepositorioHechos(){
     }
@@ -60,6 +60,7 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
+            // IMPORTANTE: Usamos DISTINCT y LEFT JOIN FETCH para traer la colección de multimedia
 
             return em.createQuery(
                     "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion",
@@ -113,17 +114,13 @@ public class RepositorioHechos {
         }
     }
 
-    public List<Hecho> buscarTodos() {
-        TypedQuery<Hecho> query = entityManager.createQuery("SELECT h FROM Hecho h", Hecho.class);
-        return query.getResultList();
-    }
 
     public List<Hecho> buscarPorTextoLibre(String texto) {
 
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            // 2. Manejar búsqueda vacía
+
             if (texto == null || texto.trim().isEmpty()) {
 
                 return findAll();
