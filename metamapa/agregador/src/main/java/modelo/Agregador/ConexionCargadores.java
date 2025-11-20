@@ -24,7 +24,7 @@ import java.util.Map; // Importar Map
 
 public class ConexionCargadores {
     private final String urlEstatica;
-    private final String urlDinamica; // <-- NUEVA VARIABLE
+    private final String urlDinamica;
     private final ObjectMapper objectMapper;
     private final CloseableHttpClient httpClient;
 

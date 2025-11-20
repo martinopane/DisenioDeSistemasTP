@@ -34,7 +34,7 @@ public class TareasDeCarga {
        System.out.println("Se obtuvieron " + hechosEstaticosDTO.size() + " hechos estáticos.");
 
         List<ConexionCargadores.HechoDTO> todosHechosDTO = new ArrayList<>(hechosDinamicosDTO);
-         todosHechosDTO.addAll(hechosDinamicosDTO);
+
          todosHechosDTO.addAll(hechosEstaticosDTO);
 
 

@@ -1,3 +1,4 @@
+
 <template>
   <div class="container mx-auto p-6">
     <h1 class="text-3xl font-extrabold mb-6 text-indigo-600 tracking-tight">
@@ -104,8 +105,11 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
+import 'leaflet/dist/leaflet.css';
+import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+
 
 // Iconos de Leaflet (fix común)
 import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
@@ -175,11 +179,16 @@ const enviarFormulario = async () => {
   for (let file of archivos.value) formData.append('archivos', file);
 
   try {
-    await axiosClient.post('/hechos', formData, { headers: { 'Content-Type': 'multipart/form-data' }});
-    alert("¡Hecho registrado!");
+    await axios.post('/api/carga/hechos', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+
+    alert("¡Hecho registrado con éxito!");
+    window.location.href = "/novedades"; // Redirigir al feed para verlo
 
   } catch (e) {
-    alert("Error: " + (e.response?.data || e.message));
+    console.error(e);
+    alert("Error al guardar: " + (e.response?.data || e.message));
   } finally {
     enviando.value = false;
   }
