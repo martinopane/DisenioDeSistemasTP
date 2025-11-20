@@ -1,4 +1,3 @@
-
 <template>
   <div class="container mx-auto p-6">
     <h1 class="text-3xl font-extrabold mb-6 text-indigo-600 tracking-tight">
@@ -63,7 +62,7 @@
           >
         </div>
 
-        <div class="flex gap-4 mb-6 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+        <div class="flex gap-4 mb-2 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
           <div class="w-1/2">
             <label class="block text-xs font-bold text-indigo-600 uppercase">Latitud</label>
             <span class="text-slate-700 font-mono text-sm">{{ form.latitud ? form.latitud.toFixed(6) : 'Seleccione en mapa' }}</span>
@@ -71,6 +70,20 @@
           <div class="w-1/2">
             <label class="block text-xs font-bold text-indigo-600 uppercase">Longitud</label>
             <span class="text-slate-700 font-mono text-sm">{{ form.longitud ? form.longitud.toFixed(6) : 'Seleccione en mapa' }}</span>
+          </div>
+        </div>
+
+        <div v-if="form.latitud" class="mb-6 p-3 bg-blue-50 rounded-lg border border-blue-100 flex items-start gap-3 transition-all">
+          <div class="mt-1 text-blue-500 flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <span class="block text-xs font-bold text-blue-800 uppercase tracking-wide">Zona Detectada</span>
+            <p v-if="cargandoDireccion" class="text-sm text-gray-500 italic animate-pulse">Consultando mapa...</p>
+            <p v-else class="text-sm text-gray-700 font-medium leading-tight">{{ direccionEstimada }}</p>
           </div>
         </div>
 
@@ -104,12 +117,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import axiosClient from '../api/axiosClient';
-import 'leaflet/dist/leaflet.css';
-import axios from 'axios';
+import axiosClient from '../api/axiosClient'; // cliente autenticado
+import axios from 'axios'; // cliente normal para cosas externas si hace falta
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-
 
 // Iconos de Leaflet (fix común)
 import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
@@ -125,6 +136,9 @@ const form = ref({
 const archivos = ref([]);
 const enviando = ref(false);
 const buscandoUbicacion = ref(true);
+const direccionEstimada = ref(null);   // NUEVO
+const cargandoDireccion = ref(false);  // NUEVO
+
 let map = null;
 let marker = null;
 
@@ -160,12 +174,49 @@ const initMap = async () => {
   map = L.map('mapContainer').setView([lat, lng], zoom);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
 
+  // EVENTO CLICK DEL MAPA (MODIFICADO)
   map.on('click', (e) => {
     form.value.latitud = e.latlng.lat;
     form.value.longitud = e.latlng.lng;
+
     if (marker) marker.setLatLng(e.latlng);
     else marker = L.marker(e.latlng).addTo(map);
+
+    // Llamada a la función para obtener dirección
+    obtenerDireccion(e.latlng.lat, e.latlng.lng);
   });
+};
+
+
+const obtenerDireccion = async (lat, lng) => {
+  cargandoDireccion.value = true;
+  direccionEstimada.value = "Buscando dirección...";
+  try {
+    // Ajusta la URL si usás prefijos distintos en tu proxy o API Gateway
+    // Ejemplo: /api/ubicacion/lookup o http://localhost:8080/api/ubicacion/lookup
+    const url = '/api/ubicacion/lookup';
+
+    // Importante: Usamos axiosClient si la ruta requiere auth, o axios normal si es pública.
+    // Como la creamos en HechoController publico, axios está bien.
+    const respuesta = await axios.get(url, {
+      params: { lat, lon: lng }
+    });
+
+    const { localidad, provincia, pais } = respuesta.data;
+    const partes = [localidad, provincia, pais].filter(p => p && p !== 'Desconocido' && p !== 'Desconocida');
+
+    if (partes.length > 0) {
+      direccionEstimada.value = partes.join(', ');
+    } else {
+      direccionEstimada.value = 'Ubicación sin nombre detectado';
+    }
+
+  } catch (error) {
+    console.error("Error geocoding:", error);
+    direccionEstimada.value = "No se pudo determinar la dirección";
+  } finally {
+    cargandoDireccion.value = false;
+  }
 };
 
 const handleFileUpload = (e) => { archivos.value = e.target.files; };
@@ -179,16 +230,21 @@ const enviarFormulario = async () => {
   for (let file of archivos.value) formData.append('archivos', file);
 
   try {
+
     await axios.post('/api/carga/hechos', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
 
     alert("¡Hecho registrado con éxito!");
-    window.location.href = "/novedades"; // Redirigir al feed para verlo
+    window.location.href = "/novedades";
 
   } catch (e) {
     console.error(e);
-    alert("Error al guardar: " + (e.response?.data || e.message));
+
+    const errorMsg = e.response?.data
+        ? JSON.stringify(e.response.data, null, 2)
+        : e.message;
+    alert("Error al guardar:\n" + errorMsg);
   } finally {
     enviando.value = false;
   }
