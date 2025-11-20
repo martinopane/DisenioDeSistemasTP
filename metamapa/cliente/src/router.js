@@ -1,24 +1,70 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from './views/Home.vue';
+import Colecciones from './views/Colecciones.vue';
+import Mapa from './views/Mapa.vue';
 import Callback from './views/Callback.vue';
-import App from './App.vue';
+import authService from './auth/authService';
 
 const routes = [
   {
     path: '/',
+    name: 'Home',
     component: Home,
-    meta: { requiresAuth: false }
+    meta: { requiresAuth: false } // <--- PÚBLICO
+  },
+  {
+    path: '/colecciones',
+    name: 'Colecciones',
+    component: Colecciones,
+    meta: { requiresAuth: false } // <--- PÚBLICO
+  },
+  {
+    path: '/mapa',
+    name: 'Mapa',
+    component: Mapa,
+    meta: { requiresAuth: false } // <--- PÚBLICO
   },
   {
     path: '/callback',
-    component: Callback
+    name: 'Callback',
+    component: Callback,
+    meta: { requiresAuth: false } // <--- PÚBLICO (Necesario para recibir el token)
+  },
+  {
+    path: '/admin',
+    name: 'AdminPanel',
+    component: () => import('./views/AdminPanel.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] } // <--- PRIVADO (Solo este fuerza login)
   }
-  // Puedes agregar más rutas aquí
 ];
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+});
+
+router.beforeEach(async (to, from, next) => {
+  // Verificar si el usuario está logueado (sin forzar login todavía)
+  const isAuthenticated = await authService.isLoggedIn();
+
+  // 1. Si la ruta requiere autenticación y NO estamos logueados -> Login forzoso
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    authService.login();
+    return;
+  }
+
+  // 2. Si la ruta requiere roles específicos (ej. Admin)
+  if (to.meta.roles && to.meta.roles.length > 0) {
+    const hasRole = await authService.hasResourceRole(to.meta.roles[0]);
+    if (!hasRole) {
+      alert("Acceso denegado: No tienes permisos suficientes.");
+      next('/'); // Volver al home si no tiene permiso
+      return;
+    }
+  }
+
+  // 3. Si es pública o ya está autenticado -> Pasar
+  next();
 });
 
 export default router;

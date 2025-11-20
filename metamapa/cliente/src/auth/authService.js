@@ -1,52 +1,47 @@
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
-const cfg = window.__RUNTIME_CONFIG__ || {};
+// 1. Obtener configuración o valores por defecto (seguridad ante fallos)
+const config = window.config || {};
+const authority = config.OAUTH_ISSUER || "http://localhost:8080/realms/metamapa";
+const clientId = config.OAUTH_CLIENT_ID || "metamapa-frontend";
+const scope = config.OAUTH_SCOPE || "openid profile email";
+
+// 2. Configuración de OIDC
 const settings = {
-    authority: cfg.issuer,
-    client_id: cfg.clientId,
-    redirect_uri: cfg.redirectUri,
-    post_logout_redirect_uri: cfg.postLogoutRedirectUri,
-    response_type: 'code',            // Authorization Code -> PKCE S256 por defecto
-    scope: 'openid profile email',
-    loadUserInfo: true,
-    automaticSilentRenew: false,
+    authority: authority,
+    client_id: clientId,
+    redirect_uri: window.location.origin + "/callback",
+    post_logout_redirect_uri: window.location.origin + "/",
+    response_type: 'code',
+    scope: scope,
     userStore: new WebStorageStateStore({ store: window.localStorage }),
-    // oidc-client-ts usa PKCE S256 por defecto cuando response_type = 'code'
+    automaticSilentRenew: true,
 };
 
-const mgr = new UserManager(settings);
+// 3. Inicializar Manager
+export const mgr = new UserManager(settings);
 
-// Inicia login (redirige a Keycloak con PKCE S256)
-export function login() {
-    return mgr.signinRedirect();
+// 4. Funciones exportadas (API limpia)
+export async function login() { return mgr.signinRedirect(); }
+export async function logout() { return mgr.signoutRedirect(); }
+export async function handleCallback() { return mgr.signinRedirectCallback(); }
+export async function getUser() { return mgr.getUser(); }
+export async function isLoggedIn() {
+    const user = await mgr.getUser();
+    return !!(user && !user.expired);
+}
+export async function getToken() {
+    const user = await mgr.getUser();
+    return user ? user.access_token : null;
+}
+export async function updateToken() { return mgr.getUser(); }
+export async function hasResourceRole(role) {
+    const user = await mgr.getUser();
+    // Ajuste para Keycloak estándar
+    if (user && user.profile && user.profile.realm_access && user.profile.realm_access.roles) {
+        return user.profile.realm_access.roles.includes(role);
+    }
+    return false;
 }
 
-// Maneja callback tras redirección desde Keycloak
-export async function handleCallback() {
-    // return mgr.signinRedirectCallback(); // intercambia código por tokens
-    const user = await mgr.signinRedirectCallback();
-    return user;
-}
-
-// Cierra sesión
-export function logout() {
-    return mgr.signoutRedirect();
-}
-
-// Obtener usuario actual (si ya autenticado)
-export function getUser() {
-    return mgr.getUser();
-}
-
-mgr.events.addUserLoaded(u => console.info("user loaded", u));
-mgr.events.addUserSignedOut(() => console.info("user signed out"));
-
-// Escuchar cambios (opcional)
-mgr.events.addUserLoaded(u => {
-    console.info('user loaded', u);
-});
-mgr.events.addUserSignedOut(() => {
-    console.info('user signed out');
-});
-
-export { mgr };
+export default { mgr, login, logout, handleCallback, getUser, isLoggedIn, getToken, updateToken, hasResourceRole };
