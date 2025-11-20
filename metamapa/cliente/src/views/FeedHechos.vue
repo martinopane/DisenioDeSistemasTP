@@ -60,10 +60,12 @@
 
             <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors" title="Ver en mapa">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+
               <span v-if="hecho.ubicacion">
-                        {{ hecho.ubicacion.latitud.toFixed(4) }}, {{ hecho.ubicacion.longitud.toFixed(4) }}
-                    </span>
+                 {{ formatearUbicacion(hecho.ubicacion) }}
+              </span>
               <span v-else>Ubicación no disponible</span>
+
             </div>
 
             <div class="flex gap-4 text-slate-400">
@@ -123,6 +125,33 @@ const formatearFecha = (fechaStr) => {
   if (!fechaStr) return '';
   const fecha = new Date(fechaStr);
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' }).format(fecha);
+};
+
+const formatearUbicacion = (ubi) => {
+
+  if (!ubi) return 'Sin ubicación';
+
+
+  const partes = [];
+
+  if (ubi.localidad && ubi.localidad !== 'Desconocida') partes.push(ubi.localidad);
+
+
+  if (ubi.provincia && ubi.provincia !== 'Desconocido') partes.push(ubi.provincia);
+
+
+  if (ubi.pais && ubi.pais !== 'Desconocido') partes.push(ubi.pais);
+
+
+  if (partes.length > 0) {
+    return partes.join(', ');
+  }
+
+  if (ubi.latitud && ubi.longitud) {
+    return `${ubi.latitud.toFixed(4)}, ${ubi.longitud.toFixed(4)}`;
+  }
+
+  return 'Ubicación desconocida';
 };
 
 const gridClass = (count) => {

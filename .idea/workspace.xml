@@ -5,12 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.dev.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/nginx.conf" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/nginx.conf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,34 +51,34 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "JUnit.ConsensoFactoryTest.executor": "Run",
-    "JUnit.ConsensoMayoriaSimpleTest.executor": "Run",
-    "JUnit.FiltradorTest.executor": "Run",
-    "JUnit.HechoTest.executor": "Run",
-    "JUnit.SolicitudEliminacionTest.executor": "Run",
-    "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.3.5\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;JUnit.ConsensoFactoryTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ConsensoMayoriaSimpleTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.FiltradorTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.HechoTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.SolicitudEliminacionTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.modelo.SolicitudEliminacion in agregador.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.3.5\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "vue.recent.templates": [
-      "Vue Composition API Component"
+  &quot;keyToStringList&quot;: {
+    &quot;vue.recent.templates&quot;: [
+      &quot;Vue Composition API Component&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="JUnit.ConsensoMayoriaSimpleTest">
     <configuration name="ConsensoFactoryTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="agregador" />
