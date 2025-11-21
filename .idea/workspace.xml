@@ -5,10 +5,32 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Coleccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Coleccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/ConexionBD.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/ConexionBD.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Estadistica.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Estadistica.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaHora.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaHora.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvincia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvinciaCategoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvinciaCategoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvinciaColeccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticaProvinciaColeccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/EstadisticasGenerales.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/GeneradorCSV.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/GeneradorEstadisticas.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/GeneradorEstadisticas.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Provincia.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/BDUtils.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/BDUtils.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioCategorias.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioColecciones.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaHora.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaHora.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaProvinciaCategoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaProvinciaCategoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaProvinciaColeccion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticaProvinciaColeccion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioEstadisticasGenerales.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioProvincias.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/org/example/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/presentacion/EstadisticasController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/presentacion/EstadisticasController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/resources/META-INF/persistence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/resources/META-INF/persistence.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,7 +40,6 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Vue Composition API Component" />
         <option value="Class" />
       </list>
     </option>
@@ -55,6 +76,7 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.ConsensoFactoryTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.ConsensoMayoriaSimpleTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.FiltradorTest.executor&quot;: &quot;Run&quot;,
@@ -64,6 +86,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -71,17 +94,27 @@
     &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
     &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.3.5\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
-  },
-  &quot;keyToStringList&quot;: {
-    &quot;vue.recent.templates&quot;: [
-      &quot;Vue Composition API Component&quot;
-    ]
   }
 }</component>
-  <component name="RunManager" selected="JUnit.ConsensoMayoriaSimpleTest">
+  <component name="RunManager" selected="Application.Main">
+    <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="envFilePaths">
+        <option value="$PROJECT_DIR$/metamapa/estadisticas/.env" />
+      </option>
+      <option name="MAIN_CLASS_NAME" value="org.example.Main" />
+      <module name="estadisticas" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="ConsensoFactoryTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="agregador" />
       <extension name="coverage">
@@ -142,28 +175,20 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SolicitudEliminacionTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="agregador" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="modelo.SolicitudEliminacion.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="modelo.SolicitudEliminacion" />
-      <option name="MAIN_CLASS_NAME" value="modelo.SolicitudEliminacion.SolicitudEliminacionTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
+    <list>
+      <item itemvalue="Application.Main" />
+      <item itemvalue="JUnit.ConsensoFactoryTest" />
+      <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
+      <item itemvalue="JUnit.FiltradorTest" />
+      <item itemvalue="JUnit.HechoTest" />
+    </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.Main" />
         <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
         <item itemvalue="JUnit.ConsensoFactoryTest" />
         <item itemvalue="JUnit.HechoTest" />
         <item itemvalue="JUnit.FiltradorTest" />
-        <item itemvalue="JUnit.SolicitudEliminacionTest" />
       </list>
     </recent_temporary>
   </component>
@@ -187,12 +212,43 @@
       <updated>1761846571558</updated>
       <workItem from="1761846573515" duration="1227000" />
       <workItem from="1761848578200" duration="384000" />
-      <workItem from="1762270846345" duration="1348000" />
-      <workItem from="1763660482686" duration="4227000" />
+      <workItem from="1762180148654" duration="27536000" />
+      <workItem from="1762263673814" duration="29043000" />
+      <workItem from="1762349677536" duration="21270000" />
+      <workItem from="1762870743926" duration="5129000" />
+      <workItem from="1762886978310" duration="21408000" />
+      <workItem from="1762999940830" duration="4069000" />
+      <workItem from="1763142404073" duration="6240000" />
+      <workItem from="1763311808272" duration="3142000" />
+      <workItem from="1763404189774" duration="2359000" />
+      <workItem from="1763470691525" duration="6098000" />
+      <workItem from="1763477129456" duration="15422000" />
+      <workItem from="1763561880133" duration="13554000" />
+      <workItem from="1763644179168" duration="19371000" />
+      <workItem from="1763678115680" duration="241000" />
+      <workItem from="1763738434661" duration="10045000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName="*.env" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>

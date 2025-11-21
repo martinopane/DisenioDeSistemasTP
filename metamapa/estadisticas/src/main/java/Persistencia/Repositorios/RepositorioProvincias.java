@@ -23,12 +23,15 @@ public class RepositorioProvincias {
     }
 
     public Provincia insert (Provincia provinciaEntidad) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
+        EntityManager em = BDUtils.getEntityManager();
+        try {
+            BDUtils.comenzarTransaccion(em);
             em.persist(provinciaEntidad);
             em.getTransaction().commit();
         } catch (PersistenceException e) {
             System.out.println(e.getMessage());
+        } finally {
+            em.close();
         }
 
         return provinciaEntidad;
@@ -36,21 +39,25 @@ public class RepositorioProvincias {
 
     public Provincia saveOrGetProvincia(Provincia provincia) {
         EntityManager em = BDUtils.getEntityManager();
-        BDUtils.comenzarTransaccion(em);
+        try{
+            TypedQuery<Provincia> query = em.createQuery(
+                    "SELECT p FROM Provincia p WHERE p.nombre = :nombre", Provincia.class);
+            query.setParameter("nombre", provincia.getNombre());
 
-        TypedQuery<Provincia> query = em.createQuery(
-                "SELECT p FROM Provincia p WHERE p.nombre = :nombre", Provincia.class);
-        query.setParameter("nombre", provincia.getNombre());
+            List<Provincia> existentes = query.getResultList();
+            if (!existentes.isEmpty()) {
+                return existentes.get(0);
+            }
 
-        List<Provincia> existentes = query.getResultList();
-        if (!existentes.isEmpty()) {
-            return existentes.get(0);
+            BDUtils.comenzarTransaccion(em);
+            em.persist(provincia);
+            em.getTransaction().commit();
+            return provincia;
+        } finally {
+            em.close();
         }
 
-        em.persist(provincia);
-        em.getTransaction().commit();
-        em.close();
-        return provincia;
+
     }
 
     public Provincia findById (Integer id) {

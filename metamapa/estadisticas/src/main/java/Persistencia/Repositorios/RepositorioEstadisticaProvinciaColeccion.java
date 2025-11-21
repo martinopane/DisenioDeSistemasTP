@@ -1,8 +1,11 @@
 package Persistencia.Repositorios;
 
+import Modelo.EstadisticaProvinciaCategoria;
 import Modelo.EstadisticaProvinciaColeccion;
+import Modelo.GeneracionEstadisticas;
 import Persistencia.BDUtils;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 
 import java.util.List;
 
@@ -21,30 +24,37 @@ public class RepositorioEstadisticaProvinciaColeccion {
     }
 
     public void insert(EstadisticaProvinciaColeccion estadisticaProvincia) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
+        EntityManager em = BDUtils.getEntityManager();
+        try {
+            BDUtils.comenzarTransaccion(em);
             em.persist(estadisticaProvincia);
             em.getTransaction().commit();
         }
-    }
-
-    public EstadisticaProvinciaColeccion findById (Integer id) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(EstadisticaProvinciaColeccion.class, id);
+        finally {
+            em.close();
         }
     }
 
-    public List<EstadisticaProvinciaColeccion> listAll () {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            return em.createQuery("FROM EstadisticaProvinciaColeccion ", EstadisticaProvinciaColeccion.class).getResultList();
-        }
-    }
+    public List<EstadisticaProvinciaColeccion> findByColeccion (long idColeccion) {
+        EntityManager em = BDUtils.getEntityManager();
+        try {
+            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica();
 
-    public void delete (Integer id){
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.createQuery("DELETE FROM EstadisticaProvinciaColeccion WHERE id = :id", EstadisticaProvinciaColeccion.class).setParameter("id", id).executeUpdate();
+            return em.createQuery(
+                            "SELECT e FROM EstadisticaProvinciaColeccion e " +
+                                    "WHERE e.coleccion.id = :idCategoria " +
+                                    "AND e.reporte.id = :idReporte " +
+                                    "ORDER BY e.cantidad DESC",
+                            EstadisticaProvinciaColeccion.class)
+                    .setParameter("idCategoria", idColeccion)
+                    .setParameter("idReporte", g)
+                    .getResultList();
+        }
+        catch (NoResultException e){
+            return null;
+        }
+        finally {
+            em.close();
         }
     }
 }
