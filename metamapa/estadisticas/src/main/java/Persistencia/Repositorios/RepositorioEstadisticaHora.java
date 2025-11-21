@@ -1,8 +1,12 @@
 package Persistencia.Repositorios;
 
 import Modelo.EstadisticaHora;
+import Modelo.EstadisticaHoraCategoria;
+import Modelo.EstadisticaProvinciaCategoria;
+import Modelo.GeneracionEstadisticas;
 import Persistencia.BDUtils;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 
 import java.util.List;
 
@@ -20,31 +24,38 @@ public class RepositorioEstadisticaHora {
         return instancia;
     }
 
+    public List<EstadisticaHoraCategoria> findByCategoria (long idCategoria) {
+        EntityManager em = BDUtils.getEntityManager();
+        try {
+            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica();
+
+            return em.createQuery(
+                            "SELECT e FROM EstadisticaHoraCategoria e " +
+                                    "WHERE e.categoria.id = :idCategoria " +
+                                    "AND e.reporte.id = :idReporte " +
+                                    "ORDER BY e.cantidad DESC",
+                            EstadisticaHoraCategoria.class)
+                    .setParameter("idCategoria", idCategoria)
+                    .setParameter("idReporte", g)
+                    .getResultList();
+        }
+        catch (NoResultException e){
+            return null;
+        }
+        finally {
+            em.close();
+        }
+    }
+
     public void insert(EstadisticaHora estadisticaHora) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
+        EntityManager em = BDUtils.getEntityManager();
+        try {
+            BDUtils.comenzarTransaccion(em);
             em.persist(estadisticaHora);
             em.getTransaction().commit();
         }
-    }
-
-    public EstadisticaHora findById (Integer id) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(EstadisticaHora.class, id);
-        }
-    }
-
-    public List<EstadisticaHora> listAll () {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            return em.createQuery("FROM EstadisticaHora ", EstadisticaHora.class).getResultList();
-        }
-    }
-
-    public void delete (Integer id){
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.createQuery("DELETE FROM EstadisticaHora WHERE id = :id", EstadisticaHora.class).setParameter("id", id).executeUpdate();
+        finally {
+            em.close();
         }
     }
 }

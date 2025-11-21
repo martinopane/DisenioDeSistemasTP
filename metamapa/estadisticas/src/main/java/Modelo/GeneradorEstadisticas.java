@@ -1,17 +1,23 @@
 package Modelo;
 
+import Persistencia.BDUtils;
+import Persistencia.Repositorios.RepositorioCategorias;
+import Persistencia.Repositorios.RepositorioColecciones;
+import Persistencia.Repositorios.RepositorioGeneracion;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.TimerTask;
 
 public class GeneradorEstadisticas extends TimerTask {
     private Importador importador;
     private ConexionBD conexionDB;
-    private ArrayList<Categoria> categorias;
-    private ArrayList<Coleccion> colecciones;
+    private List<Categoria> categorias;
+    private List<Coleccion> colecciones;
 
     @Override
     public void run() {
@@ -24,43 +30,41 @@ public class GeneradorEstadisticas extends TimerTask {
     }
 
     public void generarEstadisticas(List<Hecho> hechos) throws JsonProcessingException {
-        /*categorias = conexionDB.getCategorias();
-        colecciones = conexionDB.getColecciones();*/
+        colecciones = RepositorioColecciones.get().listAll();
+        categorias = RepositorioCategorias.get().listAll();
+        GeneracionEstadisticas generacionEstadisticas = new GeneracionEstadisticas();
+        generacionEstadisticas.setFechaGeneracion(LocalDate.now());
 
-        EstadisticasGenerales estadisticasGenerales = new EstadisticasGenerales();
+        EstadisticaSolicitudes estadisticaSolicitudes = new EstadisticaSolicitudes();
 
         for (Hecho h : hechos) {
-            h.setEsSpam(true);
             estadisticasCategorias(h);
             estadisticasColecciones(h);
-            estadisticasGenerales.calcularEstadistica(h);
+            estadisticaSolicitudes.calcularEstadistica(h);
         }
 
-        estadisticasGenerales.calcularEstadisticaCategoria(categorias);
+        generacionEstadisticas.getEstadisticas().add(estadisticaSolicitudes);
 
-        for (Categoria c : categorias) {
-            c.setMaximosActuales();
-            conexionDB.insertCategoria(c);
+        for(Categoria c : categorias) {
+            RepositorioCategorias.get().update(c);
+            generacionEstadisticas.getEstadisticas().addAll(c.getEstadisticas());
         }
 
-        System.out.println("Categorias cargadas.");
-
-        for (Coleccion c : colecciones) {
-            c.setMaximosActuales();
-            conexionDB.insertColeccion(c);
+        for(Coleccion c : colecciones) {
+            generacionEstadisticas.getEstadisticas().addAll(c.getEstadisticas());
         }
 
-        System.out.println("Colecciones cargadas.");
+        RepositorioGeneracion.get().insert(generacionEstadisticas);
 
-        conexionDB.insertarEstadisticasGenerales(estadisticasGenerales);
-
-        System.out.println("Estadisticas generales cargadas.");
-
-        System.out.println("PROCESO FINALIZADO CON EXITO!!!!!.");
+        for(Estadistica e : generacionEstadisticas.getEstadisticas()){
+            e.setReporte(generacionEstadisticas);
+            e.persistirse();
+        }
     }
 
     public void estadisticasCategorias(Hecho h) throws JsonProcessingException {
-        if(!categorias.contains(h.getCategoria())) {
+        if(categorias.stream().noneMatch(c -> c.getNombre().equals(h.getCategoria().getNombre()))) {
+            RepositorioCategorias.get().insert(h.getCategoria());
             categorias.add(h.getCategoria());
         }
 
@@ -72,13 +76,14 @@ public class GeneradorEstadisticas extends TimerTask {
 
     public void estadisticasColecciones(Hecho h) throws JsonProcessingException {
         if(!(h.getColecciones() == null)){
-            for(String handle : h.getColecciones()){
-                if(colecciones.stream().noneMatch(c -> c.getHandle().equals(handle))){
-                    colecciones.add(new Coleccion(handle));
+            for(Coleccion coleccion : h.getColecciones()){
+                if(colecciones.stream().noneMatch(c -> c.getHandle().equals(coleccion.getHandle()))){
+                    RepositorioColecciones.get().insert(coleccion);
+                    colecciones.add(coleccion);
                 }
 
                 colecciones.stream()
-                        .filter(c -> c.getHandle().equals(handle))
+                        .filter(c -> c.getHandle().equals(coleccion.getHandle()))
                         .findFirst()
                         .ifPresent(c -> c.calcularEstadistica(h));
             }
@@ -118,7 +123,7 @@ public class GeneradorEstadisticas extends TimerTask {
         this.conexionDB = conexionDB;
     }
 
-    public ArrayList<Categoria> getCategorias() {
+    public List<Categoria> getCategorias() {
         return categorias;
     }
 
@@ -130,7 +135,7 @@ public class GeneradorEstadisticas extends TimerTask {
         categorias.add(categoria);
     }
 
-    public ArrayList<Coleccion> getColecciones() {
+    public List<Coleccion> getColecciones() {
         return colecciones;
     }
 

@@ -1,15 +1,18 @@
 package presentacion;
 
 import Modelo.*;
-import Persistencia.*; // Importar entidades
 import Persistencia.Repositorios.*; // Importar repositorios
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.transaction.Transactional;
+import presentacion.dtos.CategoriaDTO;
+import presentacion.dtos.CategoriasDTO;
+import presentacion.dtos.ColeccionDTO;
+import presentacion.dtos.ColeccionesDTO;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.*;
 
 public class EstadisticasController {
@@ -17,114 +20,103 @@ public class EstadisticasController {
     public static void addRoutes(Javalin app) {
 
         // Endpoints de Estadísticas
-        app.get("/api/estadisticas/colecciones/{handle}/provincia-mas-reportada", EstadisticasController::provinciaMasReportadaPorColeccionHandler);
-        app.get("/api/estadisticas/categorias/mas-reportada", EstadisticasController::categoriaMasReportadaHandler);
-        app.get("/api/estadisticas/categorias/{nombre}/provincia-mas-reportada", EstadisticasController::provinciaMasReportadaPorCategoriaHandler);
-        app.get("/api/estadisticas/categorias/{nombre}/hora-mas-frecuente", EstadisticasController::horaMasFrecuentePorCategoriaHandler);
-        app.get("/api/estadisticas/spam", EstadisticasController::consultarTotalSpamHandler);
+        app.get("/categorias", EstadisticasController::getCategorias); //devuelve todas las categorias
+        app.get("/categorias/{id}", EstadisticasController::getEstadisticasCategoria); // devuelve la categoria y sus estadisticas
+        app.get("/colecciones", EstadisticasController::getColecciones); //devuelve todas las colecciones
+        app.get("/colecciones/{id}", EstadisticasController::getEstadisticasColeccion); // devuelve la coleccion y sus estadisticas
+        app.get("/spam", EstadisticasController::getEstadisticasSpam); //devuelve las estadisticasDeSpam
     }
 
+    @Transactional
+    private static void getEstadisticasCategoria(Context ctx) throws Exception {
+        String id = ctx.pathParam("id");
+        Categoria categoria = RepositorioCategorias.get().findById(Integer.valueOf(id));
 
-    private static void provinciaMasReportadaPorColeccionHandler(Context ctx) throws Exception {
-        String handle = ctx.pathParam("handle");
-        Coleccion coleccion = RepositorioColecciones.get().findByHandle(handle);
+        if(categoria == null) {
+            ctx.status(404).result("No existe categoria con la id " + id);
+            return;
+        }
+
+        List<EstadisticaProvinciaCategoria> estadisticaProvinciaCategoria = RepositorioEstadisticaProvinciaCategoria.get().findByCategoria(categoria.getId());
+        List<EstadisticaHoraCategoria> estadisticaHoraCategoria = RepositorioEstadisticaHora.get().findByCategoria(categoria.getId());
+        CategoriaDTO categoriaDTO = new CategoriaDTO(categoria.getNombre(), (int) categoria.getId(), categoria.getHechosTotales(), estadisticaProvinciaCategoria, estadisticaHoraCategoria);
+
+        Map<String, Object> categoriaMapeada = categoriaDTO.toMap();
+
+        responder(ctx, categoriaMapeada, formatoEsCSV(ctx), "categoria_" + LocalDate.now());
+    }
+
+    @Transactional
+    private static void getEstadisticasColeccion(Context ctx) throws Exception {
+        String id = ctx.pathParam("id");
+        Coleccion coleccion = RepositorioColecciones.get().findById(Integer.valueOf(id));
 
         if (coleccion == null) {
-            ctx.status(404).result("Colección no encontrada");
-            return;
-        }
-       
-        Provincia provincia = coleccion.getProvinciaMasReportada();
-
-        if (provincia == null) {
-            ctx.status(404).result("No hay datos de provincia para esta colección");
+            ctx.status(404).result("No existe coleccion con la id " + id);
             return;
         }
 
-        responder(ctx, Map.of("nombre", provincia.getNombre()), formatoEsCSV(ctx), "provincia_mas_reportada_" + coleccion.getHandle() + ".csv");
+        List<EstadisticaProvinciaColeccion> estadisticaProvinciaColeccion = RepositorioEstadisticaProvinciaColeccion.get().findByColeccion(coleccion.getId());
+
+        ColeccionDTO coleccionDTO = new ColeccionDTO((int) coleccion.getId(), coleccion.getNombre(), coleccion.getHandle(), estadisticaProvinciaColeccion);
+
+        Map<String, Object> coleccionMapeada = coleccionDTO.toMap();
+
+        responder(ctx, coleccionMapeada, formatoEsCSV(ctx), "coleccion_" + LocalDate.now());
     }
 
-    private static void categoriaMasReportadaHandler(Context ctx) throws Exception {
+    @Transactional
+    private static void getCategorias(Context ctx) throws Exception {
         List<Categoria> categorias = RepositorioCategorias.get().listAll();
 
-        if (categorias == null || categorias.isEmpty()) {
-            ctx.status(404).result("No se encontraron categorías");
+        if(categorias == null) {
+            ctx.status(404).result("Algo fallo...");
             return;
         }
 
-     
-        Optional<Categoria> masReportada = categorias.stream()
-                .max(Comparator.comparingInt(c ->
-                        c.getEstadisticaHoras().stream()
-                                .mapToInt(EstadisticaHora::getCantidad)
-                                .sum()
-                ));
+        List<Map<String, Object>> categoriasMapeadas = new ArrayList<>();
 
-        if (masReportada.isPresent()) {
-            responder(ctx,Map.of("nombre", masReportada.get().getNombre()), formatoEsCSV(ctx),"categoria_mas_reportada.csv");
-        } else {
-            ctx.status(404).result("No hay datos de categorías");
+        for(Categoria c : categorias) {
+            CategoriasDTO categoria = new CategoriasDTO(c.getNombre(), (int) c.getId(), c.getHechosTotales());
+            categoriasMapeadas.add(categoria.toMap());
         }
+
+        responder(ctx, categoriasMapeadas, formatoEsCSV(ctx), "categorias_" + LocalDate.now());
     }
 
-    private static void provinciaMasReportadaPorCategoriaHandler(Context ctx) throws Exception {
-        String nombreCategoria = ctx.pathParam("nombre");
-        // Asumiendo que findByName busca por el nombre (String)
-        Categoria categoria = RepositorioCategorias.get().findByName(nombreCategoria);
+    @Transactional
+    public static void getColecciones(Context ctx) throws Exception {
+        List<Coleccion> colecciones = RepositorioColecciones.get().listAll();
 
-        if (categoria == null) {
-            ctx.status(404).result("Categoría no encontrada");
+        if(colecciones == null) {
+            ctx.status(404).result("Algo fallo...");
             return;
         }
 
-        
-        Provincia provincia = categoria.getProvinciaMasReportada();
+        List<Map<String, Object>> coleccionesMapeadas = new ArrayList<>();
 
-        if (provincia == null) {
-            ctx.status(404).result("No hay datos de provincia para esta categoría");
-            return;
+        for(Coleccion c : colecciones) {
+            ColeccionesDTO coleccion = new ColeccionesDTO((int) c.getId(), c.getNombre(), c.getHandle());
+            coleccionesMapeadas.add(coleccion.toMap());
         }
 
-        // Asumimos que ProvinciaEntidad tiene getNombre()
-        responder(ctx, Map.of("nombre", provincia.getNombre()), formatoEsCSV(ctx), "provincia_mas_reportada_" + categoria.getNombre() + ".csv");
+        responder(ctx, coleccionesMapeadas, formatoEsCSV(ctx), "colecciones_" + LocalDate.now());
     }
 
-    private static void horaMasFrecuentePorCategoriaHandler(Context ctx) throws Exception {
-        String nombreCategoria = ctx.pathParam("nombre");
-        Categoria categoria = RepositorioCategorias.get().findByName(nombreCategoria);
+    @Transactional
+    private static void getEstadisticasSpam(Context ctx) throws Exception {
+        EstadisticaSolicitudes estadistica = RepositorioEstadisticasSolicitudes.get().getLastEstadistica();
 
-        if (categoria == null) {
-            ctx.status(404).result("Categoría no encontrada");
+        if(estadistica == null) {
+            ctx.status(404).result("No hay estadisticas de solicitudes generadas.");
             return;
         }
 
-        // CategoriaEntidad ya tiene este dato precalculado
-        int hora = categoria.getHoraMasReportada();
+        Map<String, Object> estadisticaMapeada = estadistica.toMap();
 
-        // El modelo Categoria.java devuelve -1 si no hay datos
-        if (hora == -1) {
-             ctx.status(404).result("No hay datos de hora para esta categoría");
-             return;
-        }
-
-        responder(ctx, Map.of("hora", hora), formatoEsCSV(ctx), "hora_mas_frecuente_" + categoria.getNombre() + ".csv");
+        responder(ctx, estadisticaMapeada, formatoEsCSV(ctx), "estadistica_solicitudes_" + LocalDate.now());
     }
 
-    private static void consultarTotalSpamHandler(Context ctx) throws Exception {
-        EstadisticasGenerales estadisticas = RepositorioEstadisticasGenerales.get().getReciente();
-
-        if (estadisticas == null) {
-            ctx.status(404).result("Estadísticas generales no encontradas");
-            return;
-        }
-
-        // Asumimos que EstadisticasGeneralesEntidad tiene un getter getTotalSpam()
-        int totalSpam = estadisticas.getCantidadSpam();
-
-        responder(ctx, Map.of("totalSpam", totalSpam), formatoEsCSV(ctx), "cantidad_de_spam.csv");
-    }
-
-    /** Determina si el usuario pidió CSV (por query param o header) */
     private static boolean formatoEsCSV(Context ctx) {
         String formato = ctx.queryParam("formato");
         String accept = ctx.header("Accept");
@@ -147,5 +139,4 @@ public class EstadisticasController {
             ctx.json(datos);
         }
     }
-
 }
