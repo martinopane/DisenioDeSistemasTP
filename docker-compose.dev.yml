@@ -25,15 +25,25 @@ networks:
       config:
         - subnet: 192.168.2.0/24
 
+  grafana-net:
+    name: grafana-net
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.3.0/24
+
 services:
 
   traefik:
-    image: traefik:v3.1
     container_name: traefik-dev
+    #build:
+    image: traefik:v3.1
     hostname: 'traefik'
     ports:
       - "80:80"
       - "443:443"
+    #expose:
     networks:
       traefik-net:
         ipv4_address: 172.18.2.2
@@ -63,8 +73,10 @@ services:
       - "--providers.file.watch=true"
       - "--log.filePath=/var/log/traefik.log"
       - "--log.level=DEBUG"
+    #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       TZ: America/Argentina/Buenos_Aires
+    #depends_on:
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # For Docker provider
@@ -86,7 +98,7 @@ services:
     image: "cliente:${CLIENTE_TAG}"
     hostname: 'cliente'
     ports:
-      - "8090:80"
+      - "8079:80"
     expose:
       - 80
     networks:
@@ -100,6 +112,7 @@ services:
       - "traefik.http.routers.cliente.rule=Host(`cliente-dev.metamapa.com`)"
       - "traefik.http.routers.cliente.entrypoints=websecure"
       - "traefik.http.routers.cliente.tls=true"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -118,7 +131,6 @@ services:
       #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
       #- ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
       - ./metamapa/cliente/opt/var/log/metamapa/cliente/:/var/log/metamapa/cliente/
-
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
 
@@ -149,6 +161,7 @@ services:
       - "traefik.http.routers.agregador.entrypoints=websecure"
       - "traefik.http.routers.agregador.tls=true"
       - "traefik.http.services.agregador.loadbalancer.server.port=8080"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -205,6 +218,7 @@ services:
       - "traefik.http.routers.estadisticas.rule=Host(`estadisticas-dev.metamapa.com`)"
       - "traefik.http.routers.estadisticas.entrypoints=websecure"
       - "traefik.http.routers.estadisticas.tls=true"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -258,6 +272,7 @@ services:
       - "traefik.http.routers.cargador_dinamico_1.rule=Host(`cargador_dinamico_1-dev.metamapa.com`)"
       - "traefik.http.routers.cargador_dinamico_1.entrypoints=websecure"
       - "traefik.http.routers.cargador_dinamico_1.tls=true"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -310,6 +325,7 @@ services:
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`cargador_estatico_1-dev.metamapa.com`)"
       - "traefik.http.routers.cargador_estatico_1.entrypoints=websecure"
       - "traefik.http.routers.cargador_estatico_1.tls=true"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -353,6 +369,7 @@ services:
       - "traefik.http.routers.cargador_proxy_1.rule=Host(`cargador_proxy_1-dev.metamapa.com`)"
       - "traefik.http.routers.cargador_proxy_1.entrypoints=websecure"
       - "traefik.http.routers.cargador_proxy_1.tls=true"
+    #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
@@ -374,6 +391,7 @@ services:
 
   db_metamapa:
     container_name: db-metamapa
+    #build:
     image: mariadb:latest
     hostname: 'db_metamapa'
     ports:
@@ -384,11 +402,15 @@ services:
       - metamapa-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    #labels:
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       MYSQL_USER: metamapa
       MYSQL_PASSWORD: foobar
       MYSQL_ROOT_PASSWORD: foobarbaz
       TZ: America/Argentina/Buenos_Aires
+    #depends_on:
     restart: unless-stopped
     volumes:
       - ./db/initdb/:/docker-entrypoint-initdb.d/ # DB/Schema(s) metamapa: metamapa-init_db.sql
@@ -407,7 +429,7 @@ services:
     image: "keycloak:${KEYCLOAK_TAG}"
     hostname: 'keycloak'
     ports:
-      - "8088:8080"
+      - "8089:8080"
       - "9000:9000"
       - "8443:8443"
     expose:
@@ -423,7 +445,7 @@ services:
       - "traefik.http.routers.keycloak.rule=Host(`keycloak-dev.metamapa.com`)"
       - "traefik.http.routers.keycloak.entrypoints=websecure"
       - "traefik.http.routers.keycloak.tls=true"
-    entrypoint: /usr/local/bin/entrypoint.sh
+
     command:
       - "start"
 
@@ -507,6 +529,8 @@ services:
 
       - "--bootstrap-admin-username=tempo" #dev
       - "--bootstrap-admin-password=asd123"
+
+    entrypoint: /usr/local/bin/entrypoint.sh
 
     environment:
 
@@ -612,6 +636,9 @@ services:
       - keycloak-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    #labels:
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: asd123
@@ -627,6 +654,7 @@ services:
       TZ: America/Argentina/Buenos_Aires
       PGTZ: America/Argentina/Buenos_Aires
 
+    #depends_on:
     restart: unless-stopped
     volumes:
       #- ./keycloak/db/initdb/keycloak.sql:/docker-entrypoint-initdb.d/init.sql
@@ -636,19 +664,161 @@ services:
       #- /etc/timezone:/etc/timezone:ro
 
 
-  #Before using traefik, you must have a traefik service running and configured with the smtp entrypoint,
-  #which simply could listen for example on port 25.
-  #in this case, you MUST set the smtp port to 25 (that is the traefik entrypoint for smtp) and the hostname
-  #to mailpit-dev.metamapa.com plus the ssl/tls directive.
+  grafana:
+    container_name: grafana-dev
+    #build:
+    image: grafana/grafana:latest
+    hostname: 'grafana'
+    ports:
+      - "3000:3000"
+    #expose:
+    networks:
+      - grafana-net
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana-dev.metamapa.com`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls=true"
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+      - GF_SECURITY_ADMIN_USER=dev
+      - GF_SECURITY_ADMIN_PASSWORD=asd123
+    depends_on:
+      - prometheus
+      - loki
+      - traefik
+    restart: unless-stopped
+    volumes:
+      - ./grafana/grafana/opt/var/lib/grafana/:/var/lib/grafana/ 
+
+  loki:
+    container_name: loki-dev
+    #build:
+    image: grafana/loki:2.9.0
+    hostname: 'loki'
+    ports:
+      - "3100:3100"
+    #expose:
+    networks:
+      - grafana-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #labels:
+    command:
+      - "-config.file=/etc/loki/local-config.yaml"
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    #depends_on:
+    restart: unless-stopped
+    volumes:
+      - ./grafana/loki/opt/wal/:/wal/
+      - ./grafana/loki/opt/var/loki/:/var/loki/
+      - ./grafana/loki/opt/tmp/loki/:/tmp/loki/
+      - ./grafana/loki/loki-config.yml:/etc/loki/local-config.yaml
+
+  prometheus:
+    container_name: prometheus-dev
+    #build:
+    image: prom/prometheus:latest
+    hostname: 'prometheus'
+    ports:
+      - "9090:9090"
+    #expose:
+    networks:
+      - grafana-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #labels:
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    #depends_on:
+    restart: unless-stopped
+    volumes:
+      - ./grafana/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  promtail:
+    container_name: promtail-dev
+    #build:
+    image: grafana/promtail:2.9.0
+    hostname: 'promtail'
+    #ports:
+    #expose:
+    networks:
+      - grafana-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #labels:
+    command:
+      - "-config.file=/etc/promtail/config.yml"
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    #depends_on:
+    restart: unless-stopped
+    volumes:
+      - /var/log:/var/log
+      - /var/lib/docker/containers:/var/lib/docker/containers
+      - ./grafana/promtail/promtail-config.yml:/etc/loki/local-config.yaml
+
+  node_exporter:
+    container_name: node_exporter-dev
+    #build:
+    image: prom/node-exporter:latest
+    hostname: 'node_exporter'
+    ports:
+      - "9100:9100"
+    #expose:
+    networks:
+      - grafana-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #labels:
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    #depends_on:
+    restart: unless-stopped
+    #volumes:
+
+  cadvisor:
+    container_name: cadvisor-dev
+    #build:
+    image: gcr.io/cadvisor/cadvisor:latest
+    hostname: 'cadvisor'
+    ports:
+      - "8091:8080"
+    #expose:
+    networks:
+      - grafana-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #labels:
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    #depends_on:
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /sys:/sys
+      - /var/lib/docker/:/var/lib/docker
+
+
   mailpit:
-    image: axllent/mailpit:v1.25.1
     container_name: mailpit-dev
+    #build:
+    image: axllent/mailpit:v1.25.1
     hostname: 'mailpit' #mailpit-host
     #network_mode: "bridge"
     ports:
       - "8025:8025"   # Web UI
       - "1025:1025"   # SMTP
       - "1110:1110"   # POP3
+    #expose:
     networks:
       - traefik-net
     extra_hosts:
@@ -674,6 +844,8 @@ services:
       #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].main=mailpit-dev.metamapa.com"
       #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].sans="
       #- "traefik.tcp.routers.mailpit_smtp.tls.passthrough=true"
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
       TZ: America/Argentina/Buenos_Aires

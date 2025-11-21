@@ -31,6 +31,11 @@
 /keycloak/db/initdb/
 /keycloak/db/opt/
 
+/grafana/grafana/opt/
+/grafana/loki/opt/
+/grafana/prometheus/opt/
+/grafana/promtail/opt/
+
 /mailpit/db/
 /mailpit/log/
 
