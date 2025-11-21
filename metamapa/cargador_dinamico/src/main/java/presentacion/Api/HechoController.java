@@ -24,6 +24,7 @@ public class HechoController {
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
     private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
     private static RepositorioContenidoMultimedia repoMultimedia = new RepositorioContenidoMultimedia();
+    private static RepositorioCategorias repoCategorias = RepositorioCategorias.getInstancia();
 
     private static Fuente obtenerFuenteDeContribuciones() {
         TipoFuente tipo = TipoFuente.DINAMICA;
@@ -203,10 +204,12 @@ public class HechoController {
             ubicacion.setLatitud(latitud);
             ubicacion.setLongitud(longitud);
 
-            Categoria categoria = new Categoria();
-            categoria.setNombre(categoriaNombre);
+            Categoria categoria = repoCategorias.buscarONueva(categoriaNombre);
+            if (categoria == null) {
+                categoria = new Categoria();
+                categoria.setNombre(categoriaNombre);
 
-
+            }
 
             // 3. Crear el Hecho (sin fuente asignada aún)
             Hecho nuevoHecho = new Hecho();
