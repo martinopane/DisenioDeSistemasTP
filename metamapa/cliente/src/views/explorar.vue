@@ -4,7 +4,7 @@
     <div class="w-full max-w-2xl border-x border-slate-800 min-h-screen">
 
       <div class="sticky top-0 z-30 bg-[#0f172a]/80 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-        <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">Explorar</h2>
+        <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
       </div>
 
       <div v-if="usuario" class="border-b border-slate-800 p-4 flex gap-4">
@@ -13,13 +13,13 @@
         </div>
         <div class="flex-grow">
           <input
-              @click="$router.push('/crear')"
+              @click="$router.push('/nuevo-hecho')"
               type="text"
               placeholder="¿Qué hecho histórico querés compartir?"
               class="w-full bg-transparent text-xl text-white placeholder-slate-500 border-none focus:ring-0 p-2"
           >
           <div class="flex justify-end mt-2">
-            <button @click="$router.push('/crear')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-full text-sm transition">
+            <button @click="$router.push('/nuevo-hecho')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-full text-sm transition">
               Publicar
             </button>
           </div>
@@ -31,6 +31,10 @@
       </div>
 
       <div v-else>
+        <div v-if="hechos.length === 0" class="p-8 text-center text-slate-500">
+          No se encontraron hechos para mostrar.
+        </div>
+
         <article
             v-for="hecho in hechos"
             :key="hecho.id"
@@ -52,8 +56,10 @@
               <span class="text-slate-500 text-sm">{{ formatearFecha(hecho.fechaHecho) }}</span>
             </div>
 
+            <h3 v-if="hecho.titulo" class="text-white font-semibold text-lg mb-1">{{ hecho.titulo }}</h3>
+
             <p class="text-slate-300 text-base mb-3 leading-normal">
-              {{ hecho.titulo }} - {{ hecho.descripcion }}
+              {{ hecho.descripcion }}
             </p>
 
             <div v-if="hecho.latitud && hecho.longitud" class="mt-3 rounded-xl border border-slate-700 overflow-hidden bg-slate-800 h-48 relative">
@@ -75,7 +81,7 @@
         </article>
 
         <div class="p-6 text-center border-b border-slate-800">
-          <button class="text-indigo-400 hover:text-indigo-300 text-sm">Mostrar más hechos</button>
+          <button class="text-indigo-400 hover:text-indigo-300 text-sm">Fin de los resultados</button>
         </div>
       </div>
 
@@ -84,13 +90,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, defineProps } from 'vue'; // IMPORTANTE: defineProps
 import apiClient from '../api/axiosClient';
 import { getUser } from '../auth/authService';
+
+// Definimos la prop 'handle' que viene del router
+const props = defineProps(['handle']);
 
 const hechos = ref([]);
 const cargando = ref(true);
 const usuario = ref(null);
+const tituloVista = ref('Explorar');
 
 const scrollTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -103,10 +113,20 @@ const formatearFecha = (fecha) => {
 
 onMounted(async () => {
   usuario.value = await getUser();
+
   try {
-    // Usamos el endpoint del mapa porque trae todo lo necesario
-    const res = await apiClient.get('/hechos/mapa');
-    hechos.value = res.data; // Invertir si querés los más nuevos arriba: res.data.reverse()
+    if (props.handle) {
+      // CASO 1: Viene un handle, pedimos hechos de esa colección
+      tituloVista.value = `Colección: ${props.handle}`;
+      const res = await apiClient.get(`/colecciones/${props.handle}/hechos?modo=CURADA`);
+      hechos.value = res.data;
+    } else {
+      // CASO 2: No viene handle, pedimos feed general
+      tituloVista.value = 'Explorar';
+
+      const res = await apiClient.get('/hechos/mapa');
+      hechos.value = res.data;
+    }
   } catch (e) {
     console.error("Error cargando feed:", e);
   } finally {

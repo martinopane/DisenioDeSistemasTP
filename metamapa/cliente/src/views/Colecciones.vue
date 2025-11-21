@@ -34,12 +34,12 @@
                 </span>
             <span class="text-slate-400 text-xs flex items-center gap-1">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Actualizado hace 2d
+                    Actualizado recientemente
                 </span>
           </div>
 
           <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
-            {{ col.nombre }}
+            {{ col.titulo }}
           </h2>
 
           <p class="text-slate-600 text-sm leading-relaxed line-clamp-3">
@@ -50,10 +50,13 @@
         <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
           <div class="flex items-center gap-2 text-slate-500 text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0121 18.382V7.618a1 1 0 01-1.447-.894L15 7m0 13V7m0 0L9 7"></path></svg>
-            <span class="font-semibold">{{ col.cantidadHechos || 0 }}</span> hechos
+            <span class="font-semibold">Ver hechos</span>
           </div>
 
-          <button class="text-blue-600 hover:text-blue-800 text-sm font-bold flex items-center gap-1 transition-transform transform hover:translate-x-1">
+          <button
+              @click="irAExplorar(col.handle)"
+              class="text-blue-600 hover:text-blue-800 text-sm font-bold flex items-center gap-1 transition-transform transform hover:translate-x-1 cursor-pointer"
+          >
             Explorar
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
           </button>
@@ -73,14 +76,24 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router'; // Importamos useRouter para la navegación
 import axiosClient from '../api/axiosClient';
 
+const router = useRouter(); // Inicializamos el router
 const colecciones = ref([]);
 const cargando = ref(true);
 
+
+const irAExplorar = (handle) => {
+  if (handle) {
+    router.push({ name: 'ExplorarColeccion', params: { handle: handle } });
+  } else {
+    console.error("Esta colección no tiene un handle válido.");
+  }
+};
+
 onMounted(async () => {
   try {
-    // Asegúrate de que este endpoint exista en tu backend
     const response = await axiosClient.get('/colecciones');
     colecciones.value = response.data;
   } catch (error) {

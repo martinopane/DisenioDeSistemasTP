@@ -5,13 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/e8e5b0d5-4c9e-4878-8c58-984068eb03ec.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
