@@ -5,7 +5,9 @@ import Mapa from './views/Mapa.vue';
 import Callback from './views/Callback.vue';
 import CrearHecho from './views/CrearHecho.vue';
 import FeedHechos from './views/FeedHechos.vue';
+import ExplorarView from './views/explorar.vue';
 import authService from './auth/authService';
+
 
 const routes = [
   {
@@ -20,6 +22,15 @@ const routes = [
     component: Colecciones,
     meta: { requiresAuth: false } // <--- PÚBLICO
   },
+
+  {
+    path: '/colecciones/:handle/explorar',
+    name: 'ExplorarColeccion',
+    component: ExplorarView,
+    props: true,
+    meta: { requiresAuth: false }
+  },
+
   {
     path: '/nuevo-hecho',
     name: 'CrearHecho',
