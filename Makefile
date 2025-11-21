@@ -14,7 +14,7 @@ define TRAEFIK_EXT
 endef
 
 define HOSTS
-'$(1) metamapa.com' \
+'$(1) metamapa-dev.com' \
 '$(1) traefik-dev.metamapa.com' \
 '$(1) cliente-dev.metamapa.com' \
 '$(1) agregador-dev.metamapa.com' \
@@ -23,7 +23,8 @@ define HOSTS
 '$(1) cargador_estatico_1-dev.metamapa.com' \
 '$(1) cargador_proxy_1-dev.metamapa.com' \
 '$(1) keycloak-dev.metamapa.com' \
-'$(1) mailpit-dev.metamapa.com'
+'$(1) grafana-dev.metamapa.com' \
+'$(1) mailpit-dev.metamapa.com' \
 '$(1) whoami-dev.metamapa.com'
 endef
 
