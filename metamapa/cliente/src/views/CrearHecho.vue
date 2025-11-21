@@ -230,8 +230,9 @@ const enviarFormulario = async () => {
   for (let file of archivos.value) formData.append('archivos', file);
 
   try {
-
-    await axios.post('/api/carga/hechos', formData, {
+    // CAMBIO CLAVE: Usamos axiosClient (que apunta al Agregador)
+    // y la ruta estándar '/hechos'.
+    await axiosClient.post('/hechos', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
 
@@ -240,11 +241,8 @@ const enviarFormulario = async () => {
 
   } catch (e) {
     console.error(e);
-
-    const errorMsg = e.response?.data
-        ? JSON.stringify(e.response.data, null, 2)
-        : e.message;
-    alert("Error al guardar:\n" + errorMsg);
+    const errorMsg = e.response?.data ? JSON.stringify(e.response.data) : e.message;
+    alert("Error al guardar: " + errorMsg);
   } finally {
     enviando.value = false;
   }

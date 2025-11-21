@@ -58,7 +58,7 @@ public class Hecho {
     @Column (name = "anonimo")
     private Boolean anonimo;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
     @JsonIgnore

@@ -4,6 +4,8 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 
+import io.javalin.http.UploadedFile;
+import modelo.Agregador.ClienteCargador;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Ubicacion;
@@ -15,10 +17,7 @@ import modelo.Agregador.Agregador;
 import modelo.Colecciones.ExternalUbicacion;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class HechoController {
@@ -35,15 +34,10 @@ public class HechoController {
         app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
+        app.post("/hechos", HechoController::crearHechoHandler);
 
         //Es para en el fron cuando creo el hecho me muestre provincia pais y no solo lat y long
         app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
-        app.post("/api/debug/sincronizar", ctx -> {
-
-            Agregador.getInstancia().run();
-            ctx.result("Sincronización disparada correctamente.");
-        });
-
 
     }
 
@@ -159,5 +153,28 @@ public class HechoController {
         }
     }
 
+    private static void crearHechoHandler(Context ctx) {
+        try {
+            Map<String, String> campos = new java.util.HashMap<>();
 
+            ctx.formParamMap().forEach((k, v) -> {
+                if (v != null && !v.isEmpty()) {
+                    campos.put(k, v.get(0));
+                }
+            });
+
+            List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
+            ClienteCargador cliente = new ClienteCargador();
+            Map<String, Object> camposObject = new HashMap<>(campos);
+            Hecho hechoCreado = cliente.publicarHecho(camposObject, archivos);
+
+
+            repositorioHechos.save(hechoCreado);
+            ctx.status(HttpStatus.CREATED).json(hechoCreado);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error procesando el hecho: " + e.getMessage());
+        }
+    }
 }
