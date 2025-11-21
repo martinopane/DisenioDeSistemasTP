@@ -26,7 +26,6 @@
       </div>
 
       <div v-else class="space-y-5">
-
         <div v-for="hecho in hechosOrdenados" :key="hecho.id" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
 
           <div class="p-4 flex gap-3">
@@ -69,14 +68,12 @@
           </div>
 
           <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
-
             <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group" title="Ver en mapa">
               <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
               <span class="font-medium">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
 
             <div class="flex items-center gap-4 text-slate-400">
-
               <button class="hover:text-blue-500 flex items-center gap-1 group transition-colors">
                 <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
               </button>
@@ -86,20 +83,65 @@
 
               <div class="h-4 w-px bg-slate-300 mx-1"></div>
               <button
-                  @click="solicitarEliminacion(hecho)"
+                  @click="abrirModalEliminacion(hecho)"
                   class="text-xs font-medium text-red-500 hover:text-red-700 hover:underline transition-colors flex items-center gap-1"
                   title="Reportar para eliminar"
               >
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                <span class="hidden sm:inline">Eliminar</span> </button>
-
+                <span class="hidden sm:inline">Eliminar</span>
+              </button>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
+
+    <div v-if="modalAbierto" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100">
+
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+          <h3 class="font-bold text-slate-800">Solicitar Eliminación</h3>
+          <button @click="cerrarModal" class="text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <p class="text-sm text-slate-600 mb-4">
+            Estás por solicitar la eliminación del hecho: <br>
+            <span class="font-semibold text-slate-800">"{{ hechoParaEliminar?.titulo }}"</span>
+          </p>
+
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Motivo de la solicitud</label>
+          <textarea
+              v-model="motivoEliminacion"
+              rows="4"
+              class="w-full rounded-lg border-slate-300 text-slate-800 text-sm focus:ring-blue-500 focus:border-blue-500 shadow-sm placeholder-slate-400 p-3 border bg-white"
+              placeholder="Describe por qué este contenido debería ser eliminado (ej. información falsa, duplicado, ofensivo)..."
+          ></textarea>
+          <p v-if="errorModal" class="text-red-500 text-xs mt-2">{{ errorModal }}</p>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+          <button
+              @click="cerrarModal"
+              class="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors"
+              :disabled="enviandoSolicitud"
+          >
+            Cancelar
+          </button>
+          <button
+              @click="enviarSolicitudEliminacion"
+              class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:ring-4 focus:ring-red-200 transition-colors flex items-center gap-2"
+              :disabled="enviandoSolicitud"
+          >
+            <span v-if="enviandoSolicitud" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            {{ enviandoSolicitud ? 'Enviando...' : 'Enviar Solicitud' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -110,6 +152,13 @@ import axiosClient from '../api/axiosClient';
 const hechos = ref([]);
 const cargando = ref(true);
 const config = window.config || { API_URL: 'http://localhost:8080' };
+
+// --- Variables para el Modal ---
+const modalAbierto = ref(false);
+const hechoParaEliminar = ref(null);
+const motivoEliminacion = ref('');
+const enviandoSolicitud = ref(false);
+const errorModal = ref('');
 
 // Ordenar por fecha
 const hechosOrdenados = computed(() => {
@@ -133,27 +182,48 @@ const cargarHechos = async () => {
   }
 };
 
-const solicitarEliminacion = async (hecho) => {
-  const motivo = prompt(`¿Por qué deseas solicitar la eliminación de "${hecho.titulo}"?`);
+// --- Funciones del Modal ---
 
-  if (motivo === null) return;
-  if (motivo.trim() === "") {
-    alert("Debes ingresar un motivo para enviar la solicitud.");
+const abrirModalEliminacion = (hecho) => {
+  hechoParaEliminar.value = hecho;
+  motivoEliminacion.value = '';
+  errorModal.value = '';
+  modalAbierto.value = true;
+};
+
+const cerrarModal = () => {
+  modalAbierto.value = false;
+  hechoParaEliminar.value = null;
+  motivoEliminacion.value = '';
+};
+
+const enviarSolicitudEliminacion = async () => {
+  if (!motivoEliminacion.value.trim()) {
+    errorModal.value = "Por favor, escribe un motivo para continuar.";
     return;
   }
 
-  try {
+  enviandoSolicitud.value = true;
+  errorModal.value = '';
 
+  try {
     await axiosClient.post('/solicitudes', {
-      id_hecho: String(hecho.id),
-      descripcion: motivo
+      id_hecho: String(hechoParaEliminar.value.id),
+      descripcion: motivoEliminacion.value
     });
-    alert("Tu solicitud de eliminación ha sido enviada para revisión.");
+
+    alert("Solicitud enviada correctamente.");
+    cerrarModal();
   } catch (error) {
     console.error("Error al enviar solicitud:", error);
-    alert("Hubo un error al enviar la solicitud. Inténtalo más tarde.");
+    errorModal.value = "Error al conectar con el servidor. Inténtalo de nuevo.";
+  } finally {
+    enviandoSolicitud.value = false;
   }
 };
+
+// --- Helpers Visuales ---
+
 const getUrlImagen = (idMedia) => {
   return `${config.API_URL}/api/multimedia/${idMedia}`;
 };
