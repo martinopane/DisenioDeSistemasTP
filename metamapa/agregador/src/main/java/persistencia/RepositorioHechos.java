@@ -30,14 +30,20 @@ public class RepositorioHechos {
     }
 
     public void save(Hecho hecho) {
-
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            em.persist(hecho);
-            em.getTransaction().commit();
-        } finally {
 
+
+            em.merge(hecho);
+
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
             em.close();
         }
     }

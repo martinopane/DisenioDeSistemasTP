@@ -204,11 +204,6 @@ logs:
 	$(SERVICES) \
 	--follow
 
-.PHONY: sincronizar
-sincronizar:
-	@echo "Forzando sincro de fuentes..."
-	@curl -X POST http://localhost:8080/api/debug/sincronizar
-	@echo "\n"
 
 ##########################################################################################
 
@@ -368,7 +363,15 @@ agregador-exec-script:
 	$(AGREGADOR_SERVICE) \
 	/bin/sh -c '/home/scripts/script.sh'
 
-
+.PHONY: agregador-exec-dinamico
+agregador-exec-script:
+	$(DOCKER) \
+	compose \
+	exec \
+	-i -t \
+	--user $(AGREGADOR_EXEC_USER) \
+	$(AGREGADOR_SERVICE) \
+	/bin/sh -c '/home/scripts/script.sh'
 ##########################################################################################
 
 
