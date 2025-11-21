@@ -1,20 +1,38 @@
-FROM registry.access.redhat.com/ubi9 AS ubi-micro-build
+FROM debian:13-slim AS micro-build
 
-RUN mkdir -p /mnt/rootfs
-RUN dnf install --installroot /mnt/rootfs \
-    bash \
-    --releasever 9 --setopt install_weak_deps=false --nodocs -y && \
-    dnf --installroot /mnt/rootfs clean all && \
-    rpm --root /mnt/rootfs -e --nodeps setup
+# Evitar prompts interactivos
+ENV DEBIAN_FRONTEND=noninteractive
 
-#COPY mycertificate.crt /etc/pki/ca-trust/source/anchors/mycertificate.crt
-RUN update-ca-trust
+RUN groupadd -r keycloak && \
+    useradd -r -g keycloak -d /nonexistent -s /usr/sbin/nologin keycloak
 
-FROM quay.io/keycloak/keycloak:latest AS builder
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        unzip \
+        openjdk-21-jre-headless \
+        dos2unix \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ubi-micro-build /mnt/rootfs /
+# Copiar tu certificado personalizado
+#COPY mycertificate.crt /usr/local/share/ca-certificates/mycertificate.crt
+RUN update-ca-certificates
 
-COPY --from=ubi-micro-build /etc/pki /etc/pki
+FROM micro-build AS builder
+
+#COPY --from=micro-build /mnt/rootfs /
+
+#COPY --from=micro-build /etc/pki /etc/pki
+
+# Elegí la versión que quieras
+ENV KC_VERSION=26.4.5
+
+RUN curl -L -o /tmp/keycloak.zip \
+      https://github.com/keycloak/keycloak/releases/download/${KC_VERSION}/keycloak-${KC_VERSION}.zip \
+    && unzip /tmp/keycloak.zip -d /opt \
+    && mv /opt/keycloak-* /opt/keycloak \
+    && rm /tmp/keycloak.zip
 
 # A RUN curl instruction in your Containerfile can be replaced with ADD, since that instruction natively supports remote URLs.
 #ADD https://example.com/mycertificate.crt /etc/pki/ca-trust/source/anchors/mycertificate.crt
@@ -49,15 +67,28 @@ WORKDIR /opt/keycloak
 #RUN keytool -genkeypair -storepass password -storetype PKCS12 -keyalg RSA -keysize 2048 -dname "CN=server" -alias server -ext "SAN:c=DNS:localhost,IP:127.0.0.1" -keystore conf/server.keystore
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM quay.io/keycloak/keycloak:latest
+#FROM gcr.io/distroless/java21-debian13
+FROM debian:13-slim
 
 ARG app_env=dev
 ENV APP_ENV=$app_env
 
-#USER root
+ENV DEBIAN_FRONTEND=noninteractive
+
+#USER keycloak
 
 #RUN ln -fs /usr/share/zoneinfo/America/Argentina/Buenos_Aires /etc/localtime
 #RUN dpkg-reconfigure -f noninteractive tzdata
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        openjdk-21-jre-headless \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Volver a instalar tu certificado también en la imagen final
+#COPY mycertificate.crt /usr/local/share/ca-certificates/mycertificate.crt
+RUN update-ca-certificates
 
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 
@@ -65,3 +96,5 @@ COPY --from=builder /opt/keycloak/ /opt/keycloak/
 ARG CACHEBUST
 
 COPY --chmod=550 ./entrypoint.sh /usr/local/bin/entrypoint.sh
+
+WORKDIR /opt/keycloak
