@@ -154,6 +154,8 @@ install-keycloak-certs:
 ##########################################################################################
 
 
+
+
 # Construir las imagenes
 .PHONY: build
 build:
@@ -362,7 +364,15 @@ agregador-exec-script:
 	$(AGREGADOR_SERVICE) \
 	/bin/sh -c '/home/scripts/script.sh'
 
-
+.PHONY: agregador-exec-dinamico
+agregador-exec-script:
+	$(DOCKER) \
+	compose \
+	exec \
+	-i -t \
+	--user $(AGREGADOR_EXEC_USER) \
+	$(AGREGADOR_SERVICE) \
+	/bin/sh -c '/home/scripts/script.sh'
 ##########################################################################################
 
 

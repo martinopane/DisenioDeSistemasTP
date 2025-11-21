@@ -82,6 +82,7 @@ services:
     build:
       args:
         app_env: dev
+
     image: "cliente:${CLIENTE_TAG}"
     hostname: 'cliente'
     ports:
@@ -100,15 +101,24 @@ services:
       - "traefik.http.routers.cliente.entrypoints=websecure"
       - "traefik.http.routers.cliente.tls=true"
     entrypoint: /usr/local/bin/entrypoint.sh
-    #environment:
+    environment:
+
+      - API_URL=https://agregador-dev.metamapa.com
+      - OAUTH_ISSUER=https://keycloak-dev.metamapa.com/realms/metamapa
+      - OAUTH_CLIENT_ID=metamapa-dev
+      - OAUTH_SCOPE=openid profile email
+      - OAUTH_REDIRECT_URI=https://cliente-dev.metamapa.com/callback
+
+
     depends_on:
       - db_metamapa
       - traefik
     restart: unless-stopped
     volumes:
       #- ./metamapa/cliente/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
+      #- ./metamapa/cliente/opt/usr/share/nginx/html/:/usr/share/nginx/html/
       - ./metamapa/cliente/opt/var/log/metamapa/cliente/:/var/log/metamapa/cliente/
+
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
 
@@ -138,6 +148,7 @@ services:
       - "traefik.http.routers.agregador.rule=Host(`agregador-dev.metamapa.com`)"
       - "traefik.http.routers.agregador.entrypoints=websecure"
       - "traefik.http.routers.agregador.tls=true"
+      - "traefik.http.services.agregador.loadbalancer.server.port=8080"
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 

@@ -2,23 +2,22 @@ package presentacion.Api.publica;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import io.javalin.http.Handler;
 import io.javalin.http.HttpStatus;
 
-import jakarta.persistence.EntityManager;
+import io.javalin.http.UploadedFile;
+import modelo.Agregador.ClienteCargador;
 import modelo.Colecciones.Cuenta;
-import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Hecho;
+import modelo.Colecciones.Ubicacion;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
-import persistencia.RepositorioFuentes;
 import persistencia.RepositorioHechos;
-import modelo.Colecciones.Fuentes.TipoFuente;
+
 import persistencia.RepositorioSolicitudes;
+import modelo.Agregador.Agregador;
+import modelo.Colecciones.ExternalUbicacion;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class HechoController {
@@ -35,34 +34,28 @@ public class HechoController {
         app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
+        app.post("/hechos", HechoController::crearHechoHandler);
 
-
-    }
-
-    private static Fuente obtenerFuenteDeContribuciones() {
-
-        TipoFuente tipo = TipoFuente.DINAMICA;
-        RepositorioFuentes repositorioFuentes = RepositorioFuentes.get();
-
-        Optional<Fuente> fuenteOpt = repositorioFuentes.findByTipoFuente(tipo);
-
-        if (fuenteOpt.isPresent()) {
-            return fuenteOpt.get();
-        } else {
-
-            Fuente nuevaFuente = new Fuente();
-            nuevaFuente.setTipoFuente(tipo);
-            repositorioFuentes.save(nuevaFuente);
-            return nuevaFuente;
-        }
+        //Es para en el fron cuando creo el hecho me muestre provincia pais y no solo lat y long
+        app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
 
     }
 
     private static void consultarHechosHandler(Context ctx) {
+        System.out.println("--> GET /hechos solicitado. Consultando DB..."); // LOG 1
+        try {
+            List<Hecho> hechos = repositorioHechos.findAll();
+            System.out.println("<-- Hechos encontrados: " + hechos.size()); // LOG 2
 
-        List<Hecho> hechos = repositorioHechos.findAll();
-        ctx.json(hechos);
-
+            if (hechos.isEmpty()) {
+                ctx.json(new ArrayList<>());
+            } else {
+                ctx.json(hechos);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error al obtener hechos");
+        }
     }
 
     private static void consultarHechosParaMapaHandler(Context ctx) {
@@ -124,20 +117,6 @@ public class HechoController {
         }
     }
 
-    private static void consultarSolicitudesDeUnHechoHandler(Context ctx) {
-        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
-        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
-        if (hecho == null) {
-            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado.");
-            return;
-        }
-
-        // Usamos tu método 'obtenerPorHecho'
-        List<SolicitudEliminacion> solicitudes = repositorioSolicitudes.obtenerPorHecho(hecho);
-
-        // Convertimos a DTOs
-        ctx.json(solicitudes.stream().map(SolicitudEliminacion::toMap).collect(Collectors.toList()));
-    }
 
     private static void reportarHechoHandler(Context ctx) {
         String hechoId = ctx.pathParam("idHecho");
@@ -146,12 +125,56 @@ public class HechoController {
     }
 
     private static void buscarHechosPorTextoHandler(Context ctx) {
-        // 1. Obtener el parámetro de consulta "texto"
+
         String textoBusqueda = ctx.queryParam("texto");
 
         List<Hecho> hechosEncontrados = repositorioHechos.buscarPorTextoLibre(textoBusqueda);
 
         ctx.json(hechosEncontrados);
         ctx.status(HttpStatus.OK);
+    }
+
+    private static void lookupUbicacionHandler(Context ctx) {
+        try {
+            Double lat = Double.parseDouble(ctx.queryParam("lat"));
+            Double lon = Double.parseDouble(ctx.queryParam("lon"));
+
+
+            Ubicacion ubicacion = ExternalUbicacion.getInstancia().obtenerUbicacionNormalizada(lat, lon);
+
+
+            ctx.json(Map.of(
+                    "pais", ubicacion.getPais() != null ? ubicacion.getPais() : "Desconocido",
+                    "provincia", ubicacion.getProvincia() != null ? ubicacion.getProvincia() : "Desconocido",
+                    "localidad", ubicacion.getLocalidad() != null ? ubicacion.getLocalidad() : "Desconocida"
+            ));
+        } catch (Exception e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("Coordenadas inválidas o servicio no disponible");
+        }
+    }
+
+    private static void crearHechoHandler(Context ctx) {
+        try {
+            Map<String, String> campos = new java.util.HashMap<>();
+
+            ctx.formParamMap().forEach((k, v) -> {
+                if (v != null && !v.isEmpty()) {
+                    campos.put(k, v.get(0));
+                }
+            });
+
+            List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
+            ClienteCargador cliente = new ClienteCargador();
+            Map<String, Object> camposObject = new HashMap<>(campos);
+            Hecho hechoCreado = cliente.publicarHecho(camposObject, archivos);
+
+
+            repositorioHechos.save(hechoCreado);
+            ctx.status(HttpStatus.CREATED).json(hechoCreado);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error procesando el hecho: " + e.getMessage());
+        }
     }
 }
