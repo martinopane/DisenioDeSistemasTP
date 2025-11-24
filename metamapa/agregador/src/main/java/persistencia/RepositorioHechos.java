@@ -123,6 +123,10 @@ public class RepositorioHechos {
 
     public List<Hecho> buscarPorTextoLibre(String texto) {
 
+        if (texto == null || texto.trim().isEmpty()) {
+            return findAll();
+        }
+
         EntityManager em = JPAUtil.getEntityManager();
 
         try {

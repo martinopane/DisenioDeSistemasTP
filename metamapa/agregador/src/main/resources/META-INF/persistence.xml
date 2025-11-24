@@ -8,20 +8,36 @@
 <persistence-unit name="agregador-PU" transaction-type="RESOURCE_LOCAL">
 
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-
     <class>modelo.Colecciones.Cuenta</class>
-
-
+    <class>modelo.Colecciones.Contribuyente</class>
     <class>modelo.Colecciones.Coleccion</class>
     <class>modelo.Colecciones.Hecho</class>
     <class>modelo.Colecciones.Ubicacion</class>
     <class>modelo.Colecciones.Categoria</class>
+    <class>modelo.Colecciones.Etiqueta</class>
+
+    <class>modelo.Colecciones.Rol</class>
+    <class>modelo.Colecciones.Permiso</class>
+
+    <class>modelo.Colecciones.ContenidoMultimedia</class>
     <class>modelo.Colecciones.Fuentes.Fuente</class>
+    <class>modelo.SolicitudEliminacion.SolicitudEliminacion</class>
+    <class>modelo.SolicitudEliminacion.EstadoSolicitud</class>
+
+    <class>modelo.Criterios.CriterioCategoria</class>
+    <class>modelo.Criterios.CriterioFechaHecho</class>
+    <class>modelo.Criterios.CriterioFechaCarga</class>
+    <class>modelo.Criterios.CriterioOrigen</class>
+    <class>modelo.Criterios.CriterioTitulo</class>
+    <class>modelo.Criterios.CriterioUbicacion</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>
             <property name="hibernate.archive.autodetection" value="class"/>
-            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+
+            <property name="hibernate.c3p0.debugUnreturnedConnectionStackTraces" value="true"/>
+            <property name="hibernate.c3p0.unreturnedConnectionTimeout" value="30"/>
             <!--<property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>-->
 
             <!--
@@ -36,9 +52,7 @@
             <property name="hibernate.connection.username" value="root"/>
             <property name="hibernate.connection.password" value="foobarbaz"/>
             -->
-
             <!--<property name="hibernate.dialect" value="org.hibernate.dialect.MySQL57Dialect"/>-->
-            <property name="hibernate.hbm2ddl.auto" value="update"/>
             <!--      <property name="hibernate.hbm2ddl.auto" value="update"/>-->
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>

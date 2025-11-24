@@ -7,7 +7,7 @@ import CrearHecho from './views/CrearHecho.vue';
 import FeedHechos from './views/FeedHechos.vue';
 import ExplorarView from './views/explorar.vue';
 import authService from './auth/authService';
-
+import CrearColeccion from './views/CrearColeccion.vue';
 
 const routes = [
   {
@@ -32,6 +32,20 @@ const routes = [
   },
 
   {
+    path: '/admin/crear-coleccion',
+    name: 'CrearColeccion',
+    component: CrearColeccion,
+    meta: { requiresAuth: true, roles: ['ADMIN'] } // Protegido
+  },
+
+
+  { path: '/admin',
+    name: 'AdminPanel',
+    component: () => import('./views/AdminPanel.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] }
+  },
+
+  {
     path: '/nuevo-hecho',
     name: 'CrearHecho',
     component: CrearHecho,
@@ -51,9 +65,6 @@ const routes = [
     component: Mapa,
     meta: { requiresAuth: false } // <--- PÚBLICO
   },
-
-
-
 
 
   {
