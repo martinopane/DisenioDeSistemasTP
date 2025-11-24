@@ -1,10 +1,12 @@
 import axios from 'axios';
 import { getUser } from '../auth/authService';
 
-const apiClient = axios.create({
+// Detectar configuración global (igual que en authService) o usar localhost por defecto
+const config = window.config || {};
+const apiUrl = config.API_URL || "http://localhost:8080";
 
-    baseURL: 'https://agregador-dev.metamapa.com',
-    // ----------------------------------------------------------------------------
+const apiClient = axios.create({
+    baseURL: apiUrl,
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'

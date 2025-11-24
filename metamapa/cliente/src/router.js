@@ -8,6 +8,8 @@ import FeedHechos from './views/FeedHechos.vue';
 import ExplorarView from './views/explorar.vue';
 import authService from './auth/authService';
 import CrearColeccion from './views/CrearColeccion.vue';
+import { userStore } from './stores/userStore';
+
 
 const routes = [
   {
@@ -35,21 +37,21 @@ const routes = [
     path: '/admin/crear-coleccion',
     name: 'CrearColeccion',
     component: CrearColeccion,
-    meta: { requiresAuth: true, roles: ['ADMIN'] } // Protegido
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
   },
 
 
   { path: '/admin',
     name: 'AdminPanel',
     component: () => import('./views/AdminPanel.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] }
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
   },
 
   {
     path: '/nuevo-hecho',
     name: 'CrearHecho',
     component: CrearHecho,
-    meta: { requiresAuth: false } // <--- PRIVADO
+    meta: { requiresAuth: false }
   },
 
   {
@@ -77,7 +79,7 @@ const routes = [
     path: '/admin',
     name: 'AdminPanel',
     component: () => import('./views/AdminPanel.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] } // <--- PRIVADO (Solo este fuerza login)
+    meta: { requiresAuth: true, roles: ['ADMIN'] } // <--- PRIVADO (Solo este fuerza login)
   }
 ];
 
@@ -87,26 +89,36 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to, from, next) => {
-  // Verificar si el usuario está logueado (sin forzar login todavía)
+  // 1. Verificar autenticación básica con Keycloak
   const isAuthenticated = await authService.isLoggedIn();
 
-  // 1. Si la ruta requiere autenticación y NO estamos logueados -> Login forzoso
   if (to.meta.requiresAuth && !isAuthenticated) {
     authService.login();
     return;
   }
 
-  // 2. Si la ruta requiere roles específicos (ej. Admin)
+
+  if (isAuthenticated && !userStore.user) {
+    try {
+      await userStore.fetchProfile();
+    } catch (e) {
+      console.error("No se pudo cargar el perfil al navegar", e);
+    }
+  }
+
+  // 3. Verificar Roles
   if (to.meta.roles && to.meta.roles.length > 0) {
-    const hasRole = await authService.hasResourceRole(to.meta.roles[0]);
+    const roleRequired = to.meta.roles[0];
+
+    const hasRole = userStore.hasRole(roleRequired);
+
     if (!hasRole) {
       alert("Acceso denegado: No tienes permisos suficientes.");
-      next('/'); // Volver al home si no tiene permiso
+      next('/');
       return;
     }
   }
 
-  // 3. Si es pública o ya está autenticado -> Pasar
   next();
 });
 

@@ -7,9 +7,10 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Cuenta;
-import modelo.Colecciones.Rol;
 import modelo.Colecciones.Permiso;
+import modelo.Colecciones.Rol;
 import persistencia.JPAUtil;
+
 import java.time.LocalDate;
 import java.util.*;
 
@@ -28,7 +29,7 @@ public class UsuarioController {
         String apellidoReal = ctx.attribute("family_name");
 
         if (keycloakId == null) {
-            ctx.status(HttpStatus.UNAUTHORIZED).json("Token inválido o falta autenticación");
+            ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("error", "Token inválido o falta autenticación"));
             return;
         }
 
@@ -37,66 +38,60 @@ public class UsuarioController {
         try {
             Cuenta cuenta = null;
 
-            // 2. Intentar buscar la cuenta existente por Keycloak ID
+            // 2. Buscar cuenta por Keycloak ID
             try {
                 cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.keycloakId = :kid", Cuenta.class)
                         .setParameter("kid", keycloakId)
                         .getSingleResult();
             } catch (NoResultException e) {
-                // No existe la cuenta vinculada, vamos a crearla o vincularla.
+                // No se encontró por ID de Keycloak.
+                // 3. ESTRATEGIA DE VINCULACIÓN O CREACIÓN
 
-                // === ESTRATEGIA DE CREACIÓN EN 2 PASOS (SOLUCIÓN AL ERROR DE NULL ID) ===
-
-                Long nuevoContribuyenteId = null;
-
-                // PASO A: Guardar Contribuyente en su propia transacción
                 em.getTransaction().begin();
                 try {
-                    String nombreFinal = (nombreReal != null && !nombreReal.isEmpty()) ? nombreReal : username;
-                    String apellidoFinal = (apellidoReal != null && !apellidoReal.isEmpty()) ? apellidoReal : "Sin Apellido";
+                    // A. Intentamos buscar por USERNAME (para vincular admins precargados)
+                    try {
+                        cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.user = :user", Cuenta.class)
+                                .setParameter("user", username)
+                                .getSingleResult();
 
-                    Contribuyente nuevoContribuyente = new Contribuyente(nombreFinal, apellidoFinal, LocalDate.now());
+                        // Si existe, actualizamos su Keycloak ID y Email
+                        cuenta.setKeycloakId(keycloakId);
+                        cuenta.setEmail(email);
+                        em.merge(cuenta);
+                        System.out.println("Cuenta existente vinculada: " + username);
 
-                    em.persist(nuevoContribuyente);
-                    em.flush(); // Forzamos el INSERT para obtener el ID
-                    nuevoContribuyenteId = nuevoContribuyente.getId();
+                    } catch (NoResultException exUser) {
+                        // B. Si no existe por username, CREAMOS UNO NUEVO COMPLETO
+                        String nombreFinal = (nombreReal != null && !nombreReal.isEmpty()) ? nombreReal : username;
+                        String apellidoFinal = (apellidoReal != null && !apellidoReal.isEmpty()) ? apellidoReal : "Sin Apellido";
+
+                        Contribuyente nuevoContribuyente = new Contribuyente(nombreFinal, apellidoFinal, LocalDate.now());
+
+                        // No necesitamos persistir el contribuyente por separado si usamos CascadeType.ALL en Cuenta,
+                        // pero para asegurar que tenga ID, lo hacemos así o confiamos en el cascade.
+                        // Lo haremos explícito para evitar problemas de ID nulo.
+                        em.persist(nuevoContribuyente);
+
+                        cuenta = new Cuenta();
+                        cuenta.setUser(username);
+                        cuenta.setKeycloakId(keycloakId);
+                        cuenta.setEmail(email);
+                        cuenta.setEsAdministrador(false); // Por defecto
+                        cuenta.setContribuyente(nuevoContribuyente);
+
+                        em.persist(cuenta);
+                        System.out.println("Nueva cuenta creada: " + username);
+                    }
 
                     em.getTransaction().commit();
                 } catch (Exception ex) {
                     if (em.getTransaction().isActive()) em.getTransaction().rollback();
-                    throw ex; // Re-lanzar para salir
-                }
-
-                // PASO B: Guardar Cuenta en una NUEVA transacción
-                // Al iniciar una nueva transacción y buscar por ID, nos aseguramos de tener
-                // una referencia válida y gestionada que Hibernate entiende.
-                em.getTransaction().begin();
-                try {
-                    // Recuperamos el contribuyente "fresco" de la BD
-                    Contribuyente contribuyenteManaged = em.find(Contribuyente.class, nuevoContribuyenteId);
-
-                    cuenta = new Cuenta();
-                    cuenta.setUser(username);
-                    cuenta.setKeycloakId(keycloakId);
-                    cuenta.setEmail(email);
-                    cuenta.setEsAdministrador(false); // Por defecto no es admin
-
-                    // Asignamos la relación. Como 'contribuyenteManaged' ya existe en BD, no hay error.
-                    cuenta.setContribuyente(contribuyenteManaged);
-
-                    em.persist(cuenta);
-                    em.getTransaction().commit();
-
-                    System.out.println("Cuenta creada exitosamente para usuario: " + username);
-
-                } catch (Exception ex) {
-                    if (em.getTransaction().isActive()) em.getTransaction().rollback();
-                    // Si falla crear la cuenta, deberíamos intentar borrar el contribuyente huérfano (opcional)
                     throw ex;
                 }
             }
 
-            // 3. Construir la respuesta JSON (DTO)
+            // 4. Construir respuesta (DTO)
             Map<String, Object> respuesta = new HashMap<>();
             respuesta.put("id", cuenta.getId());
             respuesta.put("username", cuenta.getUser());
@@ -107,13 +102,11 @@ public class UsuarioController {
                 respuesta.put("contribuyente_id", cuenta.getContribuyente().getId());
             }
 
-            // Mapear Roles
+            // Roles
             List<String> roles = new ArrayList<>();
-            // Compatibilidad con flag legacy
             if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
                 roles.add("ADMIN");
             }
-            // Roles nuevos de la tabla intermedia
             if (cuenta.getRoles() != null) {
                 for (Rol r : cuenta.getRoles()) {
                     roles.add(r.getNombre());
@@ -121,7 +114,7 @@ public class UsuarioController {
             }
             respuesta.put("roles", roles);
 
-            // Mapear Permisos (Aplanados)
+            // Permisos
             Set<String> permisos = new HashSet<>();
             if (cuenta.getRoles() != null) {
                 for (Rol r : cuenta.getRoles()) {
@@ -132,18 +125,16 @@ public class UsuarioController {
                     }
                 }
             }
-            // Permiso comodín para admins legacy
             if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
                 permisos.add("admin.todo");
             }
             respuesta.put("permissions", permisos);
 
-            // Enviar respuesta
             ctx.json(respuesta);
 
         } catch (Exception e) {
-            e.printStackTrace(); // Importante para ver errores en logs de Docker
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error interno del servidor: " + e.getMessage());
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(Map.of("error", e.getMessage()));
         } finally {
             if (em != null && em.isOpen()) {
                 em.close();
