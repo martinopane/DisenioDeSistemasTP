@@ -61,12 +61,13 @@ public class Hecho {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
-    @JsonIgnore
+
+
     @OneToMany(
             mappedBy = "hecho",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
-            fetch = FetchType.LAZY
+            fetch = FetchType.EAGER
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
