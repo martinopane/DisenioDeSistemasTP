@@ -168,8 +168,9 @@ public class HechoController {
             Map<String, Object> camposObject = new HashMap<>(campos);
             Hecho hechoCreado = cliente.publicarHecho(camposObject, archivos);
 
+           // En lugar de repositorioHechos.save(hechoCreado);
+            Agregador.getInstancia().agregarHecho(hechoCreado);
 
-            repositorioHechos.save(hechoCreado);
             ctx.status(HttpStatus.CREATED).json(hechoCreado);
 
         } catch (Exception e) {
