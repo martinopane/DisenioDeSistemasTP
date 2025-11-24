@@ -5,16 +5,15 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 
 import io.javalin.http.UploadedFile;
+import jakarta.persistence.EntityManager;
 import modelo.Agregador.ClienteCargador;
-import modelo.Colecciones.Cuenta;
-import modelo.Colecciones.Hecho;
-import modelo.Colecciones.Ubicacion;
+import modelo.Colecciones.*;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
+import persistencia.JPAUtil;
 import persistencia.RepositorioHechos;
 
 import persistencia.RepositorioSolicitudes;
 import modelo.Agregador.Agregador;
-import modelo.Colecciones.ExternalUbicacion;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -35,6 +34,7 @@ public class HechoController {
         app.post("/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
         app.post("/hechos", HechoController::crearHechoHandler);
+        app.get("/api/multimedia/{id}", HechoController::obtenerMultimediaHandler);
 
         //Es para en el fron cuando creo el hecho me muestre provincia pais y no solo lat y long
         app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
@@ -155,20 +155,41 @@ public class HechoController {
 
     private static void crearHechoHandler(Context ctx) {
         try {
-            Map<String, String> campos = new java.util.HashMap<>();
-
+            Map<String, String> campos = new HashMap<>();
             ctx.formParamMap().forEach((k, v) -> {
-                if (v != null && !v.isEmpty()) {
-                    campos.put(k, v.get(0));
-                }
+                if (v != null && !v.isEmpty()) campos.put(k, v.get(0));
             });
 
-            List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
+            // 1. LEER ARCHIVOS A MEMORIA (Buffer)
+            List<UploadedFile> uploads = ctx.uploadedFiles("archivos");
+            List<ClienteCargador.ArchivoMemoria> archivosEnMemoria = new ArrayList<>();
+
+            for (UploadedFile upload : uploads) {
+                // Leemos el stream completo a un array de bytes
+                byte[] bytes = upload.content().readAllBytes();
+                archivosEnMemoria.add(new ClienteCargador.ArchivoMemoria(upload.filename(), bytes));
+            }
+
+            // 2. LLAMAR AL MICROSERVICIO (Usando los bytes en memoria)
             ClienteCargador cliente = new ClienteCargador();
             Map<String, Object> camposObject = new HashMap<>(campos);
-            Hecho hechoCreado = cliente.publicarHecho(camposObject, archivos);
 
-           // En lugar de repositorioHechos.save(hechoCreado);
+            // El microservicio nos devuelve el Hecho con IDs, Fechas, etc. (pero SIN bytes de imagen)
+            Hecho hechoCreado = cliente.publicarHecho(camposObject, archivosEnMemoria);
+
+
+            List<ContenidoMultimedia> multimedias = hechoCreado.getContenidosMultimedia();
+
+            if (multimedias != null) {
+                for (int i = 0; i < multimedias.size(); i++) {
+                    if (i < archivosEnMemoria.size()) {
+                        // Aquí guardamos la imagen real en el objeto que irá a la BD
+                        multimedias.get(i).setDatos(archivosEnMemoria.get(i).contenido);
+                    }
+                }
+            }
+
+
             Agregador.getInstancia().agregarHecho(hechoCreado);
 
             ctx.status(HttpStatus.CREATED).json(hechoCreado);
@@ -178,4 +199,29 @@ public class HechoController {
             ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error procesando el hecho: " + e.getMessage());
         }
     }
+
+    private static void obtenerMultimediaHandler(Context ctx) {
+        String idStr = ctx.pathParam("id");
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Long id = Long.parseLong(idStr);
+            ContenidoMultimedia media = em.find(ContenidoMultimedia.class, id);
+
+            if (media != null && media.getHecho() != null) {
+                // Asumimos JPEG por defecto, o puedes guardar el mimeType en BD
+                ctx.contentType("image/jpeg");
+                ctx.result(media.getDatos());
+            } else {
+                ctx.status(HttpStatus.NOT_FOUND).result("Imagen no encontrada");
+            }
+        } catch (NumberFormatException e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido");
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            em.close();
+        }
+    }
+
 }

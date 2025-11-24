@@ -52,7 +52,12 @@ public class Main {
         presentacion.Api.administrativa.HechoController.addRoutes(api_administrativa);
         presentacion.Api.publica.HechoController.addRoutes(api_publica);
 
-        api_publica.before("/api/*", middlewares.AuthMiddleware::validarToken);
+        api_publica.before("/api/*", ctx -> {
+            if (ctx.path().startsWith("/api/multimedia/")) {
+                return;
+            }
+            middlewares.AuthMiddleware.validarToken(ctx);
+        });
         presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
 
 
