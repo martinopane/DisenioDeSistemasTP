@@ -41,29 +41,6 @@ public class  RepositorioColecciones {
 
 
 
-    /*  =====metodo que anda PROBADO HASTA AHI PERO JOYA ===
-    public Optional<Coleccion> getColeccion(String handleBuscado) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-
-            Coleccion coleccion = em.createQuery(
-                            "SELECT c FROM Coleccion c LEFT JOIN FETCH c.criteriosDePertenencia WHERE c.handle = :handle",
-                            Coleccion.class
-                    )
-                    .setParameter("handle", handleBuscado)
-                    .getSingleResult();
-
-            return Optional.of(coleccion);
-        } catch (NoResultException e) {
-            return Optional.empty();
-        } finally {
-            em.close();
-        }
-    }
-
-
-     */
-
     public Optional<Coleccion> getColeccion(String handleBuscado) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
