@@ -48,7 +48,7 @@ public class RepositorioUbicaciones {
         EntityManager em = JPAUtil.getEntityManager(); // Usamos 'em' para consistencia
         try {
             TypedQuery<Ubicacion> query = em.createQuery(
-                    "SELECT u FROM Ubicacion u WHERE u.pais = :pais AND u.ciudad = :ciudad AND u.localidad = :localidad", Ubicacion.class);
+                    "SELECT u FROM Ubicacion u WHERE u.pais = :pais AND u.localidad = :ciudad AND u.localidad = :localidad", Ubicacion.class);
 
             query.setParameter("pais", pais);
             query.setParameter("ciudad", ciudad);
