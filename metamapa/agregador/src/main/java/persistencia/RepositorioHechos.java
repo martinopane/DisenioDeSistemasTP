@@ -53,7 +53,7 @@ public class RepositorioHechos {
         try {
 
             String hql = "SELECT new presentacion.Api.publica.HechoParaMapaDTO(h.titulo, h.ubicacion.latitud, h.ubicacion.longitud) " +
-                    "FROM Hecho h WHERE h.ubicacion.latitud IS NOT NULL AND h.ubicacion.longitud IS NOT NULL";
+                    "FROM Hecho h WHERE h.visible = true AND h.ubicacion.latitud IS NOT NULL AND h.ubicacion.longitud IS NOT NULL";
 
             return em.createQuery(hql, HechoParaMapaDTO.class)
 
@@ -69,7 +69,7 @@ public class RepositorioHechos {
             // IMPORTANTE: Usamos DISTINCT y LEFT JOIN FETCH para traer la colección de multimedia
 
             return em.createQuery(
-                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion",
+                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion WHERE h.visible = true",
                     Hecho.class
             ).getResultList();
 
@@ -82,7 +82,7 @@ public class RepositorioHechos {
     public Set<String> findAllTitulos() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            List<String> titulos = em.createQuery("SELECT h.titulo FROM Hecho h", String.class)
+            List<String> titulos = em.createQuery("SELECT h.titulo FROM Hecho h WHERE h.visible = true", String.class)
                     .getResultList();
 
             return new HashSet<>(titulos);
@@ -140,8 +140,9 @@ public class RepositorioHechos {
             String consulta = "SELECT h FROM Hecho h " +
                     "JOIN FETCH h.categoria " +
                     "JOIN FETCH h.ubicacion " +
-                    "WHERE LOWER(h.titulo) LIKE LOWER(:textoBusqueda) " +
-                    "OR LOWER(h.descripcion) LIKE LOWER(:textoBusqueda)";
+                    "WHERE h.visible = true " +
+                    "AND (LOWER(h.titulo) LIKE LOWER(:textoBusqueda) " +
+                    "OR LOWER(h.descripcion) LIKE LOWER(:textoBusqueda))";
 
             TypedQuery<Hecho> query = em.createQuery(consulta, Hecho.class);
             query.setParameter("textoBusqueda", "%" + texto + "%");
@@ -159,7 +160,7 @@ public class RepositorioHechos {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
-            Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo", Long.class)
+            Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo AND h.visible = true", Long.class)
                     .setParameter("titulo", titulo)
                     .getSingleResult();
             // Si el conteo es mayor a 0, significa que ya existe.
