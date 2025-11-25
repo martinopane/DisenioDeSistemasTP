@@ -8,6 +8,7 @@ import FeedHechos from './views/FeedHechos.vue';
 import ExplorarView from './views/explorar.vue';
 import authService from './auth/authService';
 import CrearColeccion from './views/CrearColeccion.vue';
+import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
 import { userStore } from './stores/userStore';
 
 
@@ -47,6 +48,11 @@ const routes = [
     meta: { requiresAuth: true, roles: ['ADMIN'] }
   },
 
+  {
+    path: '/admin/solicitudes-view', // La URL que pusimos en el botón
+    name: 'SolicitudesEliminacion',
+    component: SolicitudesEliminacion
+  },
   {
     path: '/nuevo-hecho',
     name: 'CrearHecho',

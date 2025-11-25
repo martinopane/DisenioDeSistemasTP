@@ -7,7 +7,11 @@
           Panel de Administración
         </h2>
       </div>
-      <div class="mt-4 flex md:mt-0 md:ml-4">
+
+        <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
+          <a href="/admin/solicitudes-view" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+            Ver solicitudes de eliminación
+          </a>
         <button class="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-secondary hover:bg-green-600 focus:outline-none">
           Nueva Colección
         </button>
