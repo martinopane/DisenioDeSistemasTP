@@ -37,8 +37,16 @@
                 <h3 class="font-bold text-slate-900 text-base leading-tight">{{ hecho.titulo }}</h3>
                 <span class="text-xs text-slate-500 whitespace-nowrap ml-2">{{ formatearFecha(hecho.fechaHecho) }}</span>
               </div>
+
               <p class="text-slate-500 text-xs flex items-center gap-1 mt-0.5">
-                <span>@{{ hecho.origen || 'colaborador' }}</span> ·
+                <span v-if="hecho.contribuyente">
+                   @{{ hecho.contribuyente.nombre }} {{ hecho.contribuyente.apellido }}
+                </span>
+                <span v-else>
+                   @{{ hecho.origen }}
+                </span>
+
+                <span>·</span>
                 <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border border-slate-200">
                   {{ hecho.categoria?.nombre || hecho.categoriaNombre || 'General' }}
                 </span>
@@ -198,6 +206,7 @@ const formatearFecha = (fechaStr) => {
   } catch (e) { return fechaStr; }
 };
 
+// ESTA ES LA FUNCIÓN ORIGINAL QUE FUNCIONABA BIEN
 const formatearUbicacion = (ubi) => {
   if (!ubi) return 'Sin ubicación';
 
