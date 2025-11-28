@@ -134,6 +134,18 @@
             </div>
           </div>
 
+          <div v-if="userStore.isAuthenticated" class="flex items-center gap-2 bg-slate-900/50 p-3 rounded border border-slate-600">
+            <input
+                type="checkbox"
+                id="checkAnonimo"
+                v-model="form.anonimo"
+                class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 bg-slate-700 border-slate-500 accent-indigo-600"
+            >
+            <label for="checkAnonimo" class="text-sm text-slate-300 cursor-pointer select-none">
+              Publicar como anónimo (Ocultar mi usuario: <strong class="text-indigo-400">{{ userStore.user?.username }}</strong>)
+            </label>
+          </div>
+
           <button type="submit" :disabled="loading || !form.lat"
                   class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-all transform active:scale-95 flex justify-center items-center gap-2">
             <span v-if="loading" class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></span>
@@ -169,6 +181,8 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import apiClient from '../api/axiosClient';
 import { useRouter } from 'vue-router';
+// Importamos el store de usuario para saber si está logueado
+import { userStore } from '../stores/userStore';
 
 // === FIX ICONOS LEAFLET ===
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
@@ -195,7 +209,8 @@ const form = reactive({
   pais: '',
   provincia: '',
   localidad: '',
-  archivos: []
+  archivos: [],
+  anonimo: false // Checkbox de anónimo
 });
 
 // Notificaciones (Toast)
@@ -225,10 +240,18 @@ let debounceTimeout = null;
 let map = null;
 let marker = null;
 
-onMounted(() => {
+// --- MODIFICACIÓN CLAVE AQUÍ ---
+onMounted(async () => {
   initMap();
   detectarUbicacion();
+
+  // Si el store dice que no estamos autenticados, intentamos cargar el perfil
+  // por si el usuario recargó la página y hay una cookie válida.
+  if (!userStore.isAuthenticated) {
+    await userStore.fetchProfile();
+  }
 });
+// ------------------------------
 
 // --- MAPA ---
 const initMap = () => {
@@ -291,7 +314,6 @@ const procesarCoordenadas = async (lat, lon) => {
 
 // --- AUTOCOMPLETADO (Logica mejorada) ---
 
-// Función para cerrar sugerencias si se hace clic fuera (vinculado al @click del div principal)
 const cerrarSugerencias = () => {
   resultados.value = [];
 };
@@ -304,15 +326,12 @@ const limpiarBusqueda = () => {
 const onInputBusqueda = () => {
   if (debounceTimeout) clearTimeout(debounceTimeout);
 
-  // Si está vacío, limpiamos resultados INMEDIATAMENTE
   if (!busquedaInput.value || busquedaInput.value.length < 3) {
     resultados.value = [];
     return;
   }
 
-  // Esperamos 500ms antes de llamar a la API
   debounceTimeout = setTimeout(async () => {
-    // Verificación Doble: ¿El usuario borró el texto mientras esperábamos?
     if (!busquedaInput.value) {
       resultados.value = [];
       return;
@@ -323,7 +342,6 @@ const onInputBusqueda = () => {
       const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(busquedaInput.value)}&format=json&addressdetails=1&limit=5`;
       const res = await axios.get(url);
 
-      // Verificación Triple: ¿El usuario borró el texto mientras la API respondía?
       if (!busquedaInput.value) {
         resultados.value = [];
         return;
@@ -343,7 +361,7 @@ const seleccionarUbicacion = (item) => {
   const lon = parseFloat(item.lon);
 
   procesarCoordenadas(lat, lon);
-  resultados.value = []; // Cerrar lista
+  resultados.value = [];
 };
 
 // --- SUBMIT ---
@@ -370,6 +388,15 @@ const submitHecho = async () => {
     if (form.pais) formData.append('pais', form.pais);
     if (form.provincia) formData.append('provincia', form.provincia);
     if (form.localidad) formData.append('localidad', form.localidad);
+
+    // NUEVO: Enviar flag de anónimo
+    formData.append('esAnonimo', form.anonimo);
+
+    // Si el usuario está autenticado, enviamos su ID.
+    // Si no está autenticado, este campo no se envía y el backend asumirá contribuyente anónimo.
+    if (userStore.isAuthenticated && userStore.user) {
+      formData.append('idUsuario', userStore.user.id);
+    }
 
     form.archivos.forEach(file => {
       formData.append('archivos', file);
@@ -399,7 +426,7 @@ const submitHecho = async () => {
   transition: all 0.3s ease;
 }
 .slide-fade-enter-from, .slide-fade-leave-to {
-  transform: translate(-50%, -20px); /* Ajuste para mantener el centrado en la animación */
+  transform: translate(-50%, -20px);
   opacity: 0;
 }
 </style>

@@ -189,6 +189,36 @@ public class HechoController {
                 }
             }
 
+            String idUsuarioStr = campos.get("idUsuario");
+            String esAnonimoStr = campos.get("esAnonimo");
+            boolean esAnonimo = Boolean.parseBoolean(esAnonimoStr);
+
+            // Seteamos el flag en el hecho
+            hechoCreado.setAnonimo(esAnonimo);
+
+            if (idUsuarioStr != null && !idUsuarioStr.isEmpty()) {
+                EntityManager em = JPAUtil.getEntityManager();
+                try {
+                    Long idUsuario = Long.parseLong(idUsuarioStr);
+                    Cuenta cuenta = em.find(Cuenta.class, idUsuario);
+
+                    // Si encontramos la cuenta
+                    if (cuenta != null) {
+
+                        if (!esAnonimo) {
+                            hechoCreado.setContribuyente(cuenta.getContribuyente());
+                            hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("ID Usuario no válido: " + idUsuarioStr);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                } finally {
+                    em.close();
+                }
+            }
+
 
             Agregador.getInstancia().agregarHecho(hechoCreado);
 
