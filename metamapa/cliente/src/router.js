@@ -10,6 +10,8 @@ import authService from './auth/authService';
 import CrearColeccion from './views/CrearColeccion.vue';
 import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
 import { userStore } from './stores/userStore';
+import Estadisticas from './views/Estadisticas.vue';
+import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 
 
 const routes = [
@@ -86,7 +88,26 @@ const routes = [
     name: 'AdminPanel',
     component: () => import('./views/AdminPanel.vue'),
     meta: { requiresAuth: true, roles: ['ADMIN'] } // <--- PRIVADO (Solo este fuerza login)
+  },
+  {
+    path: '/estadisticas',
+    name: 'Estadisticas',
+    component: Estadisticas,
+    meta: { requiresAuth: false } // <--- PÚBLICO
+  },
+  {
+    path: '/estadisticas/categorias/:id',
+    name: 'EstadisticasDetalleCategoria',
+    component: EstadisticasDetalle,
+    meta: { requiresAuth: false } // <--- PÚBLICO
+  },
+  {
+    path: '/estadisticas/colecciones/:id',
+    name: 'EstadisticasDetalleColeccion',
+    component: EstadisticasDetalle,
+    meta: { requiresAuth: false } // <--- PÚBLICO
   }
+
 ];
 
 const router = createRouter({

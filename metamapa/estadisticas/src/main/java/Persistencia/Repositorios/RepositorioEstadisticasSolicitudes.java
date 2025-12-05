@@ -9,59 +9,29 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
+// RepositorioEstadisticasSolicitudes.java
 public class RepositorioEstadisticasSolicitudes {
     private static RepositorioEstadisticasSolicitudes instancia;
-
-    private RepositorioEstadisticasSolicitudes() {
-
-    }
-
-    public static RepositorioEstadisticasSolicitudes get() {
-        if (instancia == null) {
-            instancia = new RepositorioEstadisticasSolicitudes();
-        }
+    private RepositorioEstadisticasSolicitudes(){}
+    public static RepositorioEstadisticasSolicitudes get(){
+        if(instancia == null) instancia = new RepositorioEstadisticasSolicitudes();
         return instancia;
     }
 
-    public EstadisticaSolicitudes insert (EstadisticaSolicitudes estadisticaSolicitudes) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.persist(estadisticaSolicitudes);
-            em.getTransaction().commit();
-        } catch (PersistenceException e){
-            e.printStackTrace();
-            System.out.println(e.getMessage());
-        } finally {
-            em.close();
-        }
-
-        return estadisticaSolicitudes;
+    public void insert(EntityManager em, EstadisticaSolicitudes e){
+        em.persist(e);
     }
 
-    public void update (EstadisticaSolicitudes estadisticaSolicitudes) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.merge(estadisticaSolicitudes);
-            em.getTransaction().commit();
-        }
+    public EstadisticaSolicitudes getLastEstadistica(EntityManager em, Long idReporte){
+        List<EstadisticaSolicitudes> res = em.createQuery(
+                        "SELECT e FROM EstadisticaSolicitudes e WHERE e.reporte.id = :idReporte", EstadisticaSolicitudes.class)
+                .setParameter("idReporte", idReporte)
+                .setMaxResults(1)
+                .getResultList();
+        return res.isEmpty() ? null : res.get(0);
     }
 
-    public EstadisticaSolicitudes getLastEstadistica() {
-        Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica();
-
-        EntityManager em = BDUtils.getEntityManager();
-
-        try {
-            return em.createQuery("SELECT e from EstadisticaSolicitudes e where e.reporte.id = :idReporte", EstadisticaSolicitudes.class)
-                    .setParameter("idReporte", g)
-                    .getSingleResult();
-        }
-        catch (NoResultException e){
-            return null;
-        }
-        finally {
-            em.close();
-        }
+    public EstadisticaSolicitudes update(EntityManager em, EstadisticaSolicitudes e){
+        return em.merge(e);
     }
 }

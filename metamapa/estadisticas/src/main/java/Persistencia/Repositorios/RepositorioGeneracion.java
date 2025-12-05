@@ -21,27 +21,16 @@ public class RepositorioGeneracion {
         return instancia;
     }
 
-    public GeneracionEstadisticas insert(GeneracionEstadisticas reporte) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            em.getTransaction().begin();
-            em.persist(reporte);
-            em.getTransaction().commit();
-        } finally {
-            em.close();
-        }
+    public GeneracionEstadisticas insert(EntityManager em, GeneracionEstadisticas reporte) {
+        em.getTransaction().begin();
+        em.persist(reporte);
+        em.getTransaction().commit();
         return reporte;
     }
 
-    public Long getLastGeneracionEstadistica() {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            List<GeneracionEstadisticas> resultados = em.createQuery("FROM GeneracionEstadisticas ORDER BY fechaGeneracion desc", GeneracionEstadisticas.class).setMaxResults(1).getResultList();
-            return resultados.isEmpty() ? null : resultados.getFirst().getId();
-        }
-        finally {
-            em.close();
-        }
+    public Long getLastGeneracionEstadistica(EntityManager em) {
+        List<GeneracionEstadisticas> resultados = em.createQuery("FROM GeneracionEstadisticas ORDER BY fechaGeneracion asc", GeneracionEstadisticas.class).setMaxResults(1).getResultList();
+        return resultados.isEmpty() ? null : resultados.getFirst().getId();
     }
 
 }

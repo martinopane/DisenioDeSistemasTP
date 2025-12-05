@@ -19,6 +19,8 @@
 
           <router-link to="/mapa" class="nav-link">Ver Mapa</router-link>
 
+          <router-link to="/estadisticas" class="nav-link">Estadisticas</router-link>
+
           <router-link
               to="/nuevo-hecho"
               class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-2 px-4 rounded-md transition shadow transform hover:-translate-y-0.5 flex items-center gap-2"

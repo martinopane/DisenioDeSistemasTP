@@ -7,6 +7,7 @@ import Persistencia.Repositorios.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.deser.impl.ReadableObjectId;
 import io.javalin.Javalin;
+import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -14,8 +15,6 @@ import presentacion.EstadisticasController;
 
 import java.util.*;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) throws JsonProcessingException, InterruptedException {
         Importador importador = new Importador();
@@ -24,13 +23,38 @@ public class Main {
         Timer timer = new Timer();
         GeneradorEstadisticas generador = new GeneradorEstadisticas();
         timer.scheduleAtFixedRate(generador, 180000, 3600000);*/
+
         BDUtils.getEntityManagerFactory();
 
-        Javalin app = Javalin.create().start(Integer.parseInt(System.getenv("STATISTICS_API_PORT")));
+        Javalin app = Javalin.create(
+                        javalinConfig -> {
+                            javalinConfig.plugins.enableCors(cors -> {
+                                cors.add(cfg -> {
+                                    cfg.allowHost("https://cliente-dev.metamapa.com");
+                                    cfg.allowHost("https://estadisticas-dev.metamapa.com");
+                                    cfg.allowCredentials = true;
+                                });
+                            });
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
+                        }
+                )
+                .start(Integer.parseInt(System.getenv("STATISTICS_API_PORT")));
+
 
         EstadisticasController.addRoutes(app);
 
-        GeneradorEstadisticas generador = new GeneradorEstadisticas();
+        /*Importador i = new Importador();
+        List<Hecho> hechos = i.realizarImportacion();
+
+        for (Hecho h : hechos) {
+            System.out.println("Categoria" + h.getCategoria().getNombre());
+            System.out.println("Provincia: " + h.getProvincia().getNombre());
+        }*/
+
+        GeneradorEstadisticas g = new GeneradorEstadisticas();
+        g.run();
+
+        /*GeneradorEstadisticas generador = new GeneradorEstadisticas();
 
         List<Hecho> hechosPrueba = new ArrayList<>();
 
@@ -68,6 +92,8 @@ public class Main {
         hechosPrueba.add(hecho3);
         hechosPrueba.add(hecho4);
 
+        System.out.println("-------------- EMPEZANDO PROCESO :) --------------");
+
         generador.generarEstadisticas(hechosPrueba);
 
         System.out.println("--- Segunda tanda de estadisticicas ---");
@@ -77,5 +103,6 @@ public class Main {
 
         generador.generarEstadisticas(hechos2);
 
+        System.out.println("-------------- PROCESO FINALIZADO :) --------------");*/
     }
 }
