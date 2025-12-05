@@ -30,10 +30,6 @@ public class EstadisticaSolicitudes extends Estadistica {
         return map;
     }
 
-    public void persistirse() {
-        RepositorioEstadisticasSolicitudes.get().insert(this);
-    }
-
     public int getSolicitudesTotales() {
         return solicitudesTotales;
     }

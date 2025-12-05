@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class Hecho {
+    private int id;
     private Provincia provincia;
     private Categoria categoria;
     private Date fechaHecho;
@@ -20,7 +21,8 @@ public class Hecho {
 
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho, ArrayList<Coleccion> handles, ArrayList<Solicitud> solicitudes) {
+    public Hecho(int id, Provincia provincia, Categoria categoria, Date fechaHecho, ArrayList<Coleccion> handles, ArrayList<Solicitud> solicitudes) {
+        this.id = id;
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
@@ -28,12 +30,21 @@ public class Hecho {
         this.solicitudes = solicitudes;
     }
 
-    public Hecho(Provincia provincia, Categoria categoria, Date fechaHecho) {
+    public Hecho(int id, Provincia provincia, Categoria categoria, Date fechaHecho) {
+        this.id = id;
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
         this.colecciones = new ArrayList<>();
         this.solicitudes = new ArrayList<>();
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public Provincia getProvincia() {

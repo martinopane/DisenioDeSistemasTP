@@ -9,52 +9,25 @@ import jakarta.persistence.NoResultException;
 
 import java.util.List;
 
+// RepositorioEstadisticaProvinciaColeccion.java
 public class RepositorioEstadisticaProvinciaColeccion {
     private static RepositorioEstadisticaProvinciaColeccion instancia;
-
-    private RepositorioEstadisticaProvinciaColeccion() {
-
-    }
-
-    public static RepositorioEstadisticaProvinciaColeccion get() {
-        if (instancia == null) {
-            instancia = new RepositorioEstadisticaProvinciaColeccion();
-        }
+    private RepositorioEstadisticaProvinciaColeccion(){}
+    public static RepositorioEstadisticaProvinciaColeccion get(){
+        if(instancia == null) instancia = new RepositorioEstadisticaProvinciaColeccion();
         return instancia;
     }
 
-    public void insert(EstadisticaProvinciaColeccion estadisticaProvincia) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            BDUtils.comenzarTransaccion(em);
-            em.persist(estadisticaProvincia);
-            em.getTransaction().commit();
-        }
-        finally {
-            em.close();
-        }
+    public void insert(EntityManager em, EstadisticaProvinciaColeccion e){
+        em.persist(e);
     }
 
-    public List<EstadisticaProvinciaColeccion> findByColeccion (long idColeccion) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica();
-
-            return em.createQuery(
-                            "SELECT e FROM EstadisticaProvinciaColeccion e " +
-                                    "WHERE e.coleccion.id = :idCategoria " +
-                                    "AND e.reporte.id = :idReporte " +
-                                    "ORDER BY e.cantidad DESC",
-                            EstadisticaProvinciaColeccion.class)
-                    .setParameter("idCategoria", idColeccion)
-                    .setParameter("idReporte", g)
-                    .getResultList();
-        }
-        catch (NoResultException e){
-            return null;
-        }
-        finally {
-            em.close();
-        }
+    public List<EstadisticaProvinciaColeccion> findByColeccion(EntityManager em, long idColeccion, long idReporte){
+        return em.createQuery(
+                        "SELECT e FROM EstadisticaProvinciaColeccion e WHERE e.coleccion.id = :idColeccion AND e.reporte.id = :idReporte ORDER BY e.cantidad DESC",
+                        EstadisticaProvinciaColeccion.class)
+                .setParameter("idColeccion", idColeccion)
+                .setParameter("idReporte", idReporte)
+                .getResultList();
     }
 }

@@ -1,14 +1,14 @@
 package presentacion;
 
 import Modelo.*;
+import Persistencia.BDUtils;
 import Persistencia.Repositorios.*; // Importar repositorios
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import presentacion.dtos.CategoriaDTO;
-import presentacion.dtos.CategoriasDTO;
-import presentacion.dtos.ColeccionDTO;
-import presentacion.dtos.ColeccionesDTO;
+import presentacion.dtos.*;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,95 +27,160 @@ public class EstadisticasController {
         app.get("/spam", EstadisticasController::getEstadisticasSpam); //devuelve las estadisticasDeSpam
     }
 
-    @Transactional
     private static void getEstadisticasCategoria(Context ctx) throws Exception {
-        String id = ctx.pathParam("id");
-        Categoria categoria = RepositorioCategorias.get().findById(Integer.valueOf(id));
+        EntityManager em = BDUtils.getEntityManager();
+        CategoriaDTO dto;
 
-        if(categoria == null) {
-            ctx.status(404).result("No existe categoria con la id " + id);
-            return;
+        try {
+            Long id = Long.valueOf(ctx.pathParam("id"));
+
+            Categoria categoria = RepositorioCategorias.get().findById(em, id);
+
+            if (categoria == null) {
+                ctx.status(404).result("No existe categoria con la id " + id);
+                return;
+            }
+
+            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica(em);
+
+            List<EstadisticaProvinciaCategoria> estProvCat =
+                    RepositorioEstadisticaProvinciaCategoria.get().findByCategoria(em, id, g);
+
+            List<EstadisticaHoraCategoria> estHoraCat =
+                    RepositorioEstadisticaHora.get().findByCategoria(em, id, g);
+
+            /*List<EstadisticaProvinciaCategoria> estProvCat =
+                    categoria.getEstadisticasProvincias().stream().filter(e -> e.getReporte().getId() == g).toList();
+
+            List<EstadisticaHoraCategoria> estHoraCat =
+                    categoria.getEstadisticaHoras().stream().filter(e -> e.getReporte().getId() == g).toList();
+*/
+            List<EstadisticaProvinciaDTO> provDTOs = estProvCat.stream()
+                    .map(EstadisticaProvinciaDTO::from)
+                    .toList();
+
+            List<EstadisticaHoraDTO> horaDTOs = estHoraCat.stream()
+                    .map(EstadisticaHoraDTO::from)
+                    .toList();
+
+            dto = new CategoriaDTO(
+                    categoria.getNombre(),
+                    (int) categoria.getId(),
+                    categoria.getHechosTotales(),
+                    provDTOs,
+                    horaDTOs
+            );
+
+        } finally {
+            em.close();
         }
 
-        List<EstadisticaProvinciaCategoria> estadisticaProvinciaCategoria = RepositorioEstadisticaProvinciaCategoria.get().findByCategoria(categoria.getId());
-        List<EstadisticaHoraCategoria> estadisticaHoraCategoria = RepositorioEstadisticaHora.get().findByCategoria(categoria.getId());
-        CategoriaDTO categoriaDTO = new CategoriaDTO(categoria.getNombre(), (int) categoria.getId(), categoria.getHechosTotales(), estadisticaProvinciaCategoria, estadisticaHoraCategoria);
-
-        Map<String, Object> categoriaMapeada = categoriaDTO.toMap();
-
-        responder(ctx, categoriaMapeada, formatoEsCSV(ctx), "categoria_" + LocalDate.now());
+        responder(ctx, dto.toMap(), formatoEsCSV(ctx), "categoria_" + LocalDate.now());
     }
 
-    @Transactional
+
     private static void getEstadisticasColeccion(Context ctx) throws Exception {
-        String id = ctx.pathParam("id");
-        Coleccion coleccion = RepositorioColecciones.get().findById(Integer.valueOf(id));
+        EntityManager em = BDUtils.getEntityManager();
 
-        if (coleccion == null) {
-            ctx.status(404).result("No existe coleccion con la id " + id);
-            return;
+        try {
+            Long id = Long.valueOf(ctx.pathParam("id"));
+
+            Coleccion coleccion = RepositorioColecciones.get().findById(em, id);
+
+            if (coleccion == null) {
+                ctx.status(404).result("No existe coleccion con la id " + id);
+                return;
+            }
+
+            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica(em);
+
+            List<EstadisticaProvinciaColeccion> estProvCol =
+                    RepositorioEstadisticaProvinciaColeccion.get().findByColeccion(em, id, g);
+
+            List<EstadisticaProvinciaDTO> provDTOs = estProvCol.stream()
+                    .map(EstadisticaProvinciaDTO::from)
+                    .toList();
+
+            ColeccionDTO dto = new ColeccionDTO(
+                    (int) coleccion.getId(),
+                    coleccion.getNombre(),
+                    coleccion.getHandle(),
+                    provDTOs
+            );
+
+            responder(ctx, dto.toMap(), formatoEsCSV(ctx), "coleccion_" + LocalDate.now());
+
+        } finally {
+            em.close();
         }
-
-        List<EstadisticaProvinciaColeccion> estadisticaProvinciaColeccion = RepositorioEstadisticaProvinciaColeccion.get().findByColeccion(coleccion.getId());
-
-        ColeccionDTO coleccionDTO = new ColeccionDTO((int) coleccion.getId(), coleccion.getNombre(), coleccion.getHandle(), estadisticaProvinciaColeccion);
-
-        Map<String, Object> coleccionMapeada = coleccionDTO.toMap();
-
-        responder(ctx, coleccionMapeada, formatoEsCSV(ctx), "coleccion_" + LocalDate.now());
     }
 
-    @Transactional
+
     private static void getCategorias(Context ctx) throws Exception {
-        List<Categoria> categorias = RepositorioCategorias.get().listAll();
+        EntityManager em = BDUtils.getEntityManager();
 
-        if(categorias == null) {
-            ctx.status(404).result("Algo fallo...");
-            return;
+        try {
+            List<Categoria> categorias = RepositorioCategorias.get().listAll(em);
+
+            List<Map<String, Object>> mapeadas = categorias.stream()
+                    .map(c -> new CategoriasDTO(
+                            c.getNombre(),
+                            (int) c.getId(),
+                            c.getHechosTotales()
+                    ).toMap())
+                    .toList();
+
+            responder(ctx, mapeadas, formatoEsCSV(ctx), "categorias_" + LocalDate.now());
+
+        } finally {
+            em.close();
         }
-
-        List<Map<String, Object>> categoriasMapeadas = new ArrayList<>();
-
-        for(Categoria c : categorias) {
-            CategoriasDTO categoria = new CategoriasDTO(c.getNombre(), (int) c.getId(), c.getHechosTotales());
-            categoriasMapeadas.add(categoria.toMap());
-        }
-
-        responder(ctx, categoriasMapeadas, formatoEsCSV(ctx), "categorias_" + LocalDate.now());
     }
 
-    @Transactional
+
     public static void getColecciones(Context ctx) throws Exception {
-        List<Coleccion> colecciones = RepositorioColecciones.get().listAll();
+        EntityManager em = BDUtils.getEntityManager();
 
-        if(colecciones == null) {
-            ctx.status(404).result("Algo fallo...");
-            return;
+        try {
+            List<Coleccion> colecciones = RepositorioColecciones.get().listAll(em);
+
+            List<Map<String, Object>> mapeadas = colecciones.stream()
+                    .map(c -> new ColeccionesDTO(
+                            (int) c.getId(),
+                            c.getNombre(),
+                            c.getHandle()
+                    ).toMap())
+                    .toList();
+
+            responder(ctx, mapeadas, formatoEsCSV(ctx), "colecciones_" + LocalDate.now());
+
+        } finally {
+            em.close();
         }
-
-        List<Map<String, Object>> coleccionesMapeadas = new ArrayList<>();
-
-        for(Coleccion c : colecciones) {
-            ColeccionesDTO coleccion = new ColeccionesDTO((int) c.getId(), c.getNombre(), c.getHandle());
-            coleccionesMapeadas.add(coleccion.toMap());
-        }
-
-        responder(ctx, coleccionesMapeadas, formatoEsCSV(ctx), "colecciones_" + LocalDate.now());
     }
 
-    @Transactional
+
     private static void getEstadisticasSpam(Context ctx) throws Exception {
-        EstadisticaSolicitudes estadistica = RepositorioEstadisticasSolicitudes.get().getLastEstadistica();
+        EntityManager em = BDUtils.getEntityManager();
 
-        if(estadistica == null) {
-            ctx.status(404).result("No hay estadisticas de solicitudes generadas.");
-            return;
+        try {
+            Long g = RepositorioGeneracion.get().getLastGeneracionEstadistica(em);
+            EstadisticaSolicitudes estadistica =
+                    RepositorioEstadisticasSolicitudes.get().getLastEstadistica(em, g);
+
+            if (estadistica == null) {
+                ctx.status(404).result("No hay estadisticas de solicitudes generadas.");
+                return;
+            }
+
+            responder(ctx, estadistica.toMap(), formatoEsCSV(ctx),
+                    "estadistica_solicitudes_" + LocalDate.now());
+
+        } finally {
+            em.close();
         }
-
-        Map<String, Object> estadisticaMapeada = estadistica.toMap();
-
-        responder(ctx, estadisticaMapeada, formatoEsCSV(ctx), "estadistica_solicitudes_" + LocalDate.now());
     }
+
 
     private static boolean formatoEsCSV(Context ctx) {
         String formato = ctx.queryParam("formato");
@@ -125,7 +190,12 @@ public class EstadisticasController {
     }
 
     private static void responder(Context ctx, Map<String, Object> dato, boolean csv, String nombreArchivo) throws Exception {
-        responder(ctx, List.of(dato), csv, nombreArchivo);
+        if(!csv){
+            ctx.json(dato);
+        }
+        else{
+            responder(ctx, List.of(dato), true, nombreArchivo);
+        }
     }
 
     private static void responder(Context ctx, List<Map<String, Object>> datos, boolean csv, String nombreArchivo) throws Exception {

@@ -15,10 +15,6 @@ public abstract class EstadisticaProvincia extends Estadistica {
     @Column(name = "cantidad")
     private int cantidad;
 
-    public void persistirse(){
-        provincia = RepositorioProvincias.get().saveOrGetProvincia(provincia);
-    }
-
     public void calcularEstadistica(Hecho hecho) {
         if(hecho.getProvincia().getNombre().equals(provincia.getNombre()) && getReporte() == null){
             cantidad++;

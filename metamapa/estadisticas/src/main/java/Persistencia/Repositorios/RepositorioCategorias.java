@@ -12,90 +12,44 @@ import java.util.List;
 
 public class RepositorioCategorias {
     private static RepositorioCategorias instancia;
+    private RepositorioCategorias(){}
 
-    private RepositorioCategorias() {
-
-    }
-
-    public static RepositorioCategorias get() {
-        if (instancia == null) {
-            instancia = new RepositorioCategorias();
-        }
+    public static RepositorioCategorias get(){
+        if(instancia == null) instancia = new RepositorioCategorias();
         return instancia;
     }
 
-    public Categoria insert (Categoria categoriaEntidad) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            BDUtils.comenzarTransaccion(em);
-            em.persist(categoriaEntidad);
-            em.getTransaction().commit();
-        } catch (PersistenceException e){
-            e.printStackTrace();
-            System.out.println(e.getMessage());
-        }
-        finally {
-            em.close();
-        }
-
-        return categoriaEntidad;
+    public Categoria insert(EntityManager em, Categoria categoria){
+        em.persist(categoria);
+        return categoria;
     }
 
-    public Categoria saveOrGetCategoria(Categoria categoria) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            TypedQuery<Categoria> query = em.createQuery(
-                    "SELECT c FROM Categoria c WHERE c.nombre = :nombre", Categoria.class);
-            query.setParameter("nombre", categoria.getNombre());
-
-            List<Categoria> existentes = query.getResultList();
-            if (!existentes.isEmpty()) {
-                return existentes.get(0);
-            }
-            BDUtils.comenzarTransaccion(em);
-            em.persist(categoria);
-            em.getTransaction().commit();
-            return categoria;
-        } finally {
-            em.close();
-        }
+    public Categoria saveOrGetCategoria(EntityManager em, Categoria categoria){
+        Categoria existente = findByNombre(em, categoria.getNombre());
+        if(existente != null) return existente;
+        em.persist(categoria);
+        return categoria;
     }
 
-    public Categoria findById(Integer id) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            return em.find(Categoria.class, id);
-        } catch (NoResultException e) {
-            return null;
-        } finally {
-            em.close();
-        }
+    public Categoria findById(EntityManager em, Long id){
+        return em.find(Categoria.class, id);
     }
 
-    public List<Categoria> listAll () {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            BDUtils.comenzarTransaccion(em);
-            List<Categoria> categorias = em.createQuery("FROM Categoria ORDER BY hechosTotales desc", Categoria.class).getResultList();
-            if(categorias == null){
-                return new ArrayList<>();
-            }
-            return categorias;
-        }
-        finally {
-            em.close();
-        }
+    public Categoria findByNombre(EntityManager em, String nombre){
+        List<Categoria> res = em.createQuery(
+                        "SELECT c FROM Categoria c WHERE c.nombre = :nombre", Categoria.class)
+                .setParameter("nombre", nombre)
+                .setMaxResults(1)
+                .getResultList();
+        return res.isEmpty() ? null : res.get(0);
     }
 
-    public void update (Categoria categoriaEntidad) {
-        EntityManager em = BDUtils.getEntityManager();
-        try {
-            BDUtils.comenzarTransaccion(em);
-            em.merge(categoriaEntidad);
-            em.getTransaction().commit();
-        }
-        finally {
-            em.close();
-        }
+    public List<Categoria> listAll(EntityManager em){
+        return em.createQuery("FROM Categoria ORDER BY hechosTotales DESC", Categoria.class)
+                .getResultList();
+    }
+
+    public Categoria update(EntityManager em, Categoria categoria){
+        return em.merge(categoria);
     }
 }

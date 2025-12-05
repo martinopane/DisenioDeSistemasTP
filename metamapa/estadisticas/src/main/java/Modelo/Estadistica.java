@@ -18,7 +18,7 @@ public abstract class Estadistica {
 
     public void calcularEstadistica(Hecho hecho){}
 
-    public void persistirse() {
+    public void persistirse(EntityManager em) {
 
     }
 
