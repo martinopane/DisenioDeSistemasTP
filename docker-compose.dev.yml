@@ -133,7 +133,6 @@ services:
       - ./metamapa/cliente/opt/var/log/metamapa/cliente/:/var/log/metamapa/cliente/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
-
   agregador:
     container_name: agregador-dev
     build:
@@ -177,7 +176,7 @@ services:
       ADMIN_API_PORT: 8081
 
       # Para IntelliJ IDEA
-      RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005 -Djava.compiler=NONE
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=n,address=localhost:5005,suspend=y,onthrow=<FQ exception class name>,onuncaught=<y/n>
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
