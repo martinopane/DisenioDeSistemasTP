@@ -6,6 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
+import modelo.Colecciones.Ubicacion;
+
+
 
 public class RepositorioUbicaciones {
 
@@ -20,6 +25,7 @@ public class RepositorioUbicaciones {
         return instancia;
     }
 
+
     public Map<String, Ubicacion> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -30,10 +36,30 @@ public class RepositorioUbicaciones {
                     .collect(Collectors.toMap(
                             Ubicacion::getCoordenadasKey,
                             Function.identity(),
-                            (u1, u2) -> u1 // Merge function en caso de claves duplicadas
+                            (u1, u2) -> u1
                     ));
         } finally {
             em.close();
         }
     }
+
+    public Ubicacion buscarPorUbicacionEstandarizada(String pais, String ciudad, String localidad) {
+
+        EntityManager em = JPAUtil.getEntityManager(); // Usamos 'em' para consistencia
+        try {
+            TypedQuery<Ubicacion> query = em.createQuery(
+                    "SELECT u FROM Ubicacion u WHERE u.pais = :pais AND u.localidad = :ciudad AND u.localidad = :localidad", Ubicacion.class);
+
+            query.setParameter("pais", pais);
+            query.setParameter("ciudad", ciudad);
+            query.setParameter("localidad", localidad);
+
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+
 }

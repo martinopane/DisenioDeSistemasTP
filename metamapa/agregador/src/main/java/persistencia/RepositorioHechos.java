@@ -7,7 +7,7 @@ import modelo.Colecciones.Fuentes.Fuente;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
-import presentacion.Api.publica.HechoParaMapaDTO; // ¡Importa el DTO!
+import presentacion.Api.publica.HechoParaMapaDTO;
 import java.util.List;
 
 
@@ -19,9 +19,9 @@ public class RepositorioHechos {
 
 
     private RepositorioHechos(){
-            }
+    }
 
-    // Metodo estático para obtener la instancia única
+
     public static RepositorioHechos getInstancia() {
         if (instancia == null) {
             instancia = new RepositorioHechos();
@@ -30,27 +30,30 @@ public class RepositorioHechos {
     }
 
     public void save(Hecho hecho) {
-
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            em.persist(hecho);
-            em.getTransaction().commit();
-        } finally {
 
+
+            em.merge(hecho);
+
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
             em.close();
         }
     }
 
-    /**
-     * Obtiene solo los datos necesarios para el mapa de forma eficiente.
-     */
     public List<HechoParaMapaDTO> obtenerHechosParaMapa() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
             String hql = "SELECT new presentacion.Api.publica.HechoParaMapaDTO(h.titulo, h.ubicacion.latitud, h.ubicacion.longitud) " +
-                    "FROM Hecho h WHERE h.ubicacion.latitud IS NOT NULL AND h.ubicacion.longitud IS NOT NULL";
+                    "FROM Hecho h WHERE h.visible = true AND h.ubicacion.latitud IS NOT NULL AND h.ubicacion.longitud IS NOT NULL";
 
             return em.createQuery(hql, HechoParaMapaDTO.class)
 
@@ -63,9 +66,10 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
+            // IMPORTANTE: Usamos DISTINCT y LEFT JOIN FETCH para traer la colección de multimedia
 
             return em.createQuery(
-                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion",
+                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion WHERE h.visible = true",
                     Hecho.class
             ).getResultList();
 
@@ -75,29 +79,10 @@ public class RepositorioHechos {
     }
 
 
-
-/* POSIBLE ERROR LOOP HINBBERNATE AGREGADOR
-    public List<Hecho> findAll() {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            List<Hecho> resultados = em.createQuery("FROM Hecho", Hecho.class).getResultList();
-            return resultados != null ? resultados : new ArrayList<>();
-        } finally {
-            em.close();
-        }
-    }
-
- */
-
-    /**
-     * Obtiene todos los títulos de los hechos existentes en la base de datos.
-     * Se usa para optimizar la carga masiva, evitando N+1 consultas.
-     * @return Un Set<String> con todos los títulos.
-     */
     public Set<String> findAllTitulos() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            List<String> titulos = em.createQuery("SELECT h.titulo FROM Hecho h", String.class)
+            List<String> titulos = em.createQuery("SELECT h.titulo FROM Hecho h WHERE h.visible = true", String.class)
                     .getResultList();
 
             return new HashSet<>(titulos);
@@ -135,11 +120,47 @@ public class RepositorioHechos {
         }
     }
 
+
+    public List<Hecho> buscarPorTextoLibre(String texto) {
+
+        if (texto == null || texto.trim().isEmpty()) {
+            return findAll();
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+
+            if (texto == null || texto.trim().isEmpty()) {
+
+                return findAll();
+            }
+
+
+            String consulta = "SELECT h FROM Hecho h " +
+                    "JOIN FETCH h.categoria " +
+                    "JOIN FETCH h.ubicacion " +
+                    "WHERE h.visible = true " +
+                    "AND (LOWER(h.titulo) LIKE LOWER(:textoBusqueda) " +
+                    "OR LOWER(h.descripcion) LIKE LOWER(:textoBusqueda))";
+
+            TypedQuery<Hecho> query = em.createQuery(consulta, Hecho.class);
+            query.setParameter("textoBusqueda", "%" + texto + "%");
+
+            return query.getResultList();
+
+        } finally {
+
+            if (em != null) {
+                em.close();
+            }
+        }
+    }
     public boolean existeHechoConTitulo(String titulo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
-            Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo", Long.class)
+            Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo AND h.visible = true", Long.class)
                     .setParameter("titulo", titulo)
                     .getSingleResult();
             // Si el conteo es mayor a 0, significa que ya existe.

@@ -12,18 +12,32 @@
 /metamapa/cargador_proxy/opt/
 /metamapa/cargador_proxy/data/
 
+/metamapa/cliente/node_modules/
+/metamapa/cliente/opt/
+
 /metamapa/estadisticas/opt/
 /metamapa/estadisticas/data/
 
-/db/initdb/
 /db/dumps/
-/db/log/
+/db/initdb/
+/db/opt/
 
 /traefik/certs/
+/traefik/opt/
 
-/keycloak/db/initdb/
+/keycloak/opt/
+
 /keycloak/db/dumps/
-/keycloak/db/log/
+/keycloak/db/initdb/
+/keycloak/db/opt/
+
+/grafana/grafana/opt/
+/grafana/loki/opt/
+/grafana/prometheus/opt/
+/grafana/promtail/opt/
+
+/mailpit/db/
+/mailpit/log/
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
@@ -31,6 +45,7 @@ target/
 !**/src/test/**/target/
 
 ### IntelliJ IDEA ###
+.idea/
 .idea/modules.xml
 .idea/jarRepositories.xml
 .idea/compiler.xml

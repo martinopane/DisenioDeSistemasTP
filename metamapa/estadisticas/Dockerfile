@@ -6,14 +6,13 @@ FROM maven:${MAVEN_TAG} AS builder
 
 WORKDIR /app/
 
-COPY ./metamapa/estadisticas/pom.xml /app/pom.xml
+COPY ./pom.xml /app/pom.xml
 RUN /usr/local/bin/mvn-entrypoint.sh mvn dependency:go-offline
 
 # Módulos
-COPY ./metamapa/estadisticas/src/ /app/src/
+COPY ./src/ /app/src/
 
-COPY ./metamapa/estadisticas/entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
-RUN chmod 550 /usr/local/bin/entrypoint.sh
+COPY --chmod=550 ./entrypoint.jdk.sh /usr/local/bin/entrypoint.sh
 RUN ["/usr/local/bin/entrypoint.sh"]
 
 ################################################################################
@@ -74,12 +73,9 @@ WORKDIR /app/target/
 ARG CACHEBUST
 
 # Copia el archivo crontab según el entorno
-COPY ./metamapa/estadisticas/crontab/crontab-${app_env} /etc/cron.d/crontab-${app_env}
-RUN chmod 644 /etc/cron.d/crontab-${app_env}
+COPY --chmod=644 ./crontab/crontab-${app_env} /etc/cron.d/crontab-${app_env}
 
 # Copia los scripts
-COPY ./metamapa/estadisticas/scripts/ /home/scripts/
-RUN chmod 550 /home/scripts/*.sh
+COPY --chmod=550 ./scripts/ /home/scripts/
 
-COPY ./metamapa/estadisticas/entrypoint.jre.sh /usr/local/bin/entrypoint.sh
-RUN chmod 550 /usr/local/bin/entrypoint.sh
+COPY --chmod=550 ./entrypoint.jre.sh /usr/local/bin/entrypoint.sh

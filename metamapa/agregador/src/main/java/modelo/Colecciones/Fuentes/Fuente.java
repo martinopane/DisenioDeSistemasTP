@@ -39,6 +39,7 @@ public  class Fuente {
     public Long getId() {
         return id;
     }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -47,6 +48,7 @@ public  class Fuente {
     public TipoFuente getTipo() {
         return tipoFuente;
     }
+
 
     public void setTipo(TipoFuente tipo) {
         this.tipoFuente = tipo;
@@ -70,16 +72,24 @@ public  class Fuente {
     }
 
 
-
     public void setTipoFuente(TipoFuente tipoFuente) {
         this.tipoFuente = tipoFuente;
     }
 
 
+    public boolean mismoHecho(Hecho hecho) {
+        if (this.hechos == null || hecho == null) {
+            return false;
+        }
 
 
+        return this.hechos.stream().anyMatch(h ->
+                h.getTitulo().equals(hecho.getTitulo()) &&
+                        h.getFechaHecho().equals(hecho.getFechaHecho())
+        );
 
 
+    }
 }
 
 

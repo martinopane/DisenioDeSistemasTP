@@ -19,7 +19,7 @@ public class RepositorioSolicitudes {
     private static RepositorioSolicitudes instancia;
 
 
-    // Constructor privado para evitar instanciación externa
+
     private RepositorioSolicitudes() {
 
     }
@@ -42,9 +42,9 @@ public class RepositorioSolicitudes {
     public Optional<SolicitudEliminacion> obtenerPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // em.find() es la forma más eficiente de buscar por clave primaria
+
             SolicitudEliminacion solicitud = em.find(SolicitudEliminacion.class, id);
-            // Optional.ofNullable maneja el caso de que find() devuelva null
+
             return Optional.ofNullable(solicitud);
         } finally {
             em.close();
@@ -57,10 +57,14 @@ public class RepositorioSolicitudes {
             em.getTransaction().begin();
             em.persist(solicitud);
             em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
         } finally {
             em.close();
         }
-
     }
 
     public void actualizar(SolicitudEliminacion solicitud) {

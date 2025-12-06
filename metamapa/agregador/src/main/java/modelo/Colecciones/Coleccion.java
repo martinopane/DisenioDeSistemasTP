@@ -8,6 +8,7 @@ import modelo.Consenso.Consenso;
 import modelo.Colecciones.Fuentes.Fuente;
 import persistencia.RepositorioFuentes;
 import jakarta.persistence.*;
+import persistencia.RepositorioHechos;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -54,7 +55,7 @@ public class Coleccion {
     private List<Hecho> hechosConsensuados = new ArrayList<>();
 
     @Transient
-    private Filtrador filtrador;
+    private Filtrador filtrador = Filtrador.getInstancia();
 
     @Transient
     private Consenso consenso;
@@ -79,12 +80,18 @@ public class Coleccion {
     public List<Hecho> obtenerHechos() {
         ArrayList<Hecho> listaHechos;
 
-        listaHechos = Agregador.getInstancia().getHechos();
+        listaHechos = (ArrayList<Hecho>) RepositorioHechos.getInstancia().findAll();
 
         ArrayList<Hecho> hechosColeccion = (ArrayList<Hecho>) filtrador.filtrarHechos(listaHechos, (ArrayList<CriterioDePertenencia>) criteriosDePertenencia);
 
         hechos = hechosColeccion;
         return hechosColeccion;
+    }
+
+    public void completarColeccion(){
+        this.handle = UUID.randomUUID().toString();
+        this.hechos = obtenerHechos();
+        tareaConsenso();
     }
 
     public List<Hecho> filtrarHechos(ArrayList<CriterioDePertenencia> criterios) {
@@ -255,6 +262,12 @@ public class Coleccion {
         }
         List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
         return this.consenso.consensuado(hecho, new ArrayList<>(fuentesDisponibles));
+    }
+
+
+
+    public long  getId() {
+        return id_coleccion;
     }
 }
 

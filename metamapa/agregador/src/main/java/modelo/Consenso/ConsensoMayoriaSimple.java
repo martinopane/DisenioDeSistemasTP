@@ -11,13 +11,20 @@ import java.util.List;
 public class ConsensoMayoriaSimple implements Consenso {
     @Override
     public boolean consensuado(Hecho hecho, List<Fuente> fuentes) {
-        int cantidadFuentes = fuentes.size();
-        int apariciones = 0;
+
+        if (fuentes == null || fuentes.isEmpty()) {
+            return false;
+        }
+
+
+        long contador = 0;
         for (Fuente fuente : fuentes) {
-            if(fuente.getHechos().contains(hecho)) {
-                apariciones++;
+            if (fuente.mismoHecho(hecho)) {
+                contador++;
             }
         }
-        return apariciones >= cantidadFuentes / 2;
-    }
+
+        return contador > (fuentes.size() / 2.0);
+}
+
 }

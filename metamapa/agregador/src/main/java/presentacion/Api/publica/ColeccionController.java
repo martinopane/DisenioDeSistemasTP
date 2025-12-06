@@ -73,13 +73,15 @@ public class   ColeccionController {
         ModoNavegacion modo = ctx.queryParamAsClass("modo", ModoNavegacion.class)
                 .getOrDefault(ModoNavegacion.IRRESTRICTA);
 
-        List<Hecho> hechos;
+        List<Hecho> hechosParaFiltrar;
+
         if(modo == ModoNavegacion.CURADA) {
-            hechos = coleccion.getHechosConsensuados();
+
+            hechosParaFiltrar = coleccion.getHechosConsensuados();
         } else {
-            hechos = coleccion.getHechos();
+            hechosParaFiltrar = RepositorioHechos.getInstancia().findAll();
         }
-        // Obtenemos la instancia del Singleton
+
         Filtrador filtrador = Filtrador.getInstancia();
 
 
@@ -89,7 +91,7 @@ public class   ColeccionController {
         if (criteriosColeccion == null) {
             criteriosColeccion = new ArrayList<>(); // Asegurar lista vacía si es null
         }
-        List<Hecho> hechosDeLaColeccion = filtrador.filtrarHechos(hechos, criteriosColeccion);
+        List<Hecho> hechosDeLaColeccion = filtrador.filtrarHechos(hechosParaFiltrar, criteriosColeccion);
 
 
         // 2. Filtrar por criterios de la QUERY

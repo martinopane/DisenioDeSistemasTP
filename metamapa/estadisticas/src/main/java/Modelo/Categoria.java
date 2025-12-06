@@ -1,16 +1,25 @@
 package Modelo;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
+import Persistencia.Repositorios.RepositorioGeneracion;
+import jakarta.persistence.*;
 
+import java.util.*;
+import java.util.stream.Collectors;
 
+@Entity
+@Table(name = "categoria")
 public class Categoria {
+    @Id
+    @GeneratedValue
+    private long id;
+    @Column(name = "nombre", unique = true)
     private String nombre;
-    private List<EstadisticaProvincia> estadisticasProvincias;
-    private List<EstadisticaHora> estadisticaHoras;
-    private Provincia provinciaMasReportada;
-    private int horaMasReportada;
+    @OneToMany(mappedBy = "categoria")
+    private List<EstadisticaProvinciaCategoria> estadisticasProvincias;
+    @OneToMany(mappedBy = "categoria")
+    private List<EstadisticaHoraCategoria> estadisticaHoras = new ArrayList<>();
+    @Column(name = "cantidadHechosTotales")
+    private int hechosTotales;
 
     public int hechosTotales(){
         int cantidad = 0;
@@ -23,37 +32,54 @@ public class Categoria {
     }
 
     public void calcularEstadisticas(Hecho hecho){
-        System.out.println("Calculando estadisticas de categoria " + nombre + ".");
-        if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia()))){
-            EstadisticaProvincia nuevaEstadistica = new EstadisticaProvincia(Calendar.getInstance().getTime(), new Provincia(hecho.getProvincia()), 0);
+        if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia().getNombre()) && e.getReporte() == null)){
+            EstadisticaProvinciaCategoria nuevaEstadistica = new EstadisticaProvinciaCategoria(hecho.getProvincia(), 0);
+            agregarEstadisticaProvincia(nuevaEstadistica);
+        }
+
+        if(estadisticaHoras.stream().noneMatch(e -> e.getHora() == hecho.obtenerHora() && e.getReporte() == null)){
+            EstadisticaHoraCategoria estadistica = new EstadisticaHoraCategoria(hecho.obtenerHora(), 0);
+            agregarEstadisticaHora(estadistica);
         }
 
         for(EstadisticaHora e : estadisticaHoras){
             e.calcularEstadistica(hecho);
         }
 
-        for (EstadisticaProvincia e : estadisticasProvincias) {
+        for (EstadisticaProvinciaCategoria e : estadisticasProvincias) {
             e.calcularEstadistica(hecho);
         }
+
+        hechosTotales++;
     }
 
-    public int horaMasFrecuente() {
-        return estadisticaHoras.stream()
-                .max(java.util.Comparator.comparingInt(EstadisticaHora::getCantidad))
-                .map(EstadisticaHora::getHora)
-                .orElse(-1); // Devuelve -1 si la lista de estadísticas está vacía
+    public void agregarEstadisticaHora(EstadisticaHoraCategoria e) {
+        e.setCategoria(this);
+        estadisticaHoras.add(e);
     }
 
-    public Provincia provinciaMasReportada() {
-        return estadisticasProvincias.stream()
-                .max(java.util.Comparator.comparingInt(EstadisticaProvincia::getCantidad))
-                .map(EstadisticaProvincia::getProvincia)
-                .orElse(null);
+    public void agregarEstadisticaProvincia(EstadisticaProvinciaCategoria e) {
+        e.setCategoria(this);
+        estadisticasProvincias.add(e);
     }
 
-    public void setMaximosActuales(){
-        horaMasReportada = horaMasFrecuente();
-        provinciaMasReportada = provinciaMasReportada();
+    public List<Estadistica> getEstadisticas() {
+        ArrayList<Estadistica> estadisticas = new ArrayList<>();
+        estadisticas.addAll(estadisticaHoras.stream().filter(e -> e.getReporte() == null).toList());
+        estadisticas.addAll(estadisticasProvincias.stream().filter(e -> e.getReporte() == null).toList());
+        return estadisticas;
+    }
+
+    public Map<String, Object> toMap(){
+        HashMap<String ,Object> categoria = new HashMap<>();
+
+        categoria.put("id", id);
+        categoria.put("nombre", nombre);
+        categoria.put("hechosTotales", hechosTotales);
+        categoria.put("estadisticasProvincias", estadisticasProvincias.stream().map(EstadisticaProvinciaCategoria::toMap).toList());
+        categoria.put("estadisticasHoras", estadisticaHoras.stream().map(EstadisticaHoraCategoria::toMap).toList());
+
+        return categoria;
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
@@ -65,10 +91,10 @@ public class Categoria {
     public Categoria(String nombre) {
         this.nombre = nombre;
         estadisticasProvincias = new ArrayList<>();
-        estadisticaHoras = estadisticaHorasInicializada();
+        estadisticaHoras = new ArrayList<>(); //estadisticaHorasInicializada();
     }
 
-    public Categoria(String nombre, List<EstadisticaProvincia> estadisticasProvincias, List<EstadisticaHora> estadisticaHoras) {
+    public Categoria(String nombre, List<EstadisticaProvinciaCategoria> estadisticasProvincias, List<EstadisticaHoraCategoria> estadisticaHoras) {
         this.nombre = nombre;
         this.estadisticasProvincias = estadisticasProvincias;
         this.estadisticaHoras = estadisticaHoras;
@@ -78,11 +104,11 @@ public class Categoria {
         return nombre;
     }
 
-    public List<EstadisticaProvincia> getEstadisticasProvincias() {
+    public List<EstadisticaProvinciaCategoria> getEstadisticasProvincias() {
         return estadisticasProvincias;
     }
 
-    public List<EstadisticaHora> getEstadisticaHoras() {
+    public List<EstadisticaHoraCategoria> getEstadisticaHoras() {
         return estadisticaHoras;
     }
 
@@ -90,48 +116,41 @@ public class Categoria {
         this.nombre = nombre;
     }
 
-    public void setEstadisticasProvincias(List<EstadisticaProvincia> estadisticasProvincias) {
+    public void setEstadisticasProvincias(List<EstadisticaProvinciaCategoria> estadisticasProvincias) {
         this.estadisticasProvincias = estadisticasProvincias;
     }
 
-    public void setEstadisticaHoras(List<EstadisticaHora> estadisticaHoras) {
+    public void setEstadisticaHoras(List<EstadisticaHoraCategoria> estadisticaHoras) {
         this.estadisticaHoras = estadisticaHoras;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvincia estadistica){
+    public void addEstadisticaProvincia(EstadisticaProvinciaCategoria estadistica){
+        estadistica.setCategoria(this);
         estadisticasProvincias.add(estadistica);
     }
 
-    public void addEstadisticaHora(EstadisticaHora estadistica){
+    public void addEstadisticaHora(EstadisticaHoraCategoria estadistica){
+        estadistica.setCategoria(this);
         estadisticaHoras.add(estadistica);
     }
 
-    public Provincia getProvinciaMasReportada() {
-        return provinciaMasReportada;
+
+    public long getId() {
+        return id;
     }
 
-    public void setProvinciaMasReportada(Provincia provinciaMasReportada) {
-        this.provinciaMasReportada = provinciaMasReportada;
+    public void setId(long id) {
+        this.id = id;
     }
 
-    public int getHoraMasReportada() {
-        return horaMasReportada;
+    public int getHechosTotales() {
+        return hechosTotales;
     }
 
-    public void setHoraMasReportada(int horaMasReportada) {
-        this.horaMasReportada = horaMasReportada;
+    public void setHechosTotales(int hechosTotales) {
+        this.hechosTotales = hechosTotales;
     }
 
-    public ArrayList<EstadisticaHora> estadisticaHorasInicializada(){
-        ArrayList<EstadisticaHora> estadisticaHorasInicializada = new ArrayList<>();
-
-        for(int i = 0; i < 24; i++){
-            EstadisticaHora estadistica = new EstadisticaHora(i, 0);
-            estadisticaHorasInicializada.add(estadistica);
-        }
-
-        return estadisticaHorasInicializada;
-    }
 
     /* ----------------- */
 }

@@ -39,30 +39,63 @@ public class  RepositorioColecciones {
         }
     }
 
+
+
     public Optional<Coleccion> getColeccion(String handleBuscado) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
+
             Coleccion coleccion = em.createQuery(
-                            "SELECT c FROM Coleccion c LEFT JOIN FETCH c.criteriosDePertenencia WHERE c.handle = :handle",
+                            "SELECT DISTINCT c FROM Coleccion c " +
+                                    "LEFT JOIN FETCH c.criteriosDePertenencia " +
+                                    "WHERE c.handle = :handle",
                             Coleccion.class
                     )
                     .setParameter("handle", handleBuscado)
                     .getSingleResult();
 
+            // Paso 2: Despertar la SEGUNDA lista (hechos) en una consulta separada
+            em.createQuery(
+                            "SELECT DISTINCT c FROM Coleccion c " +
+                                    "LEFT JOIN FETCH c.hechos " +
+                                    "WHERE c.id = :id", // Buscamos por ID ahora
+                            Coleccion.class
+                    )
+                    .setParameter("id", coleccion.getId())
+                    .getSingleResult();
+
+
+            em.createQuery(
+                            "SELECT DISTINCT c FROM Coleccion c " +
+                                    "LEFT JOIN FETCH c.hechosConsensuados " +
+                                    "WHERE c.id = :id",
+                            Coleccion.class
+                    )
+                    .setParameter("id", coleccion.getId())
+                    .getSingleResult(); // Esto fuerza la carga de 'hechosConsensuados'
+
+            // Ahora la entidad 'coleccion' está completa (managed)
+            // y tiene todas sus listas LAZY inicializadas.
             return Optional.of(coleccion);
+
         } catch (NoResultException e) {
-            return Optional.empty();
+            return Optional.empty(); // Ocurre si el handle no se encuentra
         } finally {
-            em.close();
+            if(em != null) {
+                em.close(); // Cerramos la sesión
+            }
         }
+
     }
+
 
     public void salvarColeccion(Coleccion coleccion) {
         EntityManager em = JPAUtil.getEntityManager();
+        coleccion.completarColeccion();
         try {
             em.getTransaction().begin();
-            em.persist(coleccion); // Persist es para entidades nuevas
+            em.merge(coleccion); // Persist es para entidades nuevas
             em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {

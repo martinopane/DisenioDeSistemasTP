@@ -4,8 +4,10 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.Persistence;
+import org.hibernate.jpa.boot.internal.PersistenceUnitInfoDescriptor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class BDUtils {
@@ -20,8 +22,9 @@ public class BDUtils {
             props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
             props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
             // Propiedades de Hibernate que también son necesarias
-            props.put("hibernate.hbm2ddl.auto", "update");
+            props.put("hibernate.hbm2ddl.auto", "create-drop");
             props.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
+
 
             // Se crea el EntityManagerFactory usando el nombre de la unidad Y el mapa de propiedades
             return Persistence.createEntityManagerFactory("estadisticas-PU", props);

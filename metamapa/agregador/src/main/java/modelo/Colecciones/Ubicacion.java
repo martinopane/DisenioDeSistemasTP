@@ -48,6 +48,15 @@ public class Ubicacion {
         this.longitud = longitud;
     }
 
+    public Ubicacion(Double latitud, Double longitud, String pais, String provincia, String localidad) {
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.pais = pais;
+        this.provincia = provincia;
+        this.localidad = localidad;
+        this.hechos = new HashSet<>();
+    }
+
 
     public Long getId() {
         return id;
@@ -98,8 +107,7 @@ public class Ubicacion {
         }
          }
 
-
-    @Transient // Asegura que JPA ignore este método
+    @Transient
     public String getCoordenadasKey() {
                return this.latitud + "," + this.longitud;
      }
