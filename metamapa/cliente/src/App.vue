@@ -19,6 +19,8 @@
 
           <router-link to="/mapa" class="nav-link">Ver Mapa</router-link>
 
+          <router-link to="/estadisticas" class="nav-link">Estadisticas</router-link>
+
           <router-link
               to="/nuevo-hecho"
               class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-2 px-4 rounded-md transition shadow transform hover:-translate-y-0.5 flex items-center gap-2"
@@ -29,11 +31,20 @@
 
           <div v-if="usuario" class="flex items-center gap-4 ml-4 border-l border-slate-700 pl-4 animate-fade-in">
             <div class="text-right hidden md:block leading-tight">
-              <span class="block text-sm font-bold text-white">{{ usuario.profile.given_name || usuario.profile.name }}</span>
-              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="usuario.profile.email">{{ usuario.profile.email }}</span>
+              <span class="block text-sm font-bold text-white">
+                {{ userStore.user?.nombre || usuario.profile.given_name || usuario.profile.name }}
+              </span>
+              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="usuario.profile.email">
+                {{ usuario.profile.email }}
+              </span>
             </div>
 
-            <router-link to="/admin" class="p-2 text-slate-400 hover:text-white transition rounded-full hover:bg-slate-800" title="Panel Administración">
+            <router-link
+                v-if="userStore.hasRole('ADMIN')"
+                to="/admin"
+                class="p-2 text-red-400 hover:text-red-200 transition rounded-full hover:bg-red-900/30"
+                title="Panel Administración"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -78,6 +89,7 @@
 import { ref, onMounted } from 'vue';
 import { getUser, login, logout, mgr, isLoggedIn } from './auth/authService';
 import { useRouter } from 'vue-router';
+import { userStore } from './stores/userStore';
 
 const usuario = ref(null);
 const router = useRouter();
@@ -94,28 +106,36 @@ const hacerLogin = async () => {
 
 const hacerLogout = async () => {
   console.log("🟠 Cerrando sesión...");
+  userStore.logout();
   await logout();
 };
 
+// --- CICLO DE VIDA (CORREGIDO) ---
 onMounted(async () => {
-  // 1. Verificar estado inicial de sesión
+  // 1. Verificar si hay sesión activa al cargar la página
   if (await isLoggedIn()) {
     usuario.value = await getUser();
-    console.log("✅ Usuario ya logueado:", usuario.value?.profile?.email);
+    console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
+
+    // [CORRECCIÓN] Llamada DIRECTA, sin anidar otro onMounted
+    await userStore.fetchProfile();
+
   } else {
     console.log("⚪ No hay sesión activa.");
   }
 
-  // 2. Escuchar eventos de OIDC (Keycloak)
-  mgr.events.addUserLoaded((user) => {
+  // 2. Configurar listeners de Keycloak para cambios en tiempo real
+  mgr.events.addUserLoaded(async (user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;
+    await userStore.fetchProfile(); // Cargar perfil interno también aquí
   });
 
   mgr.events.addUserUnloaded(() => {
     console.log("👋 Evento: Usuario desconectado");
     usuario.value = null;
-    router.push('/'); // Redirigir al home al salir
+    userStore.logout();
+    router.push('/');
   });
 });
 </script>
@@ -134,8 +154,6 @@ onMounted(async () => {
   from { opacity: 0; transform: translateY(-5px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-/* Transiciones de rutas */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s ease;

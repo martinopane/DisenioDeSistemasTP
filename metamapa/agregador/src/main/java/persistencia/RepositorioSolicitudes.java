@@ -57,10 +57,14 @@ public class RepositorioSolicitudes {
             em.getTransaction().begin();
             em.persist(solicitud);
             em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
         } finally {
             em.close();
         }
-
     }
 
     public void actualizar(SolicitudEliminacion solicitud) {

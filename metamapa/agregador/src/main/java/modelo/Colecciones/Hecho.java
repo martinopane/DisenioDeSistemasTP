@@ -52,8 +52,6 @@ public class Hecho {
     @Column (name = "origen")
     private Origen origen;
 
-    @Column (name = "visible")
-    private Boolean visible; //TODO: esto no tendria que ir
 
     @Column (name = "anonimo")
     private Boolean anonimo;
@@ -61,12 +59,13 @@ public class Hecho {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
-    @JsonIgnore
+
+
     @OneToMany(
             mappedBy = "hecho",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
-            fetch = FetchType.LAZY
+            fetch = FetchType.EAGER
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
@@ -101,17 +100,18 @@ public class Hecho {
     @ManyToMany(mappedBy = "hechosConsensuados", fetch = FetchType.LAZY)
     private List<Coleccion> coleccionesConsensuadas = new ArrayList<>();
 
-
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "contribuyente_id")
+    private Contribuyente contribuyente;
 
     public String getTitulo() {
         return titulo;
-    }
+    }   
 
 
 
     public Hecho() {
         this.fechaCarga = LocalDate.now();
-        this.visible = true;
         this.anonimo = false;
         this.contenidosMultimedia = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
@@ -201,13 +201,7 @@ public class Hecho {
         this.origen = origen;
     }
 
-    public Boolean getVisible() {
-        return visible;
-    }
 
-    public void setVisible(Boolean visible) {
-        this.visible = visible;
-    }
 
     public Boolean getAnonimo() {
         return anonimo;
@@ -293,6 +287,11 @@ public class Hecho {
     }
 
 
+    public Contribuyente getContribuyente() {
+        return contribuyente;
+    }
 
-
+    public void setContribuyente(Contribuyente contribuyente) {
+        this.contribuyente = contribuyente;
+    }
 }

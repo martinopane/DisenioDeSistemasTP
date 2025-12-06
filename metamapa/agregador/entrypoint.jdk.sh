@@ -24,4 +24,8 @@
 
 /usr/local/bin/mvn-entrypoint.sh mvn package
 
+#!/bin/sh
+# Mismo flag aquí
+java -Djava.security.egd=file:/dev/./urandom -jar /opt/app/target/agregador-1.0.jar
+
 ls -la /app/target/

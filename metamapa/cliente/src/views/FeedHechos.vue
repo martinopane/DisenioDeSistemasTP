@@ -21,26 +21,32 @@
         </div>
         <h3 class="text-lg font-medium text-slate-900">No hay sucesos reportados aún</h3>
         <p class="text-slate-500 mt-2 text-sm max-w-xs mx-auto">
-          Sincronizá las fuentes desde el backend o sé el primero en reportar un hecho.
+          Sé el primero en reportar un hecho o sincroniza las fuentes.
         </p>
       </div>
 
       <div v-else class="space-y-5">
-
         <div v-for="hecho in hechosOrdenados" :key="hecho.id" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
 
           <div class="p-4 flex gap-3">
             <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
               {{ hecho.titulo ? hecho.titulo.charAt(0).toUpperCase() : 'H' }}
             </div>
-
             <div class="flex-grow">
               <div class="flex items-baseline justify-between">
                 <h3 class="font-bold text-slate-900 text-base leading-tight">{{ hecho.titulo }}</h3>
                 <span class="text-xs text-slate-500 whitespace-nowrap ml-2">{{ formatearFecha(hecho.fechaHecho) }}</span>
               </div>
+
               <p class="text-slate-500 text-xs flex items-center gap-1 mt-0.5">
-                <span>@{{ hecho.origen || 'colaborador' }}</span> ·
+                <span v-if="hecho.contribuyente">
+                   @{{ hecho.contribuyente.nombre }} {{ hecho.contribuyente.apellido }}
+                </span>
+                <span v-else>
+                   @{{ hecho.origen }}
+                </span>
+
+                <span>·</span>
                 <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border border-slate-200">
                   {{ hecho.categoria?.nombre || hecho.categoriaNombre || 'General' }}
                 </span>
@@ -54,52 +60,65 @@
             </p>
           </div>
 
-          <div v-if="hecho.contenidosMultimedia && hecho.contenidosMultimedia.length > 0" class="mt-3 border-t border-slate-100">
-            <div :class="gridClass(hecho.contenidosMultimedia.length)">
-              <div v-for="media in hecho.contenidosMultimedia" :key="media.id" class="relative aspect-video bg-slate-50 overflow-hidden border-r border-b border-slate-100 last:border-0">
+          <div v-if="hecho.contenidosMultimedia && hecho.contenidosMultimedia.length > 0" class="mt-3 px-4 pb-4">
+            <div class="flex gap-2 overflow-x-auto pb-2 snap-x scrollbar-hide">
+              <div v-for="media in hecho.contenidosMultimedia" :key="media.id"
+                   class="relative flex-shrink-0 h-48 w-auto rounded-lg overflow-hidden border border-slate-200 shadow-sm cursor-zoom-in group snap-center"
+                   @click="abrirLightbox(getUrlImagen(media.id))">
                 <img
                     :src="getUrlImagen(media.id)"
-                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-500 cursor-pointer"
+                    class="h-full w-auto object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                     alt="Evidencia"
-                    @error="$event.target.src = 'https://via.placeholder.com/400x300?text=Error+Imagen'"
+                    @error="$event.target.src = 'https://via.placeholder.com/400x300?text=Error'"
                 >
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                  <svg class="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
 
-            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group" title="Ver en mapa">
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span class="font-medium">{{ formatearUbicacion(hecho.ubicacion) }}</span>
+            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[75%]" title="Ver en mapa">
+              <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              <span class="font-medium text-slate-600">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
 
-            <div class="flex items-center gap-4 text-slate-400">
-
-              <button class="hover:text-blue-500 flex items-center gap-1 group transition-colors">
-                <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-              </button>
-              <button class="hover:text-red-500 flex items-center gap-1 group transition-colors">
-                <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-              </button>
-
-              <div class="h-4 w-px bg-slate-300 mx-1"></div>
-              <button
-                  @click="solicitarEliminacion(hecho)"
-                  class="text-xs font-medium text-red-500 hover:text-red-700 hover:underline transition-colors flex items-center gap-1"
-                  title="Reportar para eliminar"
-              >
+            <div class="flex items-center gap-3">
+              <button @click="abrirModalEliminacion(hecho)" class="text-xs font-medium text-red-500 hover:text-red-700 flex items-center gap-1 transition-colors">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                <span class="hidden sm:inline">Eliminar</span> </button>
-
+                Eliminar
+              </button>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
+
+    <div v-if="modalAbierto" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all scale-100">
+        <h3 class="font-bold text-slate-800 mb-4">Solicitar Eliminación</h3>
+        <p class="text-sm text-slate-600 mb-4">¿Por qué deseas eliminar el hecho: <br><strong>"{{ hechoParaEliminar?.titulo }}"</strong>?</p>
+        <textarea v-model="motivoEliminacion" rows="3" class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Escribe un motivo..."></textarea>
+        <div class="flex justify-end gap-3">
+          <button @click="cerrarModal" class="text-slate-500 text-sm px-4 py-2 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
+          <button @click="enviarSolicitudEliminacion" class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2" :disabled="enviandoSolicitud">
+            <span v-if="enviandoSolicitud" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="imagenLightbox" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in" @click="cerrarLightbox">
+      <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <img :src="imagenLightbox" class="max-w-full max-h-[90vh] rounded shadow-2xl object-contain cursor-default" @click.stop>
+    </div>
+
   </div>
 </template>
 
@@ -111,7 +130,19 @@ const hechos = ref([]);
 const cargando = ref(true);
 const config = window.config || { API_URL: 'http://localhost:8080' };
 
-// Ordenar por fecha
+// Variables Modal
+const modalAbierto = ref(false);
+const hechoParaEliminar = ref(null);
+const motivoEliminacion = ref('');
+const enviandoSolicitud = ref(false);
+
+// Variables Lightbox
+const imagenLightbox = ref(null);
+
+const abrirLightbox = (url) => { imagenLightbox.value = url; };
+const cerrarLightbox = () => { imagenLightbox.value = null; };
+
+// Ordenamiento por fecha descendente
 const hechosOrdenados = computed(() => {
   return [...hechos.value].sort((a, b) => {
     const dateA = a.fechaHecho ? new Date(a.fechaHecho) : new Date(0);
@@ -120,6 +151,7 @@ const hechosOrdenados = computed(() => {
   });
 });
 
+// Cargar datos
 const cargarHechos = async () => {
   cargando.value = true;
   try {
@@ -133,60 +165,83 @@ const cargarHechos = async () => {
   }
 };
 
-const solicitarEliminacion = async (hecho) => {
-  const motivo = prompt(`¿Por qué deseas solicitar la eliminación de "${hecho.titulo}"?`);
-
-  if (motivo === null) return;
-  if (motivo.trim() === "") {
-    alert("Debes ingresar un motivo para enviar la solicitud.");
-    return;
-  }
-
+// Lógica Modal
+const abrirModalEliminacion = (hecho) => {
+  hechoParaEliminar.value = hecho;
+  motivoEliminacion.value = '';
+  modalAbierto.value = true;
+};
+const cerrarModal = () => {
+  modalAbierto.value = false;
+  hechoParaEliminar.value = null;
+};
+const enviarSolicitudEliminacion = async () => {
+  if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");
+  enviandoSolicitud.value = true;
   try {
-
     await axiosClient.post('/solicitudes', {
-      id_hecho: String(hecho.id),
-      descripcion: motivo
+      id_hecho: String(hechoParaEliminar.value.id),
+      descripcion: motivoEliminacion.value
     });
-    alert("Tu solicitud de eliminación ha sido enviada para revisión.");
-  } catch (error) {
-    console.error("Error al enviar solicitud:", error);
-    alert("Hubo un error al enviar la solicitud. Inténtalo más tarde.");
+    alert("Solicitud enviada correctamente.");
+    cerrarModal();
+  } catch (e) {
+    alert("Hubo un error al enviar la solicitud.");
+  } finally {
+    enviandoSolicitud.value = false;
   }
 };
-const getUrlImagen = (idMedia) => {
-  return `${config.API_URL}/api/multimedia/${idMedia}`;
-};
+
+// --- HELPERS DE FORMATO ---
+
+const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
 const formatearFecha = (fechaStr) => {
   if (!fechaStr) return '';
   try {
-    const fecha = new Date(fechaStr);
-    return new Intl.DateTimeFormat('es-AR', {
-      day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit'
-    }).format(fecha);
+    // Fix zona horaria: Creamos la fecha usando los componentes locales
+    const [anio, mes, dia] = fechaStr.split('-');
+    const fecha = new Date(anio, mes - 1, dia);
+    return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(fecha);
   } catch (e) { return fechaStr; }
 };
 
+// ESTA ES LA FUNCIÓN ORIGINAL QUE FUNCIONABA BIEN
 const formatearUbicacion = (ubi) => {
   if (!ubi) return 'Sin ubicación';
+
   const partes = [];
+  // Agregamos todas las partes disponibles
   if (ubi.localidad && ubi.localidad !== 'Desconocida') partes.push(ubi.localidad);
   if (ubi.provincia && ubi.provincia !== 'Desconocido') partes.push(ubi.provincia);
   if (ubi.pais && ubi.pais !== 'Desconocido') partes.push(ubi.pais);
 
   if (partes.length > 0) return partes.join(', ');
+
+  // Fallback a coordenadas
   if (ubi.latitud && ubi.longitud) return `${ubi.latitud.toFixed(4)}, ${ubi.longitud.toFixed(4)}`;
+
   return 'Ubicación desconocida';
 };
 
-const gridClass = (count) => {
-  if (count === 1) return 'grid grid-cols-1';
-  if (count === 2) return 'grid grid-cols-2';
-  return 'grid grid-cols-2 md:grid-cols-3';
-};
-
-onMounted(() => {
-  cargarHechos();
-});
+onMounted(cargarHechos);
 </script>
+
+<style scoped>
+/* Animación suave para el lightbox */
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Ocultar scrollbar en galería */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>
