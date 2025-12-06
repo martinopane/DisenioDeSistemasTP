@@ -1,37 +1,52 @@
 package Modelo;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
 
-import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 
-@MappedSuperclass
+@Entity
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class Estadistica {
-    @CreationTimestamp
-    private Date fecha;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private long id;
+    @ManyToOne
+    @JoinColumn(name = "generacion_estadisticas_id")
+    private GeneracionEstadisticas reporte;
 
-    public void calcularEstadistica(Hecho hecho){
+    public void calcularEstadistica(Hecho hecho){}
+
+    public void persistirse(EntityManager em) {
 
     }
 
-    public void generarCSV(){
+    public Map<String, Object> toMap(){
+        Map<String, Object> map = new HashMap<>();
 
+        map.put("fechaCreacion", reporte.getFechaGeneracion());
+
+        return map;
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
 
     public Estadistica(){}
 
-    public Estadistica(Date fecha) {
-        this.fecha = fecha;
+    public GeneracionEstadisticas getReporte() {
+        return reporte;
     }
 
-    public Date getFecha() {
-        return fecha;
+    public void setReporte(GeneracionEstadisticas reporte) {
+        this.reporte = reporte;
     }
 
-    public void setFecha(Date fecha) {
-        this.fecha = fecha;
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 }

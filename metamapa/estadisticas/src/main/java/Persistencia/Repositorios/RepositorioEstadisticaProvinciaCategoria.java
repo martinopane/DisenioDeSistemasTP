@@ -1,50 +1,42 @@
 package Persistencia.Repositorios;
 
+import Modelo.Categoria;
 import Modelo.EstadisticaProvinciaCategoria;
+import Modelo.GeneracionEstadisticas;
 import Persistencia.BDUtils;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
+// RepositorioEstadisticaProvinciaCategoria.java
 public class RepositorioEstadisticaProvinciaCategoria {
     private static RepositorioEstadisticaProvinciaCategoria instancia;
-
-    private RepositorioEstadisticaProvinciaCategoria() {
-
-    }
-
-    public static RepositorioEstadisticaProvinciaCategoria get() {
-        if (instancia == null) {
-            instancia = new RepositorioEstadisticaProvinciaCategoria();
-        }
+    private RepositorioEstadisticaProvinciaCategoria(){}
+    public static RepositorioEstadisticaProvinciaCategoria get(){
+        if(instancia == null) instancia = new RepositorioEstadisticaProvinciaCategoria();
         return instancia;
     }
 
-    public void insert(EstadisticaProvinciaCategoria estadisticaProvincia) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.persist(estadisticaProvincia);
-            em.getTransaction().commit();
-        }
+    public void insert(EntityManager em, EstadisticaProvinciaCategoria e){
+        em.persist(e);
     }
 
-    public EstadisticaProvinciaCategoria findById (Integer id) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(EstadisticaProvinciaCategoria.class, id);
-        }
+    public List<EstadisticaProvinciaCategoria> findByCategoria(EntityManager em, long idCategoria, long idReporte){
+        return em.createQuery(
+                        "SELECT e FROM EstadisticaProvinciaCategoria e " +
+                                "JOIN FETCH e.provincia " +
+                                "JOIN FETCH e.categoria " +
+                                "JOIN FETCH e.reporte " +
+                                "WHERE e.categoria.id = :idCategoria " +
+                                "AND e.reporte.id = :idReporte " +
+                                "ORDER BY e.cantidad DESC",
+                        EstadisticaProvinciaCategoria.class)
+                .setParameter("idCategoria", idCategoria)
+                .setParameter("idReporte", idReporte)
+                .getResultList();
     }
 
-    public List<EstadisticaProvinciaCategoria> listAll () {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            return em.createQuery("FROM EstadisticaProvinciaCategoria ", EstadisticaProvinciaCategoria.class).getResultList();
-        }
-    }
-
-    public void delete (Integer id){
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.createQuery("DELETE FROM EstadisticaProvinciaCategoria WHERE id = :id", EstadisticaProvinciaCategoria.class).setParameter("id", id).executeUpdate();
-        }
-    }
 }

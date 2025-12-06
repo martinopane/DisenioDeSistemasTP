@@ -217,6 +217,7 @@ services:
       - "traefik.http.routers.estadisticas.rule=Host(`estadisticas-dev.metamapa.com`)"
       - "traefik.http.routers.estadisticas.entrypoints=websecure"
       - "traefik.http.routers.estadisticas.tls=true"
+      - "traefik.http.services.estadisticas.loadbalancer.server.port=8082"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:

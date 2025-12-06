@@ -25,7 +25,9 @@ public class  ContenidoMultimedia {
     private Date fechaSubida;
 
     @Lob
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     @Column(name="datos", columnDefinition="LongBlob")
+
     private byte[] datos;
 
     @Column(name = "url_referencia")

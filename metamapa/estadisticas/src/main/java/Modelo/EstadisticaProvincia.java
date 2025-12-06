@@ -1,22 +1,33 @@
 package Modelo;
 
+import Persistencia.Repositorios.RepositorioProvincias;
 import jakarta.persistence.*;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
-@MappedSuperclass
+@Entity
 public abstract class EstadisticaProvincia extends Estadistica {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
     @ManyToOne
+    @JoinColumn(name = "provincia_id")
     private Provincia provincia;
+    @Column(name = "cantidad")
     private int cantidad;
 
     public void calcularEstadistica(Hecho hecho) {
-        if(hecho.getProvincia().equals(provincia.getNombre())){
+        if(hecho.getProvincia().getNombre().equals(provincia.getNombre()) && getReporte() == null){
             cantidad++;
         }
+    }
+
+    public Map<String, Object> toMap(){
+        Map<String, Object> map = super.toMap();
+
+        map.put("cantidad", cantidad);
+        map.put("provincia", provincia.getNombre());
+
+        return map;
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */

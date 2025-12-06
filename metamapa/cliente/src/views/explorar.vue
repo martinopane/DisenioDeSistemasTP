@@ -7,23 +7,39 @@
         <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
       </div>
 
-      <div v-if="usuario" class="border-b border-slate-800 p-4 flex gap-4">
+      <div v-if="userStore.isAuthenticated" class="border-b border-slate-800 p-4 flex gap-4">
+
         <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">
-          {{ usuario.profile.given_name?.[0] || 'U' }}
+          {{ userStore.user?.nombre?.[0] || 'U' }}
         </div>
+
         <div class="flex-grow">
-          <input
-              @click="$router.push('/nuevo-hecho')"
-              type="text"
-              placeholder="¿Qué hecho histórico querés compartir?"
-              class="w-full bg-transparent text-xl text-white placeholder-slate-500 border-none focus:ring-0 p-2"
-          >
-          <div class="flex justify-end mt-2">
-            <button @click="$router.push('/nuevo-hecho')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-full text-sm transition">
-              Publicar
-            </button>
+          <div class="mb-3">
+            <p class="text-white font-bold text-base">
+              Hola, {{ userStore.user?.nombre }} {{ userStore.user?.apellido }}
+            </p>
+            <p class="text-slate-500 text-xs">@{{ userStore.user?.username }}</p>
+          </div>
+
+          <div v-if="!handle">
+            <input
+                @click="$router.push('/nuevo-hecho')"
+                type="text"
+                placeholder="¿Qué hecho histórico querés compartir?"
+                class="w-full bg-transparent text-xl text-white placeholder-slate-500 border-none focus:ring-0 p-2"
+            >
+            <div class="flex justify-end mt-2">
+              <button @click="$router.push('/nuevo-hecho')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-full text-sm transition">
+                Publicar
+              </button>
+            </div>
           </div>
         </div>
+      </div>
+
+      <div v-if="handle" class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <p>Estás viendo una colección curada. Solo aparecerán los hechos que cumplan con los criterios de esta lista.</p>
       </div>
 
       <div v-if="cargando" class="p-8 flex justify-center">
@@ -62,11 +78,11 @@
               {{ hecho.descripcion }}
             </p>
 
-            <div v-if="hecho.latitud && hecho.longitud" class="mt-3 rounded-xl border border-slate-700 overflow-hidden bg-slate-800 h-48 relative">
+            <div v-if="hecho.ubicacion" class="mt-3 rounded-xl border border-slate-700 overflow-hidden bg-slate-800 h-48 relative">
               <div class="absolute inset-0 flex items-center justify-center text-slate-500 bg-slate-800">
                    <span class="text-sm flex items-center gap-2">
                       <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
-                      Ubicación: {{ hecho.latitud.toFixed(4) }}, {{ hecho.longitud.toFixed(4) }}
+                      Ubicación: {{ hecho.ubicacion.latitud }}, {{ hecho.ubicacion.longitud }}
                    </span>
               </div>
             </div>
@@ -90,16 +106,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, defineProps } from 'vue'; // IMPORTANTE: defineProps
+import { ref, onMounted, defineProps } from 'vue';
 import apiClient from '../api/axiosClient';
-import { getUser } from '../auth/authService';
+import { userStore } from '../stores/userStore'; // Importamos el store de usuario
 
-// Definimos la prop 'handle' que viene del router
 const props = defineProps(['handle']);
+const handle = ref(props.handle);
 
 const hechos = ref([]);
 const cargando = ref(true);
-const usuario = ref(null);
 const tituloVista = ref('Explorar');
 
 const scrollTop = () => {
@@ -112,23 +127,21 @@ const formatearFecha = (fecha) => {
 };
 
 onMounted(async () => {
-  usuario.value = await getUser();
-
   try {
     if (props.handle) {
-      // CASO 1: Viene un handle, pedimos hechos de esa colección
+      // Caso: Explorando colección específica
       tituloVista.value = `Colección: ${props.handle}`;
       const res = await apiClient.get(`/colecciones/${props.handle}/hechos?modo=CURADA`);
       hechos.value = res.data;
     } else {
-      // CASO 2: No viene handle, pedimos feed general
+      // Caso: Exploración general
       tituloVista.value = 'Explorar';
-
-      const res = await apiClient.get('/hechos/mapa');
+      // Usamos /hechos que es el endpoint que arreglamos para devolver DTOs y no colgarse
+      const res = await apiClient.get('/hechos');
       hechos.value = res.data;
     }
   } catch (e) {
-    console.error("Error cargando feed:", e);
+    console.error("Error cargando hechos:", e);
   } finally {
     cargando.value = false;
   }

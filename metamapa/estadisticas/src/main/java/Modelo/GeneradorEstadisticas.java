@@ -1,89 +1,130 @@
 package Modelo;
 
+import Persistencia.BDUtils;
+import Persistencia.Repositorios.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.TimerTask;
+import java.util.stream.Collectors;
 
 public class GeneradorEstadisticas extends TimerTask {
     private Importador importador;
     private ConexionBD conexionDB;
-    private ArrayList<Categoria> categorias;
-    private ArrayList<Coleccion> colecciones;
+    private List<Categoria> categorias;
+    private List<Coleccion> colecciones;
+
+    private final RepositorioCategorias repoCategorias = RepositorioCategorias.get();
+    private final RepositorioColecciones repoColecciones = RepositorioColecciones.get();
+    private final RepositorioProvincias repoProvincias = RepositorioProvincias.get();
 
     @Override
     public void run() {
         try {
-            List<Hecho> hechos = importador.importarHechos();
+            List<Hecho> hechos = importador.realizarImportacion();
             generarEstadisticas(hechos);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void generarEstadisticas(List<Hecho> hechos) throws JsonProcessingException {
-        /*categorias = conexionDB.getCategorias();
-        colecciones = conexionDB.getColecciones();*/
+    public void generarEstadisticas(List<Hecho> hechos) {
+        EntityManager em = BDUtils.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
 
-        EstadisticasGenerales estadisticasGenerales = new EstadisticasGenerales();
+        try {
+            tx.begin();
 
-        for (Hecho h : hechos) {
-            h.setEsSpam(true);
-            estadisticasCategorias(h);
-            estadisticasColecciones(h);
-            estadisticasGenerales.calcularEstadistica(h);
-        }
+            // Cargar listas iniciales (managed)
+            List<Coleccion> colecciones = repoColecciones.listAll(em);
+            List<Categoria> categorias = repoCategorias.listAll(em);
 
-        estadisticasGenerales.calcularEstadisticaCategoria(categorias);
+            // Mapas cache locales: evitar queries repetidos
+            Map<String,Categoria> categoriasMap = categorias.stream()
+                    .collect(Collectors.toMap(Categoria::getNombre, c -> c));
+            Map<String,Coleccion> coleccionesMap = colecciones.stream()
+                    .collect(Collectors.toMap(Coleccion::getHandle, c -> c));
 
-        for (Categoria c : categorias) {
-            c.setMaximosActuales();
-            conexionDB.insertCategoria(c);
-        }
+            GeneracionEstadisticas generacion = new GeneracionEstadisticas();
+            generacion.setFechaGeneracion(LocalDate.now());
+            em.persist(generacion); // persistimos la cabecera ahora para poder setear FK en estadísticas
 
-        System.out.println("Categorias cargadas.");
+            EstadisticaSolicitudes estadisticaSolicitudes = new EstadisticaSolicitudes();
+            // NOTE: no persistir las estadísticas de minuto/hora/provincia ahora; se harán al final
+            // Asegurarse que estadisticaSolicitudes sea manejada:
+            em.persist(estadisticaSolicitudes);
+            estadisticaSolicitudes.setReporte(generacion);
+            generacion.getEstadisticas().add(estadisticaSolicitudes);
 
-        for (Coleccion c : colecciones) {
-            c.setMaximosActuales();
-            conexionDB.insertColeccion(c);
-        }
+            // Procesar hechos: mutar entidades managed en memoria
+            for (Hecho h : hechos) {
+                // Categoria
 
-        System.out.println("Colecciones cargadas.");
+                String nombreCat = h.getCategoria().getNombre();
+                Categoria catManaged = categoriasMap.get(nombreCat);
+                if (catManaged == null) {
+                    // crear y persistir nueva categoria
+                    Categoria nueva = h.getCategoria();
+                    repoCategorias.insert(em, nueva); // em.persist
+                    categoriasMap.put(nueva.getNombre(), nueva);
+                    catManaged = nueva;
+                }
+                // calcular estadísticas en memoria (usa listas en la entidad)
+                catManaged.calcularEstadisticas(h);
 
-        conexionDB.insertarEstadisticasGenerales(estadisticasGenerales);
-
-        System.out.println("Estadisticas generales cargadas.");
-
-        System.out.println("PROCESO FINALIZADO CON EXITO!!!!!.");
-    }
-
-    public void estadisticasCategorias(Hecho h) throws JsonProcessingException {
-        if(!categorias.contains(h.getCategoria())) {
-            categorias.add(h.getCategoria());
-        }
-
-        categorias.stream()
-                .filter(c -> c.getNombre().equals(h.getCategoria().getNombre()))
-                .findFirst()
-                .ifPresent(c -> c.calcularEstadisticas(h));
-    }
-
-    public void estadisticasColecciones(Hecho h) throws JsonProcessingException {
-        if(!(h.getColecciones() == null)){
-            for(String handle : h.getColecciones()){
-                if(colecciones.stream().noneMatch(c -> c.getHandle().equals(handle))){
-                    colecciones.add(new Coleccion(handle));
+                // Colecciones
+                if (h.getColecciones() != null) {
+                    for (Coleccion c : h.getColecciones()) {
+                        Coleccion colManaged = coleccionesMap.get(c.getHandle());
+                        if (colManaged == null) {
+                            Coleccion nuevaCol = c;
+                            repoColecciones.insert(em, nuevaCol);
+                            coleccionesMap.put(nuevaCol.getHandle(), nuevaCol);
+                            colManaged = nuevaCol;
+                        }
+                        colManaged.calcularEstadistica(h);
+                    }
                 }
 
-                colecciones.stream()
-                        .filter(c -> c.getHandle().equals(handle))
-                        .findFirst()
-                        .ifPresent(c -> c.calcularEstadistica(h));
+                // Estadistica Solicitudes (aux)
+                estadisticaSolicitudes.calcularEstadistica(h);
             }
-        }
 
+            // Recolectar y persistir todas las estadisticas creadas en memoria
+            // Categorias
+            for (Categoria c : categoriasMap.values()) {
+                List<Estadistica> estadisticas = c.getEstadisticas();
+                for (Estadistica e : estadisticas) {
+                    e.setReporte(generacion);
+                    e.persistirse(em);
+                }
+                // actualizar la categoria managed si es necesario
+                em.merge(c);
+            }
+
+            // Colecciones
+            for (Coleccion co : coleccionesMap.values()) {
+                List<Estadistica> estadisticas = co.getEstadisticas();
+                for (Estadistica e : estadisticas) {
+                    e.setReporte(generacion);
+                    e.persistirse(em);
+                }
+                em.merge(co);
+            }
+
+            tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            throw ex;
+        } finally {
+            if (em.isOpen()) em.close();
+        }
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
@@ -118,7 +159,7 @@ public class GeneradorEstadisticas extends TimerTask {
         this.conexionDB = conexionDB;
     }
 
-    public ArrayList<Categoria> getCategorias() {
+    public List<Categoria> getCategorias() {
         return categorias;
     }
 
@@ -130,7 +171,7 @@ public class GeneradorEstadisticas extends TimerTask {
         categorias.add(categoria);
     }
 
-    public ArrayList<Coleccion> getColecciones() {
+    public List<Coleccion> getColecciones() {
         return colecciones;
     }
 

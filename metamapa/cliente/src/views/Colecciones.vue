@@ -7,13 +7,25 @@
         <p class="text-slate-500 mt-2">Explora grupos de eventos curados por la comunidad</p>
       </div>
 
-      <div class="relative">
-        <input
-            type="text"
-            placeholder="Buscar colección..."
-            class="pl-10 pr-4 py-2 border border-slate-300 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm w-64"
+      <div class="flex gap-4 items-center">
+        <button
+            v-if="userStore.hasRole('ADMIN')"
+            @click="$router.push('/admin/crear-coleccion')"
+            class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow transition transform hover:scale-105 flex items-center gap-2"
         >
-        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nueva
+        </button>
+        <div class="relative">
+          <input
+              type="text"
+              placeholder="Buscar colección..."
+              class="pl-10 pr-4 py-2 border border-slate-300 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm w-64"
+          >
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
       </div>
     </div>
 
@@ -69,6 +81,14 @@
       <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
       <h3 class="mt-2 text-sm font-medium text-slate-900">No hay colecciones</h3>
       <p class="mt-1 text-sm text-slate-500">Se el primero en crear una nueva colección.</p>
+
+      <button
+          v-if="userStore.hasRole('ADMIN')"
+          @click="$router.push('/admin/crear-coleccion')"
+          class="mt-4 text-blue-600 hover:underline font-semibold"
+      >
+        Crear Colección ahora
+      </button>
     </div>
 
   </div>
@@ -76,13 +96,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router'; // Importamos useRouter para la navegación
+import { useRouter } from 'vue-router';
 import axiosClient from '../api/axiosClient';
+import { userStore } from '../stores/userStore'; // Importar el store
 
-const router = useRouter(); // Inicializamos el router
+const router = useRouter();
 const colecciones = ref([]);
 const cargando = ref(true);
-
 
 const irAExplorar = (handle) => {
   if (handle) {

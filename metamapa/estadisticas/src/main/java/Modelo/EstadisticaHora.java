@@ -1,30 +1,34 @@
 package Modelo;
 
+import Persistencia.Repositorios.RepositorioCategorias;
+import Persistencia.Repositorios.RepositorioEstadisticaHora;
 import jakarta.persistence.*;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 
 @Entity
-public class EstadisticaHora extends Estadistica {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
-
-    @ManyToOne
-    @JoinColumn(name = "categoria_id")
-    private Categoria categoria;
+public abstract class EstadisticaHora extends Estadistica {
+    @Column(name = "hora")
     private int hora;
+    @Column(name = "cantidad")
     private int cantidad;
 
     public void calcularEstadistica(Hecho hecho) {
-        if(hecho.obtenerHora() == hora){
+        if (hecho.obtenerHora() == hora && getReporte() == null) {
             cantidad++;
         }
     }
 
-    public void generarCSV(){
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = super.toMap();
 
+        map.put("hora", hora);
+        map.put("cantidad", cantidad);
+
+        return map;
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
@@ -38,7 +42,6 @@ public class EstadisticaHora extends Estadistica {
     }
 
     public EstadisticaHora(Date fecha) {
-        super(fecha);
         this.hora = 0;
         this.cantidad = 0;
     }
@@ -57,13 +60,5 @@ public class EstadisticaHora extends Estadistica {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
-    }
-
-    public Categoria getCategoria() {
-        return categoria;
-    }
-
-    public void setCategoria(Categoria categoria) {
-        this.categoria = categoria;
     }
 }

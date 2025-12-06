@@ -13,13 +13,18 @@ public class RepositorioEtiquetas {
     }
 
     public Etiqueta buscarPorNombre(String nombre) {
+        // 4. Obtenemos el EntityManager de JPAUtil en cada llamada
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            TypedQuery<Etiqueta> query = entityManager.createQuery(
+            TypedQuery<Etiqueta> query = em.createQuery(
                     "SELECT e FROM Etiqueta e WHERE e.nombreEtiqueta = :nombreEtiqueta", Etiqueta.class);
             query.setParameter("nombreEtiqueta", nombre);
             return query.getSingleResult();
         } catch (NoResultException e) {
             return null;
+        } finally {
+
+            em.close();
         }
     }
 

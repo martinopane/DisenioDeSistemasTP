@@ -1,6 +1,5 @@
 package modelo.Agregador;
 
-// imports añadidos xD
 import jakarta.persistence.EntityManager;
 import modelo.Normalizacion.Normalizador;
 import modelo.Normalizacion.NormalizarCategoria;
@@ -14,7 +13,6 @@ import persistencia.RepositorioUbicaciones;
 import persistencia.RepositorioEtiquetas;
 import java.util.List;
 
-// fin de imports añadidos :)
 
 import modelo.Criterios.Filtrador;
 import modelo.Colecciones.Hecho;
@@ -33,19 +31,15 @@ public class Agregador extends TimerTask {
     private RepositorioCategorias repoCategorias;
     private List<Normalizador> normalizadores = new ArrayList<>();
 
-    //private Agregador(){
-    //   hechos = new ArrayList<Hecho>();
-    // filtrador = Filtrador.getInstancia();
-    // }
 
 
     // este constructor fue modificado para recibir los repos que necesita
     private Agregador(RepositorioHechos repoHechos, RepositorioCategorias repoCategorias) {
-        // this.hechos = new ArrayList<Hecho>(); // <-- Se elimina
-        this.filtrador = Filtrador.getInstancia(); // <-- Se mantiene
+
+        this.filtrador = Filtrador.getInstancia();
         this.repoHechos = repoHechos;
         this.repoCategorias = repoCategorias;
-        // this.conexionCargadores = ... // Si es necesario inicializarlo, se hace aquí
+
     }
 
     public static Agregador getInstancia() {
@@ -82,9 +76,7 @@ public class Agregador extends TimerTask {
         this.filtrador = filtrador;
     }
 
-//    public ArrayList<Hecho> getHechos() {
-//        return hechos;
-//    }
+
 
     public List<Hecho> getHechos() {
         return repoHechos.findAll();
@@ -101,15 +93,17 @@ public class Agregador extends TimerTask {
         this.normalizadores.add(normalizador);
     }
 
-    /**
-     * Este es el nuevo método principal para procesar un hecho.
-     * TareasDeCarga debería llamar a este método por cada hecho que encuentra.
-     */
+
     public void agregarHecho(Hecho hechoExterno) {
         // 1. Verificar duplicados usando el repositorio
         if (repoHechos.existeHechoConTitulo(hechoExterno.getTitulo())) {
             System.out.println("Hecho duplicado, omitiendo: " + hechoExterno.getTitulo());
             return;
+        }
+        if (hechoExterno.getContenidosMultimedia() != null) {
+            for (modelo.Colecciones.ContenidoMultimedia media : hechoExterno.getContenidosMultimedia()) {
+                media.setHecho(hechoExterno);
+            }
         }
 
         // 2. Ejecutar todos los normalizadores (Categoría, Ubicación, Fecha)

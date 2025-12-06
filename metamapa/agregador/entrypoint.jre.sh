@@ -36,4 +36,6 @@ rm -rf /home/app/target/
 
 export JAVA_TOOL_OPTIONS="${RUN_JAVA_TOOL_OPTIONS}" && \
 exec java -jar agregador.jar
-#java -jar agregador.jar
+
+
+java -Djava.security.egd=file:/dev/./urandom -jar /opt/app/target/agregador-1.0.jar
