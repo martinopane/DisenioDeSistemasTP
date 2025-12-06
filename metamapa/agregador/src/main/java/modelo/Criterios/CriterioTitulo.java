@@ -7,8 +7,21 @@ import modelo.Colecciones.Hecho;
 public class CriterioTitulo extends CriterioDePertenencia {
     private String  titulo;
 
+    public CriterioTitulo() {
+    }
+
+    public CriterioTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+
+
     public boolean cumpleCriterio(Hecho hecho) {
-        return hecho.getTitulo().equalsIgnoreCase(titulo);
+        if (hecho == null || hecho.getTitulo() == null || this.titulo == null) {
+            return false;
+        }
+
+        return hecho.getTitulo().toLowerCase().contains(this.titulo.toLowerCase());
     }
 }
 

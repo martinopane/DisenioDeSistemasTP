@@ -3,77 +3,114 @@ package Modelo;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+@Entity
+@Table(name = "coleccion")
 public class Coleccion {
+    @Id
+    @GeneratedValue
+    private long id;
+    @Column(name = "handle", unique = true)
     private String handle;
-    private List<EstadisticaProvincia> estadisticaProvincias;
-    private Provincia provinciaMasReportada;
+    @Column(name = "nombre")
+    private String nombre;
+    @OneToMany(mappedBy = "coleccion")
+    private List<EstadisticaProvinciaColeccion> estadisticasProvincias;
 
     public Provincia provinciaMasReportada(){
-        Provincia provinciaMasReportada = new Provincia("");
-        int cantidadMasReportada = 0;
-
-        for (EstadisticaProvincia e : estadisticaProvincias) {
-            if(e.getCantidad() >= cantidadMasReportada){
-                cantidadMasReportada = e.getCantidad();
-                provinciaMasReportada = e.getProvincia();
-            }
-        }
-        return provinciaMasReportada;
+        return estadisticasProvincias.stream()
+                .max(java.util.Comparator.comparingInt(EstadisticaProvincia::getCantidad))
+                .map(EstadisticaProvincia::getProvincia)
+                .orElse(null);
     }
 
     public void calcularEstadistica(Hecho hecho){
-        for(EstadisticaProvincia e : estadisticaProvincias){
+        if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia().getNombre()) && e.getReporte() == null)){
+            EstadisticaProvinciaColeccion nuevaEstadistica = new EstadisticaProvinciaColeccion(hecho.getProvincia(), 0);
+            agregarEstadisticaProvincia(nuevaEstadistica);
+        }
+
+        for (EstadisticaProvinciaColeccion e : estadisticasProvincias) {
             e.calcularEstadistica(hecho);
         }
     }
 
-    public void setMaximosActuales(){
-        provinciaMasReportada = provinciaMasReportada();
+    public void agregarEstadisticaProvincia(EstadisticaProvinciaColeccion e) {
+        e.setColeccion(this);
+        estadisticasProvincias.add(e);
+    }
+
+    public List<Estadistica> getEstadisticas(){
+        List<Estadistica> estadisticas = new ArrayList<>();
+        estadisticas.addAll(estadisticasProvincias.stream().filter(e -> e.getReporte() == null).toList());
+        return estadisticas;
+    }
+
+    public Map<String, Object> toMap(){
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("handle", handle);
+        map.put("nombre", nombre);
+        map.put("estadisticasProvincias", estadisticasProvincias.stream().map(EstadisticaProvinciaColeccion::toMap).toList());
+
+        return map;
     }
 
     /* CONSTRUCTOR, GETTERS Y SETTERS */
+
+
 
     public Coleccion() {
 
     }
 
-    public Coleccion(String handle) {
+    public Coleccion(String nombre, String handle) {
         this.handle = handle;
-        estadisticaProvincias = new ArrayList<>();
+        this.nombre = nombre;
+        estadisticasProvincias = new ArrayList<>();
     }
 
-    public Coleccion(String handle, List<EstadisticaProvincia> estadisticaProvincias) {
-        this.handle = handle;
-        this.estadisticaProvincias = estadisticaProvincias;
+    public Coleccion(String nombre, List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
+        this.nombre = nombre;
+        this.estadisticasProvincias = estadisticaProvincias;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 
     public String getHandle() {
         return handle;
     }
 
-    public List<EstadisticaProvincia> getEstadisticaProvincias() {
-        return estadisticaProvincias;
-    }
-
     public void setHandle(String handle) {
         this.handle = handle;
     }
 
-    public void setEstadisticaProvincias(List<EstadisticaProvincia> estadisticaProvincias) {
-        this.estadisticaProvincias = estadisticaProvincias;
+    public String getNombre() {
+        return nombre;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvincia provincia) {
-        estadisticaProvincias.add(provincia);
+    public List<EstadisticaProvinciaColeccion> getEstadisticaProvincias() {
+        return estadisticasProvincias;
     }
 
-    public Provincia getProvinciaMasReportada() {
-        return provinciaMasReportada;
+    public void setNombre(String handle) {
+        this.nombre = handle;
     }
 
-    public void setProvinciaMasReportada(Provincia provinciaMasReportada) {
-        this.provinciaMasReportada = provinciaMasReportada;
+    public void setEstadisticaProvincias(List<EstadisticaProvinciaColeccion> estadisticaProvincias) {
+        this.estadisticasProvincias = estadisticaProvincias;
+    }
+
+    public void addEstadisticaProvincia(EstadisticaProvinciaColeccion provincia) {
+        estadisticasProvincias.add(provincia);
     }
 }

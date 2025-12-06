@@ -14,6 +14,10 @@ else
     :
 fi
 
+mkdir -p /var/log/metamapa/agregador/
+touch /var/log/metamapa/agregador/agregador.log
+chown -R root:root /var/log/metamapa/agregador/
+
 touch /var/log/cron/script.log
 chown root:root /var/log/cron/script.log
 chmod 644 /var/log/cron/script.log
@@ -21,6 +25,7 @@ chmod 644 /var/log/cron/script.log
 cron
 
 # Logs al stdout de Docker para monitoreo
+tail -F /var/log/metamapa/agregador/agregador.log | stdbuf -oL sed 's?^?[agregador] ?' >> /proc/1/fd/1 2>&1 &
 tail -F /var/log/cron/script.log | stdbuf -oL sed 's?^?[script] ?' >> /proc/1/fd/1 2>&1 &
 
 # Guarda las variables de entorno
@@ -31,4 +36,6 @@ rm -rf /home/app/target/
 
 export JAVA_TOOL_OPTIONS="${RUN_JAVA_TOOL_OPTIONS}" && \
 exec java -jar agregador.jar
-#java -jar agregador.jar
+
+
+java -Djava.security.egd=file:/dev/./urandom -jar /opt/app/target/agregador-1.0.jar

@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tus estilos personalizados opcionales */
+body {
+    @apply bg-gray-50 text-gray-800;
+}

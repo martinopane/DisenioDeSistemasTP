@@ -7,7 +7,7 @@ import jakarta.persistence.EntityManager;
 public class DataSeeder {
 
     public static void seedIfEmpty() {
-        EntityManager em = BDUtils.getEntityManager();
+        /*EntityManager em = BDUtils.getEntityManager();
         try {
             // Verificamos si la tabla de cuentas ya tiene datos.
             boolean isSeeded = !em.createQuery("FROM ColeccionEntidad ", ColeccionEntidad.class)
@@ -33,6 +33,6 @@ public class DataSeeder {
 
         } finally {
             em.close();
-        }
+        }*/
     }
 }

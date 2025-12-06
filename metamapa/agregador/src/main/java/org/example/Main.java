@@ -2,24 +2,117 @@ package org.example;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-// --- IMPORTACIONES AÑADIDAS ---
-import java.util.Timer;
-import modelo.Agregador.Agregador;
-// --- FIN IMPORTACIONES ---
-
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
-import modelo.Colecciones.ExternalUbicacion;
-import modelo.Colecciones.Ubicacion;
+
 import persistencia.*;
 import presentacion.Api.publica.ModoNavegacion;
 
-
 public class Main {
     public static void main(String[] args) {
+
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
+            JPAUtil.getEntityManagerFactory();
+            TareasDeCarga.ejecutarCargas();
+            return;
+        }
+        Javalin api_publica = Javalin.create(
+                        javalinConfig -> {
+                            javalinConfig.plugins.enableCors(cors -> {
+                                cors.add(it -> it.anyHost());
+                            });
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
+                            javalinConfig.staticFiles.add("/static");
+                        }
+                )
+
+                .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
+
+        api_publica.before(ctx -> {
+            System.out.println("📢 PETICIÓN ENTRANTE: [" + ctx.method() + "] " + ctx.path());
+        });
+
+        Javalin api_administrativa = Javalin.create(javalinConfig -> {
+                    javalinConfig.plugins.enableCors(cors -> {
+                        cors.add(it -> it.anyHost());
+                    });
+                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
+                            javalinConfig.staticFiles.add("/static");
+                        }
+                )
+
+                .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
+
+        presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
+        presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
+        presentacion.Api.administrativa.HechoController.addRoutes(api_administrativa);
+        presentacion.Api.publica.HechoController.addRoutes(api_publica);
+
+        api_publica.before("/api/*", ctx -> {
+            if (ctx.path().startsWith("/api/multimedia/")) {
+                return;
+            }
+            middlewares.AuthMiddleware.validarToken(ctx);
+        });
+        presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
+
+
+        JPAUtil.getEntityManagerFactory();
+
+
+        JavalinValidation.register(LocalDate.class, s -> {
+            try {
+                return LocalDate.parse(s);
+            } catch (DateTimeParseException e) {
+
+                throw new BadRequestResponse("Formato de fecha inválido. Usar YYYY-MM-DD.");
+            }
+        });
+        JavalinValidation.register(ModoNavegacion.class, s -> {
+            try {
+
+                return ModoNavegacion.valueOf(s.toUpperCase());
+            } catch (IllegalArgumentException e) {
+
+                throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
+            }
+        });
+
+        System.out.println("=================================================");
+        System.out.println(" SERVIDOR AGREGADOR INICIADO Y LISTO PARA USAR");
+        System.out.println("   API Pública: http://localhost:8080/");
+        System.out.println("   API Admin:   http://localhost:8081/");
+        System.out.println("=================================================");
+
+    }
+
+
+    //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
+    // DataSeeder.seedIfEmpty();
+
+    //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
+    // util.PruebaNormalizacion.probarNormalizacionManual();
+
+       /*
+        //===================TIMER QUE EJECUTA LA CARGA DE DINAMICO Y ESTATICO===================
+        // Programar la tarea del Agregador para que se ejecute periódicamente
+        System.out.println("Programando Tarea de Agregación...");
+        Timer timer = new Timer(true);
+        Agregador tareaAgregador = Agregador.getInstancia();
+
+        long delayInicial = 10000;
+        long periodo = 300;
+
+        timer.scheduleAtFixedRate(tareaAgregador, delayInicial, periodo);
+
+        System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 3 HORAS.");
+
+        */
+
 
 
         /*TEST API TARDUCCION
@@ -51,81 +144,4 @@ public class Main {
         System.out.println("--- FIN TEST DE UBICACION ---");
         // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
         */
-
-        if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
-            JPAUtil.getEntityManagerFactory();
-            TareasDeCarga.ejecutarCargas();
-            return;
-        }
-        Javalin api_publica = Javalin.create(
-                        javalinConfig -> {
-                            javalinConfig.plugins.enableCors(cors -> {
-                                cors.add(it -> it.anyHost());
-                            });
-                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
-                            javalinConfig.staticFiles.add("/static");
-                        }
-                )
-
-                .start(System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080);
-
-        Javalin api_administrativa = Javalin.create(javalinConfig -> {
-                    javalinConfig.plugins.enableCors(cors -> {
-                        cors.add(it -> it.anyHost());
-                    });
-                            javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
-                            javalinConfig.staticFiles.add("/static");
-                        }
-                )
-
-                .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
-
-        presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
-        presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
-        presentacion.Api.publica.HechoController.addRoutes(api_publica);
-
-
-        JPAUtil.getEntityManagerFactory();
-        //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
-        // DataSeeder.seedIfEmpty();
-
-        /*
-        // Programar la tarea del Agregador para que se ejecute periódicamente
-        System.out.println("Programando Tarea de Agregación...");
-        Timer timer = new Timer(true); // true para que sea un hilo "daemon"
-        Agregador tareaAgregador = Agregador.getInstancia();
-
-        // Definimos el delay inicial y el período
-        long delayInicial = 10000; // 10 segundos (para dar tiempo a que JPA y el server inicien)
-        long periodo = 3000;     // 5 minutos (5 * 60 * 1000 = 300,000 ms)
-
-        // Programar la tarea:
-        // Se ejecutará por primera vez después de 'delayInicial'
-        // y luego se repetirá cada 'periodo'.
-        timer.scheduleAtFixedRate(tareaAgregador, delayInicial, periodo);
-
-        System.out.println("Tarea de Agregación programada. Primera ejecución en 10 segundos, luego cada 5 minutos.");
-        // --- FIN CÓDIGO AÑADIDO ---
-        */
-
-
-        JavalinValidation.register(LocalDate.class, s -> {
-            try {
-                return LocalDate.parse(s);
-            } catch (DateTimeParseException e) {
-
-                throw new BadRequestResponse("Formato de fecha inválido. Usar YYYY-MM-DD.");
-            }
-        });
-        JavalinValidation.register(ModoNavegacion.class, s -> {
-            try {
-
-                return ModoNavegacion.valueOf(s.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                // Si el valor no es "CURADA" ni "IRRESTRICTA" (ignorando mayúsculas/minúsculas)
-                throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
-            }
-        });
-
-    }
 }

@@ -16,7 +16,7 @@ public class  ContenidoMultimedia {
 
 
     @Column(name = "nombre_archivo")
-    private String nombre; // Nuevo campo para guardar el nombre original del archivo
+    private String nombre;
 
     @Column(name = "tipo_mime")
     private String tipoMime;
@@ -25,8 +25,13 @@ public class  ContenidoMultimedia {
     private Date fechaSubida;
 
     @Lob
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     @Column(name="datos", columnDefinition="LongBlob")
-    private byte[] datos; //guardo el archivo en si
+
+    private byte[] datos;
+
+    @Column(name = "url_referencia")
+    private String url;
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
@@ -54,6 +59,15 @@ public class  ContenidoMultimedia {
     public void setId(Long id) {
         this.id = id;
     }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
 
     public String getTipoMime() {
         return tipoMime;

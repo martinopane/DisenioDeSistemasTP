@@ -1,49 +1,40 @@
 package Persistencia.Repositorios;
 
+import Modelo.Provincia;
 import Persistencia.*;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
+import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
+// RepositorioProvincias.java
 public class RepositorioProvincias {
     private static RepositorioProvincias instancia;
+    private RepositorioProvincias(){}
 
-    private RepositorioProvincias() {
-
-    }
-
-    public static RepositorioProvincias get() {
-        if (instancia == null) {
-            instancia = new RepositorioProvincias();
-        }
+    public static RepositorioProvincias get(){
+        if(instancia == null) instancia = new RepositorioProvincias();
         return instancia;
     }
 
-    public void insert (ProvinciaEntidad provinciaEntidad) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.persist(provinciaEntidad);
-            em.getTransaction().commit();
-        }
+    public Provincia insert(EntityManager em, Provincia provincia){
+        em.persist(provincia);
+        return provincia;
     }
 
-    public ProvinciaEntidad findById (Integer id) {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            return em.find(ProvinciaEntidad.class, id);
-        }
+    public Provincia saveOrGetProvincia(EntityManager em, Provincia provincia){
+        List<Provincia> res = em.createQuery(
+                        "SELECT p FROM Provincia p WHERE p.nombre = :nombre", Provincia.class)
+                .setParameter("nombre", provincia.getNombre())
+                .setMaxResults(1)
+                .getResultList();
+        if(!res.isEmpty()) return res.get(0);
+        em.persist(provincia);
+        return provincia;
     }
 
-    public List<ProvinciaEntidad> listAll () {
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            return em.createQuery("FROM ProvinciaEntidad ", ProvinciaEntidad.class).getResultList();
-        }
-    }
-
-    public void delete (Integer id){
-        try (EntityManager em = BDUtils.getEntityManager()) {
-            em.getTransaction().begin();
-            em.createQuery("DELETE FROM ProvinciaEntidad WHERE id = :id", ProvinciaEntidad.class).setParameter("id", id).executeUpdate();
-        }
+    public Provincia findById(EntityManager em, Long id){
+        return em.find(Provincia.class, id);
     }
 }

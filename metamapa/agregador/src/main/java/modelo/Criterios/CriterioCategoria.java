@@ -23,9 +23,9 @@ public class CriterioCategoria extends CriterioDePertenencia {
     @Override
     public boolean cumpleCriterio(Hecho hecho) {
 
-        if (hecho.getCategoria() == null) {
+        if (hecho == null || hecho.getCategoria() == null || hecho.getCategoria().getNombre() == null) {
             return false;
         }
-        return hecho.getCategoria().getNombre().equalsIgnoreCase(this.categoria);
+        return hecho.getCategoria().getNombre().equals(this.categoria);
     }
 }

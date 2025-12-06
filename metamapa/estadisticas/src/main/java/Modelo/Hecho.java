@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class Hecho {
-    private String provincia;
+    private int id;
+    private Provincia provincia;
     private Categoria categoria;
     private Date fechaHecho;
-    private Boolean esSpam;
-    private ArrayList<String> colecciones;
+    private ArrayList<Coleccion> colecciones = new ArrayList<>();
+    private ArrayList<Solicitud> solicitudes = new ArrayList<>();
 
     public int obtenerHora(){
         return fechaHecho.getHours();
@@ -20,19 +21,37 @@ public class Hecho {
 
     }
 
-    public Hecho(String provincia, Categoria categoria, Date fechaHecho, Boolean esSpam) {
+    public Hecho(int id, Provincia provincia, Categoria categoria, Date fechaHecho, ArrayList<Coleccion> handles, ArrayList<Solicitud> solicitudes) {
+        this.id = id;
         this.provincia = provincia;
         this.categoria = categoria;
         this.fechaHecho = fechaHecho;
-        this.esSpam = esSpam;
-        this.colecciones = new ArrayList<>();
+        this.colecciones = handles;
+        this.solicitudes = solicitudes;
     }
 
-    public String getProvincia() {
+    public Hecho(int id, Provincia provincia, Categoria categoria, Date fechaHecho) {
+        this.id = id;
+        this.provincia = provincia;
+        this.categoria = categoria;
+        this.fechaHecho = fechaHecho;
+        this.colecciones = new ArrayList<>();
+        this.solicitudes = new ArrayList<>();
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Provincia getProvincia() {
         return provincia;
     }
 
-    public void setProvincia(String provincia) {
+    public void setProvincia(Provincia provincia) {
         this.provincia = provincia;
     }
 
@@ -52,19 +71,19 @@ public class Hecho {
         this.fechaHecho = fechaHecho;
     }
 
-    public Boolean getEsSpam() {
-        return esSpam;
-    }
-
-    public void setEsSpam(Boolean esSpam) {
-        this.esSpam = esSpam;
-    }
-
-    public ArrayList<String> getColecciones() {
+    public ArrayList<Coleccion> getColecciones() {
         return colecciones;
     }
 
-    public void setColecciones(ArrayList<String> colecciones) {
+    public void setColecciones(ArrayList<Coleccion> colecciones) {
         this.colecciones = colecciones;
+    }
+
+    public ArrayList<Solicitud> getSolicitudes() {
+        return solicitudes;
+    }
+
+    public void setSolicitudes(ArrayList<Solicitud> solicitudes) {
+        this.solicitudes = solicitudes;
     }
 }

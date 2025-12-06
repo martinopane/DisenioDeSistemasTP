@@ -1,51 +1,58 @@
 services:
 
+  cliente:
+    env_file:
+      - .env
+    build:
+      context: ./metamapa/cliente/
+      dockerfile: ./Dockerfile
+
   agregador:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./metamapa/agregador/Dockerfile
+      context: ./metamapa/agregador/
+      dockerfile: ./Dockerfile
 
   estadisticas:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./metamapa/estadisticas/Dockerfile
+      context: ./metamapa/estadisticas/
+      dockerfile: ./Dockerfile
 
   cargador_estatico_1:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./metamapa/cargador_estatico/Dockerfile
+      context: ./metamapa/cargador_estatico/
+      dockerfile: ./Dockerfile
 
   cargador_dinamico_1:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./metamapa/cargador_dinamico/Dockerfile
+      context: ./metamapa/cargador_dinamico/
+      dockerfile: ./Dockerfile
 
   cargador_proxy_1:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./metamapa/cargador_proxy/Dockerfile
+      context: ./metamapa/cargador_proxy/
+      dockerfile: ./Dockerfile
 
 
   keycloak:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./keycloak/Dockerfile
+      context: ./keycloak/
+      dockerfile: ./Dockerfile
 
   db_keycloak:
     env_file:
       - .env
     build:
-      context: .
-      dockerfile: ./keycloak/db/Dockerfile
+      context: ./keycloak/db/
+      dockerfile: ./Dockerfile

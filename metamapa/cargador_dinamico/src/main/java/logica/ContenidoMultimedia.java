@@ -23,6 +23,7 @@ public class ContenidoMultimedia {
 
     @Lob
     @Column(name="datos", columnDefinition="LongBlob")
+    @JsonIgnore
     private byte[] datos;
 
     @JsonIgnore
@@ -55,4 +56,27 @@ public class ContenidoMultimedia {
     public void setDatos(byte[] datos) { this.datos = datos; }
     public Hecho getHecho() { return hecho; }
     public void setHecho(Hecho hecho) { this.hecho = hecho; }
+
+
+
+    public String getUrl() {
+        if (this.getId() != null) {
+
+            String baseUrl = System.getenv("CARGADOR_DINAMICO_EXTERNA_URL");
+
+            if (baseUrl == null || baseUrl.isEmpty()) {
+
+                baseUrl = "http://localhost:8083";
+            }
+
+            if(baseUrl.endsWith("/")) {
+                baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+            }
+
+            return baseUrl + "/api/multimedia/" + this.getId();
+        }
+        return null;
+    }
+
+
 }
