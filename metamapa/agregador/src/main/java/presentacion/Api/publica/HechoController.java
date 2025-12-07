@@ -10,6 +10,7 @@ import modelo.Agregador.ClienteCargador;
 import modelo.Colecciones.*;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
+import persistencia.RepositorioCuentas;
 import persistencia.RepositorioHechos;
 
 import persistencia.RepositorioSolicitudes;
@@ -23,21 +24,28 @@ public class HechoController {
 
     private static final RepositorioHechos repositorioHechos = RepositorioHechos.getInstancia();
     private static final RepositorioSolicitudes repositorioSolicitudes = RepositorioSolicitudes.getSolicitudInstancia();
+    private static final RepositorioCuentas repositorioCuentas = RepositorioCuentas.getInstancia();
 
 
     public static void addRoutes(Javalin app) {
-        // Operaciones CRUD sobre los hechos
+        // 1. Rutas específicas
         app.get("/hechos", HechoController::consultarHechosHandler);
         app.get("/hechos/mapa", HechoController::consultarHechosParaMapaHandler);
-        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler);
-        app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
-        app.post("/solicitudes", HechoController::crearSolicitudHandler);
-        app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
-        app.post("/hechos", HechoController::crearHechoHandler);
-        app.get("/api/multimedia/{id}", HechoController::obtenerMultimediaHandler);
+        app.get("/api/hechos/mis-hechos", HechoController::consultarMisHechosHandler);
 
-        //Es para en el fron cuando creo el hecho me muestre provincia pais y no solo lat y long
+        // 2. Rutas de búsqueda y otras APIs
+        app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
+        app.get("/api/multimedia/{id}", HechoController::obtenerMultimediaHandler);
         app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
+
+        // 3. Rutas genéricas con ID (Wildcards)
+        app.get("/hechos/{idHecho}", HechoController::consultarHechoHandler);
+        app.put("/api/hechos/{idHecho}", HechoController::modificarHechoHandler);
+        app.post("/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
+
+        // 4. Creación (POST sin ID)
+        app.post("/solicitudes", HechoController::crearSolicitudHandler);
+        app.post("/hechos", HechoController::crearHechoHandler);
 
     }
 
@@ -65,18 +73,125 @@ public class HechoController {
     }
 
     private static void consultarHechoHandler(Context ctx) {
+        try {
 
-        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
-        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+            Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
 
-        if (hecho != null) {
-            ctx.json(hecho);
-        } else {
-            ctx.status(404).result("Hecho no encontrado para el ID: " + idHecho);
+            Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+
+            if (hecho != null) {
+                ctx.json(hecho);
+            } else {
+                ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
+            }
+
+        } catch (NumberFormatException e) {
+
+            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido. Debe ser numérico.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno del servidor");
+        }
+    }
+
+    private static void modificarHechoHandler(Context ctx) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
+            Map<String, Object> body = ctx.bodyAsClass(Map.class);
+
+
+            String keycloakId = ctx.attribute("keycloak_id");
+
+            if (keycloakId == null) {
+                ctx.status(HttpStatus.UNAUTHORIZED).result("Usuario no autenticado.");
+                return;
+            }
+
+            // 2. Buscar la Cuenta local vinculada a ese Keycloak ID
+            Cuenta cuentaUsuario = repositorioCuentas.buscarPorKeycloakId(keycloakId);
+
+            if (cuentaUsuario == null || cuentaUsuario.getContribuyente() == null) {
+                ctx.status(HttpStatus.FORBIDDEN).result("No tienes perfil de contribuyente para editar hechos.");
+                return;
+            }
+
+            em.getTransaction().begin();
+            Hecho hecho = em.find(Hecho.class, idHecho);
+
+            if (hecho == null) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
+                return;
+            }
+
+            // 3. Validar Es el contribuyente dueño del hecho?
+            Contribuyente duenoHecho = hecho.getContribuyente();
+            Contribuyente solicitante = cuentaUsuario.getContribuyente();
+
+            if (duenoHecho == null || !duenoHecho.getId().equals(solicitante.getId())) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.FORBIDDEN).result("No tienes permisos para modificar este hecho. No eres el autor.");
+                return;
+            }
+
+            // 4. Validar PLAZO (Regla de negocio: 1 semana)
+            if (!hecho.esEditable()) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.FORBIDDEN).result("El plazo de modificación de una semana ha expirado.");
+                return;
+            }
+
+            // 5. Actualizar campos
+            if (body.containsKey("titulo")) {
+                hecho.setTitulo((String) body.get("titulo"));
+            }
+            if (body.containsKey("descripcion")) {
+                hecho.setDescripcion((String) body.get("descripcion"));
+            }
+
+            hecho.setEstado(EstadoHecho.PENDIENTE);
+
+            em.merge(hecho);
+            em.getTransaction().commit();
+
+            ctx.status(HttpStatus.OK).json(hecho);
+
+        } catch (NumberFormatException e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido");
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno al modificar el hecho");
+        } finally {
+            em.close();
+        }
+    }
+
+    private static void consultarMisHechosHandler(Context ctx) {
+        // 1. Obtener usuario del token (AuthMiddleware)
+        String keycloakId = ctx.attribute("keycloak_id");
+        if (keycloakId == null) {
+            ctx.status(HttpStatus.UNAUTHORIZED).result("Debes iniciar sesión.");
+            return;
         }
 
+        // 2. Buscar cuenta local
+        Cuenta cuenta = RepositorioCuentas.getInstancia().buscarPorKeycloakId(keycloakId);
+        if (cuenta == null || cuenta.getContribuyente() == null) {
 
+            ctx.json(new ArrayList<>());
+            return;
+        }
+
+        // 3. Buscar hechos de este contribuyente
+        List<Hecho> misHechos = RepositorioHechos.getInstancia()
+                .buscarPorContribuyente(cuenta.getContribuyente().getId());
+
+        ctx.json(misHechos);
     }
+
 
     private static void crearSolicitudHandler(Context ctx) {
         Map<String, String> body = ctx.bodyAsClass(Map.class);
@@ -155,6 +270,8 @@ public class HechoController {
 
     private static void crearHechoHandler(Context ctx) {
         try {
+
+
             Map<String, String> campos = new HashMap<>();
             ctx.formParamMap().forEach((k, v) -> {
                 if (v != null && !v.isEmpty()) campos.put(k, v.get(0));
@@ -174,7 +291,6 @@ public class HechoController {
             ClienteCargador cliente = new ClienteCargador();
             Map<String, Object> camposObject = new HashMap<>(campos);
 
-            // El microservicio nos devuelve el Hecho con IDs, Fechas, etc. (pero SIN bytes de imagen)
             Hecho hechoCreado = cliente.publicarHecho(camposObject, archivosEnMemoria);
 
 
@@ -183,43 +299,61 @@ public class HechoController {
             if (multimedias != null) {
                 for (int i = 0; i < multimedias.size(); i++) {
                     if (i < archivosEnMemoria.size()) {
-                        // Aquí guardamos la imagen real en el objeto que irá a la BD
+
                         multimedias.get(i).setDatos(archivosEnMemoria.get(i).contenido);
                     }
                 }
             }
 
-            String idUsuarioStr = campos.get("idUsuario");
             String esAnonimoStr = campos.get("esAnonimo");
             boolean esAnonimo = Boolean.parseBoolean(esAnonimoStr);
-
-            // Seteamos el flag en el hecho
             hechoCreado.setAnonimo(esAnonimo);
 
-            if (idUsuarioStr != null && !idUsuarioStr.isEmpty()) {
-                EntityManager em = JPAUtil.getEntityManager();
+            // INTENTO 1: Obtener usuario desde el token (Lo más seguro)
+            String keycloakId = ctx.attribute("keycloakId");
+            if (keycloakId == null) keycloakId = ctx.attribute("keycloak_id");
+
+            // INTENTO 2
+            String idUsuarioForm = campos.get("idUsuario");
+
+            Cuenta cuentaEncontrada = null;
+
+            if (keycloakId != null) {
+                // Prioridad: Buscar por Token
+                cuentaEncontrada = RepositorioCuentas.getInstancia().buscarPorKeycloakId(keycloakId);
+            } else if (idUsuarioForm != null && !idUsuarioForm.isEmpty()) {
+                // Fallback: Buscar por ID enviado en el form (Solo si no hay token)
                 try {
-                    Long idUsuario = Long.parseLong(idUsuarioStr);
-                    Cuenta cuenta = em.find(Cuenta.class, idUsuario);
-
-                    // Si encontramos la cuenta
-                    if (cuenta != null) {
-
-                        if (!esAnonimo) {
-                            hechoCreado.setContribuyente(cuenta.getContribuyente());
-                            hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
-                        }
+                    Long id = Long.parseLong(idUsuarioForm);
+                    EntityManager em = JPAUtil.getEntityManager();
+                    try {
+                        cuentaEncontrada = em.find(Cuenta.class, id);
+                    } finally {
+                        em.close();
                     }
-                } catch (NumberFormatException e) {
-                    System.out.println("ID Usuario no válido: " + idUsuarioStr);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                } finally {
-                    em.close();
-                }
+                } catch (NumberFormatException ignored) {}
             }
 
+            // 5. Asignar Contribuyente si corresponde
+            if (cuentaEncontrada != null && cuentaEncontrada.getContribuyente() != null) {
+                if (!esAnonimo) {
+                    hechoCreado.setContribuyente(cuentaEncontrada.getContribuyente());
+                    hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+                } else {
 
+                    hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+                    hechoCreado.setContribuyente(null);
+                }
+            } else {
+
+                if (!esAnonimo) {
+                    ctx.status(HttpStatus.UNAUTHORIZED).result("No se pudo identificar al usuario para un hecho no anónimo.");
+                    return;
+                }
+                hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+            }
+
+            // 6. Guardar definitivamente en la BD
             Agregador.getInstancia().agregarHecho(hechoCreado);
 
             ctx.status(HttpStatus.CREATED).json(hechoCreado);
