@@ -15,6 +15,7 @@ import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 import MisHechos from './views/MisHechos.vue';
 import EditarHecho from './views/EditarHecho.vue';
 
+
 const routes = [
   {
     path: '/',
@@ -65,6 +66,13 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
+
+  {
+    path: '/admin/revision-hechos',
+    name: 'RevisionHechos',
+    component: () => import('./views/RevisionHechos.vue'),
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
+  },
 
   {
     path: '/admin/solicitudes-view', // La URL que pusimos en el botón

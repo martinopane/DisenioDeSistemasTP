@@ -77,6 +77,10 @@ public class Hecho {
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
 
+    @Column(name = "comentario_revision", columnDefinition = "TEXT")
+    private String comentarioRevision;
+
+
     @JsonIgnore
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
     @JoinTable(
@@ -322,5 +326,13 @@ public class Hecho {
 
     public void setEstado(EstadoHecho estado) {
         this.estado = estado;
+    }
+
+    public String getComentarioRevision() {
+        return comentarioRevision;
+    }
+
+    public void setComentarioRevision(String comentarioRevision) {
+        this.comentarioRevision = comentarioRevision;
     }
 }

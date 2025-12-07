@@ -214,4 +214,24 @@ public class RepositorioHechos {
 
 
     }
+
+    public List<Hecho> buscarPendientes() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // Traemos con FETCH para que no falle al serializar (mismo fix de antes)
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "WHERE h.estado = :estado " +
+                    "ORDER BY h.fechaCarga ASC"; // Los más viejos primero
+
+            TypedQuery<Hecho> query = em.createQuery(jpql, Hecho.class);
+            query.setParameter("estado", modelo.Colecciones.EstadoHecho.PENDIENTE);
+
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 }
