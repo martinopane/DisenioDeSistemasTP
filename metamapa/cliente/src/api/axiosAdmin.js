@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getUser } from '../auth/authService';
 
 const config = window.config || {};
-// Apunta al puerto 8081
+
 const adminApiUrl = config.ADMIN_API_URL || "http://localhost:8081";
 
 const axiosAdmin = axios.create({
