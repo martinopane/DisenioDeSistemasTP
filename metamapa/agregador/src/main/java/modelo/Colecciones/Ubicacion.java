@@ -2,6 +2,7 @@ package modelo.Colecciones;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.Set;
 import java.util.HashSet;
@@ -9,6 +10,7 @@ import java.util.HashSet;
 
 @Entity
 @Table(name = "ubicaciones")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Ubicacion {
 
     @Id
