@@ -66,6 +66,13 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
+  {
+    path: '/admin/usuarios',
+    name: 'GestionUsuarios',
+    component: () => import('./views/GestionUsuarios.vue'),
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
+  },
+
 
   {
     path: '/admin/revision-hechos',

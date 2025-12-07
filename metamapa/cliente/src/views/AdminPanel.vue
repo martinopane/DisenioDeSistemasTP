@@ -75,25 +75,23 @@
       <h3 class="text-lg leading-6 font-bold text-slate-200 mb-4 border-l-4 border-slate-600 pl-3">Configuraciones Generales</h3>
       <div class="bg-slate-800 shadow-xl overflow-hidden sm:rounded-xl border border-slate-700">
         <ul class="divide-y divide-slate-700">
-          <li class="px-6 py-5 hover:bg-slate-700/50 transition-colors cursor-pointer group">
+
+          <router-link to="/admin/usuarios" class="block px-6 py-5 hover:bg-slate-700/50 transition-colors cursor-pointer group">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-4">
                 <span class="p-2 bg-slate-900 rounded-lg text-slate-400 group-hover:text-white transition-colors">👤</span>
                 <div>
                   <p class="text-sm font-medium text-indigo-400 group-hover:text-indigo-300 truncate transition-colors">Gestión de Usuarios</p>
-                  <p class="text-xs text-slate-500 group-hover:text-slate-400 transition-colors">Roles, permisos y bloqueos</p>
+                  <p class="text-xs text-slate-500 group-hover:text-slate-400 transition-colors">Roles y permisos</p>
                 </div>
               </div>
               <div class="flex items-center">
-                <p class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Sistema Activo
-                </p>
-                <svg class="h-5 w-5 text-slate-500 ml-4 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="h-5 w-5 text-slate-500 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
               </div>
             </div>
-          </li>
+          </router-link>
 
         </ul>
       </div>

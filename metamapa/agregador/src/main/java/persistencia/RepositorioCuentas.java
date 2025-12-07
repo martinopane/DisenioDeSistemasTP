@@ -5,6 +5,8 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import modelo.Colecciones.Cuenta;
 
+import java.util.List;
+
 public class RepositorioCuentas {
     private static RepositorioCuentas instancia;
 
@@ -25,6 +27,40 @@ public class RepositorioCuentas {
             return query.getSingleResult();
         } catch (NoResultException e) {
             return null;
+        } finally {
+            em.close();
+        }
+    }
+
+    public Cuenta buscarPorId(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.find(Cuenta.class, id);
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Cuenta> listarTodas() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // Traemos también el Contribuyente para mostrar nombres reales
+            String jpql = "SELECT c FROM Cuenta c LEFT JOIN FETCH c.contribuyente";
+            return em.createQuery(jpql, Cuenta.class).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public void actualizar(Cuenta cuenta) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.merge(cuenta);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
         } finally {
             em.close();
         }
