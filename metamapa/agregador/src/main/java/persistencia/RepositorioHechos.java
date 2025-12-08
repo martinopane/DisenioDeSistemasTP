@@ -234,4 +234,25 @@ public class RepositorioHechos {
         }
     }
 
+    public List<Hecho> buscarPaginados(int pagina, int tamanio) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            int offset = (pagina - 1) * tamanio;
+
+            // Ordenamos por fecha de carga descendente (lo más nuevo primero)
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "WHERE h.visible = true " +
+                    "ORDER BY h.fechaCarga DESC, h.id DESC";
+
+            return em.createQuery(jpql, Hecho.class)
+                    .setFirstResult(offset)
+                    .setMaxResults(tamanio)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 }
