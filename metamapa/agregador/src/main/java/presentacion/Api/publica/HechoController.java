@@ -73,24 +73,15 @@ public class HechoController {
     }
 
     private static void consultarHechoHandler(Context ctx) {
-        try {
 
-            Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
+        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
 
-            Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
 
-            if (hecho != null) {
-                ctx.json(hecho);
-            } else {
-                ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
-            }
-
-        } catch (NumberFormatException e) {
-
-            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido. Debe ser numérico.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno del servidor");
+        if (hecho != null) {
+            ctx.json(hecho);
+        } else {
+            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
         }
     }
 
