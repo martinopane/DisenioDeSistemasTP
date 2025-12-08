@@ -4,7 +4,6 @@
 
       <div class="mb-6 flex items-center justify-between">
         <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
-
         <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           Actualizar
@@ -46,18 +45,17 @@
                 <span v-else>
                    @{{ hecho.origen }}
                 </span>
-
                 <span>·</span>
                 <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border border-slate-200">
-                  {{ hecho.categoria?.nombre || hecho.categoriaNombre || 'General' }}
+                  {{ hecho.categoria?.nombre || 'General' }}
                 </span>
               </p>
             </div>
           </div>
 
           <div class="px-4 pb-2">
-            <p class="text-slate-800 text-sm leading-relaxed whitespace-pre-line">
-              {{ hecho.descripcion || hecho.resumen || 'Sin descripción disponible.' }}
+            <p class="text-slate-800 text-sm leading-relaxed whitespace-pre-line line-clamp-3">
+              {{ hecho.descripcion }}
             </p>
           </div>
 
@@ -78,10 +76,18 @@
           </div>
 
           <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[75%]" title="Ver en mapa">
+
+            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[65%]" title="Ver en mapa">
               <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span class="font-medium text-slate-600">{{ formatearUbicacion(hecho.ubicacion) }}</span>
+              <span class="font-medium text-slate-600 truncate">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
+
+            <button @click="abrirModalEliminacion(hecho)"
+                    class="text-xs font-medium text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              Solicitar Baja
+            </button>
+
           </div>
         </div>
       </div>
@@ -105,6 +111,28 @@
 
     </div>
 
+    <div v-if="modalAbierto" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all scale-100">
+        <h3 class="font-bold text-slate-800 mb-4 text-lg">Solicitar Eliminación</h3>
+        <p class="text-sm text-slate-600 mb-4">
+          ¿Por qué deseas eliminar este reporte? <br>
+          <span class="font-semibold text-slate-800">"{{ hechoParaEliminar?.titulo }}"</span>
+        </p>
+        <textarea v-model="motivoEliminacion" rows="3"
+                  class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                  placeholder="Ej: Es información falsa, ofensiva o duplicada..."></textarea>
+        <div class="flex justify-end gap-3">
+          <button @click="cerrarModal" class="text-slate-500 text-sm px-4 py-2 hover:bg-slate-100 rounded-lg transition font-medium">Cancelar</button>
+          <button @click="enviarSolicitudEliminacion"
+                  class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2 font-medium"
+                  :disabled="enviandoSolicitud">
+            <span v-if="enviandoSolicitud" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar Solicitud' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div v-if="imagenLightbox" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in" @click="cerrarLightbox">
       <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">✕</button>
       <img :src="imagenLightbox" class="max-w-full max-h-[90vh] rounded shadow-2xl object-contain cursor-default" @click.stop>
@@ -116,6 +144,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
+import { userStore } from '../stores/userStore';
 
 // Configuración
 const config = window.config || { API_URL: 'http://localhost:8080' };
@@ -127,13 +156,18 @@ const cargando = ref(false);
 const paginaActual = ref(1);
 const hayMasDatos = ref(true);
 
-// Lightbox
+// Estado Modal Eliminación
+const modalAbierto = ref(false);
+const hechoParaEliminar = ref(null);
+const motivoEliminacion = ref('');
+const enviandoSolicitud = ref(false);
+
+// Estado Lightbox
 const imagenLightbox = ref(null);
 const abrirLightbox = (url) => { imagenLightbox.value = url; };
 const cerrarLightbox = () => { imagenLightbox.value = null; };
 
-// --- LÓGICA DE PAGINACIÓN ---
-
+// --- PAGINACIÓN ---
 const cargarPagina = async () => {
   if (cargando.value) return;
   cargando.value = true;
@@ -141,16 +175,10 @@ const cargarPagina = async () => {
   try {
     const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}`);
 
-    // Si la respuesta trae menos elementos que el límite, llegamos al final
-    if (data.length < LIMITE_POR_PAGINA) {
-      hayMasDatos.value = false;
-    }
+    if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
 
-    if (paginaActual.value === 1) {
-      hechos.value = data; // Reemplazar todo (primera carga o refresh)
-    } else {
-      hechos.value.push(...data); // Agregar al final (cargar más)
-    }
+    if (paginaActual.value === 1) hechos.value = data;
+    else hechos.value.push(...data);
 
   } catch (error) {
     console.error("Error cargando feed:", error);
@@ -171,8 +199,43 @@ const recargarTodo = () => {
   cargarPagina();
 };
 
-// --- HELPERS VISUALES (Originales) ---
+// --- LÓGICA ELIMINACIÓN ---
+const abrirModalEliminacion = (hecho) => {
+  if (!userStore.isAuthenticated) {
+    // Opcional: Redirigir a login o mostrar alerta
+    alert("Debes iniciar sesión para reportar un hecho.");
+    return;
+  }
+  hechoParaEliminar.value = hecho;
+  motivoEliminacion.value = '';
+  modalAbierto.value = true;
+};
 
+const cerrarModal = () => {
+  modalAbierto.value = false;
+  hechoParaEliminar.value = null;
+};
+
+const enviarSolicitudEliminacion = async () => {
+  if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");
+
+  enviandoSolicitud.value = true;
+  try {
+    await axiosClient.post('/solicitudes', {
+      id_hecho: String(hechoParaEliminar.value.id),
+      descripcion: motivoEliminacion.value
+    });
+    alert("Solicitud enviada correctamente. Un administrador la revisará.");
+    cerrarModal();
+  } catch (e) {
+    console.error(e);
+    alert("Hubo un error al enviar la solicitud.");
+  } finally {
+    enviandoSolicitud.value = false;
+  }
+};
+
+// --- HELPERS ---
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
 const formatearFecha = (fechaStr) => {
