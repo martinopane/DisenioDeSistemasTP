@@ -21,6 +21,10 @@
 
           <router-link to="/estadisticas" class="nav-link">Estadisticas</router-link>
 
+          <router-link v-if="usuario" to="/mis-hechos" class="nav-link text-indigo-300 hover:text-indigo-100">
+          📁  Mis Aportes
+          </router-link>
+
           <router-link
               to="/nuevo-hecho"
               class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-2 px-4 rounded-md transition shadow transform hover:-translate-y-0.5 flex items-center gap-2"
@@ -110,25 +114,22 @@ const hacerLogout = async () => {
   await logout();
 };
 
-// --- CICLO DE VIDA (CORREGIDO) ---
+
 onMounted(async () => {
   // 1. Verificar si hay sesión activa al cargar la página
   if (await isLoggedIn()) {
     usuario.value = await getUser();
     console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
-
-    // [CORRECCIÓN] Llamada DIRECTA, sin anidar otro onMounted
     await userStore.fetchProfile();
-
   } else {
     console.log("⚪ No hay sesión activa.");
   }
 
-  // 2. Configurar listeners de Keycloak para cambios en tiempo real
+  // 2. Configurar listeners de Keycloak
   mgr.events.addUserLoaded(async (user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;
-    await userStore.fetchProfile(); // Cargar perfil interno también aquí
+    await userStore.fetchProfile();
   });
 
   mgr.events.addUserUnloaded(() => {

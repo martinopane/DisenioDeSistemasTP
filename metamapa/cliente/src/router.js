@@ -12,6 +12,8 @@ import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
 import { userStore } from './stores/userStore';
 import Estadisticas from './views/Estadisticas.vue';
 import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
+import MisHechos from './views/MisHechos.vue';
+import EditarHecho from './views/EditarHecho.vue';
 
 
 const routes = [
@@ -47,6 +49,35 @@ const routes = [
   { path: '/admin',
     name: 'AdminPanel',
     component: () => import('./views/AdminPanel.vue'),
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
+  },
+
+  {
+    path: '/mis-hechos',
+    name: 'MisHechos',
+    component: MisHechos,
+    meta: { requiresAuth: true }
+  },
+
+  {
+    path: '/editar-hecho/:id',
+    name: 'EditarHecho',
+    component: EditarHecho,
+    meta: { requiresAuth: true }
+  },
+
+  {
+    path: '/admin/usuarios',
+    name: 'GestionUsuarios',
+    component: () => import('./views/GestionUsuarios.vue'),
+    meta: { requiresAuth: true, roles: ['ADMIN'] }
+  },
+
+
+  {
+    path: '/admin/revision-hechos',
+    name: 'RevisionHechos',
+    component: () => import('./views/RevisionHechos.vue'),
     meta: { requiresAuth: true, roles: ['ADMIN'] }
   },
 

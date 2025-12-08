@@ -1,67 +1,101 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="min-h-screen bg-slate-900 text-white p-6">
+    <div class="max-w-7xl mx-auto">
 
-    <div class="md:flex md:items-center md:justify-between mb-8">
-      <div class="flex-1 min-w-0">
-        <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
-          Panel de Administración
-        </h2>
-      </div>
-
-        <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
-          <a href="/admin/solicitudes-view" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
-            Ver solicitudes de eliminación
-          </a>
-        <button class="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-secondary hover:bg-green-600 focus:outline-none">
-          Nueva Colección
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-8">
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-          <dt class="text-sm font-medium text-gray-500 truncate">Total Usuarios</dt>
-          <dd class="mt-1 text-3xl font-semibold text-gray-900">120</dd>
+      <div class="md:flex md:items-center md:justify-between mb-10 border-b border-slate-700 pb-6">
+        <div class="flex-1 min-w-0">
+          <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 tracking-tight">
+            Panel de Administración
+          </h2>
+          <p class="text-sm text-slate-400 mt-2">Gestión integral y moderación de Metamapa</p>
         </div>
       </div>
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-          <dt class="text-sm font-medium text-gray-500 truncate">Colecciones Activas</dt>
-          <dd class="mt-1 text-3xl font-semibold text-gray-900">15</dd>
-        </div>
-      </div>
-      <div class="bg-white overflow-hidden shadow rounded-lg">
-        <div class="px-4 py-5 sm:p-6">
-          <dt class="text-sm font-medium text-gray-500 truncate">Reportes Pendientes</dt>
-          <dd class="mt-1 text-3xl font-semibold text-secondary">3</dd>
-        </div>
-      </div>
-    </div>
 
-    <div class="bg-white shadow overflow-hidden sm:rounded-md">
-      <ul class="divide-y divide-gray-200">
-        <li class="px-4 py-4 sm:px-6">
-          <div class="flex items-center justify-between">
-            <p class="text-sm font-medium text-secondary truncate">Gestión de Usuarios</p>
-            <div class="ml-2 flex-shrink-0 flex">
-              <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+
+        <router-link to="/admin/revision-hechos"
+                     class="block group bg-slate-800 overflow-hidden rounded-xl border border-slate-700 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 transform hover:-translate-y-1 relative">
+
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500 transition-all group-hover:w-2"></div>
+
+          <div class="px-6 py-6 pl-8">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                🔍
+              </span>
+              <span class="text-[10px] font-bold px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
+                Prioridad
+              </span>
             </div>
+            <dt class="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">Revisión de Hechos</dt>
+            <dd class="mt-2 text-sm text-slate-400">
+              Modera los reportes pendientes de aprobación o rechazo.
+            </dd>
           </div>
-          <div class="mt-2 sm:flex sm:justify-between">
-            <p class="flex items-center text-sm text-gray-500">Administrar roles y permisos</p>
-          </div>
-        </li>
-        <li class="px-4 py-4 sm:px-6">
-          <div class="flex items-center justify-between">
-            <p class="text-sm font-medium text-secondary truncate">Configuración del Sistema</p>
-          </div>
-          <div class="mt-2 sm:flex sm:justify-between">
-            <p class="flex items-center text-sm text-gray-500">Variables de entorno y conexiones</p>
-          </div>
-        </li>
-      </ul>
-    </div>
+        </router-link>
 
+        <router-link to="/admin/solicitudes-view"
+                     class="block group bg-slate-800 overflow-hidden rounded-xl border border-slate-700 hover:border-red-500/50 hover:shadow-2xl hover:shadow-red-500/10 transition-all duration-300 transform hover:-translate-y-1 relative">
+
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500 transition-all group-hover:w-2"></div>
+
+          <div class="px-6 py-6 pl-8">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-lg bg-red-500/10 text-red-400 group-hover:bg-red-500 group-hover:text-white transition-colors">
+                🗑️
+              </span>
+            </div>
+            <dt class="text-lg font-bold text-white group-hover:text-red-300 transition-colors">Solicitudes de Baja</dt>
+            <dd class="mt-2 text-sm text-slate-400">
+              Gestiona las peticiones de eliminación de contenido.
+            </dd>
+          </div>
+        </router-link>
+
+        <router-link to="/admin/crear-coleccion"
+                     class="block group bg-slate-800 overflow-hidden rounded-xl border border-slate-700 hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-300 transform hover:-translate-y-1 relative">
+
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 transition-all group-hover:w-2"></div>
+
+          <div class="px-6 py-6 pl-8">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-lg bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                📂
+              </span>
+            </div>
+            <dt class="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">Nueva Colección</dt>
+            <dd class="mt-2 text-sm text-slate-400">
+              Crea agrupaciones de hechos curadas para los usuarios.
+            </dd>
+          </div>
+        </router-link>
+
+      </div>
+
+      <h3 class="text-lg leading-6 font-bold text-slate-200 mb-4 border-l-4 border-slate-600 pl-3">Configuraciones Generales</h3>
+      <div class="bg-slate-800 shadow-xl overflow-hidden sm:rounded-xl border border-slate-700">
+        <ul class="divide-y divide-slate-700">
+
+          <router-link to="/admin/usuarios" class="block px-6 py-5 hover:bg-slate-700/50 transition-colors cursor-pointer group">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <span class="p-2 bg-slate-900 rounded-lg text-slate-400 group-hover:text-white transition-colors">👤</span>
+                <div>
+                  <p class="text-sm font-medium text-indigo-400 group-hover:text-indigo-300 truncate transition-colors">Gestión de Usuarios</p>
+                  <p class="text-xs text-slate-500 group-hover:text-slate-400 transition-colors">Roles y permisos</p>
+                </div>
+              </div>
+              <div class="flex items-center">
+                <svg class="h-5 w-5 text-slate-500 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+          </router-link>
+
+        </ul>
+      </div>
+
+    </div>
   </div>
 </template>
