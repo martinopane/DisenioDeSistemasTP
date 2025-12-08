@@ -62,15 +62,12 @@ public class UsuarioController {
                         System.out.println("Cuenta existente vinculada: " + username);
 
                     } catch (NoResultException exUser) {
-                        // B. Si no existe por username, CREAMOS UNO NUEVO COMPLETO
+
                         String nombreFinal = (nombreReal != null && !nombreReal.isEmpty()) ? nombreReal : username;
                         String apellidoFinal = (apellidoReal != null && !apellidoReal.isEmpty()) ? apellidoReal : "Sin Apellido";
 
                         Contribuyente nuevoContribuyente = new Contribuyente(nombreFinal, apellidoFinal, LocalDate.now());
 
-                        // No necesitamos persistir el contribuyente por separado si usamos CascadeType.ALL en Cuenta,
-                        // pero para asegurar que tenga ID, lo hacemos así o confiamos en el cascade.
-                        // Lo haremos explícito para evitar problemas de ID nulo.
                         em.persist(nuevoContribuyente);
 
                         cuenta = new Cuenta();
@@ -91,7 +88,7 @@ public class UsuarioController {
                 }
             }
 
-            // 4. Construir respuesta (DTO)
+
             Map<String, Object> respuesta = new HashMap<>();
             respuesta.put("id", cuenta.getId());
             respuesta.put("username", cuenta.getUser());
