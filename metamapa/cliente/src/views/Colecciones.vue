@@ -41,13 +41,13 @@
 
         <div class="p-6 flex-grow">
           <div class="flex justify-between items-start mb-4">
-                <span class="bg-blue-50 text-blue-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">
-                    {{ col.categoria || 'General' }}
-                </span>
+            <span class="bg-blue-50 text-blue-700 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">
+                {{ obtenerCategoria(col) }}
+            </span>
             <span class="text-slate-400 text-xs flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Actualizado recientemente
-                </span>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                ID: {{ col.handle }}
+            </span>
           </div>
 
           <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
@@ -62,7 +62,10 @@
         <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
           <div class="flex items-center gap-2 text-slate-500 text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0121 18.382V7.618a1 1 0 01-1.447-.894L15 7m0 13V7m0 0L9 7"></path></svg>
-            <span class="font-semibold">Ver hechos</span>
+
+            <span class="font-semibold">
+              {{ col.hechos_consensuados ? col.hechos_consensuados.length : 0 }} hechos
+            </span>
           </div>
 
           <button
@@ -98,7 +101,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axiosClient from '../api/axiosClient';
-import { userStore } from '../stores/userStore'; // Importar el store
+import { userStore } from '../stores/userStore';
 
 const router = useRouter();
 const colecciones = ref([]);
@@ -112,9 +115,30 @@ const irAExplorar = (handle) => {
   }
 };
 
+// Nueva función para analizar los criterios y extraer la categoría
+const obtenerCategoria = (col) => {
+  // Si no hay criterios o es nulo
+  if (!col.criterios || col.criterios === 'Todos') return 'General';
+
+  // Si es un array (como lo configuramos en el backend)
+  if (Array.isArray(col.criterios)) {
+    // Busca el string que contiene "Categoría"
+    const catCriterio = col.criterios.find(c =>
+        c.toLowerCase().includes('categoría') || c.toLowerCase().includes('categoria')
+    );
+
+    if (catCriterio) {
+      // "Categoría: Inundacion" -> split -> ["Categoría", " Inundacion"]
+      return catCriterio.split(':')[1]?.trim() || 'Varios';
+    }
+  }
+
+  return 'Varios';
+};
+
 onMounted(async () => {
   try {
-    const response = await axiosClient.get('/colecciones');
+    const response = await axiosClient.get('/colecciones'); // Asegúrate que este endpoint es el correcto para listar
     colecciones.value = response.data;
   } catch (error) {
     console.error("Error cargando colecciones", error);

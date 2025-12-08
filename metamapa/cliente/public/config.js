@@ -1,6 +1,7 @@
 // Valores para trabajar en tu máquina local
 window.config = {
     API_URL: "http://localhost:8080",
+    ADMIN_API_URL: "http://localhost:8081",
     OAUTH_ISSUER: "http://localhost:8080/realms/metamapa",
     OAUTH_CLIENT_ID: "metamapa-frontend",
     OAUTH_SCOPE: "openid profile email",

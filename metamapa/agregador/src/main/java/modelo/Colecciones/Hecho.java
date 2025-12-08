@@ -1,7 +1,7 @@
 package modelo.Colecciones;
-
+import com.fasterxml.jackson.annotation.JsonIgnore; // Importante
+import org.hibernate.Hibernate;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.ArrayList;
-
+import java.util.stream.Collectors;
 import jakarta.persistence.*;
 
 @Entity
@@ -22,14 +22,14 @@ public class Hecho {
     private Long id;
 
 
-    @Column (name = "titulo")
+    @Column(name = "titulo")
     private String titulo;
 
 
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
@@ -37,24 +37,24 @@ public class Hecho {
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
-    @Column (name = "fecha_hecho")
+    @Column(name = "fecha_hecho")
     @JsonSerialize(using = LocalDateSerializer.class)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaHecho;
 
 
-    @Column (name = "fecha_carga")
+    @Column(name = "fecha_carga")
     @JsonSerialize(using = LocalDateSerializer.class)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaCarga;
 
 
     @Enumerated(EnumType.STRING)
-    @Column (name = "origen")
+    @Column(name = "origen")
     private Origen origen;
 
 
-    @Column (name = "anonimo")
+    @Column(name = "anonimo")
     private Boolean anonimo;
 
     @Enumerated(EnumType.STRING)
@@ -82,29 +82,29 @@ public class Hecho {
 
 
     @JsonIgnore
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_contenido",
-            joinColumns = { @JoinColumn(name = "hecho_id") },
-            inverseJoinColumns = { @JoinColumn(name = "contenido_id") }
+            joinColumns = {@JoinColumn(name = "hecho_id")},
+            inverseJoinColumns = {@JoinColumn(name = "contenido_id")}
     )
     private List<ContenidoMultimedia> multimedias = new ArrayList<>();//TODO: esto nunca se usa
 
     @JsonIgnore
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinTable(
             name = "hecho_coleccion",
-            joinColumns = { @JoinColumn(name = "hecho_id") },
-            inverseJoinColumns = { @JoinColumn(name = "coleccion_id") }
+            joinColumns = {@JoinColumn(name = "hecho_id")},
+            inverseJoinColumns = {@JoinColumn(name = "coleccion_id")}
     )
     private List<Coleccion> colecciones = new ArrayList<>();
 
     @JsonIgnore
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "hecho_etiqueta",
-            joinColumns = { @JoinColumn(name = "hecho_id") },
-            inverseJoinColumns = { @JoinColumn(name = "etiqueta_id") }
+            joinColumns = {@JoinColumn(name = "hecho_id")},
+            inverseJoinColumns = {@JoinColumn(name = "etiqueta_id")}
     )
     private List<Etiqueta> etiquetas = new ArrayList<>();
 
@@ -115,6 +115,20 @@ public class Hecho {
     @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
     @JoinColumn(name = "contribuyente_id")
     private Contribuyente contribuyente;
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Hecho hecho = (Hecho) o;
+        return Objects.equals(id, hecho.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 
     public String getTitulo() {
         return titulo;
@@ -215,6 +229,16 @@ public class Hecho {
 
 
 
+
+    @JsonIgnore
+    public List<Coleccion> getColecciones() {
+        return colecciones;
+    }
+
+    public void setColecciones(List<Coleccion> colecciones) {
+        this.colecciones = colecciones;
+    }
+
     public Boolean getAnonimo() {
         return anonimo;
     }
@@ -271,7 +295,6 @@ public class Hecho {
         this.contenidosMultimedia.add(contenido);
         contenido.setHecho(this);
     }
-
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("id", this.id);
@@ -280,24 +303,29 @@ public class Hecho {
         map.put("fechaHecho", this.fechaHecho);
         map.put("fechaCarga", this.fechaCarga);
 
-
         if(this.categoria != null) {
             map.put("categoria", this.categoria.getNombre());
         }
+
         if(this.ubicacion != null) {
             map.put("ubicacion", Map.of(
                     "latitud", this.ubicacion.getLatitud(),
                     "longitud", this.ubicacion.getLongitud()
             ));
         }
-        if(this.colecciones != null) {
-            List<String> handles = colecciones.stream().map(Coleccion::getHandler).toList();
+
+        // --- FIX CRÍTICO: Solo leer colecciones si Hibernate ya las cargó ---
+        // Si intentamos leer 'this.colecciones' y no está inicializada, explota.
+        if(this.colecciones != null && Hibernate.isInitialized(this.colecciones)) {
+            List<String> handles = colecciones.stream()
+                    .map(Coleccion::getHandler)
+                    .collect(Collectors.toList());
             map.put("colecciones", handles);
         }
+        // -------------------------------------------------------------------
 
         return map;
     }
-
     public Contribuyente getContribuyente() {
         return contribuyente;
     }

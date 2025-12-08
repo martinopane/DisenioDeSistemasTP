@@ -78,16 +78,15 @@ public class Coleccion {
     }
 
     public List<Hecho> obtenerHechos() {
-        ArrayList<Hecho> listaHechos;
+        // Obtenemos una List genérica (Hibernate devuelve PersistentBag, no ArrayList)
+        List<Hecho> listaHechos = RepositorioHechos.getInstancia().findAll();
 
-        listaHechos = (ArrayList<Hecho>) RepositorioHechos.getInstancia().findAll();
+        // El filtrador también debería trabajar con interfaces List
+        List<Hecho> hechosColeccion = filtrador.filtrarHechos((ArrayList<Hecho>) new ArrayList<>(listaHechos), (ArrayList<CriterioDePertenencia>) criteriosDePertenencia);
 
-        ArrayList<Hecho> hechosColeccion = (ArrayList<Hecho>) filtrador.filtrarHechos(listaHechos, (ArrayList<CriterioDePertenencia>) criteriosDePertenencia);
-
-        hechos = hechosColeccion;
+        this.hechos = hechosColeccion;
         return hechosColeccion;
     }
-
     public void completarColeccion(){
         this.handle = UUID.randomUUID().toString();
         this.hechos = obtenerHechos();
@@ -241,6 +240,24 @@ public class Coleccion {
                     .collect(Collectors.toList()));
         } else {
             map.put("criterios", "Todos");
+        }
+
+        if (this.hechosConsensuados != null && !this.hechosConsensuados.isEmpty()) {
+            List<Map<String, Object>> listaHechos = this.hechosConsensuados.stream().map(h -> {
+                Map<String, Object> dto = new HashMap<>();
+                dto.put("id", h.getId());
+                dto.put("titulo", h.getTitulo());
+                dto.put("descripcion", h.getDescripcion());
+                // Agregamos categoría si existe para que se vea el icono/color en el front
+                if (h.getCategoria() != null) {
+                    dto.put("categoria", h.getCategoria().getNombre());
+                }
+                return dto;
+            }).collect(Collectors.toList());
+
+            map.put("hechos_consensuados", listaHechos);
+        } else {
+            map.put("hechos_consensuados", new ArrayList<>());
         }
 
          return map;

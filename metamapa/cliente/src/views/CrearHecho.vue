@@ -368,43 +368,43 @@ const seleccionarUbicacion = (item) => {
 const handleFileUpload = (event) => {
   form.archivos = Array.from(event.target.files);
 };
-
-const submitHecho = async () => {
-  if (!form.lat || !form.lon || !form.fecha || !form.categoria) {
-    mostrarAlerta('Faltan Datos', 'Por favor completa todos los campos y selecciona una ubicación.', 'error');
+const submit = async () => {
+  if (!form.archivos || form.archivos.length === 0) {
+    mostrarAlerta('Atención', 'Debes subir al menos una imagen o video.', 'error');
     return;
   }
 
-  loading.value = true;
+  cargando.value = true;
+  const formData = new FormData();
+
+
+  formData.append('titulo', form.titulo);
+  formData.append('descripcion', form.descripcion);
+  formData.append('fechaHecho', form.fecha); // Asegurate que Java espere "fechaHecho"
+
+  formData.append('categoria', form.categoria);
+
+  formData.append('latitud', form.lat);
+  formData.append('longitud', form.lon);
+
+  if (form.pais) formData.append('pais', form.pais);
+  if (form.provincia) formData.append('provincia', form.provincia);
+  if (form.localidad) formData.append('localidad', form.localidad);
+
+  formData.append('esAnonimo', form.anonimo);
+
+  if (userStore.isAuthenticated && userStore.user) {
+    formData.append('idUsuario', userStore.user.id);
+  }
+
+  form.archivos.forEach(file => {
+    formData.append('archivos', file);
+  });
+
   try {
-    const formData = new FormData();
-    formData.append('titulo', form.titulo);
-    formData.append('descripcion', form.resumen);
-    formData.append('fechaHecho', form.fecha);
-    formData.append('categoriaNombre', form.categoria);
-    formData.append('latitud', form.lat);
-    formData.append('longitud', form.lon);
-
-    if (form.pais) formData.append('pais', form.pais);
-    if (form.provincia) formData.append('provincia', form.provincia);
-    if (form.localidad) formData.append('localidad', form.localidad);
-
-    // NUEVO: Enviar flag de anónimo
-    formData.append('esAnonimo', form.anonimo);
-
-    // Si el usuario está autenticado, enviamos su ID.
-    // Si no está autenticado, este campo no se envía y el backend asumirá contribuyente anónimo.
-    if (userStore.isAuthenticated && userStore.user) {
-      formData.append('idUsuario', userStore.user.id);
-    }
-
-    form.archivos.forEach(file => {
-      formData.append('archivos', file);
-    });
-
-    await apiClient.post('/hechos', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    // CORRECCIÓN 2: NO PONER MANUALMENTE EL HEADER Content-Type
+    // Axios detecta que es FormData y pone el header correcto con el boundary automáticamente.
+    await apiClient.post('/hechos', formData);
 
     mostrarAlerta('¡Éxito!', 'Hecho publicado correctamente.');
 
@@ -416,7 +416,7 @@ const submitHecho = async () => {
     console.error("Error:", error);
     mostrarAlerta('Error', error.response?.data?.message || 'Error al conectar con el servidor', 'error');
   } finally {
-    loading.value = false;
+    cargando.value = false;
   }
 };
 </script>
