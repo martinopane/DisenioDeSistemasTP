@@ -21,6 +21,38 @@ public class RepositorioHechos {
     private RepositorioHechos(){
     }
 
+    public void agregarHecho(Hecho hecho) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(hecho);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Hecho> buscarPorContribuyente(Long idContribuyente) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            String jpql = "SELECT h FROM Hecho h " +
+                    "JOIN FETCH h.categoria " +
+                    "JOIN FETCH h.ubicacion " +
+                    "WHERE h.contribuyente.id = :id " +
+                    "ORDER BY h.fechaCarga DESC";
+
+            TypedQuery<Hecho> query = em.createQuery(jpql, Hecho.class);
+            query.setParameter("id", idContribuyente);
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 
     public static RepositorioHechos getInstancia() {
         if (instancia == null) {
@@ -114,12 +146,23 @@ public class RepositorioHechos {
     public Hecho obtenerPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.find(Hecho.class, id);
+
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.contenidosMultimedia " + // Traemos también las fotos por si las dudas
+                    "WHERE h.id = :id";
+
+            TypedQuery<Hecho> query = em.createQuery(jpql, Hecho.class);
+            query.setParameter("id", id);
+
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
         } finally {
             em.close();
         }
     }
-
 
     public List<Hecho> buscarPorTextoLibre(String texto) {
 
@@ -171,4 +214,45 @@ public class RepositorioHechos {
 
 
     }
+
+    public List<Hecho> buscarPendientes() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // Traemos con FETCH para que no falle al serializar (mismo fix de antes)
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "WHERE h.estado = :estado " +
+                    "ORDER BY h.fechaCarga ASC"; // Los más viejos primero
+
+            TypedQuery<Hecho> query = em.createQuery(jpql, Hecho.class);
+            query.setParameter("estado", modelo.Colecciones.EstadoHecho.PENDIENTE);
+
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Hecho> buscarPaginados(int pagina, int tamanio) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            int offset = (pagina - 1) * tamanio;
+
+            // Ordenamos por fecha de carga descendente (lo más nuevo primero)
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "WHERE h.visible = true " +
+                    "ORDER BY h.fechaCarga DESC, h.id DESC";
+
+            return em.createQuery(jpql, Hecho.class)
+                    .setFirstResult(offset)
+                    .setMaxResults(tamanio)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 }

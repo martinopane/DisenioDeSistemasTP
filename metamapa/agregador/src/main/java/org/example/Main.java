@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
+import io.javalin.http.HandlerType;
 import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
@@ -58,6 +59,23 @@ public class Main {
             }
             middlewares.AuthMiddleware.validarToken(ctx);
         });
+
+        // 2. Ruta /hechos
+        api_publica.before("/hechos", ctx -> {
+            if (ctx.method().equals(HandlerType.POST)) {
+                middlewares.AuthMiddleware.validarTokenOpcional(ctx);
+            }
+        });
+
+        // 3. Ruta /solicitudes ESTRICTA (Solo usuarios logueados pueden denunciar/pedir bajas)
+        api_publica.before("/solicitudes", ctx -> {
+            if (ctx.method().equals(HandlerType.POST)) {
+                middlewares.AuthMiddleware.validarToken(ctx);
+            }
+        });
+
+
+
         presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
 
 
@@ -81,12 +99,6 @@ public class Main {
                 throw new BadRequestResponse("Modo de navegación inválido. Usar 'CURADA' o 'IRRESTRICTA'.");
             }
         });
-
-        System.out.println("=================================================");
-        System.out.println(" SERVIDOR AGREGADOR INICIADO Y LISTO PARA USAR");
-        System.out.println("   API Pública: http://localhost:8080/");
-        System.out.println("   API Admin:   http://localhost:8081/");
-        System.out.println("=================================================");
 
     }
 

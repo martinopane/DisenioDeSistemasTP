@@ -15,6 +15,7 @@ import logica.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.*; // Importamos todo persistencia
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,7 +43,7 @@ public class HechoController {
     }
     public static void addRoutes(Javalin app) {
         app.post("/hechos", HechoController::crearHechoConMultimedia);
-  //todo:revisar si faltan rutasss
+        app.put("/hechos/{id}", HechoController::modificarHecho);
         app.get("/hechos/{idHecho}/solicitudes", HechoController::consultarSolicitudesEliminacionHandler);
         app.get("/hechos/{idHecho}/solicitudes/{idSolicitudEliminacion}", HechoController::consultarSolicitudEliminacionHandler);
         app.post("/hechos/{idHecho}/solicitudes", HechoController::crearSolicitudEliminacionHandler);
@@ -188,6 +189,8 @@ public class HechoController {
         String latitudStr = ctx.formParam("latitud");
         String longitudStr = ctx.formParam("longitud");
         String categoriaNombre = ctx.formParam("categoriaNombre");
+        String idUsuarioStr = ctx.formParam("idUsuario");
+        String esAnonimoStr = ctx.formParam("esAnonimo");
 
 
         if (titulo == null || fechaHechoStr == null || latitudStr == null || longitudStr == null || categoriaNombre == null) {
@@ -220,6 +223,7 @@ public class HechoController {
             nuevoHecho.setUbicacion(ubicacion);
             nuevoHecho.setCategoria(categoria);
             nuevoHecho.setOrigen(Origen.CONTRIBUYENTE);
+            nuevoHecho.setEstado(EstadoHecho.PENDIENTE);
 
             nuevoHecho.setVisible(true);
             nuevoHecho.setAnonimo(false);
@@ -247,6 +251,56 @@ public class HechoController {
             ctx.status(500).result("Error interno al procesar el hecho: " + e.getMessage());
             e.printStackTrace(); // Imprime el stack trace en los logs del contenedor
         }
+    }
+
+    public static void modificarHecho(Context ctx) {
+        Long idHecho = Long.parseLong(ctx.pathParam("id"));
+
+        // Obtenemos JSON del body
+        Map<String, Object> body = ctx.bodyAsClass(Map.class);
+        String titulo = (String) body.get("titulo");
+        String descripcion = (String) body.get("descripcion");
+        Number idUsuarioNum = (Number) body.get("idUsuario"); // El usuario que intenta editar
+
+        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+        if (hecho == null) {
+            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado.");
+            return;
+        }
+
+        // 1. Validar que el usuario sea el dueño
+        if (idUsuarioNum == null || hecho.getContribuyente() == null || !hecho.getContribuyente().getId().equals(idUsuarioNum.longValue())) {
+            ctx.status(HttpStatus.FORBIDDEN).result("No tienes permiso para editar este hecho.");
+            return;
+        }
+
+        // 2. Validar plazo de 1 semana
+        long dias = ChronoUnit.DAYS.between(hecho.getFechaCarga(), LocalDate.now());
+        if (dias > 7) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("El plazo de modificación (1 semana) ha expirado.");
+            return;
+        }
+
+        // 3. Aplicar cambios y volver a estado PENDIENTE para revisión
+        if (titulo != null) hecho.setTitulo(titulo);
+        if (descripcion != null) hecho.setDescripcion(descripcion);
+
+        hecho.setEstado(EstadoHecho.PENDIENTE); // Sujeto a nueva revisión
+
+        // Guardamos (usando JPA directo o repositorio)
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.merge(hecho);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+
+        ctx.json(hecho);
     }
 
     public static void getContenidoMultimedia(Context ctx) {

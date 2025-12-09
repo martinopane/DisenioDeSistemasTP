@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.ArrayList;
 
@@ -56,6 +57,13 @@ public class Hecho {
     @Column (name = "anonimo")
     private Boolean anonimo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoHecho estado;
+
+    @Column(name = "visible")
+    private Boolean visible;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
@@ -68,6 +76,10 @@ public class Hecho {
             fetch = FetchType.EAGER
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
+
+    @Column(name = "comentario_revision", columnDefinition = "TEXT")
+    private String comentarioRevision;
+
 
     @JsonIgnore
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
@@ -286,12 +298,41 @@ public class Hecho {
         return map;
     }
 
-
     public Contribuyente getContribuyente() {
         return contribuyente;
     }
 
     public void setContribuyente(Contribuyente contribuyente) {
         this.contribuyente = contribuyente;
+    }
+
+    public void setVisible(Boolean visible) {
+        this.visible = visible;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public boolean esEditable() {
+        if (this.fechaCarga == null) return true; // Si no tiene fecha, asumimos editable
+        long diasDiferencia = ChronoUnit.DAYS.between(this.fechaCarga, LocalDate.now());
+        return diasDiferencia <= 7;
+    }
+
+    public EstadoHecho getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoHecho estado) {
+        this.estado = estado;
+    }
+
+    public String getComentarioRevision() {
+        return comentarioRevision;
+    }
+
+    public void setComentarioRevision(String comentarioRevision) {
+        this.comentarioRevision = comentarioRevision;
     }
 }
