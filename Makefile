@@ -1,6 +1,6 @@
 # Variables de configuracion
 
-TRAEFIK_CERT_DIR:=traefik/certs/metamapa
+TRAEFIK_CERT_DIR:=traefik/certs/metamapa/metamapa.com
 
 define TRAEFIK_EXT
 'authorityKeyIdentifier=keyid,issuer' \
@@ -141,6 +141,36 @@ install-traefik-certs:
 	MSYS_NO_PATHCONV=1 openssl req -new -key metamapa.com.key -out metamapa.com.csr -subj "/C=AR/ST=CABA/L=Buenos Aires/O=UTN/CN=metamapa.com" ; \
 	printf '%s\n' $(TRAEFIK_EXT) > metamapa.ext ; \
 	openssl x509 -req -in metamapa.com.csr -CA rootCA.pem -CAkey rootCA.key -CAcreateserial -out metamapa.com.crt -days 825 -sha256 -extfile metamapa.ext ;
+
+# con sudo
+.PHONY: update-ca-certificates
+update-ca-certificates:
+	cp $(TRAEFIK_CERT_DIR)/rootCA.pem /usr/local/share/ca-certificates/metamapa.com.crt ; \
+	chmod -x /usr/local/share/ca-certificates/metamapa.com.crt ; \
+	update-ca-certificates
+
+#sudo apt install libnss3-tools
+# sin sudo (sin usuario root, usar con el usuario normal)
+.PHONY: certutil
+certutil:
+	for CERTDB in $$(find ~/ -name "cert8.db" 2>/dev/null) ; do \
+		CERTDIR=$$(dirname $${CERTDB}) ; \
+		printf "%s\n" "$${CERTDB}" ; \
+		certutil -d dbm:$${CERTDIR} -A -t "TCu,Cu,Tu" -n metamapa.com -i /usr/local/share/ca-certificates/metamapa.com.crt || true ; \
+	done ;
+	for CERTDB in $$(find ~/ -name "cert9.db" 2>/dev/null) ; do \
+		CERTDIR=$$(dirname $${CERTDB}) ; \
+		printf "%s\n" "$${CERTDB}" ; \
+		certutil -d sql:$${CERTDIR} -A -t "TCu,Cu,Tu" -n metamapa.com -i /usr/local/share/ca-certificates/metamapa.com.crt || true ; \
+	done ;
+
+.PHONY: mkcert
+mkcert:
+	mkdir -p /etc/ssl/metamapa.com ; \
+	cd /etc/ssl ; \
+	chmod 777 -R . ; \
+	mkcert -install ; \
+	mkcert metamapa.com "*.metamapa.com"
 
 # Crear certificados autofirmados para proxy reverso
 .PHONY: install-keycloak-certs
