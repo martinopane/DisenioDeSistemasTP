@@ -181,7 +181,6 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import apiClient from '../api/axiosClient';
 import { useRouter } from 'vue-router';
-// Importamos el store de usuario para saber si está logueado
 import { userStore } from '../stores/userStore';
 
 // === FIX ICONOS LEAFLET ===
@@ -198,7 +197,6 @@ fixLeafletIcons();
 
 const router = useRouter();
 
-// Estado Reactivo
 const form = reactive({
   titulo: '',
   resumen: '',
@@ -210,10 +208,9 @@ const form = reactive({
   provincia: '',
   localidad: '',
   archivos: [],
-  anonimo: false // Checkbox de anónimo
+  anonimo: false
 });
 
-// Notificaciones (Toast)
 const notificacion = reactive({
   visible: false,
   titulo: '',
@@ -229,7 +226,6 @@ const mostrarAlerta = (titulo, mensaje, tipo = 'success') => {
   setTimeout(() => { notificacion.visible = false; }, 4000);
 };
 
-// Buscador
 const busquedaInput = ref('');
 const resultados = ref([]);
 const buscando = ref(false);
@@ -240,29 +236,26 @@ let debounceTimeout = null;
 let map = null;
 let marker = null;
 
-// --- MODIFICACIÓN CLAVE AQUÍ ---
 onMounted(async () => {
   initMap();
   detectarUbicacion();
 
-  // Si el store dice que no estamos autenticados, intentamos cargar el perfil
-  // por si el usuario recargó la página y hay una cookie válida.
   if (!userStore.isAuthenticated) {
-    await userStore.fetchProfile();
+    try {
+      await userStore.fetchProfile();
+    } catch (e) {
+      // Ignoramos el error 401 aquí porque es normal para un invitado
+      console.log("Visitante anónimo (sin sesión activa)");
+    }
   }
 });
-// ------------------------------
 
-// --- MAPA ---
 const initMap = () => {
   map = L.map('mapContainer').setView([-34.6037, -58.3816], 5);
-
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors'
   }).addTo(map);
-
   map.on('click', async (e) => {
-    // Al clickear el mapa, cerramos sugerencias para limpiar la vista
     cerrarSugerencias();
     await procesarCoordenadas(e.latlng.lat, e.latlng.lng);
   });
@@ -274,7 +267,6 @@ const actualizarMarcador = (lat, lon, zoom = 15) => {
   map.flyTo([lat, lon], zoom);
 };
 
-// --- GPS ---
 const detectarUbicacion = () => {
   if (!navigator.geolocation) {
     mostrarAlerta('GPS no disponible', 'Tu navegador no soporta geolocalización', 'error');
@@ -312,8 +304,6 @@ const procesarCoordenadas = async (lat, lon) => {
   } catch (e) { console.warn("Error reverse geo", e); }
 };
 
-// --- AUTOCOMPLETADO (Logica mejorada) ---
-
 const cerrarSugerencias = () => {
   resultados.value = [];
 };
@@ -325,28 +315,23 @@ const limpiarBusqueda = () => {
 
 const onInputBusqueda = () => {
   if (debounceTimeout) clearTimeout(debounceTimeout);
-
   if (!busquedaInput.value || busquedaInput.value.length < 3) {
     resultados.value = [];
     return;
   }
-
   debounceTimeout = setTimeout(async () => {
     if (!busquedaInput.value) {
       resultados.value = [];
       return;
     }
-
     buscando.value = true;
     try {
       const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(busquedaInput.value)}&format=json&addressdetails=1&limit=5`;
       const res = await axios.get(url);
-
       if (!busquedaInput.value) {
         resultados.value = [];
         return;
       }
-
       resultados.value = res.data;
     } catch (error) {
       console.error(error);
@@ -359,12 +344,10 @@ const onInputBusqueda = () => {
 const seleccionarUbicacion = (item) => {
   const lat = parseFloat(item.lat);
   const lon = parseFloat(item.lon);
-
   procesarCoordenadas(lat, lon);
   resultados.value = [];
 };
 
-// --- SUBMIT ---
 const handleFileUpload = (event) => {
   form.archivos = Array.from(event.target.files);
 };
@@ -389,11 +372,13 @@ const submitHecho = async () => {
     if (form.provincia) formData.append('provincia', form.provincia);
     if (form.localidad) formData.append('localidad', form.localidad);
 
-    // NUEVO: Enviar flag de anónimo
-    formData.append('esAnonimo', form.anonimo);
+    // --- CORRECCIÓN IMPORTANTE ---
+    // Si el usuario NO está logueado, es obligatorio que sea anónimo.
+    // Si está logueado, respetamos el checkbox del formulario.
+    const esAnonimoEnvio = !userStore.isAuthenticated ? true : form.anonimo;
+    formData.append('esAnonimo', esAnonimoEnvio);
+    // -----------------------------
 
-    // Si el usuario está autenticado, enviamos su ID.
-    // Si no está autenticado, este campo no se envía y el backend asumirá contribuyente anónimo.
     if (userStore.isAuthenticated && userStore.user) {
       formData.append('idUsuario', userStore.user.id);
     }

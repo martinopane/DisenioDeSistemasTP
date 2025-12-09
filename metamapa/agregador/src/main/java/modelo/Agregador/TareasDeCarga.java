@@ -171,6 +171,9 @@ public class TareasDeCarga {
                         categoriaNormalizada,
                         origenEnum
                 );
+
+                hecho.setVisible(true);
+                hecho.setEstado(EstadoHecho.ACEPTADA);
                 hecho.setFuente(fuenteNormalizada);
                 if (dto.getContenidosMultimedia() != null) {
 
