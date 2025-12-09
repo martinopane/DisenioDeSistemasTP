@@ -26,12 +26,12 @@ public class Hecho {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    // --- YA CORREGIDO ---
+
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    // --- YA CORREGIDO ---
+
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
@@ -57,14 +57,21 @@ public class Hecho {
     private Boolean anonimo;
 
 
-    // --- CAMBIO AQUÍ: Añadir cascade a Fuente ---
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
     private Fuente fuente;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoHecho estado;
+
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "contribuyente_id")
+    private Contribuyente contribuyente;
+
     @OneToMany(
             mappedBy = "hecho",
-            cascade = CascadeType.ALL, // ALL incluye PERSIST y MERGE, está bien
+            cascade = CascadeType.ALL,
             orphanRemoval = true,
             fetch = FetchType.EAGER
     )
@@ -116,7 +123,10 @@ public class Hecho {
     public void setContenidosMultimedia(List<ContenidoMultimedia> contenidosMultimedia) { this.contenidosMultimedia = contenidosMultimedia; }
     public List<Etiqueta> getEtiquetas() { return etiquetas; }
     public void setEtiquetas(List<Etiqueta> etiquetas) { this.etiquetas = etiquetas; }
-
+    public Contribuyente getContribuyente() { return contribuyente; }
+    public void setContribuyente(Contribuyente contribuyente) { this.contribuyente = contribuyente; }
+    public EstadoHecho getEstado() { return estado; }
+    public void setEstado(EstadoHecho estado) { this.estado = estado; }
     public void agregarMultimedia(ContenidoMultimedia contenido) {
         if (this.contenidosMultimedia == null) {
             this.contenidosMultimedia = new ArrayList<>();
