@@ -50,11 +50,16 @@ public class HechoController {
     }
 
     private static void consultarHechosHandler(Context ctx) {
-        System.out.println("--> GET /hechos solicitado. Consultando DB..."); // LOG 1
         try {
-            List<Hecho> hechos = repositorioHechos.findAll();
-            System.out.println("<-- Hechos encontrados: " + hechos.size()); // LOG 2
+            // 1. Obtener parámetros de paginación (con valores por defecto)
 
+            int pagina = ctx.queryParamAsClass("page", Integer.class).getOrDefault(1);
+            int limite = ctx.queryParamAsClass("limit", Integer.class).getOrDefault(20);
+
+            // 2. Llamar al repositorio paginado
+            List<Hecho> hechos = repositorioHechos.buscarPaginados(pagina, limite);
+
+            // 3. Responder
             if (hechos.isEmpty()) {
                 ctx.json(new ArrayList<>());
             } else {
@@ -62,7 +67,7 @@ public class HechoController {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error al obtener hechos");
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error al obtener hechos");
         }
     }
 
@@ -73,24 +78,15 @@ public class HechoController {
     }
 
     private static void consultarHechoHandler(Context ctx) {
-        try {
 
-            Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
+        Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
 
-            Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
+        Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
 
-            if (hecho != null) {
-                ctx.json(hecho);
-            } else {
-                ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
-            }
-
-        } catch (NumberFormatException e) {
-
-            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido. Debe ser numérico.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno del servidor");
+        if (hecho != null) {
+            ctx.json(hecho);
+        } else {
+            ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
         }
     }
 

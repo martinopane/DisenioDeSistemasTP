@@ -24,6 +24,10 @@ define HOSTS
 '$(1) cargador_proxy_1-dev.metamapa.com' \
 '$(1) keycloak-dev.metamapa.com' \
 '$(1) grafana-dev.metamapa.com' \
+'$(1) loki-dev.metamapa.com' \
+'$(1) prometheus-dev.metamapa.com' \
+'$(1) cadvisor-dev.metamapa.com' \
+'$(1) influxdb-dev.metamapa.com' \
 '$(1) mailpit-dev.metamapa.com' \
 '$(1) whoami-dev.metamapa.com'
 endef
@@ -112,12 +116,12 @@ NO_CACHE:=
 
 .PHONY: install-windows-hosts
 install-windows-hosts:
-	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[C:\Windows\System32\drivers\etc\hosts] || [/c/Windows/System32/drivers/etc/hosts]' ;
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[Windows: C:\Windows\System32\drivers\etc\hosts] || [Cygwin: /c/Windows/System32/drivers/etc/hosts] || [Linux: /etc/hosts]' ;
 	@printf '%s\n' $(call HOSTS,127.0.0.1) ;
 
 .PHONY: install-linux-hosts
 install-linux-hosts:
-	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[/etc/hosts]' ;
+	@printf 'Agrega las siguientes entradas al archivo hosts %s:\n' '[Linux: /etc/hosts]' ;
 	@printf '%s\n' $(call HOSTS,172.18.2.2) ;
 
 # Instalar los certificados necesarios para que traefik funcione
@@ -180,6 +184,12 @@ install-keycloak-certs:
 	keytool -export -alias 127.0.0.1 -storepass asd123 -file $(KEYCLOAK_CERT_DIR)/server.cer -keystore $(KEYCLOAK_CERT_DIR)/keystore.jks
 	keytool -import -v -trustcacerts -alias 127.0.0.1 -file $(KEYCLOAK_CERT_DIR)/server.cer -keystore $(KEYCLOAK_CERT_DIR)/cert.jks -keypass asd123 -storepass asd123
 
+.PHONY: configure-docker-daemon
+configure-docker-daemon:
+	@printf 'Agrega la siguiente configuracion al daemon de Docker %s:\n' '[Docker Desktop: Settings > Docker Engine] || [Linux: /etc/docker/daemon.json]' ;
+	@printf '%s\n' '' '{' '  "metrics-addr": "127.0.0.1:9323"' '}' '' ;
+	@printf 'Guarda la configuracion.\n'
+	@printf 'Reinicia el daemon de Docker para aplicar los cambios [Debian/Ubuntu: sudo systemctl restart docker].\n' ;
 
 ##########################################################################################
 
