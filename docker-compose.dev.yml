@@ -15,7 +15,7 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 192.168.1.0/24
+        - subnet: 172.23.0.0/24
 
   keycloak-net:
     name: keycloak-net
@@ -23,7 +23,7 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 192.168.2.0/24
+        - subnet: 172.24.0.0/24
 
   grafana-net:
     name: grafana-net
@@ -31,14 +31,14 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 192.168.3.0/24
+        - subnet: 172.25.0.0/24
 
 services:
 
   traefik:
     container_name: traefik-dev
     #build:
-    image: traefik:v3.1
+    image: traefik:v3
     hostname: 'traefik'
     ports:
       - "80:80"
@@ -73,6 +73,9 @@ services:
       - "--providers.file.watch=true"
       - "--log.filePath=/var/log/traefik.log"
       - "--log.level=DEBUG"
+      - "--accesslog=true"
+      - "--accesslog.filepath=/var/log/access.log"
+      - "--accesslog.format=json" #common
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       TZ: America/Argentina/Buenos_Aires
@@ -87,6 +90,7 @@ services:
       #- ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/certs/bundle_nginx.crt # CERTIFICATE
       - ./traefik/configuration:/configuration
       - ./traefik/user-credentials:/user-credentials:ro
+      - ./traefik/opt/var/log/:/var/log/
 
 
   cliente:
@@ -690,6 +694,8 @@ services:
     depends_on:
       - prometheus
       - loki
+      - promtail
+      - influxdb
       - traefik
     restart: unless-stopped
     volumes:
@@ -702,17 +708,24 @@ services:
     hostname: 'loki'
     ports:
       - "3100:3100"
-    #expose:
+    expose:
+      - 3100
     networks:
       - grafana-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    #labels:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.loki.rule=Host(`loki-dev.metamapa.com`)"
+      - "traefik.http.routers.loki.entrypoints=websecure"
+      - "traefik.http.routers.loki.tls=true"
     command:
       - "-config.file=/etc/loki/local-config.yaml"
     #entrypoint: /usr/local/bin/entrypoint.sh
     #environment:
-    #depends_on:
+    depends_on:
+      - traefik
     restart: unless-stopped
     volumes:
       - ./grafana/loki/opt/wal/:/wal/
@@ -727,16 +740,26 @@ services:
     hostname: 'prometheus'
     ports:
       - "9090:9090"
-    #expose:
+    expose:
+      - 9090
     networks:
       - grafana-net
+      - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    #labels:
-    #command:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.prometheus.rule=Host(`prometheus-dev.metamapa.com`)"
+      - "traefik.http.routers.prometheus.entrypoints=websecure"
+      - "traefik.http.routers.prometheus.tls=true"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
     #entrypoint: /usr/local/bin/entrypoint.sh
     #environment:
-    #depends_on:
+    depends_on:
+      - node_exporter
+      - cadvisor
+      - traefik
     restart: unless-stopped
     volumes:
       - ./grafana/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
@@ -757,7 +780,8 @@ services:
       - "-config.file=/etc/promtail/config.yml"
     #entrypoint: /usr/local/bin/entrypoint.sh
     #environment:
-    #depends_on:
+    depends_on:
+      - loki
     restart: unless-stopped
     volumes:
       - /var/log:/var/log
@@ -794,18 +818,87 @@ services:
     #expose:
     networks:
       - grafana-net
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cadvisor.rule=Host(`cadvisor-dev.metamapa.com`)"
+      - "traefik.http.routers.cadvisor.entrypoints=websecure"
+      - "traefik.http.routers.cadvisor.tls=true"
+    #command:
+      #- --logtostderr
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    #environment:
+    depends_on:
+      - traefik
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:rw
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    privileged: true
+
+  influxdb:
+    container_name: influxdb-dev
+    #build:
+    image: influxdb:2.7
+    hostname: 'influxdb'
+    ports:
+      - "8086:8086"
+    expose:
+      - 8086
+    networks:
+      - grafana-net
+      - traefik-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.influxdb.rule=Host(`influxdb-dev.metamapa.com`)"
+      - "traefik.http.routers.influxdb.entrypoints=websecure"
+      - "traefik.http.routers.influxdb.tls=true"
+    #command:
+    #entrypoint: /usr/local/bin/entrypoint.sh
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=dev
+      - DOCKER_INFLUXDB_INIT_PASSWORD=asddsa123
+      - DOCKER_INFLUXDB_INIT_ORG=dev-org
+      - DOCKER_INFLUXDB_INIT_BUCKET=dev-bucket
+      - DOCKER_INFLUXDB_INIT_RETENTION=7d
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=dev-token-123
+    depends_on:
+      - traefik
+    restart: unless-stopped
+    volumes:
+      - ./grafana/influxdb/opt/var/lib/influxdb2/:/var/lib/influxdb2/
+      - ./grafana/influxdb/opt/etc/influxdb2/:/etc/influxdb2/
+
+  telegraf:
+    container_name: telegraf-dev
+    #build:
+    image: telegraf:latest
+    hostname: 'telegraf'
+    #ports:
+    #expose:
+    networks:
+      - grafana-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     #labels:
     #command:
     #entrypoint: /usr/local/bin/entrypoint.sh
     #environment:
-    #depends_on:
+    depends_on:
+      - influxdb
     restart: unless-stopped
     volumes:
+      - ./grafana/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
       - /var/run/docker.sock:/var/run/docker.sock
-      - /sys:/sys
-      - /var/lib/docker/:/var/lib/docker
 
 
   mailpit:

@@ -35,6 +35,10 @@
 /grafana/loki/opt/
 /grafana/prometheus/opt/
 /grafana/promtail/opt/
+/grafana/node_exporter/opt/
+/grafana/cadvisor/opt/
+/grafana/influxdb/opt/
+/grafana/telegraf/opt/
 
 /mailpit/db/
 /mailpit/log/
