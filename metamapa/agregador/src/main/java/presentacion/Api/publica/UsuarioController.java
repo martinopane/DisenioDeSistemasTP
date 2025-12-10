@@ -3,15 +3,13 @@ package presentacion.Api.publica;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import io.javalin.http.UnauthorizedResponse;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
-import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Permiso;
 import modelo.Colecciones.Rol;
 import persistencia.JPAUtil;
 
-import java.time.LocalDate;
 import java.util.*;
 
 public class UsuarioController {
@@ -21,73 +19,22 @@ public class UsuarioController {
     }
 
     private static void obtenerPerfil(Context ctx) {
-        // 1. Obtener datos del Token (inyectados por AuthMiddleware)
-        String keycloakId = ctx.attribute("keycloak_id");
-        String username = ctx.attribute("username");
-        String email = ctx.attribute("email");
-        String nombreReal = ctx.attribute("given_name");
-        String apellidoReal = ctx.attribute("family_name");
 
-        if (keycloakId == null) {
-            ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("error", "Token inválido o falta autenticación"));
-            return;
+        Cuenta usuarioContexto = ctx.attribute("usuario");
+
+        if (usuarioContexto == null) {
+            throw new UnauthorizedResponse("Usuario no autenticado o token inválido");
         }
 
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            Cuenta cuenta = null;
 
-            // 2. Buscar cuenta por Keycloak ID
-            try {
-                cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.keycloakId = :kid", Cuenta.class)
-                        .setParameter("kid", keycloakId)
-                        .getSingleResult();
-            } catch (NoResultException e) {
-                // No se encontró por ID de Keycloak.
-                // 3. ESTRATEGIA DE VINCULACIÓN O CREACIÓN
+            Cuenta cuenta = em.find(Cuenta.class, usuarioContexto.getId());
 
-                em.getTransaction().begin();
-                try {
-                    // A. Intentamos buscar por USERNAME (para vincular admins precargados)
-                    try {
-                        cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.user = :user", Cuenta.class)
-                                .setParameter("user", username)
-                                .getSingleResult();
-
-                        // Si existe, actualizamos su Keycloak ID y Email
-                        cuenta.setKeycloakId(keycloakId);
-                        cuenta.setEmail(email);
-                        em.merge(cuenta);
-                        System.out.println("Cuenta existente vinculada: " + username);
-
-                    } catch (NoResultException exUser) {
-
-                        String nombreFinal = (nombreReal != null && !nombreReal.isEmpty()) ? nombreReal : username;
-                        String apellidoFinal = (apellidoReal != null && !apellidoReal.isEmpty()) ? apellidoReal : "Sin Apellido";
-
-                        Contribuyente nuevoContribuyente = new Contribuyente(nombreFinal, apellidoFinal, LocalDate.now());
-
-                        em.persist(nuevoContribuyente);
-
-                        cuenta = new Cuenta();
-                        cuenta.setUser(username);
-                        cuenta.setKeycloakId(keycloakId);
-                        cuenta.setEmail(email);
-                        cuenta.setEsAdministrador(false); // Por defecto
-                        cuenta.setContribuyente(nuevoContribuyente);
-
-                        em.persist(cuenta);
-                        System.out.println("Nueva cuenta creada: " + username);
-                    }
-
-                    em.getTransaction().commit();
-                } catch (Exception ex) {
-                    if (em.getTransaction().isActive()) em.getTransaction().rollback();
-                    throw ex;
-                }
+            if (cuenta == null) {
+                throw new UnauthorizedResponse("Usuario no encontrado en base de datos");
             }
-
 
             Map<String, Object> respuesta = new HashMap<>();
             respuesta.put("id", cuenta.getId());

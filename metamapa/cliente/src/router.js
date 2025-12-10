@@ -1,179 +1,107 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from './views/Home.vue';
+import Login from './views/Login.vue';
+import Callback from './views/Callback.vue';
+import AdminPanel from './views/AdminPanel.vue';
+import GestionUsuarios from './views/GestionUsuarios.vue';
+import CrearColeccion from './views/CrearColeccion.vue';
 import Colecciones from './views/Colecciones.vue';
 import Mapa from './views/Mapa.vue';
-import Callback from './views/Callback.vue';
-import CrearHecho from './views/CrearHecho.vue';
-import FeedHechos from './views/FeedHechos.vue';
-import ExplorarView from './views/explorar.vue';
-import authService from './auth/authService';
-import CrearColeccion from './views/CrearColeccion.vue';
-import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
-import { userStore } from './stores/userStore';
-import Estadisticas from './views/Estadisticas.vue';
-import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 import MisHechos from './views/MisHechos.vue';
+import CrearHecho from './views/CrearHecho.vue';
 import EditarHecho from './views/EditarHecho.vue';
+import FeedHechos from './views/FeedHechos.vue';
+import RevisionHechos from './views/RevisionHechos.vue';
+import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
+import Estadisticas from './views/Estadisticas.vue';
+import explorar from './views/explorar.vue';
 
+// IMPORTANTE: Usamos el store para validar
+import { userStore } from './stores/userStore';
 
 const routes = [
-  {
-    path: '/',
-    name: 'Home',
-    component: Home,
-    meta: { requiresAuth: false } // <--- PÚBLICO
-  },
-  {
-    path: '/colecciones',
-    name: 'Colecciones',
-    component: Colecciones,
-    meta: { requiresAuth: false } // <--- PÚBLICO
-  },
+  { path: '/', name: 'Home', component: Home },
+  { path: '/login', name: 'Login', component: Login },
+  { path: '/callback', name: 'Callback', component: Callback },
 
-  {
-    path: '/colecciones/:handle/explorar',
-    name: 'ExplorarColeccion',
-    component: ExplorarView,
-    props: true,
-    meta: { requiresAuth: false }
-  },
+  // Rutas Públicas
+  { path: '/mapa', name: 'Mapa', component: Mapa },
+  { path: '/colecciones', name: 'Colecciones', component: Colecciones },
+  { path: '/explorar', name: 'Explorar', component: explorar },
+  { path: '/estadisticas', name: 'Estadisticas', component: Estadisticas },
+  { path: '/novedades', name: 'Novedades', component: FeedHechos },
 
-  {
-    path: '/admin/crear-coleccion',
-    name: 'CrearColeccion',
-    component: CrearColeccion,
-    meta: { requiresAuth: true, roles: ['ADMIN'] }
-  },
-
-
-  { path: '/admin',
-    name: 'AdminPanel',
-    component: () => import('./views/AdminPanel.vue'),
-    meta: { requiresAuth: true, roles: ['ADMIN'] }
-  },
-
+  // Rutas Protegidas (Usuario)
   {
     path: '/mis-hechos',
     name: 'MisHechos',
     component: MisHechos,
     meta: { requiresAuth: true }
   },
-
+  {
+    path: '/nuevo-hecho',
+    name: 'CrearHecho',
+    component: CrearHecho
+    // Sin requiresAuth para permitir acceso y que la vista maneje el anónimo
+  },
   {
     path: '/editar-hecho/:id',
     name: 'EditarHecho',
     component: EditarHecho,
     meta: { requiresAuth: true }
   },
-
   {
-    path: '/admin/usuarios',
-    name: 'GestionUsuarios',
-    component: () => import('./views/GestionUsuarios.vue'),
-    meta: { requiresAuth: true, roles: ['ADMIN'] }
+    path: '/solicitudes', // Ojo: Esta ruta suele ser de admin, ajustala si es necesario
+    name: 'Solicitudes',
+    component: SolicitudesEliminacion,
+    meta: { requiresAdmin: true }
   },
 
-
-  {
-    path: '/admin/revision-hechos',
-    name: 'RevisionHechos',
-    component: () => import('./views/RevisionHechos.vue'),
-    meta: { requiresAuth: true, roles: ['ADMIN'] }
-  },
-
-  {
-    path: '/admin/solicitudes-view', // La URL que pusimos en el botón
-    name: 'SolicitudesEliminacion',
-    component: SolicitudesEliminacion
-  },
-  {
-    path: '/nuevo-hecho',
-    name: 'CrearHecho',
-    component: CrearHecho,
-    meta: { requiresAuth: false }
-  },
-
-  {
-    path: '/novedades',
-    name: 'FeedHechos',
-    component: FeedHechos,
-    meta: { requiresAuth: false } // <--- PÚBLICO
-  },
-
-  {
-    path: '/mapa',
-    name: 'Mapa',
-    component: Mapa,
-    meta: { requiresAuth: false } // <--- PÚBLICO
-  },
-
-
-  {
-    path: '/callback',
-    name: 'Callback',
-    component: Callback,
-    meta: { requiresAuth: false } // <--- PÚBLICO (Necesario para recibir el token)
-  },
+  // Rutas Admin
   {
     path: '/admin',
     name: 'AdminPanel',
-    component: () => import('./views/AdminPanel.vue'),
-    meta: { requiresAuth: true, roles: ['ADMIN'] } // <--- PRIVADO (Solo este fuerza login)
+    component: AdminPanel,
+    meta: { requiresAdmin: true }
   },
   {
-    path: '/estadisticas',
-    name: 'Estadisticas',
-    component: Estadisticas,
-    meta: { requiresAuth: false } // <--- PÚBLICO
+    path: '/admin/gestion-usuarios',
+    name: 'GestionUsuarios',
+    component: GestionUsuarios,
+    meta: { requiresAdmin: true }
   },
   {
-    path: '/estadisticas/categorias/:id',
-    name: 'EstadisticasDetalleCategoria',
-    component: EstadisticasDetalle,
-    meta: { requiresAuth: false } // <--- PÚBLICO
+    path: '/admin/crear-coleccion',
+    name: 'CrearColeccion',
+    component: CrearColeccion,
+    meta: { requiresAdmin: true }
   },
   {
-    path: '/estadisticas/colecciones/:id',
-    name: 'EstadisticasDetalleColeccion',
-    component: EstadisticasDetalle,
-    meta: { requiresAuth: false } // <--- PÚBLICO
+    path: '/admin/revision-hechos',
+    name: 'RevisionHechos',
+    component: RevisionHechos,
+    meta: { requiresAdmin: true }
   }
-
 ];
 
 const router = createRouter({
   history: createWebHistory(),
-  routes,
+  routes
 });
 
-router.beforeEach(async (to, from, next) => {
-  // 1. Verificar autenticación básica con Keycloak
-  const isAuthenticated = await authService.isLoggedIn();
 
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    authService.login();
-    return;
-  }
-
-
-  if (isAuthenticated && !userStore.user) {
-    try {
-      await userStore.fetchProfile();
-    } catch (e) {
-      console.error("No se pudo cargar el perfil al navegar", e);
+router.beforeEach((to, from, next) => {
+  // Verificar Admin
+  if (to.meta.requiresAdmin) {
+    if (!userStore.isAuthenticated || !userStore.isAdmin) {
+      return next('/login'); // Va al login interno, NO a Keycloak
     }
   }
 
-  // 3. Verificar Roles
-  if (to.meta.roles && to.meta.roles.length > 0) {
-    const roleRequired = to.meta.roles[0];
-
-    const hasRole = userStore.hasRole(roleRequired);
-
-    if (!hasRole) {
-      alert("Acceso denegado: No tienes permisos suficientes.");
-      next('/');
-      return;
+  // Verificar Auth General
+  if (to.meta.requiresAuth) {
+    if (!userStore.isAuthenticated) {
+      return next('/login'); // Va al login interno
     }
   }
 

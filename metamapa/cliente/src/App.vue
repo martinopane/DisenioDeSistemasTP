@@ -21,8 +21,8 @@
 
           <router-link to="/estadisticas" class="nav-link">Estadisticas</router-link>
 
-          <router-link v-if="usuario" to="/mis-hechos" class="nav-link text-indigo-300 hover:text-indigo-100">
-          📁  Mis Aportes
+          <router-link v-if="userStore.isAuthenticated" to="/mis-hechos" class="nav-link text-indigo-300 hover:text-indigo-100">
+            📁  Mis Aportes
           </router-link>
 
           <router-link
@@ -33,13 +33,13 @@
             Reportar Hecho
           </router-link>
 
-          <div v-if="usuario" class="flex items-center gap-4 ml-4 border-l border-slate-700 pl-4 animate-fade-in">
+          <div v-if="userStore.isAuthenticated" class="flex items-center gap-4 ml-4 border-l border-slate-700 pl-4 animate-fade-in">
             <div class="text-right hidden md:block leading-tight">
               <span class="block text-sm font-bold text-white">
-                {{ userStore.user?.nombre || usuario.profile.given_name || usuario.profile.name }}
+                {{ userStore.user?.nombre || 'Usuario' }}
               </span>
-              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="usuario.profile.email">
-                {{ usuario.profile.email }}
+              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="userStore.user?.email">
+                {{ userStore.user?.email }}
               </span>
             </div>
 
@@ -60,13 +60,13 @@
             </button>
           </div>
 
-          <button
+          <router-link
               v-else
-              @click="hacerLogin"
+              to="/login"
               class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg transition shadow-lg hover:shadow-indigo-500/30 border border-transparent hover:border-indigo-400"
           >
             Iniciar Sesión
-          </button>
+          </router-link>
 
         </nav>
       </div>
@@ -91,51 +91,66 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { getUser, login, logout, mgr, isLoggedIn } from './auth/authService';
+import { getUser, logout, mgr, isLoggedIn } from './auth/authService';
 import { useRouter } from 'vue-router';
 import { userStore } from './stores/userStore';
+import axiosAdmin from './api/axiosAdmin';
 
 const usuario = ref(null);
 const router = useRouter();
 
-// --- Lógica de Login ---
-const hacerLogin = async () => {
-  console.log("🔵 Click en Login -> Redirigiendo a Keycloak...");
-  try {
-    await login();
-  } catch (error) {
-    console.error("🔴 Error al iniciar login:", error);
-  }
-};
+// hacerLogin ya no se usa desde el template, pero lo dejamos o borramos (el botón ahora es un link)
 
 const hacerLogout = async () => {
   console.log("🟠 Cerrando sesión...");
-  userStore.logout();
-  await logout();
+  userStore.clearUser();
+
+  try {
+    // Logout opcional en backend
+    await axiosAdmin.post('/auth/logout');
+  } catch(e) {}
+
+  if (await isLoggedIn()) {
+    await logout();
+  } else {
+    router.push('/login');
+  }
 };
 
 
 onMounted(async () => {
-  // 1. Verificar si hay sesión activa al cargar la página
+  // 1. Verificar si hay sesión activa al cargar la página (Keycloak)
   if (await isLoggedIn()) {
     usuario.value = await getUser();
     console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
-    await userStore.fetchProfile();
+
+    // Sincronizar store
+    userStore.setUser({
+      nombre: usuario.value.profile.preferred_username || usuario.value.profile.name,
+      email: usuario.value.profile.email,
+      esAdmin: false, // O lógica para detectar rol de KC
+      token: usuario.value.access_token
+    });
   } else {
-    console.log("⚪ No hay sesión activa.");
+    console.log("⚪ No hay sesión activa de Keycloak.");
   }
 
   // 2. Configurar listeners de Keycloak
   mgr.events.addUserLoaded(async (user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;
-    await userStore.fetchProfile();
+    userStore.setUser({
+      nombre: user.profile.preferred_username,
+      email: user.profile.email,
+      esAdmin: false,
+      token: user.access_token
+    });
   });
 
   mgr.events.addUserUnloaded(() => {
     console.log("👋 Evento: Usuario desconectado");
     usuario.value = null;
-    userStore.logout();
+    userStore.clearUser();
     router.push('/');
   });
 });

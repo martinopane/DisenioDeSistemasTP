@@ -1,89 +1,147 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h2 class="text-2xl font-bold mb-6">Gestión de Solicitudes de Eliminación</h2>
+  <div class="min-h-screen bg-slate-900 text-white p-6">
+    <div class="max-w-6xl mx-auto">
 
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Motivo</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
-        </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-        <tr v-for="solicitud in solicitudes" :key="solicitud.id">
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ solicitud.id }}</td>
+      <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+        <div>
+          <h1 class="text-3xl font-bold text-red-400">Solicitudes de Eliminación</h1>
+          <p class="text-slate-400 text-sm mt-1">Gestionar peticiones de baja de contenido.</p>
+        </div>
+        <button @click="$router.push('/admin')" class="text-sm text-slate-400 hover:text-white flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Volver al Panel
+        </button>
+      </div>
 
-          <td class="px-6 py-4 text-sm text-gray-500">{{ solicitud.descripcion }}</td>
+      <div v-if="loading" class="text-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-500 mx-auto"></div>
+        <p class="text-slate-500 mt-4">Cargando solicitudes...</p>
+      </div>
 
-          <td class="px-6 py-4 whitespace-nowrap">
-              <span :class="claseEstado(solicitud.estado)" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
-                {{ solicitud.estado }}
+      <div v-else-if="solicitudes.length === 0" class="text-center py-20 bg-slate-800 rounded-xl border border-slate-700 border-dashed">
+        <div class="text-5xl mb-4">✅</div>
+        <h3 class="text-xl font-bold text-white">Todo limpio</h3>
+        <p class="text-slate-400">No hay solicitudes pendientes de revisión.</p>
+      </div>
+
+      <div v-else class="grid gap-6">
+        <div v-for="solicitud in solicitudes" :key="solicitud.id" class="bg-slate-800 rounded-xl border border-slate-700 p-6 flex flex-col md:flex-row gap-6 hover:border-red-500/50 transition-colors">
+
+          <div class="flex-grow">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="px-2 py-1 rounded text-xs font-bold bg-red-900/50 text-red-300 border border-red-900">
+                PENDIENTE
               </span>
-          </td>
-
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-            <div v-if="solicitud.estado === 'PENDIENTE'">
-              <button @click="procesar(solicitud.id, 'aprobar')" class="text-green-600 hover:text-green-900 mr-4 font-bold">Aceptar</button>
-              <button @click="procesar(solicitud.id, 'rechazar')" class="text-red-600 hover:text-red-900 font-bold">Rechazar</button>
+              <span class="text-xs text-slate-500">{{ formatDate(solicitud.fechaSolicitud) }}</span>
             </div>
-            <span v-else class="text-gray-400">Procesada</span>
-          </td>
-        </tr>
-        </tbody>
-      </table>
+
+            <h3 class="text-lg font-bold text-white mb-2">
+              Motivo: <span class="text-slate-300 font-normal">{{ solicitud.descripcion }}</span>
+            </h3>
+
+            <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 mt-3">
+              <p class="text-xs text-slate-500 uppercase font-bold mb-1">Hecho Reportado:</p>
+              <router-link v-if="solicitud.hecho" :to="'/editar-hecho/' + solicitud.id_hecho" class="text-indigo-400 hover:underline font-medium">
+                Ver hecho #{{ solicitud.id_hecho }}
+              </router-link>
+              <span v-else class="text-gray-500 italic">Hecho no disponible</span>
+            </div>
+
+            <div class="mt-3 text-xs text-slate-500">
+              Solicitado por: <span class="text-slate-300">{{ solicitud.nombre_solicitante || 'Usuario' }}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-center gap-3 min-w-[150px]">
+            <button
+                @click="resolverSolicitud(solicitud.id, 'APROBAR')"
+                :disabled="procesando === solicitud.id"
+                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <span v-if="procesando === solicitud.id" class="animate-spin">⌛</span>
+              Aprobar solicitud
+            </button>
+
+            <button
+                @click="resolverSolicitud(solicitud.id, 'RECHAZAR')"
+                :disabled="procesando === solicitud.id"
+                class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-4 rounded transition disabled:opacity-50"
+            >
+              Rechazar
+            </button>
+          </div>
+
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      solicitudes: [],
-      adminId: 1 // ID hardcodeado para pruebas
-    }
-  },
-  mounted() {
-    this.fetchSolicitudes();
-  },
-  methods: {
-    async fetchSolicitudes() {
-      try {
-        const response = await fetch('http://localhost:8081/admin/solicitudes');
-        this.solicitudes = await response.json();
-        console.log("Solicitudes cargadas:", this.solicitudes);
-      } catch (error) {
-        console.error("Error cargando solicitudes:", error);
-      }
-    },
-    async procesar(id, accion) {
-      if(!confirm(`¿Estás seguro de ${accion} esta solicitud?`)) return;
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import axiosAdmin from '../api/axiosAdmin';
+import { userStore } from '../stores/userStore';
 
-      try {
-        const response = await fetch(`http://localhost:8081/admin/solicitudes/${id}/${accion}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id_admin: this.adminId })
-        });
+const router = useRouter();
+const solicitudes = ref([]);
+const loading = ref(true);
+const procesando = ref(null);
 
-        if (response.ok) {
-          this.fetchSolicitudes();
-        } else {
-          alert("Error procesando solicitud");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    },
-    claseEstado(estado) {
-      // AHORA COINCIDE CON EL BACKEND (MAYÚSCULAS)
-      if (estado === 'ACEPTADO') return 'bg-green-100 text-green-800';
-      if (estado === 'RECHAZADO') return 'bg-red-100 text-red-800';
-      return 'bg-yellow-100 text-yellow-800';
-    }
+onMounted(async () => {
+  if (!userStore.isAuthenticated) {
+    router.push('/login');
+    return;
   }
-}
+  if (!userStore.isAdmin) {
+    alert("Acceso denegado.");
+    router.push('/');
+    return;
+  }
+  cargarSolicitudes();
+});
+
+const cargarSolicitudes = async () => {
+  loading.value = true;
+  try {
+    const { data } = await axiosAdmin.get('/admin/solicitudes?estado=PENDIENTE');
+    solicitudes.value = data;
+  } catch (error) {
+    console.error("Error cargando solicitudes:", error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const resolverSolicitud = async (id, accion) => {
+  const confirmMsg = accion === 'APROBAR'
+      ? '¿Confirmas que deseas eliminar el hecho asociado?'
+      : '¿Deseas rechazar esta solicitud y mantener el hecho?';
+
+  if (!confirm(confirmMsg)) return;
+
+  procesando.value = id;
+  try {
+
+    const endpoint = accion === 'APROBAR' ? 'aprobar' : 'rechazar';
+
+
+    await axiosAdmin.post(`/admin/solicitudes/${id}/${endpoint}`, {});
+
+    solicitudes.value = solicitudes.value.filter(s => s.id !== id);
+    alert(`Solicitud ${accion === 'APROBAR' ? 'aprobada' : 'rechazada'} correctamente.`);
+
+  } catch (error) {
+    console.error(error);
+    alert("Error al procesar: " + (error.response?.data || "Error de servidor"));
+  } finally {
+    procesando.value = null;
+  }
+};
+
+const formatDate = (fechaStr) => {
+  if (!fechaStr) return '';
+  return new Date(fechaStr).toLocaleDateString();
+};
 </script>

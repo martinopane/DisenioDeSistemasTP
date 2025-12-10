@@ -4,6 +4,7 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.Rol;
 import persistencia.RepositorioCuentas;
 
 import java.util.List;
@@ -12,6 +13,8 @@ import java.util.HashMap; // Importante
 import java.util.stream.Collectors;
 
 public class UsuarioAdminController {
+
+    private static RepositorioCuentas repo = RepositorioCuentas.getInstancia();
 
     public static void addRoutes(Javalin app) {
         app.get("/admin/usuarios", UsuarioAdminController::listarUsuarios);
@@ -41,29 +44,40 @@ public class UsuarioAdminController {
         ctx.json(respuesta);
     }
 
+
     private static void cambiarRolAdmin(Context ctx) {
-        try {
-            Long id = Long.parseLong(ctx.pathParam("id"));
-            Map<String, Boolean> body = ctx.bodyAsClass(Map.class);
-            Boolean esAdmin = body.get("esAdmin");
+        Long id = Long.parseLong(ctx.pathParam("id"));
+        Boolean hacerAdmin = ctx.bodyAsClass(BodyRol.class).esAdmin;
 
-            RepositorioCuentas repo = RepositorioCuentas.getInstancia();
-
-            Cuenta cuenta = repo.buscarPorId(id);
-
-            if (cuenta == null) {
-                ctx.status(HttpStatus.NOT_FOUND).result("Usuario no encontrado");
-                return;
-            }
-
-            cuenta.setEsAdministrador(esAdmin);
-            repo.actualizar(cuenta);
-
-            ctx.status(HttpStatus.OK).json(Map.of("mensaje", "Rol actualizado correctamente"));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error al cambiar rol");
+        Cuenta cuenta = repo.buscarPorId(id);
+        if (cuenta == null) {
+            ctx.status(404).result("Usuario no encontrado");
+            return;
         }
+
+        Rol rolAdmin = repo.buscarRolPorNombre("ADMIN");
+        if (rolAdmin == null) {
+            ctx.status(500).result("Error interno: Rol ADMIN no existe en BD");
+            return;
+        }
+
+        boolean yaEsAdmin = cuenta.getRoles().stream()
+                .anyMatch(r -> r.getNombre().equals("ADMIN"));
+
+        if (hacerAdmin && !yaEsAdmin) {
+            cuenta.agregarRol(rolAdmin);
+        } else if (!hacerAdmin && yaEsAdmin) {
+
+            cuenta.getRoles().removeIf(r -> r.getNombre().equals("ADMIN"));
+        }
+
+        cuenta.setEsAdministrador(hacerAdmin);
+
+        repo.actualizar(cuenta);
+        ctx.json(new UsuarioDTO(cuenta));
     }
+    private static class BodyRol {
+        public Boolean esAdmin;
+    }
+
 }

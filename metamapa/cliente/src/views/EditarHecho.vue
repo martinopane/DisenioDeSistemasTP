@@ -71,7 +71,6 @@ const form = reactive({
   descripcion: ''
 });
 
-// Estado de la notificación
 const notificacion = reactive({
   visible: false,
   titulo: '',
@@ -85,7 +84,6 @@ const mostrarNotificacion = (titulo, mensaje, tipo = 'success') => {
   notificacion.tipo = tipo;
   notificacion.visible = true;
 
-  // Ocultar automáticamente después de 4 segundos (si no es redirección inmediata)
   if(tipo === 'error') {
     setTimeout(() => { notificacion.visible = false; }, 4000);
   }
@@ -94,8 +92,7 @@ const mostrarNotificacion = (titulo, mensaje, tipo = 'success') => {
 const cargarHecho = async () => {
   try {
     const id = route.params.id;
-    // Usamos la ruta genérica para leer (puede ser pública o privada según tu config)
-    // Recomendado: /api/hechos/{id} si ya protegiste todo
+    // AQUÍ ESTABA BIEN: axiosClient agrega /api, así que queda /api/hechos/{id}
     const { data } = await axiosClient.get(`/hechos/${id}`);
 
     form.titulo = data.titulo;
@@ -114,16 +111,17 @@ const guardarCambios = async () => {
   try {
     const id = route.params.id;
 
-    await axiosClient.put(`/api/hechos/${id}`, {
+    // --- CORRECCIÓN AQUÍ: Quitamos el '/api' manual ---
+    // Antes: axiosClient.put(`/api/hechos/${id}`...) -> URL final: /api/api/hechos... (MAL)
+    // Ahora: axiosClient.put(`/hechos/${id}`...) -> URL final: /api/hechos... (BIEN)
+    await axiosClient.put(`/hechos/${id}`, {
       titulo: form.titulo,
       descripcion: form.descripcion,
       idUsuario: userStore.user?.id
     });
 
-    // ÉXITO: Mostrar notificación bonita
     mostrarNotificacion('¡Actualizado!', 'Los cambios se han guardado correctamente.', 'success');
 
-    // Esperar 1.5 segundos para que el usuario lea el mensaje antes de volver
     setTimeout(() => {
       router.push('/mis-hechos');
     }, 1500);
@@ -147,12 +145,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Animación para la notificación */
 .slide-fade-enter-active, .slide-fade-leave-active {
   transition: all 0.3s ease;
 }
 .slide-fade-enter-from, .slide-fade-leave-to {
-  transform: translate(-50%, -20px); /* Mueve hacia arriba y mantiene centrado horizontal */
+  transform: translate(-50%, -20px);
   opacity: 0;
 }
 </style>

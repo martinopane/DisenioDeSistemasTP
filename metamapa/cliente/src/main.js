@@ -6,6 +6,7 @@ import './style.css';
 
 const app = createApp(App);
 
+/*
 // Añadir guard global para rutas que requieran auth
 router.beforeEach(async (to, from, next) => {
     const requiresAuth = to.meta && to.meta.requiresAuth;
@@ -20,6 +21,8 @@ router.beforeEach(async (to, from, next) => {
     // no llamar next() porque el login redirige
 });
 
+
+ */
 // Montar App
 app.use(router);
 app.mount('#app');
