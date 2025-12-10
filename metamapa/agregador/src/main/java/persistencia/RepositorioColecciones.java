@@ -206,7 +206,7 @@ public class  RepositorioColecciones {
             if (longitud != null) {
                 jpql.append("AND h.ubicacion.longitud = :longitud ");
             }
- 
+
             // Ordenamiento
             jpql.append("ORDER BY h.fechaCarga DESC");
 
