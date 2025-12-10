@@ -94,12 +94,44 @@ import { ref, onMounted } from 'vue';
 import { getUser, logout, mgr, isLoggedIn } from './auth/authService';
 import { useRouter } from 'vue-router';
 import { userStore } from './stores/userStore';
+import axiosClient from './api/axiosClient'; // Importante: Usamos Client para ruta pública
 import axiosAdmin from './api/axiosAdmin';
 
 const usuario = ref(null);
 const router = useRouter();
 
-// hacerLogin ya no se usa desde el template, pero lo dejamos o borramos (el botón ahora es un link)
+// --- NUEVA FUNCIÓN DE SINCRONIZACIÓN ---
+const sincronizarConBackend = async (kcUser) => {
+  try {
+    // Llamamos al backend para ver qué rol tiene este usuario en nuestra BD
+    const { data } = await axiosClient.post('/auth/sincronizar-keycloak', {
+      keycloakId: kcUser.profile.sub, // ID único de Keycloak
+      username: kcUser.profile.preferred_username || kcUser.profile.name,
+      email: kcUser.profile.email
+    });
+
+    console.log("🔄 Sincronización Backend:", data);
+
+    // Actualizamos el store con la verdad del backend (data.esAdmin)
+    userStore.setUser({
+      nombre: kcUser.profile.preferred_username || kcUser.profile.name,
+      email: kcUser.profile.email,
+      esAdmin: data.esAdmin, // <--- AQUÍ TOMAMOS EL VALOR REAL DE LA BD
+      token: kcUser.access_token
+    });
+
+  } catch (error) {
+    console.error("⚠️ Error sincronizando usuario con backend:", error);
+    // Fallback por si el backend está caído
+    userStore.setUser({
+      nombre: kcUser.profile.preferred_username,
+      email: kcUser.profile.email,
+      esAdmin: false,
+      token: kcUser.access_token
+    });
+  }
+};
+// ---------------------------------------
 
 const hacerLogout = async () => {
   console.log("🟠 Cerrando sesión...");
@@ -124,13 +156,8 @@ onMounted(async () => {
     usuario.value = await getUser();
     console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
 
-    // Sincronizar store
-    userStore.setUser({
-      nombre: usuario.value.profile.preferred_username || usuario.value.profile.name,
-      email: usuario.value.profile.email,
-      esAdmin: false, // O lógica para detectar rol de KC
-      token: usuario.value.access_token
-    });
+    // Llamamos a la sincronización en lugar de setear directamente
+    await sincronizarConBackend(usuario.value);
   } else {
     console.log("⚪ No hay sesión activa de Keycloak.");
   }
@@ -139,12 +166,7 @@ onMounted(async () => {
   mgr.events.addUserLoaded(async (user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;
-    userStore.setUser({
-      nombre: user.profile.preferred_username,
-      email: user.profile.email,
-      esAdmin: false,
-      token: user.access_token
-    });
+    await sincronizarConBackend(user);
   });
 
   mgr.events.addUserUnloaded(() => {
