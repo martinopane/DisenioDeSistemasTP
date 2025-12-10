@@ -54,10 +54,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
-import { getUser } from '../auth/authService'; // Importar para obtener el token
+// CAMBIO: Importamos el store en lugar de authService
+import { userStore } from '../stores/userStore';
 
 const router = useRouter();
 const loading = ref(false);
@@ -68,6 +69,14 @@ const form = ref({
   descripcion: '',
   handle: '',
   consenso: 'ConsensoMayoriaSimple'
+});
+
+// Validación de seguridad al montar
+onMounted(() => {
+  if (!userStore.isAuthenticated || !userStore.isAdmin) {
+    alert("Acceso denegado: Se requieren permisos de administrador.");
+    router.push('/');
+  }
 });
 
 const crearColeccion = async () => {
@@ -84,9 +93,8 @@ const crearColeccion = async () => {
   };
 
   try {
-    // 1. Obtener el usuario y su token
-    const user = await getUser();
-    const token = user?.access_token;
+    // 1. Obtener el token del store (Local o Keycloak)
+    const token = userStore.token;
 
     if (!token) {
       alert("Error: No se encontró el token de sesión.");
@@ -95,7 +103,6 @@ const crearColeccion = async () => {
     }
 
     // 2. Enviar petición al puerto ADMIN (8081) CON el token
-    // Nota: Al usar localhost:8081 directo, asegúrate que el backend tenga CORS habilitado para ese puerto también.
     await axios.post('http://localhost:8081/admin/colecciones', payload, {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -108,7 +115,6 @@ const crearColeccion = async () => {
 
   } catch (error) {
     console.error("Error creando colección:", error);
-    // Mensaje de error más amigable si es 401/403
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       alert("No tienes permisos para realizar esta acción o tu sesión expiró.");
     } else {

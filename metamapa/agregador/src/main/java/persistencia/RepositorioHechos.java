@@ -38,16 +38,23 @@ public class RepositorioHechos {
     public List<Hecho> buscarPorContribuyente(Long idContribuyente) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
+            // LOG DE DIAGNÓSTICO: Ver qué ID está llegando realmente
+            System.out.println("🕵️ [RepositorioHechos] Buscando aportes para Contribuyente ID: " + idContribuyente);
+
 
             String jpql = "SELECT h FROM Hecho h " +
-                    "JOIN FETCH h.categoria " +
-                    "JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
                     "WHERE h.contribuyente.id = :id " +
                     "ORDER BY h.fechaCarga DESC";
 
             TypedQuery<Hecho> query = em.createQuery(jpql, Hecho.class);
             query.setParameter("id", idContribuyente);
-            return query.getResultList();
+
+            List<Hecho> resultados = query.getResultList();
+            System.out.println("✅ [RepositorioHechos] Se encontraron " + resultados.size() + " hechos.");
+
+            return resultados;
         } finally {
             em.close();
         }

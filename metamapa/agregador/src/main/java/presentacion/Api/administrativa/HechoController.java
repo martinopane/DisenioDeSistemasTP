@@ -2,6 +2,7 @@ package presentacion.Api.administrativa;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import jakarta.persistence.EntityManager;
 import kong.unirest.HttpStatus;
 import modelo.Colecciones.Cuenta;
@@ -29,7 +30,6 @@ public class HechoController {
 
 
     }
-
 
     private static void listarSolicitudesHandler(Context ctx) {
 
@@ -99,6 +99,7 @@ public class HechoController {
             em.close();
         }
     }
+
     private static void aprobarSolicitudHandler(Context ctx) {
         Long id = ctx.pathParamAsClass("id", Long.class).get();
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
@@ -109,14 +110,13 @@ public class HechoController {
             return;
         }
 
-        SolicitudEliminacion solicitud = solOpt.get();
-        Cuenta admin = obtenerAdminDesdeBody(ctx);
-        if (admin == null) {
-            return; // El método obtenerAdminDesdeBody ya maneja la respuesta de error
-        }
-        solicitud.aceptar(admin);
 
-        // 2. Persistimos el cambio de estado
+        Cuenta admin = ctx.attribute("usuario");
+        if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
+
+
+        SolicitudEliminacion solicitud = solOpt.get();
+        solicitud.aceptar(admin);
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());
@@ -132,17 +132,12 @@ public class HechoController {
             return;
         }
 
+
+        Cuenta admin = ctx.attribute("usuario");
+        if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
+
         SolicitudEliminacion solicitud = solOpt.get();
-
-        Cuenta admin = obtenerAdminDesdeBody(ctx);
-        if (admin == null) {
-            return;
-        }
-
-        // 1. Llamamos a la lógica de negocio (Modelo)
         solicitud.rechazar(admin);
-
-        // 2. Persistimos el cambio de estado
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());

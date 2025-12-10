@@ -2,6 +2,8 @@ package org.example;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+
+import Middlewares.AuthMiddleware;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.HandlerType;
@@ -10,6 +12,8 @@ import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.TareasDeCarga;
 
 import persistencia.*;
+import presentacion.Api.administrativa.UsuarioAdminController;
+import presentacion.Api.publica.AuthController;
 import presentacion.Api.publica.ModoNavegacion;
 
 public class Main {
@@ -48,36 +52,69 @@ public class Main {
 
                 .start(System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081);
 
+        UsuarioAdminController usuarioAdminController = new UsuarioAdminController();
+        AuthController authController = new AuthController();
+        AuthMiddleware authMiddleware = new AuthMiddleware();
+
         presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
         presentacion.Api.administrativa.HechoController.addRoutes(api_administrativa);
         presentacion.Api.publica.HechoController.addRoutes(api_publica);
+        presentacion.Api.publica.AuthController authControllerPublic = new presentacion.Api.publica.AuthController();
+        authControllerPublic.addRoutes(api_publica);
+        authControllerPublic.addRoutes(api_administrativa);
+        usuarioAdminController.addRoutes(api_administrativa);
+
 
         api_publica.before("/api/*", ctx -> {
-            if (ctx.path().startsWith("/api/multimedia/")) {
+
+
+            ctx.header("Access-Control-Allow-Origin", "*");
+            ctx.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+            ctx.header("Access-Control-Allow-Headers", "Authorization, Content-Type");
+
+
+            if (ctx.method().name().equals("OPTIONS")) {
+                ctx.status(200);
                 return;
             }
-            middlewares.AuthMiddleware.validarToken(ctx);
-        });
 
-        // 2. Ruta /hechos
-        api_publica.before("/hechos", ctx -> {
-            if (ctx.method().equals(HandlerType.POST)) {
-                middlewares.AuthMiddleware.validarTokenOpcional(ctx);
+            String path = ctx.path();
+            String method = ctx.method().name();
+
+
+            if (path.startsWith("/api/auth/") || path.startsWith("/api/multimedia/")) {
+                return;
+            }
+
+
+            boolean esMisHechos = path.contains("/mis-hechos");
+
+            // Rutas públicas: GETs que NO sean mis-hechos, o POST de creación de hecho
+            boolean esRutaPublica =
+                    (method.equals("GET") && !esMisHechos) ||
+                            (method.equals("POST") && path.equals("/api/hechos"));
+
+            try {
+                if (esRutaPublica) {
+                    // Intenta validar pero no falla si no hay token
+                    Middlewares.AuthMiddleware.validarTokenOpcional(ctx);
+                } else {
+                    // Requiere token obligatorio (Mis Hechos cae aquí)
+                    // System.out.println("🔒 Validando token obligatorio para: " + path);
+                    Middlewares.AuthMiddleware.validarToken(ctx);
+                }
+            } catch (Exception e) {
+                System.out.println("❌ Bloqueo en Main para " + path + ": " + e.getMessage());
+                throw e; // Relanzar para que Javalin devuelva el error al cliente
             }
         });
 
-        // 3. Ruta /solicitudes ESTRICTA (Solo usuarios logueados pueden denunciar/pedir bajas)
-        api_publica.before("/solicitudes", ctx -> {
-            if (ctx.method().equals(HandlerType.POST)) {
-                middlewares.AuthMiddleware.validarToken(ctx);
-            }
+        api_administrativa.before("/admin/*", ctx -> {
+            if (ctx.method().name().equals("OPTIONS")) return;
+            new AuthMiddleware().verificarAdmin(ctx);
         });
-
-
-
         presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
-
 
         JPAUtil.getEntityManagerFactory();
 
@@ -100,14 +137,11 @@ public class Main {
             }
         });
 
+
+
+
+        new DataSeeder().sembrarDatos();
     }
-
-
-    //Incializa la bd sin el init de sql asi da el orden a tiempo del agregador cree hibernate y levante bd sql
-    // DataSeeder.seedIfEmpty();
-
-    //COMADNO EJECUTAR PRUEBA A MANO DE NORMALIZACION
-    // util.PruebaNormalizacion.probarNormalizacionManual();
 
        /*
         //===================TIMER QUE EJECUTA LA CARGA DE DINAMICO Y ESTATICO===================
@@ -126,34 +160,4 @@ public class Main {
         */
 
 
-
-        /*TEST API TARDUCCION
-        // ----- INICIO: CÓDIGO DE PRUEBA TEMPORAL -----
-        System.out.println("--- INICIO TEST DE UBICACION (NOMINATIM) ---");
-        try {
-            // Coordenadas del Obelisco de Buenos Aires
-            Double latitudPrueba = -34.6037;
-            Double longitudPrueba = -58.3816;
-
-            System.out.println("Buscando coordenadas: " + latitudPrueba + ", " + longitudPrueba);
-
-            // 1. Obtenemos la instancia del servicio
-            ExternalUbicacion servicio = ExternalUbicacion.getInstancia();
-
-            // 2. Llamamos al método nuevo
-            Ubicacion ubicacion = servicio.obtenerUbicacionNormalizada(latitudPrueba, longitudPrueba);
-
-            // 3. Imprimimos los resultados
-            System.out.println("Resultado de la API:");
-            System.out.println("País: " + ubicacion.getPais());
-            System.out.println("Provincia: " + ubicacion.getProvincia());
-            System.out.println("Ciudad: " + ubicacion.getCiudad());
-
-        } catch (Exception e) {
-            System.err.println("Error durante el test de Nominatim:");
-            e.printStackTrace();
-        }
-        System.out.println("--- FIN TEST DE UBICACION ---");
-        // ----- FIN: CÓDIGO DE PRUEBA TEMPORAL -----
-        */
 }

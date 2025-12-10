@@ -1,101 +1,90 @@
 package persistencia;
 
 import jakarta.persistence.EntityManager;
-import modelo.Colecciones.Contribuyente;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
+import modelo.Colecciones.Contribuyente; // Importar Contribuyente
 import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.Rol;
+import util.SeguridadUtils; // Asegurate de importar tu utilidad de hash
 
+import java.time.LocalDate; // Para fecha nacimiento
 
 public class DataSeeder {
 
-    /*
-    public static void seedIfEmpty() {
+    public void sembrarDatos() {
         EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
 
         try {
-            // Verificamos si la tabla de cuentas ya tiene datos.
-            boolean isSeeded = !em.createQuery("FROM Cuenta", Cuenta.class)
-                    .setMaxResults(1)
-                    .getResultList()
-                    .isEmpty();
+            tx.begin();
 
-            if (isSeeded) {
-                System.out.println("La base de datos ya contiene datos. No se ejecutará el seeder.");
-                return;
+            // 1. Crear Roles por defecto
+            Rol rolAdmin = crearOObtenerRol(em, "ADMIN");
+            Rol rolUsuario = crearOObtenerRol(em, "USUARIO");
+
+            // 2. Crear Usuario Admin por defecto
+            Cuenta adminCuenta = buscarCuentaPorNombre(em, "admin");
+
+            if (adminCuenta == null) {
+                System.out.println("Sembrando usuario Admin por defecto...");
+
+                // --- CORRECCIÓN IMPORTANTE: Crear Contribuyente primero ---
+                // Tu modelo exige que una Cuenta tenga un Contribuyente asociado (not null)
+                Contribuyente contribuyenteAdmin = new Contribuyente();
+                contribuyenteAdmin.setNombre("Administrador");
+                contribuyenteAdmin.setApellido("Sistema");
+                contribuyenteAdmin.setFechaNacimiento(LocalDate.of(2000, 1, 1)); // Fecha dummy
+                // Guardamos el contribuyente primero
+                em.persist(contribuyenteAdmin);
+
+                // Ahora creamos la cuenta
+                Cuenta nuevoAdmin = new Cuenta();
+                nuevoAdmin.setUser("admin"); // Esto asigna al campo 'user' (mapeado a 'nombre_usuario')
+                nuevoAdmin.setEmail("admin@metamapa.com");
+                nuevoAdmin.setEsAdministrador(true);
+
+                // Asignamos el contribuyente creado
+                nuevoAdmin.setContribuyente(contribuyenteAdmin);
+
+                // Password hash
+                nuevoAdmin.setPasswordHash(SeguridadUtils.hashPassword("admin123"));
+
+                nuevoAdmin.agregarRol(rolAdmin);
+
+                em.persist(nuevoAdmin);
+                System.out.println("Usuario Admin sembrado exitosamente.");
             }
 
-            System.out.println("Base de datos vacía. Ejecutando seeder...");
-
-            em.getTransaction().begin();
-
-            // Crear Contribuyentes
-            Contribuyente adminContribuyente = new Contribuyente();
-            adminContribuyente.setNombre("Admin");
-            adminContribuyente.setApellido("User");
-            adminContribuyente.setFechaNacimiento(java.time.LocalDate.of(1990, 1, 1));
-            em.persist(adminContribuyente);
-
-            Contribuyente juanContribuyente = new Contribuyente();
-            juanContribuyente.setNombre("Juan");
-            juanContribuyente.setApellido("Perez");
-            juanContribuyente.setFechaNacimiento(java.time.LocalDate.of(1995, 5, 10));
-            em.persist(juanContribuyente);
-
-            // Crear Cuentas
-            Cuenta adminCuenta = new Cuenta();
-            adminCuenta.setUser("usuario_admin");
-            adminCuenta.setContribuyente(adminContribuyente);
-            adminCuenta.setDefaultAnonimo(false);
-            adminCuenta.setEsAdministrador(true);
-            em.persist(adminCuenta);
-
-            Cuenta juanCuenta = new Cuenta();
-            juanCuenta.setUser("juan_perez");
-            juanCuenta.setContribuyente(juanContribuyente);
-            juanCuenta.setDefaultAnonimo(false);
-            juanCuenta.setEsAdministrador(false);
-            em.persist(juanCuenta);
-
-            // los INSERT para Categorias, Ubicaciones, Fuentes, etc.
-            // Por ahora, lo dejamos con los usuarios que es lo crítico para las pruebas.
-
-            em.getTransaction().commit();
-            System.out.println("Seeder ejecutado con éxito.");
-
+            tx.commit();
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            e.printStackTrace(); // Imprime el error completo para debug
         } finally {
             em.close();
         }
     }
 
-     */
-
-    public static void seedData() {
+    private Rol crearOObtenerRol(EntityManager em, String nombre) {
         try {
-            System.out.println("Verificando datos iniciales...");
-            RepositorioHechos repoHechos = RepositorioHechos.getInstancia();
-
-            // Cambiamos findAll().size() por el eficiente count()
-            long totalHechos = repoHechos.count();
-
-
-            System.out.println("Hechos en la BD: " + totalHechos);
-
-            if (totalHechos == 0) {
-                System.out.println("No hay hechos, seeder no hace nada.");
-
-            } else {
-                System.out.println("La BD ya tiene datos. Seeder finalizado.");
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Fallo al ejecutar el DataSeeder", e);
+            return em.createQuery("SELECT r FROM Rol r WHERE r.nombre = :nombre", Rol.class)
+                    .setParameter("nombre", nombre)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            Rol nuevoRol = new Rol(nombre);
+            em.persist(nuevoRol);
+            return nuevoRol;
         }
     }
 
-    public static void main(String[] args) {
-        System.out.println("Iniciando DataSeeder manualmente...");
-        JPAUtil.getEntityManagerFactory(); // Asegura que JPA esté inicializado
-        seedData();
-        System.out.println("DataSeeder finalizado.");
+    private Cuenta buscarCuentaPorNombre(EntityManager em, String nombre) {
+        try {
+            // OJO: El campo en la clase Java se llama 'user', no 'nombreUsuario'
+            return em.createQuery("SELECT c FROM Cuenta c WHERE c.user = :nombre", Cuenta.class)
+                    .setParameter("nombre", nombre)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
     }
 }
