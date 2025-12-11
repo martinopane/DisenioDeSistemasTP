@@ -1,3 +1,5 @@
+# https://grafana.com/docs/loki/latest/clients/promtail/configuration/
+# https://docs.docker.com/engine/api/v1.41/#operation/ContainerList
 server:
   http_listen_port: 9080
   grpc_listen_port: 0
@@ -9,11 +11,92 @@ clients:
   - url: http://loki:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: docker
+
+  - job_name: system
     static_configs:
-      - targets:
-          - localhost
-        labels:
-          job: docker-logs
-          host: docker
-          __path__: /var/lib/docker/containers/*/*-json.log
+    - targets:
+        - localhost
+      labels:
+        job: varlogs
+        __path__: /var/log/*log
+
+  #- job_name: docker-json
+    #static_configs:
+      #- targets:
+          #- localhost
+        #labels:
+          #job: docker_json
+          #host: docker
+          #__#path__: /var/lib/docker/containers/*/*.log
+    #relabel_configs:
+      #- source_labels: [__path__]
+        #regex: '/var/lib/docker/containers/([^/]+)/.*\.log'
+        #target_label: container_id
+
+  - job_name: docker
+    #static_configs:
+      #- targets:
+          #- localhost
+        #labels:
+          #job: docker-sd
+          #host: ${HOSTNAME}
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+
+        # Nombre del contenedor
+        - source_labels: ['__meta_docker_container_name']
+          target_label: 'container_name'
+          regex: '/(.*)'
+          #replacement: '$1'
+
+        # ID del contenedor
+        - source_labels: ['__meta_docker_container_id']
+          target_label: 'container_id'
+
+        # Imagen del contenedor
+        - source_labels: ['__meta_docker_image']
+          target_label: 'image'
+
+        # Stream stdout/stderr
+        - source_labels: ['__meta_docker_container_log_stream']
+          target_label: 'logstream'
+
+        - source_labels: ['__meta_docker_container_label_logging_jobname']
+          target_label: 'job'
+
+
+
+      #- source_labels: ['__meta_docker_container_name']
+        #regex: '/(.*)\.[0-9]\..*'
+        #target_label: 'name'
+      #- source_labels: ['__meta_docker_container_name']
+        #regex: '/(.*)\.[0-9a-z]*\..*'
+        #target_label: 'name'
+      #- source_labels: ['__meta_docker_container_name']
+        #regex: '/.*\.([0-9]{1,2})\..*'
+        #target_label: 'replica'
+
+      # Path al archivo JSON del contenedor
+      #- source_labels: ['__meta_docker_container_id']
+        #target_label: '__path__'
+        #replacement: /var/lib/docker/containers/$1/$1-json.log
+
+      #- source_labels: [__path__]
+        #regex: '/var/lib/docker/containers/([^/]+)/.*\.log'
+        #target_label: container_id
+      #- source_labels: ['__meta_docker_container_image']
+        #target_label: 'image'
+
+    #pipeline_stages:
+      #- cri: {}
+      #- multiline:
+          #firstline: ^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}:\d{2},\d{3}
+          #max_wait_time: 3s
+      # https://grafana.com/docs/loki/latest/clients/promtail/stages/json/
+      #- json:
+          #expressions:
+            #message: message
+            #level: level
+            #output: 'message'
