@@ -47,6 +47,26 @@
                   {{ solicitud.hecho.titulo || 'Sin título' }}
                 </h4>
 
+                <div v-if="solicitud.hecho.ubicacion" class="flex items-center gap-1 text-xs text-slate-400 mb-2">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                  <span>
+      {{ solicitud.hecho.ubicacion.localidad || '?' }}, {{ solicitud.hecho.ubicacion.provincia || '?' }}
+    </span>
+                </div>
+
+                <div v-if="solicitud.hecho.multimedia && solicitud.hecho.multimedia.length > 0" class="flex flex-wrap gap-2 mb-3">
+                  <div v-for="media in solicitud.hecho.multimedia" :key="media.id" class="relative group">
+                    <img
+                        :src="getUrlImagen(media.id)"
+                        class="w-16 h-16 object-cover rounded-md border border-slate-600 hover:border-indigo-400 transition-colors cursor-pointer"
+                        alt="Evidencia"
+                        @click="abrirImagen(getUrlImagen(media.id))"
+                    >
+                    <div v-if="media.tipo === 'VIDEO'" class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-transparent transition pointer-events-none">
+                      <span class="text-white text-xs">▶</span>
+                    </div>
+                  </div>
+                </div>
 
               </div>
 
@@ -146,6 +166,8 @@ const router = useRouter();
 const solicitudes = ref([]);
 const loading = ref(true);
 const procesando = ref(false);
+const config = window.config || { API_URL: 'http://localhost:8080' };
+const API_URL = config.API_URL;
 
 // Estado para el Modal y Notificaciones
 const modal = ref({ visible: false, id: null, accion: null, mensaje: '' });
@@ -227,5 +249,14 @@ const mostrarNotificacion = (mensaje, tipo = 'success') => {
 const formatDate = (fechaStr) => {
   if (!fechaStr) return '';
   return new Date(fechaStr).toLocaleDateString();
+};
+
+const getUrlImagen = (id) => {
+  return `${API_URL}/api/multimedia/${id}`;
+};
+
+// Opcional: Si quieres hacer click en la imagen para agrandarla
+const abrirImagen = (url) => {
+  window.open(url, '_blank');
 };
 </script>

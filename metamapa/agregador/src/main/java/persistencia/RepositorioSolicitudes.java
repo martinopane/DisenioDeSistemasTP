@@ -113,7 +113,9 @@ public class RepositorioSolicitudes {
 
             String jpql = "SELECT s FROM SolicitudEliminacion s " +
                     "LEFT JOIN FETCH s.solicitante " +
-                    "LEFT JOIN FETCH s.hecho " +
+                    "LEFT JOIN FETCH s.hecho h " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.contenidosMultimedia " +
                     "WHERE TYPE(s.estado) = EstadoPendiente";
 
             return em.createQuery(jpql, SolicitudEliminacion.class).getResultList();
