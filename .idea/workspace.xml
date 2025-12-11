@@ -5,12 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/SolicitudDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/SolicitudDTO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/SolicitudesEliminacion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/SolicitudesEliminacion.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/agregador/src/test/java/persitencia/ContextoTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/agregador/src/test/resources/META-INF/persistence.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/test/java/CategoriaTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -69,7 +68,7 @@
     "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "Merging main",
     "junie.onboarding.icon.badge.shown": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
