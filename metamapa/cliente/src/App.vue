@@ -131,7 +131,7 @@ const sincronizarConBackend = async (kcUser) => {
     });
   }
 };
-// ---------------------------------------
+
 
 const hacerLogout = async () => {
   console.log("🟠 Cerrando sesión...");
@@ -151,12 +151,12 @@ const hacerLogout = async () => {
 
 
 onMounted(async () => {
-  // 1. Verificar si hay sesión activa al cargar la página (Keycloak)
+
   if (await isLoggedIn()) {
     usuario.value = await getUser();
     console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
 
-    // Llamamos a la sincronización en lugar de setear directamente
+
     await sincronizarConBackend(usuario.value);
   } else {
     console.log("⚪ No hay sesión activa de Keycloak.");
