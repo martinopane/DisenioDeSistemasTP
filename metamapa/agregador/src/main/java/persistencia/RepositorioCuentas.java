@@ -9,6 +9,15 @@ import java.util.List;
 
 public class RepositorioCuentas {
     private static RepositorioCuentas instancia;
+    private EntityManager em;
+
+    public RepositorioCuentas() {
+        // implementación existente
+    }
+    public RepositorioCuentas(EntityManager em) {
+        this.em = em;
+    }
+
 
     public static RepositorioCuentas getInstancia() {
         if (instancia == null) {
@@ -36,6 +45,34 @@ public class RepositorioCuentas {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.find(Cuenta.class, id);
+        } finally {
+            em.close();
+        }
+    }
+
+    public Cuenta buscarPorNombre(String nombreUsuario) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // El campo en la entidad se llama 'user'
+            String jpql = "SELECT c FROM Cuenta c WHERE c.user = :nombre";
+            TypedQuery<Cuenta> query = em.createQuery(jpql, Cuenta.class);
+            query.setParameter("nombre", nombreUsuario);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+
+    public modelo.Colecciones.Rol buscarRolPorNombre(String nombre) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("SELECT r FROM Rol r WHERE r.nombre = :nombre", modelo.Colecciones.Rol.class)
+                    .setParameter("nombre", nombre)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
         } finally {
             em.close();
         }

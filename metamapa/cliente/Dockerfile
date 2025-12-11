@@ -21,6 +21,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 COPY ./index.html ./
 COPY ./vite.config.js ./
 COPY ./src ./src
+COPY ./public ./public
 COPY ./tailwind.config.cjs ./
 COPY ./postcss.config.cjs ./
 # Construir el proyecto

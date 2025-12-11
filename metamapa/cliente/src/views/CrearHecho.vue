@@ -142,7 +142,7 @@
                 class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 bg-slate-700 border-slate-500 accent-indigo-600"
             >
             <label for="checkAnonimo" class="text-sm text-slate-300 cursor-pointer select-none">
-              Publicar como anónimo (Ocultar mi usuario: <strong class="text-indigo-400">{{ userStore.user?.username }}</strong>)
+              Publicar como anónimo (Ocultar mi usuario: <strong class="text-indigo-400">{{ userStore.user?.nombre || userStore.user?.username }}</strong>)
             </label>
           </div>
 
@@ -181,6 +181,7 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import apiClient from '../api/axiosClient';
 import { useRouter } from 'vue-router';
+// Importamos el store unificado (objeto reactivo)
 import { userStore } from '../stores/userStore';
 
 // === FIX ICONOS LEAFLET ===
@@ -240,14 +241,8 @@ onMounted(async () => {
   initMap();
   detectarUbicacion();
 
-  if (!userStore.isAuthenticated) {
-    try {
-      await userStore.fetchProfile();
-    } catch (e) {
-      // Ignoramos el error 401 aquí porque es normal para un invitado
-      console.log("Visitante anónimo (sin sesión activa)");
-    }
-  }
+  // Eliminada la llamada a fetchProfile que no existe en el store local.
+  // La sesión ya se valida en App.vue o main.js
 });
 
 const initMap = () => {
@@ -372,15 +367,15 @@ const submitHecho = async () => {
     if (form.provincia) formData.append('provincia', form.provincia);
     if (form.localidad) formData.append('localidad', form.localidad);
 
-    // --- CORRECCIÓN IMPORTANTE ---
-    // Si el usuario NO está logueado, es obligatorio que sea anónimo.
-    // Si está logueado, respetamos el checkbox del formulario.
+    // --- CORRECCIÓN ---
+    // Si no está autenticado, siempre es anónimo. Si lo está, usamos el checkbox.
     const esAnonimoEnvio = !userStore.isAuthenticated ? true : form.anonimo;
     formData.append('esAnonimo', esAnonimoEnvio);
-    // -----------------------------
+    // ------------------
 
     if (userStore.isAuthenticated && userStore.user) {
-      formData.append('idUsuario', userStore.user.id);
+      // Usamos el ID del store si está disponible
+      if (userStore.user.id) formData.append('idUsuario', userStore.user.id);
     }
 
     form.archivos.forEach(file => {

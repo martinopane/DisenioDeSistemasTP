@@ -26,6 +26,9 @@ public class Cuenta {
     @Column(name = "nombre_usuario", unique = true, nullable = false)
     private String user;
 
+    @Column(name = "password_hash", nullable = true)
+    private String passwordHash;
+
 
     @Column(name = "defaultAnonimo")
     private boolean defaultAnonimo;
@@ -64,6 +67,9 @@ public class Cuenta {
 
     }
 
+    public Cuenta(String admin, String mail) {
+    }
+
     public Long getId() {
         return id;
     }
@@ -99,6 +105,13 @@ public class Cuenta {
     public void setContribuyente(Contribuyente contribuyente) { this.contribuyente = contribuyente;   }
     public Contribuyente getContribuyente() {
         return contribuyente;
+    }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public boolean tienePasswordLocal() {
+        return this.passwordHash != null && !this.passwordHash.isEmpty();
     }
 
 

@@ -43,9 +43,18 @@ public class RepositorioSolicitudes {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
-            SolicitudEliminacion solicitud = em.find(SolicitudEliminacion.class, id);
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho " +
+                    "WHERE s.id = :id";
 
-            return Optional.ofNullable(solicitud);
+            SolicitudEliminacion solicitud = em.createQuery(jpql, SolicitudEliminacion.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+
+            return Optional.of(solicitud);
+        } catch (NoResultException e) {
+            return Optional.empty();
         } finally {
             em.close();
         }
@@ -101,8 +110,15 @@ public class RepositorioSolicitudes {
     public List<SolicitudEliminacion> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("FROM SolicitudEliminacion", SolicitudEliminacion.class)
-                    .getResultList();
+
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho h " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.contenidosMultimedia " +
+                    "WHERE TYPE(s.estado) = EstadoPendiente";
+
+            return em.createQuery(jpql, SolicitudEliminacion.class).getResultList();
         } finally {
             em.close();
         }

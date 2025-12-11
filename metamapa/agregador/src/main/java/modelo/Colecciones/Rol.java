@@ -23,7 +23,16 @@ public class Rol {
 
     public Rol() {}
     public Rol(String nombre) { this.nombre = nombre; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
     public List<Permiso> getPermisos() { return permisos; }
+    public void setPermisos(List<Permiso> permisos) { this.permisos = permisos; }
+
+    public void agregarPermiso(Permiso permiso) {
+        this.permisos.add(permiso);
+    }
 }

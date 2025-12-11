@@ -1,37 +1,36 @@
 <template>
   <div class="min-h-screen bg-slate-900 py-10 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-700 pb-6">
+    <div class="max-w-7xl mx-auto mb-10 border-b border-slate-700 pb-6 flex flex-col md:flex-row justify-between items-end gap-4">
       <div>
         <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">
           Mis Aportes
         </h1>
-        <p class="text-slate-400 mt-2">Gestiona y revisa el estado de tus contribuciones a la comunidad.</p>
+        <p class="text-slate-400 mt-2">
+          Usuario: <span class="text-white font-medium">{{ userStore.user?.nombre }}</span>
+          <span v-if="userStore.user?.email" class="text-slate-500 text-sm"> ({{ userStore.user?.email }})</span>
+        </p>
       </div>
-      <router-link
-          to="/nuevo-hecho"
-          class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-6 rounded-full shadow-lg shadow-indigo-500/30 transition-all transform hover:scale-105 flex items-center gap-2"
+
+      <button
+          @click="cargarMisHechos"
+          class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold py-2 px-4 rounded-lg border border-slate-700 transition-all hover:border-indigo-500"
       >
-        <span>+</span> Nuevo Hecho
-      </router-link>
+        <span>🔄</span> Actualizar
+      </button>
     </div>
 
-    <div v-if="loading" class="flex justify-center items-center h-64">
-      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
+    <div v-if="loading" class="flex flex-col justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500 mb-4"></div>
+      <p class="text-slate-500 animate-pulse">Consultando blockchain de hechos...</p>
     </div>
 
     <div v-else-if="hechos.length === 0" class="flex flex-col items-center justify-center py-20 bg-slate-800/50 rounded-3xl border border-slate-700 border-dashed">
-      <div class="text-6xl mb-4">📝</div>
-      <h3 class="text-xl font-bold text-white">Aún no tienes aportes</h3>
-      <p class="text-slate-400 text-center max-w-md mt-2 mb-6">
-        Tus reportes ayudan a mantener informada a la comunidad. ¡Anímate a crear el primero!
-      </p>
-      <router-link to="/nuevo-hecho" class="text-indigo-400 hover:text-indigo-300 font-semibold underline decoration-2 underline-offset-4">
-        Crear mi primer reporte
-      </router-link>
+      <div class="text-6xl mb-4">📂</div>
+      <h3 class="text-xl font-bold text-white">No se encontraron hechos</h3>
+      <p class="text-slate-400 mt-2">Tus reportes aparecerán aquí una vez creados.</p>
     </div>
 
     <div v-else class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
       <div
           v-for="hecho in hechos"
           :key="hecho.id"
@@ -52,39 +51,26 @@
           {{ hecho.titulo }}
         </h2>
 
-        <div class="flex items-center gap-3 text-xs text-slate-400 mb-4">
-          <span class="bg-slate-700/50 px-2 py-1 rounded text-slate-300">
-            🏷️ {{ hecho.categoria?.nombre || 'General' }}
-          </span>
-        </div>
+        <p class="text-slate-400 text-sm line-clamp-3 mb-4 flex-grow">
+          {{ hecho.descripcion }}
+        </p>
 
-        <div v-if="hecho.comentarioRevision" class="mt-auto mb-4 bg-orange-900/20 border-l-2 border-orange-500 p-3 rounded-r">
-          <p class="text-xs text-orange-200 font-medium uppercase mb-1">Feedback de revisión:</p>
-          <p class="text-sm text-orange-100 italic">"{{ hecho.comentarioRevision }}"</p>
-        </div>
-        <div v-else class="mt-auto"></div>
+        <div class="pt-4 mt-auto border-t border-slate-700/50 flex justify-between items-center">
+          <div class="text-xs text-slate-500">
+            ID: <span class="font-mono text-slate-400">#{{ hecho.id }}</span>
+          </div>
 
-        <div class="pt-4 mt-2 border-t border-slate-700/50 flex justify-between items-center">
-
-          <div v-if="esEditable(hecho)" class="w-full">
+          <div v-if="esEditable(hecho)">
             <router-link
                 :to="'/editar-hecho/' + hecho.id"
-                class="w-full flex justify-center items-center gap-2 bg-slate-700 hover:bg-indigo-600 text-white py-2 px-4 rounded-lg transition-colors text-sm font-medium"
+                class="text-indigo-400 hover:text-indigo-300 font-bold text-xs bg-indigo-900/20 px-3 py-1.5 rounded border border-indigo-500/30 hover:border-indigo-500 transition-colors"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
               Editar Hecho
             </router-link>
-            <p class="text-[10px] text-center text-slate-500 mt-1">
-              Disponible hasta el {{ getFechaLimite(hecho.fechaCarga) }}
-            </p>
           </div>
-
-          <div v-else class="w-full text-center">
-            <span class="text-xs text-slate-500 cursor-not-allowed flex justify-center items-center gap-1 opacity-60">
-              🔒 Edición cerrada
-            </span>
+          <div v-else>
+            <span class="text-xs text-slate-600 cursor-not-allowed">🔒 Cerrado</span>
           </div>
-
         </div>
       </div>
     </div>
@@ -92,69 +78,63 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import axiosClient from '../api/axiosClient';
+import { userStore } from '../stores/userStore';
+
+// Logs para confirmar versión
+console.log("📢 [VUE] Componente MisHechos (Versión FINAL COMPLETA) montado");
 
 const hechos = ref([]);
 const loading = ref(true);
 
-const cargarMisHechos = async () => {
-  try {
+// --- FUNCIONES AUXILIARES (Estas faltaban y daban error) ---
 
-    const { data } = await axiosClient.get('/api/hechos/mis-hechos');
+const getStatusColor = (estado) => {
+  switch (estado) {
+    case 'ACEPTADO': return 'bg-green-900/30 text-green-400 border-green-500/50';
+    case 'RECHAZADO': return 'bg-red-900/30 text-red-400 border-red-500/50';
+    case 'PENDIENTE': return 'bg-yellow-900/30 text-yellow-400 border-yellow-500/50';
+    default: return 'bg-slate-700 text-slate-300 border-slate-600';
+  }
+};
+
+const formatStatus = (estado) => {
+  if (!estado) return 'Desconocido';
+  return estado.charAt(0).toUpperCase() + estado.slice(1).toLowerCase();
+};
+
+const formatDate = (fecha) => {
+  if (!fecha) return '-';
+  try {
+    return new Date(fecha).toLocaleDateString('es-AR', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+  } catch (e) { return fecha; }
+};
+
+const esEditable = (hecho) => {
+  // Solo se puede editar si está Pendiente
+  return hecho.estado === 'PENDIENTE';
+};
+// -----------------------------------------------------------
+
+const cargarMisHechos = async () => {
+  loading.value = true;
+  try {
+    console.log("📡 [VUE] Solicitando hechos...");
+    const { data } = await axiosClient.get('/hechos/mis-hechos');
+
+    console.log("📦 [VUE] Hechos cargados:", data.length);
     hechos.value = data;
   } catch (error) {
-    console.error("Error cargando mis hechos:", error);
+    console.error("❌ [VUE] Error:", error);
   } finally {
     loading.value = false;
   }
 };
 
-// --- Helpers Visuales ---
-
-const getStatusColor = (estado) => {
-  switch (estado) {
-    case 'ACEPTADA': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-    case 'ACEPTADA_CON_SUGERENCIA': return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
-    case 'RECHAZADA': return 'bg-red-500/10 text-red-400 border-red-500/20';
-    case 'PENDIENTE': default: return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-  }
-};
-
-const formatStatus = (estado) => {
-  const map = {
-    'ACEPTADA': 'Aceptado',
-    'ACEPTADA_CON_SUGERENCIA': 'Con Sugerencias',
-    'RECHAZADA': 'Rechazado',
-    'PENDIENTE': 'En Revisión'
-  };
-  return map[estado] || estado;
-};
-
-const formatDate = (fechaStr) => {
-  if (!fechaStr) return '';
-  const date = new Date(fechaStr);
-  return date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-// --- Lógica de Negocio ---
-
-const esEditable = (hecho) => {
-  if (!hecho.fechaCarga) return false;
-  const fechaCarga = new Date(hecho.fechaCarga);
-  const fechaLimite = new Date(fechaCarga);
-  fechaLimite.setDate(fechaLimite.getDate() + 7);
-  return new Date() <= fechaLimite;
-};
-
-const getFechaLimite = (fechaCargaStr) => {
-  if (!fechaCargaStr) return '';
-  const fecha = new Date(fechaCargaStr);
-  fecha.setDate(fecha.getDate() + 7);
-  return fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
-}
-
 onMounted(() => {
-  cargarMisHechos();
+  setTimeout(cargarMisHechos, 100);
 });
 </script>

@@ -21,8 +21,8 @@
 
           <router-link to="/estadisticas" class="nav-link">Estadisticas</router-link>
 
-          <router-link v-if="usuario" to="/mis-hechos" class="nav-link text-indigo-300 hover:text-indigo-100">
-          📁  Mis Aportes
+          <router-link v-if="userStore.isAuthenticated" to="/mis-hechos" class="nav-link text-indigo-300 hover:text-indigo-100">
+            📁  Mis Aportes
           </router-link>
 
           <router-link
@@ -33,13 +33,13 @@
             Reportar Hecho
           </router-link>
 
-          <div v-if="usuario" class="flex items-center gap-4 ml-4 border-l border-slate-700 pl-4 animate-fade-in">
+          <div v-if="userStore.isAuthenticated" class="flex items-center gap-4 ml-4 border-l border-slate-700 pl-4 animate-fade-in">
             <div class="text-right hidden md:block leading-tight">
               <span class="block text-sm font-bold text-white">
-                {{ userStore.user?.nombre || usuario.profile.given_name || usuario.profile.name }}
+                {{ userStore.user?.nombre || 'Usuario' }}
               </span>
-              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="usuario.profile.email">
-                {{ usuario.profile.email }}
+              <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="userStore.user?.email">
+                {{ userStore.user?.email }}
               </span>
             </div>
 
@@ -60,13 +60,13 @@
             </button>
           </div>
 
-          <button
+          <router-link
               v-else
-              @click="hacerLogin"
+              to="/login"
               class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg transition shadow-lg hover:shadow-indigo-500/30 border border-transparent hover:border-indigo-400"
           >
             Iniciar Sesión
-          </button>
+          </router-link>
 
         </nav>
       </div>
@@ -91,51 +91,88 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { getUser, login, logout, mgr, isLoggedIn } from './auth/authService';
+import { getUser, logout, mgr, isLoggedIn } from './auth/authService';
 import { useRouter } from 'vue-router';
 import { userStore } from './stores/userStore';
+import axiosClient from './api/axiosClient'; // Importante: Usamos Client para ruta pública
+import axiosAdmin from './api/axiosAdmin';
 
 const usuario = ref(null);
 const router = useRouter();
 
-// --- Lógica de Login ---
-const hacerLogin = async () => {
-  console.log("🔵 Click en Login -> Redirigiendo a Keycloak...");
+// --- NUEVA FUNCIÓN DE SINCRONIZACIÓN ---
+const sincronizarConBackend = async (kcUser) => {
   try {
-    await login();
+    // Llamamos al backend para ver qué rol tiene este usuario en nuestra BD
+    const { data } = await axiosClient.post('/auth/sincronizar-keycloak', {
+      keycloakId: kcUser.profile.sub, // ID único de Keycloak
+      username: kcUser.profile.preferred_username || kcUser.profile.name,
+      email: kcUser.profile.email
+    });
+
+    console.log("🔄 Sincronización Backend:", data);
+
+    // Actualizamos el store con la verdad del backend (data.esAdmin)
+    userStore.setUser({
+      nombre: kcUser.profile.preferred_username || kcUser.profile.name,
+      email: kcUser.profile.email,
+      esAdmin: data.esAdmin, // <--- AQUÍ TOMAMOS EL VALOR REAL DE LA BD
+      token: kcUser.access_token
+    });
+
   } catch (error) {
-    console.error("🔴 Error al iniciar login:", error);
+    console.error("⚠️ Error sincronizando usuario con backend:", error);
+    // Fallback por si el backend está caído
+    userStore.setUser({
+      nombre: kcUser.profile.preferred_username,
+      email: kcUser.profile.email,
+      esAdmin: false,
+      token: kcUser.access_token
+    });
   }
 };
 
+
 const hacerLogout = async () => {
   console.log("🟠 Cerrando sesión...");
-  userStore.logout();
-  await logout();
+  userStore.clearUser();
+
+  try {
+    // Logout opcional en backend
+    await axiosAdmin.post('/auth/logout');
+  } catch(e) {}
+
+  if (await isLoggedIn()) {
+    await logout();
+  } else {
+    router.push('/login');
+  }
 };
 
 
 onMounted(async () => {
-  // 1. Verificar si hay sesión activa al cargar la página
+
   if (await isLoggedIn()) {
     usuario.value = await getUser();
     console.log("✅ Usuario Keycloak detectado:", usuario.value?.profile?.email);
-    await userStore.fetchProfile();
+
+
+    await sincronizarConBackend(usuario.value);
   } else {
-    console.log("⚪ No hay sesión activa.");
+    console.log("⚪ No hay sesión activa de Keycloak.");
   }
 
   // 2. Configurar listeners de Keycloak
   mgr.events.addUserLoaded(async (user) => {
     console.log("✅ Evento: Usuario cargado (Login exitoso)", user);
     usuario.value = user;
-    await userStore.fetchProfile();
+    await sincronizarConBackend(user);
   });
 
   mgr.events.addUserUnloaded(() => {
     console.log("👋 Evento: Usuario desconectado");
     usuario.value = null;
-    userStore.logout();
+    userStore.clearUser();
     router.push('/');
   });
 });
