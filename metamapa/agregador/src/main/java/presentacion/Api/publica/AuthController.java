@@ -33,7 +33,10 @@ public class AuthController {
                 // GENERACIÓN DE JWT ESTÁNDAR
                 String token = JwtService.createLocalToken(cuenta);
 
-                ctx.json(new LoginResponse("Login exitoso", true, true, cuenta.getUser(), token));
+                // CORRECCIÓN AQUÍ: Usar cuenta.getEsAdministrador() en vez de 'true' fijo
+                boolean esAdminReal = Boolean.TRUE.equals(cuenta.getEsAdministrador());
+
+                ctx.json(new LoginResponse("Login exitoso", true, esAdminReal, cuenta.getUser(), token));
                 return;
             }
         }

@@ -3,10 +3,15 @@ package presentacion.Api.administrativa;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import jakarta.persistence.EntityManager;
+import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Rol;
+import persistencia.JPAUtil;
 import persistencia.RepositorioCuentas;
+import util.SeguridadUtils;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap; // Importante
@@ -17,7 +22,10 @@ public class UsuarioAdminController {
     private static RepositorioCuentas repo = RepositorioCuentas.getInstancia();
 
     public static void addRoutes(Javalin app) {
+
+        System.out.println("🚀 [DEBUG] Cargando rutas de UsuarioAdminController (incluye POST /admin/usuarios)");
         app.get("/admin/usuarios", UsuarioAdminController::listarUsuarios);
+        app.post("/admin/usuarios", UsuarioAdminController::crearUsuario);
         app.patch("/admin/usuarios/{id}/rol-admin", UsuarioAdminController::cambiarRolAdmin);
     }
 
@@ -78,6 +86,64 @@ public class UsuarioAdminController {
     }
     private static class BodyRol {
         public Boolean esAdmin;
+    }
+
+    private static void crearUsuario(Context ctx) {
+        NuevoUsuarioDTO body = ctx.bodyAsClass(NuevoUsuarioDTO.class);
+
+        // Validaciones básicas
+        if (body.usuario == null || body.password == null) {
+            ctx.status(400).result("Usuario y contraseña son obligatorios");
+            return;
+        }
+
+        if (repo.buscarPorNombre(body.usuario) != null) {
+            ctx.status(409).result("El nombre de usuario ya existe");
+            return;
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            // 1. Crear Contribuyente (Obligatorio por diseño de BD)
+            Contribuyente c = new Contribuyente();
+            c.setNombre(body.nombre != null ? body.nombre : body.usuario);
+            c.setApellido("Local"); // Apellido por defecto para locales
+            c.setFechaNacimiento(LocalDate.now());
+            em.persist(c);
+
+            // 2. Crear Cuenta
+            Cuenta nuevaCuenta = new Cuenta();
+            nuevaCuenta.setUser(body.usuario);
+            nuevaCuenta.setEmail(body.email);
+            nuevaCuenta.setPasswordHash(SeguridadUtils.hashPassword(body.password));
+            nuevaCuenta.setContribuyente(c);
+            nuevaCuenta.setEsAdministrador(body.esAdmin);
+
+            // 3. Asignar Rol si es Admin
+            if (Boolean.TRUE.equals(body.esAdmin)) {
+                // Buscamos el rol de forma segura dentro de la transacción
+                Rol rolAdmin = em.createQuery("SELECT r FROM Rol r WHERE r.nombre = 'ADMIN'", Rol.class)
+                        .getResultStream().findFirst().orElse(null);
+
+                if (rolAdmin != null) {
+                    nuevaCuenta.agregarRol(rolAdmin);
+                }
+            }
+
+            em.persist(nuevaCuenta);
+            em.getTransaction().commit();
+
+            ctx.status(201).json(new UsuarioDTO(nuevaCuenta));
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(500).result("Error creando usuario: " + e.getMessage());
+        } finally {
+            em.close();
+        }
     }
 
 }
