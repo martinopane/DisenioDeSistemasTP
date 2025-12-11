@@ -37,10 +37,11 @@ public class HechoController {
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
         List<SolicitudEliminacion> solicitudes = repo.findAll();
 
+        List<SolicitudDTO> dtos = solicitudes.stream()
+                .map(SolicitudDTO::new)
+                .collect(Collectors.toList());
 
-        ctx.json(solicitudes.stream()
-                .map(SolicitudEliminacion::toMap)
-                .collect(Collectors.toList()));
+        ctx.json(dtos);
     }
 
     private static void listarPendientesHandler(Context ctx) {

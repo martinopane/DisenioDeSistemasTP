@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-900 text-white p-6">
+  <div class="min-h-screen bg-slate-900 text-white p-6 relative">
     <div class="max-w-6xl mx-auto">
 
       <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
@@ -7,7 +7,7 @@
           <h1 class="text-3xl font-bold text-red-400">Solicitudes de Eliminación</h1>
           <p class="text-slate-400 text-sm mt-1">Gestionar peticiones de baja de contenido.</p>
         </div>
-        <button @click="$router.push('/admin')" class="text-sm text-slate-400 hover:text-white flex items-center gap-1">
+        <button @click="$router.push('/admin')" class="text-sm text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           Volver al Panel
         </button>
@@ -40,11 +40,19 @@
             </h3>
 
             <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 mt-3">
-              <p class="text-xs text-slate-500 uppercase font-bold mb-1">Hecho Reportado:</p>
-              <router-link v-if="solicitud.hecho" :to="'/editar-hecho/' + solicitud.id_hecho" class="text-indigo-400 hover:underline font-medium">
-                Ver hecho #{{ solicitud.id_hecho }}
-              </router-link>
-              <span v-else class="text-gray-500 italic">Hecho no disponible</span>
+              <p class="text-xs text-slate-500 uppercase font-bold mb-2">Hecho Reportado:</p>
+
+              <div v-if="solicitud.hecho">
+                <h4 class="text-white font-semibold text-sm mb-1">
+                  {{ solicitud.hecho.titulo || 'Sin título' }}
+                </h4>
+
+
+              </div>
+
+              <span v-else class="text-gray-500 italic text-sm">
+    ⚠️ El hecho asociado no se encuentra disponible (pudo haber sido borrado).
+  </span>
             </div>
 
             <div class="mt-3 text-xs text-slate-500">
@@ -54,27 +62,77 @@
 
           <div class="flex flex-col justify-center gap-3 min-w-[150px]">
             <button
-                @click="resolverSolicitud(solicitud.id, 'APROBAR')"
-                :disabled="procesando === solicitud.id"
-                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition flex items-center justify-center gap-2 disabled:opacity-50"
+                @click="abrirModalConfirmacion(solicitud, 'APROBAR')"
+                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition flex items-center justify-center gap-2"
             >
-              <span v-if="procesando === solicitud.id" class="animate-spin">⌛</span>
-              Aprobar solicitud
+              Aprobar baja
             </button>
 
             <button
-                @click="resolverSolicitud(solicitud.id, 'RECHAZAR')"
-                :disabled="procesando === solicitud.id"
-                class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-4 rounded transition disabled:opacity-50"
+                @click="abrirModalConfirmacion(solicitud, 'RECHAZAR')"
+                class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-4 rounded transition"
             >
               Rechazar
             </button>
           </div>
-
         </div>
       </div>
-
     </div>
+
+    <div v-if="modal.visible" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
+      <div class="bg-slate-800 rounded-xl shadow-2xl border border-slate-600 w-full max-w-md p-6 transform transition-all scale-100">
+
+        <h3 class="text-xl font-bold text-white mb-2">
+          {{ modal.accion === 'APROBAR' ? '¿Aprobar eliminación?' : '¿Rechazar solicitud?' }}
+        </h3>
+
+        <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+          {{ modal.mensaje }}
+        </p>
+
+        <div class="flex justify-end gap-3">
+          <button @click="cerrarModal" :disabled="procesando" class="text-slate-400 hover:text-white text-sm px-4 py-2 font-medium transition-colors">
+            Cancelar
+          </button>
+
+          <button
+              @click="ejecutarAccion"
+              :disabled="procesando"
+              :class="modal.accion === 'APROBAR' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'"
+              class="text-white text-sm px-4 py-2 rounded-lg transition flex items-center gap-2 font-bold shadow-lg"
+          >
+            <span v-if="procesando" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            {{ procesando ? 'Procesando...' : 'Confirmar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <Transition
+        enter-active-class="transform ease-out duration-300 transition"
+        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+        leave-active-class="transition ease-in duration-100"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
+      <div v-if="notificacion.visible" class="fixed bottom-6 right-6 z-[60] bg-slate-800 border-l-4 rounded shadow-2xl p-4 flex items-center gap-4 max-w-sm"
+           :class="notificacion.tipo === 'error' ? 'border-red-500' : 'border-green-500'">
+
+        <div class="flex-shrink-0 rounded-full p-1" :class="notificacion.tipo === 'error' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'">
+          <svg v-if="notificacion.tipo === 'success'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-sm">
+            {{ notificacion.tipo === 'error' ? 'Error' : 'Operación Exitosa' }}
+          </h4>
+          <p class="text-slate-400 text-xs mt-0.5 leading-snug">{{ notificacion.mensaje }}</p>
+        </div>
+      </div>
+    </Transition>
+
   </div>
 </template>
 
@@ -87,18 +145,15 @@ import { userStore } from '../stores/userStore';
 const router = useRouter();
 const solicitudes = ref([]);
 const loading = ref(true);
-const procesando = ref(null);
+const procesando = ref(false);
+
+// Estado para el Modal y Notificaciones
+const modal = ref({ visible: false, id: null, accion: null, mensaje: '' });
+const notificacion = ref({ visible: false, mensaje: '', tipo: 'success' });
 
 onMounted(async () => {
-  if (!userStore.isAuthenticated) {
-    router.push('/login');
-    return;
-  }
-  if (!userStore.isAdmin) {
-    alert("Acceso denegado.");
-    router.push('/');
-    return;
-  }
+  if (!userStore.isAuthenticated) { router.push('/login'); return; }
+  if (!userStore.isAdmin) { alert("Acceso denegado."); router.push('/'); return; }
   cargarSolicitudes();
 });
 
@@ -114,30 +169,59 @@ const cargarSolicitudes = async () => {
   }
 };
 
-const resolverSolicitud = async (id, accion) => {
-  const confirmMsg = accion === 'APROBAR'
-      ? '¿Confirmas que deseas eliminar el hecho asociado?'
-      : '¿Deseas rechazar esta solicitud y mantener el hecho?';
+// --- LÓGICA DEL MODAL ---
+const abrirModalConfirmacion = (solicitud, accion) => {
+  const mensaje = accion === 'APROBAR'
+      ? `Estás a punto de eliminar permanentemente el hecho "${solicitud.hecho?.titulo || 'Desconocido'}". Esta acción no se puede deshacer.`
+      : `Se rechazará la solicitud y el hecho permanecerá publicado.`;
 
-  if (!confirm(confirmMsg)) return;
+  modal.value = {
+    visible: true,
+    id: solicitud.id,
+    accion: accion,
+    mensaje: mensaje
+  };
+};
 
-  procesando.value = id;
+const cerrarModal = () => {
+  modal.value.visible = false;
+  modal.value.id = null;
+};
+
+// --- LÓGICA DE EJECUCIÓN ---
+const ejecutarAccion = async () => {
+  if (!modal.value.id) return;
+
+  procesando.value = true;
+  const { id, accion } = modal.value;
+
   try {
-
     const endpoint = accion === 'APROBAR' ? 'aprobar' : 'rechazar';
-
 
     await axiosAdmin.post(`/admin/solicitudes/${id}/${endpoint}`, {});
 
+
     solicitudes.value = solicitudes.value.filter(s => s.id !== id);
-    alert(`Solicitud ${accion === 'APROBAR' ? 'aprobada' : 'rechazada'} correctamente.`);
+
+
+    cerrarModal();
+    mostrarNotificacion(`Solicitud ${accion === 'APROBAR' ? 'aprobada' : 'rechazada'} correctamente.`);
 
   } catch (error) {
     console.error(error);
-    alert("Error al procesar: " + (error.response?.data || "Error de servidor"));
+    cerrarModal(); // Cerramos modal para mostrar el error
+    mostrarNotificacion("Error al procesar: " + (error.response?.data || "Error de servidor"), 'error');
   } finally {
-    procesando.value = null;
+    procesando.value = false;
   }
+};
+
+// --- LÓGICA DE NOTIFICACIÓN ---
+const mostrarNotificacion = (mensaje, tipo = 'success') => {
+  notificacion.value = { visible: true, mensaje, tipo };
+  setTimeout(() => {
+    notificacion.value.visible = false;
+  }, 4000);
 };
 
 const formatDate = (fechaStr) => {

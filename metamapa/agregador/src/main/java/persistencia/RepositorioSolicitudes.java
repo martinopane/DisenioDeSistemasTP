@@ -111,10 +111,12 @@ public class RepositorioSolicitudes {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
-            return em.createQuery(
-                            "SELECT s FROM SolicitudEliminacion s LEFT JOIN FETCH s.solicitante",
-                            SolicitudEliminacion.class)
-                    .getResultList();
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho " +
+                    "WHERE TYPE(s.estado) = EstadoPendiente";
+
+            return em.createQuery(jpql, SolicitudEliminacion.class).getResultList();
         } finally {
             em.close();
         }

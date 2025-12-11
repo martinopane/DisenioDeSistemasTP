@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-100 py-8">
+  <div class="min-h-screen bg-slate-100 py-8 relative">
     <div class="max-w-2xl mx-auto px-4">
 
       <div class="mb-6 flex items-center justify-between">
@@ -76,7 +76,6 @@
           </div>
 
           <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
-
             <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[65%]" title="Ver en mapa">
               <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
               <span class="font-medium text-slate-600 truncate">{{ formatearUbicacion(hecho.ubicacion) }}</span>
@@ -87,7 +86,6 @@
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
               Solicitar Baja
             </button>
-
           </div>
         </div>
       </div>
@@ -97,13 +95,9 @@
           <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
           <span class="text-sm font-medium">Cargando más sucesos...</span>
         </div>
-
-        <button v-else-if="hayMasDatos"
-                @click="cargarMas"
-                class="bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-full border border-slate-300 shadow-sm transition-all transform active:scale-95 text-sm flex items-center gap-2 mx-auto">
+        <button v-else-if="hayMasDatos" @click="cargarMas" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-full border border-slate-300 shadow-sm transition-all transform active:scale-95 text-sm flex items-center gap-2 mx-auto">
           ⬇️ Ver más hechos anteriores
         </button>
-
         <div v-else class="text-slate-400 text-xs uppercase tracking-wider font-bold mt-4">
           — Fin de los reportes —
         </div>
@@ -119,12 +113,12 @@
           <span class="font-semibold text-slate-800">"{{ hechoParaEliminar?.titulo }}"</span>
         </p>
         <textarea v-model="motivoEliminacion" rows="3"
-                  class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                  class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none resize-none text-slate-900 bg-white"
                   placeholder="Ej: Es información falsa, ofensiva o duplicada..."></textarea>
         <div class="flex justify-end gap-3">
           <button @click="cerrarModal" class="text-slate-500 text-sm px-4 py-2 hover:bg-slate-100 rounded-lg transition font-medium">Cancelar</button>
           <button @click="enviarSolicitudEliminacion"
-                  class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2 font-medium"
+                  class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2 font-medium shadow-sm hover:shadow"
                   :disabled="enviandoSolicitud">
             <span v-if="enviandoSolicitud" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar Solicitud' }}
@@ -137,6 +131,28 @@
       <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">✕</button>
       <img :src="imagenLightbox" class="max-w-full max-h-[90vh] rounded shadow-2xl object-contain cursor-default" @click.stop>
     </div>
+
+    <Transition
+        enter-active-class="transform ease-out duration-300 transition"
+        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+        leave-active-class="transition ease-in duration-100"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
+      <div v-if="toast.visible" class="fixed bottom-6 right-6 z-[300] bg-white border-l-4 border-green-500 rounded-lg shadow-2xl p-4 flex items-center gap-4 max-w-sm animate-slide-up">
+        <div class="flex-shrink-0 bg-green-100 rounded-full p-2">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm">¡Solicitud Enviada!</h4>
+          <p class="text-slate-600 text-xs mt-0.5 leading-snug">{{ toast.mensaje }}</p>
+        </div>
+        <button @click="toast.visible = false" class="ml-auto text-slate-400 hover:text-slate-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </Transition>
 
   </div>
 </template>
@@ -162,10 +178,19 @@ const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
+// Estado Toast Notificación
+const toast = ref({ visible: false, mensaje: '' });
+
 // Estado Lightbox
 const imagenLightbox = ref(null);
-const abrirLightbox = (url) => { imagenLightbox.value = url; };
-const cerrarLightbox = () => { imagenLightbox.value = null; };
+
+// --- FUNCIONES TOAST ---
+const mostrarNotificacion = (mensaje) => {
+  toast.value = { visible: true, mensaje };
+  setTimeout(() => {
+    toast.value.visible = false;
+  }, 4000); // Se oculta automáticamente después de 4 segundos
+};
 
 // --- PAGINACIÓN ---
 const cargarPagina = async () => {
@@ -174,12 +199,9 @@ const cargarPagina = async () => {
 
   try {
     const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}`);
-
     if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
-
     if (paginaActual.value === 1) hechos.value = data;
     else hechos.value.push(...data);
-
   } catch (error) {
     console.error("Error cargando feed:", error);
   } finally {
@@ -187,23 +209,13 @@ const cargarPagina = async () => {
   }
 };
 
-const cargarMas = () => {
-  paginaActual.value++;
-  cargarPagina();
-};
-
-const recargarTodo = () => {
-  hechos.value = [];
-  paginaActual.value = 1;
-  hayMasDatos.value = true;
-  cargarPagina();
-};
+const cargarMas = () => { paginaActual.value++; cargarPagina(); };
+const recargarTodo = () => { hechos.value = []; paginaActual.value = 1; hayMasDatos.value = true; cargarPagina(); };
 
 // --- LÓGICA ELIMINACIÓN ---
 const abrirModalEliminacion = (hecho) => {
   if (!userStore.isAuthenticated) {
-    // Opcional: Redirigir a login o mostrar alerta
-    alert("Debes iniciar sesión para reportar un hecho.");
+    alert("Debes iniciar sesión para reportar un hecho."); // Aquí un alert simple está bien como fallback de login
     return;
   }
   hechoParaEliminar.value = hecho;
@@ -225,8 +237,11 @@ const enviarSolicitudEliminacion = async () => {
       id_hecho: String(hechoParaEliminar.value.id),
       descripcion: motivoEliminacion.value
     });
-    alert("Solicitud enviada correctamente. Un administrador la revisará.");
+
+    // REEMPLAZO DEL ALERT POR LA NOTIFICACIÓN LINDA
     cerrarModal();
+    mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.");
+
   } catch (e) {
     console.error(e);
     alert("Hubo un error al enviar la solicitud.");
@@ -236,6 +251,8 @@ const enviarSolicitudEliminacion = async () => {
 };
 
 // --- HELPERS ---
+const abrirLightbox = (url) => { imagenLightbox.value = url; };
+const cerrarLightbox = () => { imagenLightbox.value = null; };
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
 const formatearFecha = (fechaStr) => {
