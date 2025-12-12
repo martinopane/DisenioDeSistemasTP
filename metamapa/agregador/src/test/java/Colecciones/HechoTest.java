@@ -31,7 +31,7 @@ public class HechoTest {
         ubiCaba.setLatitud(-34.60);
         ubiCaba.setLongitud(-58.38);
 
-        // 2. Creamos el Hecho principal
+        // 2. Creamos el Hecho principal okas
         hechoCompleto = new Hecho();
         hechoCompleto.setId(1L); // Asignamos un ID de prueba
         hechoCompleto.setTitulo("Fuego en CABA");
