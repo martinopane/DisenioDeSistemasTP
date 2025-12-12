@@ -5,11 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/metamapa/agregador/src/test/java/persitencia/ContextoTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/metamapa/agregador/src/test/resources/META-INF/persistence.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/test/java/CategoriaTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioColecciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioColecciones.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -68,7 +66,7 @@
     "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "Merging main",
+    "git-widget-placeholder": "main",
     "junie.onboarding.icon.badge.shown": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
