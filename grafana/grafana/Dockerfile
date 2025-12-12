@@ -5,7 +5,7 @@ ENV APP_ENV=$app_env
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-#USER root
+USER root
 
 #RUN ln -fs /usr/share/zoneinfo/America/Argentina/Buenos_Aires /etc/localtime
 #RUN dpkg-reconfigure -f noninteractive tzdata
