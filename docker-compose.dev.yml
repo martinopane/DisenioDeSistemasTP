@@ -703,6 +703,12 @@ services:
     restart: unless-stopped
     volumes:
       - ./grafana/grafana/opt/var/lib/grafana/:/var/lib/grafana/
+      - ./grafana/grafana/etc/grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources/
+      - ./grafana/grafana/etc/grafana/provisioning/dashboards/:/etc/grafana/provisioning/dashboards/
+      - ./grafana/grafana/etc/grafana/provisioning/plugins/:/etc/grafana/provisioning/plugins/
+      - ./grafana/grafana/etc/grafana/grafana.ini:/etc/grafana/grafana.ini
+      - ./grafana/grafana/usr/share/grafana/conf/defaults.ini:/usr/share/grafana/conf/defaults.ini
+      - ./grafana/grafana/usr/share/grafana/conf/customs.ini:/usr/share/grafana/conf/customs.ini
 
   loki:
     container_name: loki-dev
