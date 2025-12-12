@@ -136,6 +136,7 @@ install-linux-hosts:
 # 9. Firmar el certificado con tu CA
 .PHONY: install-traefik-certs
 install-traefik-certs:
+	rm -rf $(TRAEFIK_CERT_DIR) ; \
 	mkdir -p $(TRAEFIK_CERT_DIR) ; \
 	cd $(TRAEFIK_CERT_DIR) ; \
 	chmod 777 -R . ; \
@@ -167,14 +168,21 @@ certutil:
 		printf "%s\n" "$${CERTDB}" ; \
 		certutil -d sql:$${CERTDIR} -A -t "TCu,Cu,Tu" -n metamapa.com -i /usr/local/share/ca-certificates/metamapa.com.crt || true ; \
 	done ;
+	printf "%s\n" "Certificado instalado en los almacenes de certificados de usuario." ;
 
+#mkdir -p /etc/ssl/metamapa.com ;
+#cd /etc/ssl ;
+#chmod 777 -R . ;
+#The certificate is at "./metamapa.com+1.pem" and the key at "./metamapa.com+1-key.pem"
 .PHONY: mkcert
 mkcert:
-	mkdir -p /etc/ssl/metamapa.com ; \
-	cd /etc/ssl ; \
+	rm -rf $(TRAEFIK_CERT_DIR) ; \
+	mkdir -p $(TRAEFIK_CERT_DIR) ; \
+	cd $(TRAEFIK_CERT_DIR) ; \
 	chmod 777 -R . ; \
 	mkcert -install ; \
-	mkcert metamapa.com "*.metamapa.com"
+	mkcert -cert-file metamapa.com.crt -key-file metamapa.com.key metamapa.com "*.metamapa.com" ; \
+	cp metamapa.com.crt rootCA.pem ;
 
 # Crear certificados autofirmados para proxy reverso
 .PHONY: install-keycloak-certs
