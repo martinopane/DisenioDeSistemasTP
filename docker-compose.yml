@@ -428,8 +428,8 @@ services:
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       MYSQL_USER: metamapa
-      MYSQL_PASSWORD: ${METAMAPA_DB_PASS}
-      MYSQL_ROOT_PASSWORD: ${METAMAPA_ROOT_DB_PASS}
+      MYSQL_PASSWORD: ${DB_METAMAPA_PASS}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
       TZ: America/Argentina/Buenos_Aires
     #depends_on:
     restart: unless-stopped
@@ -558,9 +558,9 @@ services:
     environment:
 
       KC_DB: postgres
-      KC_DB_URL_HOST: ${KEYCLOAK_DB_URL_HOST}
-      KC_DB_URL_PORT: ${KEYCLOAK_DB_URL_PORT}
-      KC_DB_URL_DATABASE: ${KEYCLOAK_DB_URL_DATABASE}
+      KC_DB_URL_HOST: ${KEYCLOAK_DB_HOST}
+      KC_DB_URL_PORT: ${KEYCLOAK_DB_PORT}
+      KC_DB_URL_DATABASE: ${KEYCLOAK_DB_DATABASE}
       #KC_DB_URL: ${KEYCLOAK_DB_URL}
       #KC_DB_URL_SCHEMA: public
       #KC_DB_URL_PROPERTIES: public
