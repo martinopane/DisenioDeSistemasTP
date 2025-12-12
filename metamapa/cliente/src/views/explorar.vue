@@ -7,37 +7,7 @@
         <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
       </div>
 
-      <div v-if="userStore.isAuthenticated" class="border-b border-slate-800 p-4 flex gap-4">
-
-        <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">
-          {{ userStore.user?.nombre?.[0] || 'U' }}
-        </div>
-
-        <div class="flex-grow">
-          <div class="mb-3">
-            <p class="text-white font-bold text-base">
-              Hola, {{ userStore.user?.nombre }} {{ userStore.user?.apellido }}
-            </p>
-            <p class="text-slate-500 text-xs">@{{ userStore.user?.username }}</p>
-          </div>
-
-          <div v-if="!handle">
-            <input
-                @click="$router.push('/nuevo-hecho')"
-                type="text"
-                placeholder="¿Qué hecho histórico querés compartir?"
-                class="w-full bg-transparent text-xl text-white placeholder-slate-500 border-none focus:ring-0 p-2"
-            >
-            <div class="flex justify-end mt-2">
-              <button @click="$router.push('/nuevo-hecho')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-full text-sm transition">
-                Publicar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="handle" class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
+      <div class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         <p>Estás viendo una colección curada. Solo aparecerán los hechos que cumplan con los criterios de esta lista.</p>
       </div>
@@ -109,10 +79,11 @@
 import { ref, onMounted, defineProps } from 'vue';
 import apiClient from '../api/axiosClient';
 import { userStore } from '../stores/userStore'; // Importamos el store de usuario
+import { useRoute } from 'vue-router';
 
-const props = defineProps(['handle']);
-const handle = ref(props.handle);
 
+const route = useRoute();
+const handle = route.params.handle
 const hechos = ref([]);
 const cargando = ref(true);
 const tituloVista = ref('Explorar');
@@ -127,19 +98,12 @@ const formatearFecha = (fecha) => {
 };
 
 onMounted(async () => {
+  
   try {
-    if (props.handle) {
-      // Caso: Explorando colección específica
-      tituloVista.value = `Colección: ${props.handle}`;
-      const res = await apiClient.get(`/colecciones/${props.handle}/hechos?modo=CURADA`);
-      hechos.value = res.data;
-    } else {
-      // Caso: Exploración general
-      tituloVista.value = 'Explorar';
-      // Usamos /hechos que es el endpoint que arreglamos para devolver DTOs y no colgarse
-      const res = await apiClient.get('/hechos');
-      hechos.value = res.data;
-    }
+    // Caso: Explorando colección específica
+    tituloVista.value = `Colección: ${handle}`;
+    const res = await apiClient.get(`/colecciones/${handle}/hechos`);
+    hechos.value = res.data;
   } catch (e) {
     console.error("Error cargando hechos:", e);
   } finally {
