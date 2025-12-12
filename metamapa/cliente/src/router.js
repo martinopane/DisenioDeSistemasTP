@@ -18,6 +18,7 @@ import explorar from './views/explorar.vue';
 
 // IMPORTANTE: Usamos el store para validar
 import { userStore } from './stores/userStore';
+import AgregarFuentes from './views/AgregarFuentes.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -27,7 +28,7 @@ const routes = [
   // Rutas Públicas
   { path: '/mapa', name: 'Mapa', component: Mapa },
   { path: '/colecciones', name: 'Colecciones', component: Colecciones },
-  { path: '/explorar', name: 'Explorar', component: explorar },
+  { path: '/explorar/:handle', name: 'Explorar', component: explorar },
   { path: '/estadisticas', name: 'Estadisticas', component: Estadisticas },
   { path: '/novedades', name: 'Novedades', component: FeedHechos },
 
@@ -80,6 +81,12 @@ const routes = [
     path: '/admin/revision-hechos',
     name: 'RevisionHechos',
     component: RevisionHechos,
+    meta: { requiresAdmin: true }
+  },
+  {
+    path: '/admin/administrar-fuentes',
+    name: 'AdministracionFuentes',
+    component: AgregarFuentes,
     meta: { requiresAdmin: true }
   }
 ];

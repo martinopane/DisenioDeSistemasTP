@@ -60,16 +60,11 @@
         </div>
 
         <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <div class="flex items-center gap-2 text-slate-500 text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0121 18.382V7.618a1 1 0 01-1.447-.894L15 7m0 13V7m0 0L9 7"></path></svg>
-            <span class="font-semibold">Ver hechos</span>
-          </div>
-
           <button
               @click="irAExplorar(col.handle)"
               class="text-blue-600 hover:text-blue-800 text-sm font-bold flex items-center gap-1 transition-transform transform hover:translate-x-1 cursor-pointer"
           >
-            Explorar
+            Explorar coleccion
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
           </button>
         </div>
@@ -106,7 +101,7 @@ const cargando = ref(true);
 
 const irAExplorar = (handle) => {
   if (handle) {
-    router.push({ name: 'ExplorarColeccion', params: { handle: handle } });
+    router.push(`/explorar/${handle}`);
   } else {
     console.error("Esta colección no tiene un handle válido.");
   }
