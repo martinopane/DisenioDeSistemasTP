@@ -5,10 +5,7 @@ import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Fuentes.TipoFuente;
 import jakarta.persistence.NoResultException;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 // --- AÑADIR ESTOS IMPORTS ---
 import java.util.stream.Collectors;
@@ -27,19 +24,35 @@ public class RepositorioFuentes {
         return instancia;
     }
 
-    public Optional<Fuente> findByTipoFuente(TipoFuente tipo) {
+    public List<Fuente> findByTipoFuente(TipoFuente tipo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            Fuente fuente = em.createQuery("FROM Fuente WHERE tipoFuente = :tipo", Fuente.class)
+            return em.createQuery("FROM Fuente WHERE tipoFuente = :tipo", Fuente.class)
                     .setParameter("tipo", tipo)
-                    .getSingleResult();
-            return Optional.of(fuente);
+                    .getResultList();
         } catch (NoResultException e) {
-            return Optional.empty();
+            return new ArrayList<>();
         } finally {
             em.close();
         }
     }
+
+    public Fuente buscarFuenteExistente(TipoFuente tipo, String url) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                            "FROM Fuente WHERE tipoFuente = :tipo AND url = :url",
+                            Fuente.class)
+                    .setParameter("tipo", tipo)
+                    .setParameter("url", url)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+
 
     public void save(Fuente fuente) {
         EntityManager em = JPAUtil.getEntityManager();

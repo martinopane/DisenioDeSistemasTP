@@ -9,10 +9,13 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.Fuentes.Fuente;
+import modelo.Colecciones.Fuentes.TipoFuente;
 import modelo.Consenso.Consenso;
 import modelo.Consenso.ConsensoFactory;
 import modelo.Criterios.*;
 import persistencia.RepositorioColecciones;
+import persistencia.RepositorioFuentes;
 
 public class ColeccionController {
 
@@ -36,31 +39,20 @@ public class ColeccionController {
 
 
         try {
-            String handle = (String) body.get("handle");
-
-            if (handle == null || !HANDLE_PATTERN.matcher(handle).matches()) {
-                ctx.status(HttpStatus.BAD_REQUEST).json("Error: El handle debe ser alfanumérico y sin espacios.");
-                return;
-            }
-
-
-            if (repo.getColeccion(handle).isPresent()) {
-                ctx.status(HttpStatus.CONFLICT).json("Error: Ya existe una colección con el handle '" + handle + "'"); // Usar 409 Conflict
-                return;
-            }
-
             Consenso consenso = ConsensoFactory.crear((String) body.get("consenso"));
             List<CriterioDePertenencia> criterios = parsearCriterios((List<Map<String, Object>>) body.get("criterios"));
             Cuenta creador = null; // TODO: Implementar autenticación para obtener la cuenta admin
+
+            //List<Fuente> fuentes = parsearFuentes((List<Map<String, Object>>) body.get("fuentes"));
 
 
             Coleccion nuevaColeccion = new Coleccion();
             nuevaColeccion.setTitulo((String) body.get("titulo"));
             nuevaColeccion.setDescripcion((String) body.get("descripcion"));
-            nuevaColeccion.setHandler(handle);
             nuevaColeccion.setConsenso(consenso);
             nuevaColeccion.setCriteriosDePertenencia(criterios);
             nuevaColeccion.setCreador(creador);
+            //nuevaColeccion.setFuentes(fuentes);
 
             repo.salvarColeccion(nuevaColeccion);
             ctx.status(HttpStatus.CREATED).json(nuevaColeccion.toMap());
@@ -101,6 +93,49 @@ public class ColeccionController {
             e.printStackTrace();
         }
     }
+
+    private static List<Fuente> parsearFuentes(List<Map<String, Object>> fuentesRaw) {
+        if (fuentesRaw == null) return new ArrayList<>();
+
+        List<Fuente> result = new ArrayList<>();
+        RepositorioFuentes repoFuentes = RepositorioFuentes.get();
+
+        for (Map<String, Object> f : fuentesRaw) {
+            try {
+                String tipoStr = (String) f.get("tipo");
+                String url = (String) f.get("url");
+
+                if (tipoStr == null || url == null) continue;
+
+                TipoFuente tipo = TipoFuente.valueOf(tipoStr.toUpperCase());
+
+                // Verificar si ya existe una fuente con ese tipo + url
+                Fuente existente = repoFuentes.buscarFuenteExistente(tipo, url);
+                if (existente != null) {
+                    result.add(existente);
+                    continue;
+                }
+
+                // Crear nueva
+                Fuente nueva = new Fuente();
+                nueva.setTipoFuente(tipo);
+                nueva.setUrl(url);
+                nueva.setReprocesar(false);
+
+                // Persistirla
+                repoFuentes.save(nueva);
+
+                result.add(nueva);
+
+            } catch (Exception e) {
+                System.err.println("No se pudo parsear fuente: " + f);
+                e.printStackTrace();
+            }
+        }
+
+        return result;
+    }
+
 
     private static void modificarColeccionHandler(Context ctx) {
         String handle = ctx.pathParam("handle");
