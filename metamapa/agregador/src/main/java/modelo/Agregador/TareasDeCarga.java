@@ -57,9 +57,9 @@ public class TareasDeCarga {
         System.out.println("Caché de Ubicaciones cargada: " + mapaUbicaciones.size() + " existentes.");
 
 
-        RepositorioFuentes repoFuentes = RepositorioFuentes.get();
+        /*RepositorioFuentes repoFuentes = RepositorioFuentes.get();
         Map<TipoFuente, Fuente> mapaFuentes = repoFuentes.findAllAsMap();
-        System.out.println("Caché de Fuentes cargada: " + mapaFuentes.size() + " existentes.");
+        System.out.println("Caché de Fuentes cargada: " + mapaFuentes.size() + " existentes.");*/
 
         ExternalUbicacion servicioUbicacion = ExternalUbicacion.getInstancia();
         int apiCalls = 0;
@@ -101,9 +101,10 @@ public class TareasDeCarga {
                     System.err.println("No se pudo determinar TipoFuente para Origen: " + origenEnum + ". Omitiendo hecho.");
                     continue;
                 }
-                Fuente fuenteNormalizada = asegurarFuente(em, mapaFuentes, tipoFuenteDto);
-
-
+                Fuente fuenteNormalizada = null;
+                if (dto.getUrlFuente() != null) {
+                    fuenteNormalizada = asegurarFuente(em, dto.getUrlFuente(), tipoFuenteDto);
+                }
 
                 String nombreCategoria = dto.getCategoriaNombre();
                 if (nombreCategoria == null) nombreCategoria = "Desconocida";
@@ -133,34 +134,32 @@ public class TareasDeCarga {
                     ubicacionNormalizada = new Ubicacion(lat, lon);
 
 
+                    try {
+                        System.out.println("Llamando a API de ubicación para: " + lat + "," + lon);
+                        Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
+                        ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
+                        ubicacionNormalizada.setProvincia(ubiEnriquecida.getProvincia());
+                        ubicacionNormalizada.setLocalidad(ubiEnriquecida.getLocalidad());
+                        apiCalls++;
 
                         try {
-                            System.out.println("Llamando a API de ubicación para: " + lat + "," + lon);
-                            Ubicacion ubiEnriquecida = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
-                            ubicacionNormalizada.setPais(ubiEnriquecida.getPais());
-                            ubicacionNormalizada.setProvincia(ubiEnriquecida.getProvincia());
-                            ubicacionNormalizada.setLocalidad(ubiEnriquecida.getLocalidad());
-                            apiCalls++;
-
-                            try {
-                                Thread.sleep(1000);
-                            } catch (InterruptedException ie) {
-                                System.err.println("La pausa de Rate-Limit fue interrumpida. Continuando...");
-                                Thread.currentThread().interrupt();
-                            }
+                            Thread.sleep(1000);
+                        } catch (InterruptedException ie) {
+                            System.err.println("La pausa de Rate-Limit fue interrumpida. Continuando...");
+                            Thread.currentThread().interrupt();
+                        }
 
 
                     } catch (Exception e) {
                         System.err.println("Fallo API ubicación: " + e.getMessage());
-                            ubicacionNormalizada.setPais("Desconocido");
-                            ubicacionNormalizada.setProvincia("Desconocido");
-                            ubicacionNormalizada.setLocalidad("Desconocida");
+                        ubicacionNormalizada.setPais("Desconocido");
+                        ubicacionNormalizada.setProvincia("Desconocido");
+                        ubicacionNormalizada.setLocalidad("Desconocida");
                     }
 
                     em.persist(ubicacionNormalizada);
                     mapaUbicaciones.put(coordsKey, ubicacionNormalizada);
                 }
-
 
 
                 Hecho hecho = new Hecho(
@@ -225,20 +224,12 @@ public class TareasDeCarga {
         System.out.println("Se realizaron " + apiCalls + " llamadas a la API de ubicación.");
     }
 
-    private static Fuente asegurarFuente(EntityManager em, Map<TipoFuente, Fuente> mapaFuentes, TipoFuente tipo) {
-        Fuente fuente = mapaFuentes.get(tipo);
-        if (fuente == null) {
-            System.out.println("Fuente no encontrada en caché/BD para tipo: " + tipo + ". Creando...");
-            fuente = new Fuente();
-            fuente.setTipoFuente(tipo);
-            em.persist(fuente);
-            mapaFuentes.put(tipo, fuente);
-        } else {
-
-            if (!em.contains(fuente)) {
-                fuente = em.merge(fuente);
-            }
-        }
+    private static Fuente asegurarFuente(EntityManager em, String nombreFile, TipoFuente tipo) {
+        Fuente fuente = new Fuente();
+        fuente = new Fuente();
+        fuente.setTipoFuente(tipo);
+        fuente.setUrl(nombreFile);
+        em.persist(fuente);
         return fuente;
     }
 }

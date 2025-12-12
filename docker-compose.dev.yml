@@ -329,6 +329,7 @@ services:
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`cargador_estatico_1-dev.metamapa.com`)"
       - "traefik.http.routers.cargador_estatico_1.entrypoints=websecure"
       - "traefik.http.routers.cargador_estatico_1.tls=true"
+      - "traefik.http.services.agregador.loadbalancer.server.port=8084"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -347,6 +348,7 @@ services:
       - ./metamapa/cargador_estatico/public/:/app/public/
       - ./metamapa/cargador_estatico/data/:/app/data/
       - ./metamapa/cargador_estatico/opt/var/log/metamapa/cargador_estatico/:/var/log/metamapa/cargador_estatico/
+      - ./metamapa/cargador_estatico/src/main/resources/data/:/app/datasets/
       - ./traefik/certs/metamapa/metamapa.com/rootCA.pem:/usr/local/share/ca-certificates/metamapa/metamapa.com.crt:ro # Para uso con Traefik: certificado SSL autofirmado para dominios locales *.metamapa.com
 
   cargador_proxy_1:

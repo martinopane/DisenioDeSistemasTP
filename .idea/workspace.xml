@@ -5,8 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/resources/data/desastres_naturales_argentina.csv" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/resources/data/desastres_sanitarios_contaminacion_argentina.csv" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/cliente/src/api/clientEstatica.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/AgregarFuentes.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/prueba.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.dev.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/ConexionCargadores.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Fuentes/Fuente.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioFuentes.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/control/EstaticaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/control/EstaticaController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/ConversorCSV.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/ConversorCSV.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -55,6 +68,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.Main (1).executor": "Run",
     "Application.Main.executor": "Debug",
     "Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor": "Run",
     "JUnit.ConsensoFactoryTest.executor": "Run",
@@ -89,7 +103,20 @@
       <recent name="middlewares" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Main">
+  <component name="RunManager" selected="Application.Main (1)">
+    <configuration name="Main (1)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main" />
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="envFilePaths">
         <option value="$PROJECT_DIR$/metamapa/estadisticas/.env" />
@@ -136,21 +163,6 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="HechoTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="agregador" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="Colecciones.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="Colecciones" />
-      <option name="MAIN_CLASS_NAME" value="Colecciones.HechoTest" />
-      <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
@@ -171,19 +183,19 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.Main (1)" />
       <item itemvalue="Application.Main" />
       <item itemvalue="Docker.docker-compose.dev.yml.estadisticas: Compose Deployment" />
       <item itemvalue="JUnit.ConsensoFactoryTest" />
       <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
-      <item itemvalue="JUnit.HechoTest" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.Main (1)" />
         <item itemvalue="Application.Main" />
         <item itemvalue="Docker.docker-compose.dev.yml.estadisticas: Compose Deployment" />
         <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
         <item itemvalue="JUnit.ConsensoFactoryTest" />
-        <item itemvalue="JUnit.HechoTest" />
       </list>
     </recent_temporary>
   </component>
@@ -235,7 +247,17 @@
       <workItem from="1764856614998" duration="19332000" />
       <workItem from="1764958933694" duration="2198000" />
       <workItem from="1765400936269" duration="315000" />
+      <workItem from="1765461641024" duration="26307000" />
     </task>
+    <task id="LOCAL-00001">
+      <option name="closed" value="true" />
+      <created>1765506921080</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1765506921080</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -249,7 +271,19 @@
       <map>
         <entry key="MAIN">
           <value>
-            <State />
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="main" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
           </value>
         </entry>
       </map>
