@@ -15,6 +15,7 @@ import RevisionHechos from './views/RevisionHechos.vue';
 import SolicitudesEliminacion from './views/SolicitudesEliminacion.vue';
 import Estadisticas from './views/Estadisticas.vue';
 import explorar from './views/explorar.vue';
+import ModificarColeccion from './views/ModificarColeccion.vue';
 
 // IMPORTANTE: Usamos el store para validar
 import { userStore } from './stores/userStore';
@@ -71,6 +72,14 @@ const routes = [
     component: GestionUsuarios,
     meta: { requiresAdmin: true }
   },
+
+  {
+    path: '/admin/modificar-coleccion/:handle',
+    name: 'ModificarColeccion',
+    component: ModificarColeccion,
+    meta: { requiresAdmin: true }
+  },
+
   {
     path: '/admin/crear-coleccion',
     name: 'CrearColeccion',
