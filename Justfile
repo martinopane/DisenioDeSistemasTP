@@ -127,6 +127,7 @@ install-linux-hosts:
 # 8. Crear archivo de configuración de extensiones (SAN)
 # 9. Firmar el certificado con tu CA
 install-traefik-certs:
+    rm -rf {{TRAEFIK_CERT_DIR}} ; \
     mkdir -p {{TRAEFIK_CERT_DIR}} ; \
     cd {{TRAEFIK_CERT_DIR}} ; \
     chmod 777 -R . ; \
