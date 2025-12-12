@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.ArrayList;
-
+import org.hibernate.LazyInitializationException;
 import jakarta.persistence.*;
 
 @Entity
@@ -280,19 +280,43 @@ public class Hecho {
         map.put("fechaHecho", this.fechaHecho);
         map.put("fechaCarga", this.fechaCarga);
 
+        // Protección contra LazyInitializationException para Categoria
+        try {
+            if(this.categoria != null) {
+                map.put("categoria", this.categoria.getNombre());
+            }
+        } catch (LazyInitializationException e) {
+            // Si no se cargó la categoría, simplemente no la incluimos o ponemos null
+            map.put("categoria", null);
+        }
 
-        if(this.categoria != null) {
-            map.put("categoria", this.categoria.getNombre());
+        // Protección contra LazyInitializationException para Ubicacion
+        try {
+            if(this.ubicacion != null) {
+                map.put("ubicacion", Map.of(
+                        "latitud", this.ubicacion.getLatitud(),
+                        "longitud", this.ubicacion.getLongitud()
+                ));
+            }
+        } catch (LazyInitializationException e) {
+            map.put("ubicacion", null);
         }
-        if(this.ubicacion != null) {
-            map.put("ubicacion", Map.of(
-                    "latitud", this.ubicacion.getLatitud(),
-                    "longitud", this.ubicacion.getLongitud()
-            ));
-        }
-        if(this.colecciones != null) {
-            List<String> handles = colecciones.stream().map(Coleccion::getHandler).toList();
-            map.put("colecciones", handles);
+
+        // Protección contra LazyInitializationException para Colecciones (La causa más probable)
+        try {
+            if(this.colecciones != null && !this.colecciones.isEmpty()) {
+                // Forzamos un acceso para detonar la excepción aquí si no está cargada
+                List<String> handles = colecciones.stream()
+                        .map(Coleccion::getHandler)
+                        .toList();
+                map.put("colecciones", handles);
+            }
+        } catch (LazyInitializationException e) {
+            // Ignoramos las colecciones si no se cargaron en la query
+            // Esto evita que la API falle con error 500
+        } catch (Exception e) {
+            // Otros errores
+            System.err.println("Error serializando colecciones de hecho " + id + ": " + e.getMessage());
         }
 
         return map;
@@ -314,6 +338,16 @@ public class Hecho {
         return visible;
     }
 
+    public List<Coleccion> getColecciones() {
+        if (this.colecciones == null) {
+            this.colecciones = new ArrayList<>();
+        }
+        return colecciones;
+    }
+
+    public void setColecciones(List<Coleccion> colecciones) {
+        this.colecciones = colecciones;
+    }
     public boolean esEditable() {
         if (this.fechaCarga == null) return true; // Si no tiene fecha, asumimos editable
         long diasDiferencia = ChronoUnit.DAYS.between(this.fechaCarga, LocalDate.now());

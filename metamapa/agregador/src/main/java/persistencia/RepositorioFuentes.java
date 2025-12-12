@@ -58,7 +58,8 @@ public class RepositorioFuentes {
     public List<Fuente> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("FROM Fuente", Fuente.class).getResultList();
+            return em.createQuery("SELECT DISTINCT f FROM Fuente f LEFT JOIN FETCH f.hechos", Fuente.class).getResultList();
+
         } finally {
             em.close();
         }

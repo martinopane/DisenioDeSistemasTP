@@ -56,3 +56,18 @@ services:
     build:
       context: ./keycloak/db/
       dockerfile: ./Dockerfile
+
+
+  grafana:
+    env_file:
+      - .env
+    build:
+      context: ./grafana/grafana/
+      dockerfile: ./Dockerfile
+
+  loki:
+    env_file:
+      - .env
+    build:
+      context: ./grafana/loki/
+      dockerfile: ./Dockerfile
