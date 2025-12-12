@@ -99,7 +99,18 @@ public class  RepositorioColecciones {
         coleccion.completarColeccion();
         try {
             em.getTransaction().begin();
-            em.merge(coleccion); // Persist es para entidades nuevas
+            Coleccion coleccionPersistida = em.merge(coleccion);
+            if (coleccion.getHechos() != null) {
+                for (Hecho h : coleccion.getHechos()) {
+                    // Buscamos el hecho gestionado en la sesión actual
+                    Hecho hechoManaged = em.find(Hecho.class, h.getId());
+                    if (hechoManaged != null) {
+                        // Añadimos la colección persistida a la lista del hecho
+                        hechoManaged.getColecciones().add(coleccionPersistida);
+                        // Al estar managed, Hibernate detectará el cambio al hacer commit
+                    }
+                }
+            }
             em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
