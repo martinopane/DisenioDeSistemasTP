@@ -4,4 +4,13 @@ window.config = {
     OAUTH_CLIENT_ID: "${OAUTH_CLIENT_ID}",
     OAUTH_SCOPE: "${OAUTH_SCOPE}",
     OAUTH_REDIRECT_URI: "${OAUTH_REDIRECT_URI}"
+
+
+    // --- NUEVA CONFIGURACIÓN DE MAPA ---
+    MAP_DEFAULT_LAT: -34.6037, // Coordenada por defecto (ej: Buenos Aires)
+    MAP_DEFAULT_LON: -58.3816,
+    MAP_DEFAULT_ZOOM: 12,
+    MAP_TILE_LAYER: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    MAP_ATTRIBUTION: "&copy; OpenStreetMap contributors"
+
 };
