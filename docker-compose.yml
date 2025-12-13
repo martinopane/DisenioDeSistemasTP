@@ -125,6 +125,9 @@ services:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
+      - AGREGADOR_PUBLIC_API_URL=http://agregador:8080
+      - CARGADOR_DINAMICO_1_API_URL=http://cargador_dinamico_1:8083
+
       - API_URL=${CLIENTE_API_URL}
       - OAUTH_ISSUER=${CLIENTE_OAUTH_ISSUER}
       - OAUTH_CLIENT_ID=${CLIENTE_OAUTH_CLIENT_ID}

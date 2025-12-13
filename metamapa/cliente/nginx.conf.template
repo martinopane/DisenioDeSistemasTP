@@ -14,9 +14,8 @@ server {
     }
 
  location /api/ {
-         # IMPORTANTE: El nombre 'agregador' debe coincidir con el nombre del servicio en tu docker-compose.yml
-         # El slash final '/' al terminar 8080 es CLAVE: hace que /api/hechos se convierta en /hechos al llegar al java
-         proxy_pass http://agregador-dev:8080/;
+         # El slash final '/' al terminar el puerto es clave: hace que /api/hechos se convierta en /hechos al llegar al java
+         proxy_pass ${AGREGADOR_PUBLIC_API_URL}/;
 
          proxy_http_version 1.1;
          proxy_set_header Upgrade $http_upgrade;
@@ -26,12 +25,12 @@ server {
      }
 
 location /api/carga/ {
-        proxy_pass http://cargador_dinamico_1:8083/;
+        proxy_pass ${CARGADOR_DINAMICO_1_API_URL}/;
     }
 
     # optionally proxy API (si querés proxear desde el frontend image)
     # location /api/ {
-    #   proxy_pass http://backend:8080/;
+    #   proxy_pass ${AGREGADOR_PUBLIC_API_URL}/;
     #   proxy_set_header Host $host;
     #   proxy_set_header X-Real-IP $remote_addr;
     # }
