@@ -67,12 +67,16 @@ public class HechoController {
             Long idHecho = Long.parseLong(ctx.pathParam("idHecho"));
             Hecho hecho = repositorioHechos.obtenerPorId(idHecho);
             if (hecho != null) {
-                ctx.json(hecho);
+
+                ctx.json(hecho.toMap());
             } else {
                 ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
             }
         } catch (NumberFormatException e) {
             ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido");
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno al serializar hecho");
         }
     }
 
@@ -86,7 +90,6 @@ public class HechoController {
             Map<String, Object> body = ctx.bodyAsClass(Map.class);
 
             Cuenta cuentaUsuario = ctx.attribute("usuario");
-            // La validación anterior lanza excepción si falla, pero por seguridad:
             if (cuentaUsuario == null) throw new UnauthorizedResponse("Usuario no identificado");
 
             if (cuentaUsuario.getContribuyente() == null) {
@@ -121,13 +124,12 @@ public class HechoController {
             if (body.containsKey("titulo")) hecho.setTitulo((String) body.get("titulo"));
             if (body.containsKey("descripcion")) hecho.setDescripcion((String) body.get("descripcion"));
 
-
             hecho.setEstado(EstadoHecho.PENDIENTE);
 
             em.merge(hecho);
             em.getTransaction().commit();
 
-            ctx.status(HttpStatus.OK).json(hecho);
+            ctx.status(HttpStatus.OK).json(hecho.toMap());
 
         } catch (UnauthorizedResponse e) {
             throw e;
@@ -146,27 +148,27 @@ public class HechoController {
 
         if (cuenta == null) throw new UnauthorizedResponse("Usuario no identificado");
         if (cuenta.getContribuyente() == null) {
-            System.out.println("⚠️ [API MisHechos] Usuario " + cuenta.getUser() + " sin contribuyente.");
+            System.out.println(" [API MisHechos] Usuario " + cuenta.getUser() + " sin contribuyente.");
             ctx.json(new ArrayList<>());
             return;
         }
 
         Long idContribuyente = cuenta.getContribuyente().getId();
-        System.out.println("🕵️ [API MisHechos] Consultando hechos para ID Contribuyente: " + idContribuyente);
+        System.out.println("[API MisHechos] Consultando hechos para ID Contribuyente: " + idContribuyente);
 
-        // 1. Buscar en BD
+
         List<Hecho> misHechos = RepositorioHechos.getInstancia().buscarPorContribuyente(idContribuyente);
 
-        System.out.println("✅ [API MisHechos] La BD devolvió " + misHechos.size() + " registros.");
+        System.out.println("[API MisHechos] La BD devolvió " + misHechos.size() + " registros.");
 
         // 2. DIAGNÓSTICO PROFUNDO: Si dice 0, buscamos manualmente para ver si es un error de consulta JPQL
         if (misHechos.isEmpty()) {
-            System.out.println("⚠️ [API MisHechos] Lista vacía. Ejecutando escaneo manual de emergencia...");
+            System.out.println(" [API MisHechos] Lista vacía. Ejecutando escaneo manual de emergencia...");
             List<Hecho> todos = RepositorioHechos.getInstancia().findAll();
             long encontradosManual = todos.stream()
                     .filter(h -> h.getContribuyente() != null && h.getContribuyente().getId().equals(idContribuyente))
                     .count();
-            System.out.println("🧐 [API MisHechos] Escaneo manual encontró: " + encontradosManual + " coincidencia(s). (Si esto es > 0, la query JPQL está fallando).");
+            System.out.println(" [API MisHechos] Escaneo manual encontró: " + encontradosManual + " coincidencia(s). (Si esto es > 0, la query JPQL está fallando).");
         }
 
         // 3. LIMPIEZA PARA EVITAR ERROR DE JSON (Infinite Recursion)

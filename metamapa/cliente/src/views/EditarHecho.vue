@@ -92,14 +92,16 @@ const mostrarNotificacion = (titulo, mensaje, tipo = 'success') => {
 const cargarHecho = async () => {
   try {
     const id = route.params.id;
-    // AQUÍ ESTABA BIEN: axiosClient agrega /api, así que queda /api/hechos/{id}
     const { data } = await axiosClient.get(`/hechos/${id}`);
 
-    form.titulo = data.titulo;
-    form.descripcion = data.descripcion;
+    // Asignación segura
+    form.titulo = data.titulo || '';
+    form.descripcion = data.descripcion || '';
+
   } catch (error) {
     console.error("Error al cargar el hecho:", error);
     mostrarNotificacion('Error', 'No se pudo cargar el hecho o no existe.', 'error');
+    // Volver atrás tras error
     setTimeout(() => router.push('/mis-hechos'), 2000);
   } finally {
     loading.value = false;
@@ -111,13 +113,9 @@ const guardarCambios = async () => {
   try {
     const id = route.params.id;
 
-    // --- CORRECCIÓN AQUÍ: Quitamos el '/api' manual ---
-    // Antes: axiosClient.put(`/api/hechos/${id}`...) -> URL final: /api/api/hechos... (MAL)
-    // Ahora: axiosClient.put(`/hechos/${id}`...) -> URL final: /api/hechos... (BIEN)
     await axiosClient.put(`/hechos/${id}`, {
       titulo: form.titulo,
-      descripcion: form.descripcion,
-      idUsuario: userStore.user?.id
+      descripcion: form.descripcion
     });
 
     mostrarNotificacion('¡Actualizado!', 'Los cambios se han guardado correctamente.', 'success');
@@ -128,7 +126,7 @@ const guardarCambios = async () => {
 
   } catch (error) {
     console.error("Error al guardar:", error);
-    const mensajeError = error.response?.data || error.message;
+    const mensajeError = error.response?.data?.message || error.response?.data || "Error al conectar con el servidor";
     mostrarNotificacion('Error al guardar', mensajeError, 'error');
   } finally {
     guardando.value = false;
@@ -137,10 +135,16 @@ const guardarCambios = async () => {
 
 onMounted(() => {
   if (!userStore.isAuthenticated) {
-    router.push('/');
-    return;
+    // Redirigir si no está logueado (protección extra)
+    // router.push('/');
   }
-  cargarHecho();
+
+  if (route.params.id) {
+    cargarHecho();
+  } else {
+    loading.value = false;
+    mostrarNotificacion('Error', 'ID inválido', 'error');
+  }
 });
 </script>
 
