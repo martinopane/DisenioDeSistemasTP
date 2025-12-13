@@ -122,9 +122,9 @@ services:
 
   telegraf:
     container_name: "telegraf-prd"
-    #build:
-      #args:
-        #app_env: prd
+    build:
+      args:
+        app_env: prd
     #volumes:
 
   mailpit:

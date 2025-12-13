@@ -969,10 +969,10 @@ services:
     container_name: "telegraf"
     env_file:
       - .env
-    #build:
-      #context: ./grafana/telegraf/
-      #dockerfile: ./Dockerfile
-    image: "telegraf:latest"
+    build:
+      context: ./grafana/telegraf/
+      dockerfile: ./Dockerfile
+    image: "telegraf:${TELEGRAF_TAG}"
     hostname: "telegraf"
     #ports:
     #expose:
@@ -982,7 +982,7 @@ services:
       - "host.docker.internal:host-gateway"
     #labels:
     #command:
-    #entrypoint: /usr/local/bin/entrypoint.sh
+    entrypoint: /usr/local/bin/entrypoint.sh
     #environment:
       #- TZ=America/Argentina/Buenos_Aires
     depends_on:
@@ -991,7 +991,7 @@ services:
     volumes:
       - "./grafana/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
       - "/var/run/docker.sock:/var/run/docker.sock"
-    user: telegraf:124 # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
+    #user: telegraf:1001 # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
 
 
   mailpit:
