@@ -468,7 +468,7 @@ services:
       - "traefik.http.routers.keycloak.rule=Host(`${KEYCLOAK_HOST}`)"
       - "traefik.http.routers.keycloak.entrypoints=websecure"
       - "traefik.http.routers.keycloak.tls=true"
-
+      - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
     command:
       - "start"
 
