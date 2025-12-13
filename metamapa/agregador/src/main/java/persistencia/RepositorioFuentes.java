@@ -27,7 +27,7 @@ public class RepositorioFuentes {
     public List<Fuente> findByTipoFuente(TipoFuente tipo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("FROM Fuente WHERE tipoFuente = :tipo", Fuente.class)
+            return em.createQuery("FROM Fuente f LEFT JOIN FETCH f.hechos WHERE f.tipoFuente = :tipo", Fuente.class)
                     .setParameter("tipo", tipo)
                     .getResultList();
         } catch (NoResultException e) {
@@ -41,7 +41,7 @@ public class RepositorioFuentes {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.createQuery(
-                            "FROM Fuente WHERE tipoFuente = :tipo AND url = :url",
+                            "FROM Fuente f LEFT JOIN FETCH f.hechos WHERE f.tipoFuente = :tipo AND f.url = :url",
                             Fuente.class)
                     .setParameter("tipo", tipo)
                     .setParameter("url", url)

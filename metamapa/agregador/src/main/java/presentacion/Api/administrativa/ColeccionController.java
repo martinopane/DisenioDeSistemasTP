@@ -43,7 +43,7 @@ public class ColeccionController {
             List<CriterioDePertenencia> criterios = parsearCriterios((List<Map<String, Object>>) body.get("criterios"));
             Cuenta creador = null; // TODO: Implementar autenticación para obtener la cuenta admin
 
-            //List<Fuente> fuentes = parsearFuentes((List<Map<String, Object>>) body.get("fuentes"));
+            List<Fuente> fuentes = parsearFuentes((List<Map<String, Object>>) body.get("fuentes"));
 
 
             Coleccion nuevaColeccion = new Coleccion();
@@ -52,7 +52,9 @@ public class ColeccionController {
             nuevaColeccion.setConsenso(consenso);
             nuevaColeccion.setCriteriosDePertenencia(criterios);
             nuevaColeccion.setCreador(creador);
-            //nuevaColeccion.setFuentes(fuentes);
+            for(Fuente f : fuentes){
+                nuevaColeccion.agregarFuente(f);
+            }
 
             repo.salvarColeccion(nuevaColeccion);
             ctx.status(HttpStatus.CREATED).json(nuevaColeccion.toMap());
