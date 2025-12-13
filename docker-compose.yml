@@ -312,6 +312,8 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
 
+      DYNAMIC_URL: "http://localhost:8083"
+
     depends_on:
       - db_metamapa
       - traefik
