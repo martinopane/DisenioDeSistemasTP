@@ -103,5 +103,22 @@ public class RepositorioCuentas {
         }
     }
 
+    public void eliminar(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Cuenta cuenta = em.find(Cuenta.class, id);
+            if (cuenta != null) {
+                em.remove(cuenta);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
 
 }

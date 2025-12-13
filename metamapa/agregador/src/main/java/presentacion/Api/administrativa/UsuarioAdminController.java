@@ -9,17 +9,19 @@ import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Rol;
 import persistencia.JPAUtil;
 import persistencia.RepositorioCuentas;
+import util.KeycloakAdminClient;
 import util.SeguridadUtils;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap; // Importante
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public class UsuarioAdminController {
 
     private static RepositorioCuentas repo = RepositorioCuentas.getInstancia();
+ 
 
     public static void addRoutes(Javalin app) {
 
@@ -27,6 +29,7 @@ public class UsuarioAdminController {
         app.get("/admin/usuarios", UsuarioAdminController::listarUsuarios);
         app.post("/admin/usuarios", UsuarioAdminController::crearUsuario);
         app.patch("/admin/usuarios/{id}/rol-admin", UsuarioAdminController::cambiarRolAdmin);
+        app.delete("/admin/usuarios/{id}", UsuarioAdminController::eliminarUsuario);
     }
 
     private static void listarUsuarios(Context ctx) {
@@ -141,6 +144,68 @@ public class UsuarioAdminController {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             e.printStackTrace();
             ctx.status(500).result("Error creando usuario: " + e.getMessage());
+        } finally {
+            em.close();
+        }
+    }
+
+    private static void eliminarUsuario(Context ctx) {
+        Long id;
+        try {
+            id = Long.parseLong(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido");
+            return;
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Cuenta cuenta = em.find(Cuenta.class, id);
+
+            if (cuenta == null) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.NOT_FOUND).result("Usuario no encontrado");
+                return;
+            }
+
+
+            if (cuenta.getKeycloakId() != null && !cuenta.getKeycloakId().isEmpty()) {
+                boolean keycloakBorrado = KeycloakAdminClient.eliminarUsuarioKeycloak(cuenta.getKeycloakId());
+                if (!keycloakBorrado) {
+                    System.err.println("⚠️ Advertencia: No se pudo borrar de Keycloak (o no existía).");
+                }
+            }
+
+            em.createQuery("UPDATE SolicitudEliminacion s SET s.resueltoPor = null WHERE s.resueltoPor.id = :idCuenta")
+                    .setParameter("idCuenta", id)
+                    .executeUpdate();
+
+            em.createQuery("DELETE FROM SolicitudEliminacion s WHERE s.solicitante.id = :idCuenta")
+                    .setParameter("idCuenta", id)
+                    .executeUpdate();
+
+            if (cuenta.getContribuyente() != null) {
+                Long idContribuyente = cuenta.getContribuyente().getId();
+
+                em.createQuery("UPDATE Hecho h SET h.contribuyente = null WHERE h.contribuyente.id = :idContribuyente")
+                        .setParameter("idContribuyente", idContribuyente)
+                        .executeUpdate();
+            }
+
+            cuenta.getRoles().clear();
+            em.merge(cuenta);
+            em.flush();
+
+
+            em.remove(cuenta);
+            em.getTransaction().commit();
+
+            ctx.status(HttpStatus.NO_CONTENT);
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(Map.of("error", "Error interno: " + e.getMessage()));
         } finally {
             em.close();
         }
