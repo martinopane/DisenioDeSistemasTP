@@ -34,18 +34,12 @@
               <input v-model="form.fecha" type="date" required
                      class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white transition-colors" />
             </div>
+
             <div>
               <label class="block text-sm font-medium text-slate-400 mb-1">Categoría</label>
-              <select v-model="form.categoria" required
-                      class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white transition-colors">
-                <option value="" disabled>Seleccionar...</option>
-                <option value="Inundación">Inundación</option>
-                <option value="Incendio">Incendio</option>
-                <option value="Terremoto">Terremoto</option>
-                <option value="Accidente">Accidente</option>
-                <option value="Clima">Clima</option>
-                <option value="Otro">Otro</option>
-              </select>
+              <input v-model="form.categoria" type="text" required
+                     class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white placeholder-slate-500 transition-colors"
+                     placeholder="Ej: Inundación, Choque..." />
             </div>
           </div>
 
@@ -181,10 +175,8 @@ import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import apiClient from '../api/axiosClient';
 import { useRouter } from 'vue-router';
-// Importamos el store unificado (objeto reactivo)
 import { userStore } from '../stores/userStore';
 
-// === FIX ICONOS LEAFLET ===
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
@@ -194,7 +186,6 @@ const fixLeafletIcons = () => {
   L.Icon.Default.mergeOptions({ iconRetinaUrl, iconUrl, shadowUrl });
 };
 fixLeafletIcons();
-// ==========================
 
 const router = useRouter();
 
@@ -240,9 +231,6 @@ let marker = null;
 onMounted(async () => {
   initMap();
   detectarUbicacion();
-
-  // Eliminada la llamada a fetchProfile que no existe en el store local.
-  // La sesión ya se valida en App.vue o main.js
 });
 
 const initMap = () => {
@@ -367,14 +355,10 @@ const submitHecho = async () => {
     if (form.provincia) formData.append('provincia', form.provincia);
     if (form.localidad) formData.append('localidad', form.localidad);
 
-    // --- CORRECCIÓN ---
-    // Si no está autenticado, siempre es anónimo. Si lo está, usamos el checkbox.
     const esAnonimoEnvio = !userStore.isAuthenticated ? true : form.anonimo;
     formData.append('esAnonimo', esAnonimoEnvio);
-    // ------------------
 
     if (userStore.isAuthenticated && userStore.user) {
-      // Usamos el ID del store si está disponible
       if (userStore.user.id) formData.append('idUsuario', userStore.user.id);
     }
 
