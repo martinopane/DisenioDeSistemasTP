@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS etiquetas (
 CREATE TABLE IF NOT EXISTS fuentes (
                                        id bigint not null auto_increment,
                                        tipoFuente enum ('ESTATICA','DINAMICA','PROXY'),
-                                       url varchar(255),
+                                       url varchar(255) unique,
                                        reprocesar BOOLEAN DEFAULT false,
                                        primary key (id)
 ) engine=InnoDB;

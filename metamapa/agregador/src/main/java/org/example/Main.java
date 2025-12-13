@@ -57,6 +57,7 @@ public class Main {
         presentacion.Api.publica.ColeccionController.addRoutes(api_publica);
         presentacion.Api.publica.HechoController.addRoutes(api_publica);
         presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
+        presentacion.Api.publica.FuenteController.addRoutes(api_publica);
 
         presentacion.Api.publica.AuthController authControllerPublic = new presentacion.Api.publica.AuthController();
         authControllerPublic.addRoutes(api_publica);
