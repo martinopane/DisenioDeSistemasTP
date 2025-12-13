@@ -183,6 +183,14 @@ CREATE TABLE IF NOT EXISTS hecho_contenido (
                                                foreign key (contenido_id) references contenido_multimedia (id)
 ) engine=InnoDB;
 
+CREATE TABLE IF NOT EXISTS coleccion_fuente (
+                                               coleccion_id bigint not null,
+                                               fuente_id bigint not null,
+                                               primary key (coleccion_id, fuente_id),
+                                               foreign key (coleccion_id) references coleccion (id_coleccion),
+                                               foreign key (fuente_id) references fuentes (id)
+) engine=InnoDB;
+
 CREATE TABLE IF NOT EXISTS HechoDinamico (
                                              id bigint not null,
                                              estadoHecho tinyint,

@@ -169,6 +169,7 @@ services:
       - "traefik.http.routers.agregador.rule=Host(`${AGREGADOR_HOST}`)"
       - "traefik.http.routers.agregador.entrypoints=websecure"
       - "traefik.http.routers.agregador.tls=true"
+      - "traefik.http.services.agregador.loadbalancer.server.port=8080"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -228,6 +229,7 @@ services:
       - "traefik.http.routers.estadisticas.rule=Host(`${ESTADISTICAS_HOST}`)"
       - "traefik.http.routers.estadisticas.entrypoints=websecure"
       - "traefik.http.routers.estadisticas.tls=true"
+      - "traefik.http.services.estadisticas.loadbalancer.server.port=8082"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -339,6 +341,7 @@ services:
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`${CARGADOR_ESTATICO_1_HOST}`)"
       - "traefik.http.routers.cargador_estatico_1.entrypoints=websecure"
       - "traefik.http.routers.cargador_estatico_1.tls=true"
+      - "traefik.http.services.agregador.loadbalancer.server.port=8084"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:

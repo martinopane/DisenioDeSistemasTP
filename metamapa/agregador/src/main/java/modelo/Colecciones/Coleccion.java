@@ -63,6 +63,14 @@ public class Coleccion {
     @Column(name = "tipo_consenso")
     private String tipoConsenso;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "coleccion_fuente",
+            joinColumns = @JoinColumn(name = "coleccion_id"),
+            inverseJoinColumns = @JoinColumn(name = "fuente_id")
+    )
+    private List<Fuente> fuentes = new ArrayList<>();
+
     public Coleccion(Long identificador, String titulo, String descripcion, Cuenta creador, ArrayList<Hecho> hechos, ArrayList<CriterioDePertenencia> criteriosDePertenencia) {
         this.id_coleccion = identificador;
         this.titulo = titulo;
@@ -98,15 +106,19 @@ public class Coleccion {
         return filtrador.filtrarHechos(this.hechos, criterios);
     }
 
-    /*
     public void quitarFuente(Fuente fuente) {
+        hechosConsensuados.removeIf(hecho -> hecho.getFuente().equals(fuente));
         hechos.removeIf(hecho -> hecho.getFuente().equals(fuente));
     }
 
     public void agregarFuente(Fuente fuente) {
-        ArrayList<Hecho> hechosNuevos = fuente.importarHechos(null);
-        hechos.addAll(hechosNuevos);
-    }*/
+        if(!fuentes.contains(fuente)) {
+            fuentes.add(fuente);
+            ArrayList<Hecho> hechosNuevosRaw = new ArrayList<>(fuente.getHechos());
+            ArrayList<Hecho> hechosNuevos = (ArrayList<Hecho>) filtrador.filtrarHechos(hechosNuevosRaw, criteriosDePertenencia);
+            hechos.addAll(hechosNuevos);
+        }
+    }
 
     public Long getIdentificador() {
         return id_coleccion  ;
@@ -196,6 +208,8 @@ public class Coleccion {
         this.hechos = hechos;
     }
 
+
+
     public static boolean esValida(Coleccion coleccion, List<String> errores) {
 
         if (coleccion == null) {
@@ -246,7 +260,7 @@ public class Coleccion {
          return map;
     }
 
-    public void tareaConsenso() {
+    public void tareaConsenso() { //TODO: que sea en base a las fuentes de la coleccion
         List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
         for(Hecho h : this.hechos) {
             if(consenso.consensuado(h,fuentesDisponibles)){
