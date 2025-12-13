@@ -30,7 +30,7 @@ public class FileServer {
         server.setExecutor(null); // usa el executor por defecto
         server.start();
 
-        System.out.println("Servidor iniciado en http://localhost:" + port);
+        System.out.println("Servidor iniciado en puerto:" + port);
         System.out.println("Sirviendo y guardando archivos en: " + baseDir);
     }
 

@@ -252,6 +252,9 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
 
+      CLIENT_URL: "https://cliente-dev.metamapa.com"
+      STATISTICS_URL: "https://estadisticas-dev.metamapa.com"
+
     depends_on:
       - db_metamapa
       - traefik

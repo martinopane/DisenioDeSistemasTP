@@ -26,12 +26,15 @@ public class Main {
 
         BDUtils.getEntityManagerFactory();
 
+        String clientUrl = System.getenv("CLIENT_URL");
+        String statisticsUrl = System.getenv("STATISTICS_URL");
+
         Javalin app = Javalin.create(
                         javalinConfig -> {
                             javalinConfig.plugins.enableCors(cors -> {
                                 cors.add(cfg -> {
-                                    cfg.allowHost("https://cliente-dev.metamapa.com");
-                                    cfg.allowHost("https://estadisticas-dev.metamapa.com");
+                                    cfg.allowHost(clientUrl);
+                                    cfg.allowHost(statisticsUrl);
                                     cfg.allowCredentials = true;
                                 });
                             });
