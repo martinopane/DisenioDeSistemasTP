@@ -69,7 +69,9 @@ public class Importador {
 
         List<Hecho> hechos = new ArrayList<>();
 
-        WebClient clientHechos = WebClient.create("http://agregador-dev:8080/hechos/"); //http://agregador-dev:8080/hechos/ || https://agregador-dev.metamapa.com/hechos/
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/hechos/");
         clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
 
@@ -104,7 +106,9 @@ public class Importador {
 
         List<Coleccion> colecciones = new ArrayList<>();
 
-        WebClient client = WebClient.create("http://agregador-dev:8080/colecciones/"); //http://agregador-dev:8080/hechos/ || https://agregador-dev.metamapa.com/hechos/
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient client = WebClient.create(agregadorPublicApiUrl + "/colecciones/");
         client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -135,7 +139,9 @@ public class Importador {
         setupBus();
         List<Solicitud> solicitudes = new ArrayList<>();
 
-        WebClient client = WebClient.create("http://agregador-dev:8081/admin/solicitudes");
+        String agregadorAdminApiUrl = System.getenv("AGREGADOR_ADMIN_API_URL");
+
+        WebClient client = WebClient.create(agregadorAdminApiUrl + "/admin/solicitudes");
         client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -167,7 +173,9 @@ public class Importador {
 
         List<Hecho> hechos = new ArrayList<>();
 
-        WebClient clientHechos = WebClient.create("http://agregador-dev:8080/colecciones/" + handle + "/hechos?modo=IRRESTRICTA"); //http://agregador-dev:8080/hechos/ || https://agregador-dev.metamapa.com/hechos/
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/colecciones/" + handle + "/hechos?modo=IRRESTRICTA");
         clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();

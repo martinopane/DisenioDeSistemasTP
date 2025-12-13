@@ -126,6 +126,7 @@ services:
     environment:
 
       - AGREGADOR_PUBLIC_API_URL=http://agregador:8080
+      - AGREGADOR_ADMIN_API_URL=http://agregador:8081
       - CARGADOR_DINAMICO_1_API_URL=http://cargador_dinamico_1:8083
 
       - API_URL=${CLIENTE_API_URL}
