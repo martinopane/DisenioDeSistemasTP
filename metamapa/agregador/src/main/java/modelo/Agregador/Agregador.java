@@ -26,7 +26,7 @@ public class Agregador extends TimerTask {
 
         RepositorioCategorias repoCategorias = RepositorioCategorias.getInstancia();
         RepositorioUbicaciones repoUbicaciones = RepositorioUbicaciones.getInstancia();
-        RepositorioEtiquetas repoEtiquetas = new RepositorioEtiquetas(); // CORREGIDO: Sin pasarle EntityManager
+        RepositorioEtiquetas repoEtiquetas = new RepositorioEtiquetas();
 
         // Inicializamos normalizadores
         this.agregarNormalizador(new NormalizarCategoria(repoCategorias));
@@ -64,20 +64,18 @@ public class Agregador extends TimerTask {
     }
 
     public void agregarHecho(Hecho hechoExterno) {
-        // 1. Verificar duplicados
+
         if (repoHechos.existeHechoConTitulo(hechoExterno.getTitulo())) {
             System.out.println("Hecho duplicado, omitiendo: " + hechoExterno.getTitulo());
             return;
         }
 
-        // Asignar relación bidireccional si hace falta
         if (hechoExterno.getContenidosMultimedia() != null) {
             for (modelo.Colecciones.ContenidoMultimedia media : hechoExterno.getContenidosMultimedia()) {
                 media.setHecho(hechoExterno);
             }
         }
 
-        // 2. Normalizar
         for (Normalizador normalizador : normalizadores) {
             try {
                 normalizador.normalizar(hechoExterno);
@@ -86,7 +84,6 @@ public class Agregador extends TimerTask {
             }
         }
 
-        // 3. Guardar
         repoHechos.save(hechoExterno);
         System.out.println("Hecho agregado y normalizado: " + hechoExterno.getTitulo());
     }

@@ -18,7 +18,7 @@ const aplicarFiltrosGlobales = () => {
   let filtros = [];
   let clasesHtml = [];
 
-  // 1. Contraste
+
   if (altoContraste.value) {
     filtros.push('contrast(150%) brightness(90%)');
     clasesHtml.push('contrast-more');
@@ -72,7 +72,7 @@ const setDaltonismo = (modo) => {
   aplicarFiltrosGlobales();
 };
 
-// --- Lógica del Narrador (Igual que antes) ---
+
 const synth = window.speechSynthesis;
 
 const leerElemento = (e) => {

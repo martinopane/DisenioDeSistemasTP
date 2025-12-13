@@ -1,199 +1,264 @@
 <template>
   <div class="min-h-screen bg-slate-900 text-white p-6">
-    <div class="max-w-7xl mx-auto">
+    <div class="max-w-6xl mx-auto">
 
-      <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+      <div class="flex justify-between items-end mb-6 border-b border-slate-700 pb-4">
         <div>
-          <h1 class="text-3xl font-bold text-indigo-400">Panel de Revisión</h1>
-          <p class="text-slate-400 text-sm">Validación de hechos reportados por contribuyentes</p>
+          <h1 class="text-3xl font-bold text-indigo-400">Revisión</h1>
+          <p class="text-slate-400 text-sm">Validación de contenido pendiente.</p>
         </div>
-        <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
-          <span class="text-2xl font-bold text-indigo-400">{{ pendientes.length }}</span>
-          <span class="text-xs text-slate-400 ml-2 uppercase tracking-wider">Pendientes</span>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-white">{{ pendientes.length }}</span>
+          <span class="text-xs text-slate-500 uppercase block">Pendientes</span>
+        </div>
+      </div>
+
+      <div v-if="loading" class="py-20 text-center">
+        <span class="animate-spin text-4xl block mb-2">⏳</span>
+        <p class="text-slate-500">Cargando...</p>
+      </div>
+
+      <div v-else-if="pendientes.length === 0" class="py-20 text-center bg-slate-800 rounded-lg border border-slate-700 border-dashed">
+        <p class="text-slate-400">No hay hechos pendientes de revisión.</p>
+      </div>
+
+      <div v-else class="space-y-4">
+        <div v-for="hecho in pendientes" :key="hecho.id" class="bg-slate-800 p-5 rounded-lg border border-slate-700 shadow-sm flex flex-col md:flex-row gap-4 hover:border-indigo-500/30 transition-colors">
+
+          <div class="flex-1">
+
+            <div class="flex items-center gap-3 mb-2 text-xs">
+              <span class="bg-indigo-900/50 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30 font-bold uppercase tracking-wider">
+                {{ obtenerNombreCategoria(hecho.categoria) }}
+              </span>
+              <span class="text-slate-500 font-mono flex items-center gap-1">
+                📅 {{ hecho.fechaHecho }}
+              </span>
+            </div>
+
+            <h3 class="text-xl font-bold text-white mb-2">{{ hecho.titulo }}</h3>
+            <p class="text-slate-300 text-sm mb-4 leading-relaxed border-l-2 border-slate-600 pl-3 italic">
+              "{{ hecho.descripcion }}"
+            </p>
+
+            <div class="flex flex-wrap gap-4 text-xs text-slate-400 bg-slate-900/30 p-3 rounded-lg border border-slate-700/50">
+
+              <div class="flex items-center gap-2">
+                <span class="text-lg">📍</span>
+                <span class="font-medium text-slate-300">
+                  {{ formatearUbicacion(hecho.ubicacion) }}
+                </span>
+              </div>
+
+              <div class="w-px bg-slate-700 h-auto hidden md:block"></div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-lg">👤</span>
+                <span :class="hecho.anonimo ? 'italic opacity-70' : 'font-bold text-indigo-300'">
+                  {{ formatearUsuario(hecho) }}
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="flex md:flex-col gap-2 justify-center border-t md:border-t-0 md:border-l border-slate-700 pt-4 md:pt-0 md:pl-4 min-w-[140px]">
+            <button @click="abrirModal(hecho, 'APROBAR')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2 px-3 rounded text-sm font-bold transition shadow-lg flex items-center justify-center gap-2">
+              <span>✅</span> Aprobar
+            </button>
+            <button @click="abrirModal(hecho, 'SUGERIR')" class="bg-amber-600 hover:bg-amber-500 text-white py-2 px-3 rounded text-sm font-bold transition shadow-lg flex items-center justify-center gap-2">
+              <span>📝</span> Sugerir
+            </button>
+            <button @click="abrirModal(hecho, 'RECHAZAR')" class="bg-red-600 hover:bg-red-500 text-white py-2 px-3 rounded text-sm font-bold transition shadow-lg flex items-center justify-center gap-2">
+              <span>🚫</span> Rechazar
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-180px)]">
+      <div v-if="modal.visible" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+        <div class="bg-slate-800 w-full max-w-md rounded-xl border border-slate-600 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
 
-        <div class="lg:col-span-1 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden flex flex-col">
-          <div class="p-4 bg-slate-800 border-b border-slate-700 shadow-sm z-10">
-            <h3 class="font-bold text-slate-300">Cola de Revisión</h3>
+          <div :class="['px-6 py-4 border-b border-slate-700 flex justify-between items-center', headerColor]">
+            <h3 class="font-bold text-white">{{ modalTitulo }}</h3>
+            <button @click="cerrarModal" class="text-white/80 hover:text-white">✕</button>
           </div>
 
-          <div class="overflow-y-auto flex-1 p-2 space-y-2 custom-scrollbar">
-            <div v-if="loading" class="text-center py-10 text-slate-500">Cargando...</div>
-            <div v-else-if="pendientes.length === 0" class="text-center py-10 text-slate-500 flex flex-col items-center">
-              <span class="text-4xl mb-2">🎉</span>
-              <p>¡Todo al día!</p>
-            </div>
-
-            <div
-                v-for="hecho in pendientes"
-                :key="hecho.id"
-                @click="seleccionarHecho(hecho)"
-                :class="['p-4 rounded-lg cursor-pointer transition-all border text-left',
-                       hechoSeleccionado?.id === hecho.id
-                       ? 'bg-indigo-600/20 border-indigo-500 ring-1 ring-indigo-500'
-                       : 'bg-slate-700/30 border-slate-700 hover:bg-slate-700 hover:border-slate-600']"
-            >
-              <div class="flex justify-between items-start mb-1">
-                <span class="text-xs font-mono text-indigo-300">{{ hecho.fechaHecho }}</span>
-                <span v-if="hecho.anonimo" class="text-[10px] bg-slate-700 px-1.5 rounded text-slate-400">Anónimo</span>
-                <span v-else class="text-[10px] bg-indigo-900/50 px-1.5 rounded text-indigo-200">
-                  {{ hecho.contribuyente?.nombre || 'Usuario' }}
+          <div class="p-6">
+            <div v-if="modal.accion === 'APROBAR'">
+              <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Asignar Etiquetas</label>
+              <div class="bg-slate-900 border border-slate-600 rounded p-2 flex flex-wrap gap-2 mb-2">
+                <span v-for="(tag, i) in etiquetasSeleccionadas" :key="i" class="bg-indigo-600 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                  #{{ tag }} <button @click="removerEtiqueta(i)" class="hover:text-indigo-200 ml-1">×</button>
                 </span>
+                <input v-model="inputEtiqueta" @keydown.enter.prevent="agregarEtiqueta" @input="filtrarSugerencias" type="text" class="bg-transparent outline-none text-sm flex-1 min-w-[100px] text-white" placeholder="Escribe y Enter..." >
               </div>
-              <h4 class="font-bold text-sm text-white line-clamp-2">{{ hecho.titulo }}</h4>
-              <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                📍 {{ hecho.ubicacion?.localidad || hecho.ubicacion?.provincia || 'Ubicación desconocida' }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 flex flex-col relative overflow-hidden">
-
-          <div v-if="!hechoSeleccionado" class="flex-1 flex flex-col items-center justify-center text-slate-500">
-            <svg class="w-16 h-16 mb-4 opacity-20" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" /><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm8 3a1 1 0 011 1v6a1 1 0 11-2 0V9a1 1 0 011-1z" clip-rule="evenodd" /></svg>
-            <p>Selecciona un hecho de la lista para revisarlo</p>
-          </div>
-
-          <div v-else class="flex flex-col h-full">
-            <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
-              <div class="flex gap-2 mb-4">
-                <span class="bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full text-xs font-bold">
-                  {{ hechoSeleccionado.categoria?.nombre }}
-                </span>
-                <span class="bg-slate-700 text-slate-300 border border-slate-600 px-3 py-1 rounded-full text-xs">
-                  ID: {{ hechoSeleccionado.id }}
-                </span>
-              </div>
-
-              <h2 class="text-2xl font-bold text-white mb-4">{{ hechoSeleccionado.titulo }}</h2>
-
-              <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 mb-6">
-                <h5 class="text-xs font-bold text-slate-500 uppercase mb-2">Descripción del Contribuyente</h5>
-                <p class="text-slate-300 leading-relaxed whitespace-pre-line">{{ hechoSeleccionado.descripcion }}</p>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4 mb-6">
-                <div class="bg-slate-900 rounded-lg h-32 flex items-center justify-center border border-slate-700 text-xs text-slate-500">
-                  🗺️ Coordenadas: {{ hechoSeleccionado.ubicacion?.latitud }}, {{ hechoSeleccionado.ubicacion?.longitud }}
-                </div>
-                <div class="bg-slate-900 rounded-lg h-32 flex items-center justify-center border border-slate-700 text-xs text-slate-500">
-                  📷 {{ hechoSeleccionado.contenidosMultimedia?.length || 0 }} Archivos adjuntos
-                </div>
-              </div>
+              <ul v-if="sugerencias.length" class="bg-slate-700 rounded border border-slate-600 overflow-hidden">
+                <li v-for="s in sugerencias" :key="s.id" @click="agregarTag(s.nombre)" class="px-3 py-2 text-xs text-slate-200 hover:bg-indigo-600 cursor-pointer border-b border-slate-600 last:border-0">{{ s.nombre }}</li>
+              </ul>
             </div>
 
-            <div class="p-4 bg-slate-900 border-t border-slate-700">
-
-              <div class="mb-3">
-                <label class="block text-xs font-medium text-slate-400 mb-1">Comentario de Revisión (Obligatorio para Rechazar/Sugerir)</label>
-                <input v-model="comentario" type="text"
-                       class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm focus:border-indigo-500 outline-none text-white"
-                       placeholder="Escribe el motivo o sugerencia..." />
-              </div>
-
-              <div class="flex gap-3">
-                <button @click="procesarRevision('APROBAR')" :disabled="procesando"
-                        class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg transition-colors flex justify-center items-center gap-2">
-                  ✅ Aprobar
-                </button>
-
-                <button @click="procesarRevision('SUGERIR')" :disabled="procesando"
-                        class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-lg transition-colors flex justify-center items-center gap-2">
-                  ⚠️ Sugerir Cambios
-                </button>
-
-                <button @click="procesarRevision('RECHAZAR')" :disabled="procesando"
-                        class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg transition-colors flex justify-center items-center gap-2">
-                  🚫 Rechazar
-                </button>
-              </div>
+            <div v-else>
+              <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Motivo</label>
+              <textarea v-model="comentario" rows="4" class="w-full bg-slate-900 border border-slate-600 rounded p-3 text-white text-sm focus:border-red-500 outline-none" placeholder="Explica la razón..."></textarea>
             </div>
           </div>
 
+          <div class="px-6 py-4 bg-slate-900/50 border-t border-slate-700 flex justify-end gap-3">
+            <button @click="cerrarModal" class="text-slate-400 hover:text-white text-sm">Cancelar</button>
+            <button @click="confirmarAccion" :disabled="procesando" :class="['px-6 py-2 rounded text-sm font-bold text-white shadow-lg', btnColor]">
+              {{ procesando ? '...' : 'Confirmar' }}
+            </button>
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import axiosAdmin from '../api/axiosAdmin'; // Importante: usar el cliente ADMIN (puerto 8081)
+import { ref, onMounted, reactive, computed } from 'vue';
+import axiosAdmin from '../api/axiosAdmin';
 
 const pendientes = ref([]);
-const hechoSeleccionado = ref(null);
-const comentario = ref('');
+const etiquetasDisponibles = ref([]);
+const sugerencias = ref([]);
 const loading = ref(true);
 const procesando = ref(false);
 
-const cargarPendientes = async () => {
-  loading.value = true;
-  try {
-    const { data } = await axiosAdmin.get('/hechos/pendientes');
-    pendientes.value = data;
-    // Si el hecho seleccionado ya no está en la lista (se aprobó), limpiamos la selección
-    if (hechoSeleccionado.value && !pendientes.value.find(h => h.id === hechoSeleccionado.value.id)) {
-      hechoSeleccionado.value = null;
-    }
-  } catch (error) {
-    console.error("Error cargando pendientes:", error);
-  } finally {
-    loading.value = false;
-  }
+const modal = reactive({ visible: false, hecho: null, accion: '' });
+const comentario = ref('');
+const inputEtiqueta = ref('');
+const etiquetasSeleccionadas = ref([]);
+
+// --- FUNCIONES DE FORMATO VISUAL ---
+
+// Extrae solo el nombre si la categoría viene como objeto JSON
+const obtenerNombreCategoria = (cat) => {
+  if (!cat) return 'General';
+  if (typeof cat === 'object' && cat.nombre) return cat.nombre;
+  return cat; // Si es string directo
 };
 
-const seleccionarHecho = (hecho) => {
-  hechoSeleccionado.value = hecho;
-  comentario.value = ''; // Limpiar comentario al cambiar
-};
+// Formatea la ubicación priorizando dirección sobre coordenadas
+const formatearUbicacion = (ubi) => {
+  if (!ubi) return 'Ubicación no disponible';
 
-const procesarRevision = async (accion) => {
-  if ((accion === 'RECHAZAR' || accion === 'SUGERIR') && !comentario.value.trim()) {
-    alert("Debes ingresar un comentario para rechazar o sugerir cambios.");
-    return;
+  // Intentamos armar la dirección
+  const partes = [];
+  if (ubi.pais) partes.push(ubi.pais);
+  if (ubi.provincia) partes.push(ubi.provincia);
+  if (ubi.localidad) partes.push(ubi.localidad);
+
+  if (partes.length > 0) {
+    return partes.join(' › '); // Usamos flecha bonita en vez de asterisco
   }
 
-  procesando.value = true;
-  try {
-    await axiosAdmin.post(`/hechos/${hechoSeleccionado.value.id}/revision`, {
-      accion: accion,
-      comentario: comentario.value
-    });
-
-    // Éxito
-    await cargarPendientes(); // Recargar lista
-    hechoSeleccionado.value = null;
-    comentario.value = '';
-
-  } catch (error) {
-    console.error("Error en revisión:", error);
-    alert("Error al procesar la revisión.");
-  } finally {
-    procesando.value = false;
+  // Fallback a coordenadas si no hay dirección textual
+  if (ubi.latitud && ubi.longitud) {
+    return `Lat: ${ubi.latitud.toFixed(4)}, Lon: ${ubi.longitud.toFixed(4)}`;
   }
+
+  return 'Ubicación sin datos';
 };
+
+// Muestra nombre real o Anónimo
+const formatearUsuario = (hecho) => {
+  if (hecho.anonimo) return 'Anónimo';
+  if (hecho.contribuyente) {
+    return `${hecho.contribuyente.nombre} ${hecho.contribuyente.apellido}`;
+  }
+  return 'Usuario Desconocido'; // Caso borde (no anónimo pero sin datos)
+};
+
+// --- LOGICA DE NEGOCIO (Igual que antes) ---
 
 onMounted(() => {
   cargarPendientes();
+  cargarEtiquetas();
+});
+
+const cargarPendientes = async () => {
+  try {
+    const { data } = await axiosAdmin.get('/hechos/pendientes');
+    pendientes.value = data;
+  } catch (e) { console.error(e); }
+  finally { loading.value = false; }
+};
+
+const cargarEtiquetas = async () => {
+  try {
+    const { data } = await axiosAdmin.get('/admin/etiquetas');
+    etiquetasDisponibles.value = data || [];
+  } catch (e) {}
+};
+
+const abrirModal = (hecho, accion) => {
+  modal.hecho = hecho;
+  modal.accion = accion;
+  modal.visible = true;
+  comentario.value = '';
+  etiquetasSeleccionadas.value = [];
+  inputEtiqueta.value = '';
+  sugerencias.value = [];
+};
+
+const cerrarModal = () => { modal.visible = false; modal.hecho = null; };
+
+const filtrarSugerencias = () => {
+  const txt = inputEtiqueta.value.trim().toLowerCase();
+  if (!txt) { sugerencias.value = []; return; }
+  sugerencias.value = etiquetasDisponibles.value.filter(e =>
+      e.nombre.toLowerCase().includes(txt) && !etiquetasSeleccionadas.value.includes(e.nombre.toUpperCase())
+  ).slice(0,5);
+};
+
+const agregarEtiqueta = () => {
+  const val = inputEtiqueta.value.trim().toUpperCase();
+  if (val && !etiquetasSeleccionadas.value.includes(val)) etiquetasSeleccionadas.value.push(val);
+  inputEtiqueta.value = ''; sugerencias.value = [];
+};
+
+const agregarTag = (nombre) => {
+  const val = nombre.toUpperCase();
+  if (!etiquetasSeleccionadas.value.includes(val)) etiquetasSeleccionadas.value.push(val);
+  inputEtiqueta.value = ''; sugerencias.value = [];
+};
+
+const removerEtiqueta = (i) => etiquetasSeleccionadas.value.splice(i, 1);
+
+const confirmarAccion = async () => {
+  if (modal.accion !== 'APROBAR' && !comentario.value.trim()) { alert("Indica un motivo"); return; }
+  procesando.value = true;
+  try {
+    await axiosAdmin.post(`/hechos/${modal.hecho.id}/revision`, {
+      accion: modal.accion,
+      comentario: comentario.value,
+      etiquetas: modal.accion === 'APROBAR' ? etiquetasSeleccionadas.value : []
+    });
+    pendientes.value = pendientes.value.filter(h => h.id !== modal.hecho.id);
+    if (modal.accion === 'APROBAR' && etiquetasSeleccionadas.value.length) cargarEtiquetas();
+    cerrarModal();
+  } catch (e) { alert("Error: " + (e.response?.data || e.message)); }
+  finally { procesando.value = false; }
+};
+
+const modalTitulo = computed(() => {
+  if (modal.accion === 'APROBAR') return 'Aprobar y Publicar';
+  if (modal.accion === 'RECHAZAR') return 'Rechazar Contenido';
+  return 'Sugerir Corrección';
+});
+
+const headerColor = computed(() => {
+  if (modal.accion === 'APROBAR') return 'bg-emerald-600';
+  if (modal.accion === 'RECHAZAR') return 'bg-red-600';
+  return 'bg-amber-600';
+});
+
+const btnColor = computed(() => {
+  if (modal.accion === 'APROBAR') return 'bg-emerald-600 hover:bg-emerald-500';
+  if (modal.accion === 'RECHAZAR') return 'bg-red-600 hover:bg-red-500';
+  return 'bg-amber-600 hover:bg-amber-500';
 });
 </script>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #1e293b;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #475569;
-  border-radius: 10px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
-</style>

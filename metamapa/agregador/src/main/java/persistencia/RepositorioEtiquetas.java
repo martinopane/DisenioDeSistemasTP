@@ -1,21 +1,39 @@
 package persistencia;
 
+import modelo.Colecciones.Etiqueta;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
-import modelo.Colecciones.Etiqueta;
+import jakarta.persistence.TypedQuery;
+import java.util.List;
 
 public class RepositorioEtiquetas {
 
-    // Constructor vacío
-    public RepositorioEtiquetas() {
+    private static RepositorioEtiquetas instancia;
+
+    public RepositorioEtiquetas() {}
+
+    public static RepositorioEtiquetas getInstancia() {
+        if (instancia == null) {
+            instancia = new RepositorioEtiquetas();
+        }
+        return instancia;
+    }
+
+    public List<Etiqueta> listarTodas() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("SELECT e FROM Etiqueta e ORDER BY e.nombreEtiqueta", Etiqueta.class).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     public Etiqueta buscarPorNombre(String nombre) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("SELECT e FROM Etiqueta e WHERE e.nombreEtiqueta = :nombre", Etiqueta.class)
-                    .setParameter("nombre", nombre)
-                    .getSingleResult();
+            TypedQuery<Etiqueta> query = em.createQuery("SELECT e FROM Etiqueta e WHERE LOWER(e.nombreEtiqueta) = LOWER(:nombre)", Etiqueta.class);
+            query.setParameter("nombre", nombre);
+            return query.getSingleResult();
         } catch (NoResultException e) {
             return null;
         } finally {
@@ -23,15 +41,23 @@ public class RepositorioEtiquetas {
         }
     }
 
-    public void guardar(Etiqueta etiqueta) {
+    public Etiqueta buscarONueva(String nombre) {
+        Etiqueta existente = buscarPorNombre(nombre);
+        if (existente != null) {
+            return existente;
+        }
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            em.persist(etiqueta);
+            Etiqueta nueva = new Etiqueta(nombre);
+            em.persist(nueva);
             em.getTransaction().commit();
+            return nueva;
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
-            throw e;
+
+            return buscarPorNombre(nombre);
         } finally {
             em.close();
         }
