@@ -214,10 +214,12 @@ public class ColeccionController {
         List<CriterioDePertenencia> criterios = new ArrayList<>();
         if (criteriosRaw == null) return criterios;
 
+        System.out.println("Largo: " + criteriosRaw.size());
+
         for (Map<String, Object> c : criteriosRaw) {
             String tipo = (String) c.get("tipo");
+            System.out.println("TIPO: " + tipo);
             if (tipo == null) continue;
-
             switch (tipo.toLowerCase()) {
                 case "categoria":
                     String nombreCat = (String) c.get("categoria");
@@ -226,16 +228,25 @@ public class ColeccionController {
                     }
                     break;
                 case "fechahecho":
-                    LocalDate desde = (LocalDate) c.get("fechaDesde");
-                    LocalDate hasta = (LocalDate) c.get("fechaHasta");
+                    String fd = (String) c.get("fechaDesde");
+                    String fh = (String) c.get("fechaHasta");
+
+                    LocalDate desde = fd != null ? LocalDate.parse(fd) : null;
+                    LocalDate hasta = fh != null ? LocalDate.parse(fh) : null;
+
                     criterios.add(new CriterioFechaHecho(desde, hasta));
                     break;
-                case "fechaCarga":
-                    desde = (LocalDate) c.get("fechaDesde");
-                    hasta = (LocalDate) c.get("fechaHasta");
+
+                case "fechacarga":
+                    fd = (String) c.get("fechaDesde");
+                    fh = (String) c.get("fechaHasta");
+
+                    desde = fd != null ? LocalDate.parse(fd) : null;
+                    hasta = fh != null ? LocalDate.parse(fh) : null;
+
                     criterios.add(new CriterioFechaCarga(desde, hasta));
                     break;
-                case "Origen":
+                case "origen":
                     String origen = (String) c.get("origen");
                     criterios.add(new CriterioOrigen(origen));
                     break;

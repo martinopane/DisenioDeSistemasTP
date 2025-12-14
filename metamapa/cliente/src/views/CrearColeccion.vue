@@ -81,7 +81,7 @@
         <div class="mb-6 p-4 bg-green-50 rounded border border-green-100">
           <div class="flex justify-between items-center mb-3">
             <h3 class="font-bold text-green-800">Criterios de Pertenencia</h3>
-            <button @click="mostrarModal = true"
+            <button type="button" @click="mostrarModal = true"
               class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm font-bold">
               Agregar criterio
             </button>
@@ -97,7 +97,7 @@
                 <p class="text-sm text-gray-700">{{ resumirCriterio(c) }}</p>
               </div>
 
-              <button @click="criteriosAgregados.splice(i, 1)"
+              <button type="button" @click="criteriosAgregados.splice(i, 1)"
                 class="text-red-500 font-bold text-lg hover:text-red-700">
                 ✕
               </button>
@@ -192,9 +192,9 @@
 
             <!-- Botones -->
             <div class="flex justify-end mt-4 gap-2">
-              <button @click="cancelarCriterio" class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
+              <button type="button" @click="cancelarCriterio" class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
 
-              <button @click="confirmarCriterio"
+              <button type="button" @click="confirmarCriterio"
                 class="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded font-bold">
                 Agregar
               </button>
