@@ -6,6 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioUbicaciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioUbicaciones.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" afterDir="false" />
     </list>
@@ -241,7 +243,7 @@
       <workItem from="1765638963126" duration="12140000" />
       <workItem from="1765656313485" duration="9747000" />
       <workItem from="1765686701043" duration="6022000" />
-      <workItem from="1765726137811" duration="2233000" />
+      <workItem from="1765726137811" duration="9500000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />

@@ -11,11 +11,13 @@ import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Fuentes.TipoFuente;
+import modelo.Colecciones.Ubicacion;
 import modelo.Consenso.Consenso;
 import modelo.Consenso.ConsensoFactory;
 import modelo.Criterios.*;
 import persistencia.RepositorioColecciones;
 import persistencia.RepositorioFuentes;
+import persistencia.RepositorioUbicaciones;
 
 public class ColeccionController {
 
@@ -250,6 +252,22 @@ public class ColeccionController {
                     String origen = (String) c.get("origen");
                     criterios.add(new CriterioOrigen(origen));
                     break;
+                case "ubicacion":
+                    String pais = (String) c.get("pais");
+                    String provincia = (String) c.get("provincia");
+                    String localidad = (String) c.get("localidad");
+
+                    // Validación mínima
+                    if (pais == null) {
+                        System.out.println("Criterio ubicación ignorado: sin país");
+                        break;
+                    }
+                    Ubicacion ubicacion = new Ubicacion(0.0,0.0, pais, provincia, localidad);
+                    CriterioUbicacion cu = new CriterioUbicacion();
+                    cu.setUbicacion(ubicacion);
+                    criterios.add(cu);
+                    break;
+
                 default:
                     System.out.println("Criterio no reconocido: " + tipo);
             }

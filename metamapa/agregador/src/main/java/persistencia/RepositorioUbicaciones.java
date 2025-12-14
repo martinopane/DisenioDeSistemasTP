@@ -25,6 +25,37 @@ public class RepositorioUbicaciones {
         return instancia;
     }
 
+    public Ubicacion save(Ubicacion ubicacion) {
+        EntityManager em = JPAUtil.getEntityManager();
+        Ubicacion persistida;
+        try {
+
+            if(ubicacion.getProvincia() == null && ubicacion.getLocalidad() == null){
+                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais", Ubicacion.class)
+                        .setParameter("pais", ubicacion.getPais())
+                        .getSingleResult();
+            }
+            else if(ubicacion.getLocalidad() == null){
+                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia", Ubicacion.class)
+                        .setParameter("pais", ubicacion.getPais())
+                        .setParameter("provincia", ubicacion.getProvincia())
+                        .getSingleResult();
+            }
+            else{
+                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia and u.localidad = :localidad", Ubicacion.class)
+                        .setParameter("pais", ubicacion.getPais())
+                        .setParameter("provincia", ubicacion.getProvincia())
+                        .setParameter("localidad", ubicacion.getLocalidad())
+                        .getSingleResult();
+            }
+        }
+        catch (NoResultException e){
+            em.persist(ubicacion);
+            return ubicacion;
+        }
+        return persistida;
+    }
+
 
     public Map<String, Ubicacion> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
