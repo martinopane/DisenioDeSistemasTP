@@ -54,7 +54,16 @@ public class HechoController {
             int pagina = ctx.queryParamAsClass("page", Integer.class).getOrDefault(1);
             int limite = ctx.queryParamAsClass("limit", Integer.class).getOrDefault(20);
             List<Hecho> hechos = repositorioHechos.buscarPaginados(pagina, limite);
-            ctx.json(hechos != null ? hechos : new ArrayList<>());
+
+            List<Map<String, Object>> respuesta = new ArrayList<>();
+            if (hechos != null) {
+                for (Hecho h : hechos) {
+                    respuesta.add(h.toMap());
+                }
+            }
+            ctx.json(respuesta);
+
+
         } catch (Exception e) {
             e.printStackTrace();
             ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error al obtener hechos");
@@ -166,30 +175,22 @@ public class HechoController {
 
         System.out.println("[API MisHechos] La BD devolvió " + misHechos.size() + " registros.");
 
-        // 2. DIAGNÓSTICO PROFUNDO: Si dice 0, buscamos manualmente para ver si es un error de consulta JPQL
         if (misHechos.isEmpty()) {
             System.out.println(" [API MisHechos] Lista vacía. Ejecutando escaneo manual de emergencia...");
             List<Hecho> todos = RepositorioHechos.getInstancia().findAll();
             long encontradosManual = todos.stream()
                     .filter(h -> h.getContribuyente() != null && h.getContribuyente().getId().equals(idContribuyente))
                     .count();
-            System.out.println(" [API MisHechos] Escaneo manual encontró: " + encontradosManual + " coincidencia(s). (Si esto es > 0, la query JPQL está fallando).");
+            System.out.println(" [API MisHechos] Escaneo manual encontró: " + encontradosManual + " coincidencia(s).");
         }
 
-        // 3. LIMPIEZA PARA EVITAR ERROR DE JSON (Infinite Recursion)
-        // A veces Jackson falla si el Hecho tiene Contribuyente y Contribuyente tiene lista de Hechos.
-        // Seteamos el contribuyente a null en esta vista (ya sabemos que son míos) para evitar ciclos.
-        List<Hecho> listaLimpia = new ArrayList<>();
+        List<Map<String, Object>> respuesta = new ArrayList<>();
         for (Hecho h : misHechos) {
-            // Clona o usa el mismo objeto pero rompiendo referencias circulares si fuera necesario
-            // Aquí simplemente nos aseguramos de que no falle al serializar.
-            h.setContribuyente(null); // Truco temporal: Desvinculamos para evitar ciclos al serializar
-            listaLimpia.add(h);
+            respuesta.add(h.toMap());
         }
+        ctx.json(respuesta);
 
-        ctx.json(listaLimpia);
     }
-
     private static void crearSolicitudHandler(Context ctx) {
         // Validamos token para saber quién pide eliminar (opcional, pero recomendado)
         AuthMiddleware.validarToken(ctx);
