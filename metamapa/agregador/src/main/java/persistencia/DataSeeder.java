@@ -30,7 +30,7 @@ public class DataSeeder {
                 System.out.println("Sembrando usuario Admin por defecto...");
 
                 // --- CORRECCIÓN IMPORTANTE: Crear Contribuyente primero ---
-                // Tu modelo exige que una Cuenta tenga un Contribuyente asociado (not null)
+                // Tu modelo exige que una Cuenta tenga un Contribuyente asocia do (not null)
                 Contribuyente contribuyenteAdmin = new Contribuyente();
                 contribuyenteAdmin.setNombre("Administrador");
                 contribuyenteAdmin.setApellido("Sistema");

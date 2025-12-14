@@ -43,10 +43,7 @@ public class SolicitudEliminacion {
     @JoinColumn(name = "hecho_id", nullable = false)
     private Hecho hecho;
 
-    @Transient
-    private DetectorSpam detector;
 
-    // ... (Constructores de SolicitudEliminacion.java) ...
     public SolicitudEliminacion() {
     }
 
@@ -55,14 +52,7 @@ public class SolicitudEliminacion {
         this.fechaSolicitud = fecha;
         this.solicitante = solicitante;
         this.hecho = hecho;
-        this.detector = DetectorSpam.getInstancia();
 
-        if (detector.esSpam(descripcion)) {
-            this.estado = new EstadoRechazado();
-            this.fechaResolucion = LocalDate.now();
-        } else {
-            this.estado = new EstadoPendiente();
-        }
     }
 
     public Integer getId() {

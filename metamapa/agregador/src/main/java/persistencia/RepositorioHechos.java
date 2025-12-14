@@ -306,7 +306,7 @@ public class RepositorioHechos {
 
             if (tipoFuente != null) {
                 jpql.append("AND (h.fuente.tipoFuente = :tipoFuente ");
-                // Compatibilidad: Si busca datasets, incluimos también los que tienen Origen=DATASET
+
                 if (tipoFuente == TipoFuente.ESTATICA) {
                     jpql.append("OR h.origen = 'DATASET' ");
                 }

@@ -78,7 +78,6 @@ public class RepositorioFuentes {
         }
     }
 
-    // --- AÑADIR ESTE MÉTODO ---
     public Map<TipoFuente, Fuente> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
         try {

@@ -1,6 +1,6 @@
 package modelo;
 
-public class Dataset {
+public class  Dataset {
     private String id;
     private String nombreArchivo;
 

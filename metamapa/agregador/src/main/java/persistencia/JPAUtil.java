@@ -7,7 +7,7 @@ import jakarta.persistence.Persistence;
 import java.util.HashMap;
 import java.util.Map;
 
-public class JPAUtil {
+public class  JPAUtil {
     private static final EntityManagerFactory entityManagerFactory = buildEntityManagerFactory();
 
 

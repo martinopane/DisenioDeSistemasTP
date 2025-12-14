@@ -171,6 +171,7 @@ public class  RepositorioColecciones {
         }
     }
 
+    /*
     public List<Hecho> buscarHechosDeColeccionConFiltros(String handleColeccion,
                                                          String categoriaNombre,
                                                          LocalDate fechaReporteDesde,
@@ -255,6 +256,8 @@ public class  RepositorioColecciones {
             em.close();
         }
     }
+
+     */
 
 
 }
