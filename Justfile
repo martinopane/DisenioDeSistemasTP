@@ -20,6 +20,8 @@ HOSTS:='''
 '$(1) traefik-dev.metamapa.com' \
 '$(1) cliente-dev.metamapa.com' \
 '$(1) agregador-dev.metamapa.com' \
+'$(1) publica-dev.metamapa.com' \
+'$(1) administrativa-dev.metamapa.com' \
 '$(1) estadisticas-dev.metamapa.com' \
 '$(1) cargador_dinamico_1-dev.metamapa.com' \
 '$(1) cargador_estatico_1-dev.metamapa.com' \
