@@ -166,7 +166,7 @@ const router = useRouter();
 const solicitudes = ref([]);
 const loading = ref(true);
 const procesando = ref(false);
-const config = window.config || { API_URL: 'http://localhost:8080' };
+const config = window.config;
 const API_URL = config.API_URL;
 
 // Estado para el Modal y Notificaciones

@@ -163,7 +163,7 @@ import axiosClient from '../api/axiosClient';
 import { userStore } from '../stores/userStore';
 
 // Configuración
-const config = window.config || { API_URL: 'http://localhost:8080' };
+const config = window.config;
 const LIMITE_POR_PAGINA = 20;
 
 // Estado Reactivo

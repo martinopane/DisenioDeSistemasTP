@@ -2,9 +2,9 @@ import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
 // 1. Obtener configuración o valores por defecto (seguridad ante fallos)
 const config = window.config || {};
-const authority = config.OAUTH_ISSUER || "http://localhost:8080/realms/metamapa";
-const clientId = config.OAUTH_CLIENT_ID || "metamapa-frontend";
-const scope = config.OAUTH_SCOPE || "openid profile email";
+const authority = config.OAUTH_ISSUER;
+const clientId = config.OAUTH_CLIENT_ID;
+const scope = config.OAUTH_SCOPE;
 
 // 2. Configuración de OIDC
 const settings = {
