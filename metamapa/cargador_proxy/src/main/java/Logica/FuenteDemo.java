@@ -13,11 +13,7 @@ import java.util.Map;
 
 public class FuenteDemo implements TipoIntegracion {
 
-    /**
-     * Importa hechos usando la librería "Conexion" ficticia.
-     * @param link La URL que (en teoría) usaría la librería.
-     * @return Una lista de Hechos traducidos.
-     */
+
     @Override
     public ArrayList<Hecho> importarHechos(String link) {
         ArrayList<Hecho> hechosTraducidos = new ArrayList<>();
@@ -30,11 +26,11 @@ public class FuenteDemo implements TipoIntegracion {
             throw new RuntimeException("URL de FuenteDemo inválida", e);
         }
 
-        // 1. Llamar a la librería ficticia en bucle hasta que devuelva null
+
         Map<String, Object> hechoExterno;
         while ((hechoExterno = conexionFicticia.siguienteHecho(url, LocalDateTime.now())) != null) {
 
-            // 2. Traducir el Map al Modelo.Hecho
+
             Hecho hecho = traducirHecho(hechoExterno);
             hechosTraducidos.add(hecho);
         }
@@ -68,9 +64,6 @@ public class FuenteDemo implements TipoIntegracion {
 
         return hecho;
     }
-
-
-    // Simulación de la librería de la Entrega 2) ---
 
 
 

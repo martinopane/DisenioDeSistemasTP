@@ -2,14 +2,12 @@
   <div class="min-h-screen bg-gray-100 p-6">
     <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-8">
 
-      <!-- ---------------------------- -->
-      <!-- TÍTULO → IGUAL QUE ANTES -->
-      <!-- ---------------------------- -->
+
       <h1 class="text-2xl font-bold text-gray-800 mb-6">Nueva Colección</h1>
 
       <form @submit.prevent="crearColeccion">
 
-        <!-- Título -->
+
         <div class="mb-4">
           <label class="block text-gray-700 font-bold mb-2">Título</label>
           <input v-model="form.titulo" type="text" required
@@ -17,7 +15,7 @@
             placeholder="Ej: Incendios Córdoba 2025" />
         </div>
 
-        <!-- Descripción -->
+
         <div class="mb-4">
           <label class="block text-gray-700 font-bold mb-2">Descripción</label>
           <textarea v-model="form.descripcion" rows="3"
@@ -25,7 +23,7 @@
           </textarea>
         </div>
 
-        <!-- Consenso -->
+
         <div class="mb-6">
           <label class="block text-gray-700 font-bold mb-2">Algoritmo de Consenso</label>
           <select v-model="form.consenso" class="w-full border border-gray-300 rounded px-3 py-2 bg-white">
@@ -35,13 +33,11 @@
           </select>
         </div>
 
-        <!-- --------------------------------------- -->
-        <!-- FUENTES DE DATOS: ESTÁTICAS + PROXY + DINÁMICA -->
-        <!-- --------------------------------------- -->
+
         <div class="mb-6 p-4 bg-blue-50 rounded border border-blue-100">
           <h3 class="font-bold text-blue-800 mb-2">Fuentes de Datos</h3>
 
-          <!-- Estáticas -->
+
           <div v-if="datasets.length">
             <p class="text-sm text-blue-700 font-semibold mb-1">Datasets Estáticos:</p>
             <label v-for="file in datasets" :key="file" class="flex items-center space-x-2 mb-1 cursor-pointer">
@@ -52,7 +48,7 @@
 
           </div>
 
-          <!-- Proxy -->
+
           <div v-if="proxies.length" class="mt-3">
             <p class="text-sm text-blue-700 font-semibold mb-1">Fuentes Proxy:</p>
             <label v-for="px in proxies" :key="px" class="flex items-center space-x-2 mb-1 cursor-pointer">
@@ -63,7 +59,7 @@
 
           </div>
 
-          <!-- Dinámica -->
+
           <div class="mt-3">
             <p class="text-sm text-blue-700 font-semibold mb-1">Fuentes Dinámicas:</p>
             <label class="flex items-center space-x-2 cursor-pointer">
@@ -75,9 +71,7 @@
           </div>
         </div>
 
-        <!-- --------------------------------------- -->
-        <!-- CRITERIOS DE PERTENENCIA -->
-        <!-- --------------------------------------- -->
+
         <div class="mb-6 p-4 bg-green-50 rounded border border-green-100">
           <div class="flex justify-between items-center mb-3">
             <h3 class="font-bold text-green-800">Criterios de Pertenencia</h3>
@@ -87,7 +81,7 @@
             </button>
           </div>
 
-          <!-- Tarjetas de criterios -->
+->
           <div v-if="criteriosAgregados.length" class="space-y-3">
             <div v-for="(c, i) in criteriosAgregados" :key="i"
               class="p-3 bg-white border border-green-300 rounded-lg flex justify-between items-center shadow-sm">
@@ -107,15 +101,12 @@
           <p v-else class="text-gray-500 text-sm">No hay criterios agregados.</p>
         </div>
 
-        <!-- --------------------------------------- -->
-        <!-- MODAL PARA AGREGAR CRITERIO -->
-        <!-- --------------------------------------- -->
         <div v-if="mostrarModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div class="bg-white rounded-lg shadow-lg p-6 w-96">
 
             <h3 class="text-xl font-bold mb-4">Agregar Criterio</h3>
 
-            <!-- Tipo -->
+
             <label class="block font-bold mb-1">Tipo</label>
             <select v-model="criterioActual.tipo" class="w-full border border-gray-300 rounded px-2 py-2 mb-4 bg-white">
               <option disabled value="">Elegir...</option>
@@ -127,15 +118,15 @@
               <option value="Ubicacion">Ubicación</option>
             </select>
 
-            <!-- Campos dinámicos segun tipo -->
 
-            <!-- Categoría -->
+
+
             <div v-if="criterioActual.tipo === 'Categoria'" class="mb-3">
               <label class="font-bold">Categoría</label>
               <input v-model="criterioActual.categoria" type="text" class="w-full border rounded px-2 py-1" />
             </div>
 
-            <!-- Fecha carga -->
+
             <div v-if="criterioActual.tipo === 'FechaCarga'" class="grid grid-cols-2 gap-2 mb-3">
               <div>
                 <label class="font-bold text-sm">Inicio</label>
@@ -147,7 +138,7 @@
               </div>
             </div>
 
-            <!-- Fecha hecho -->
+
             <div v-if="criterioActual.tipo === 'FechaHecho'" class="grid grid-cols-2 gap-2 mb-3">
               <div>
                 <label class="font-bold text-sm">Inicio</label>
@@ -159,13 +150,13 @@
               </div>
             </div>
 
-            <!-- Título contiene -->
+
             <div v-if="criterioActual.tipo === 'TituloContiene'" class="mb-3">
               <label class="font-bold">Texto</label>
               <input v-model="criterioActual.texto" type="text" class="w-full border rounded px-2 py-1" />
             </div>
 
-            <!-- Origen -->
+
             <div v-if="criterioActual.tipo === 'Origen'" class="mb-3 space-y-1">
               <label class="font-bold">Origen</label>
               <label class="flex items-center space-x-2">
@@ -180,7 +171,7 @@
               </label>
             </div>
 
-            <!-- Ubicación -->
+
             <div v-if="criterioActual.tipo === 'Ubicacion'" class="mb-3">
               <label class="font-bold">País</label>
               <input v-model="criterioActual.pais" type="text" class="w-full border rounded px-2 py-1 mb-2" />
@@ -190,7 +181,7 @@
               <input v-model="criterioActual.localidad" type="text" class="w-full border rounded px-2 py-1" />
             </div>
 
-            <!-- Botones -->
+
             <div class="flex justify-end mt-4 gap-2">
               <button type="button" @click="cancelarCriterio" class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
 
@@ -203,7 +194,7 @@
           </div>
         </div>
 
-        <!-- Botones -->
+
         <div class="flex justify-end gap-4">
           <button type="button" @click="$router.back()"
             class="text-gray-600 font-semibold hover:underline">Cancelar</button>

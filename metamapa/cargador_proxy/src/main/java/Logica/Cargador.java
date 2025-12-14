@@ -44,9 +44,6 @@ public class Cargador {
         return hechosTotales;
     }
 
-    /**
-     * Factory Method para decidir qué "traductor" (estrategia) usar.
-     */
     private TipoIntegracion crearEstrategia(TipoFuente tipo) {
         switch (tipo) {
             case METAMAPA:

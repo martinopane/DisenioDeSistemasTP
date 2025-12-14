@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Detectar configuración global (igual que en authService) o usar localhost por defecto
+
 const config = window.config || {};
 const apiUrl = /*hay que poner una var global para la de estadisticas*/ "https://cargador_estatico_1-dev.metamapa.com/";
 

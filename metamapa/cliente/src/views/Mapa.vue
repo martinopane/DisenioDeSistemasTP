@@ -75,13 +75,13 @@ import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 
 // Estado
-const mapInstance = ref(null); // Guardamos la instancia del mapa
-const hechos = ref([]); // Lista completa de hechos
-const busqueda = ref(""); // Texto del input
+const mapInstance = ref(null);
+const hechos = ref([]);
+const busqueda = ref("");
 const error = ref(null);
-const markersMap = new Map(); // Para guardar referencia HechoID -> MarcadorLeaflet
+const markersMap = new Map();
 
-// Lógica de Filtrado (Buscador Cliente)
+
 const resultadosFiltrados = computed(() => {
   if (!busqueda.value) return [];
   const termino = busqueda.value.toLowerCase();
@@ -90,30 +90,26 @@ const resultadosFiltrados = computed(() => {
   ).slice(0, 5); // Limitamos a 5 resultados para no saturar
 });
 
-// Acción al hacer clic en un resultado
 const volarAlHecho = (hecho) => {
   if (!mapInstance.value || !hecho.latitud || !hecho.longitud) return;
 
-  // 1. Volar a la ubicación (Animación suave)
+
   mapInstance.value.flyTo([hecho.latitud, hecho.longitud], 16, {
     duration: 1.5 // Segundos
   });
 
-  // 2. Abrir el popup correspondiente
-  // Buscamos el marcador en nuestro mapa de referencias
-  // (Usamos lat+lon como clave simple si no hay ID único confiable, o el índice)
+
   const key = `${hecho.latitud}-${hecho.longitud}`;
   const marker = markersMap.get(key);
   if (marker) {
     marker.openPopup();
   }
 
-  // 3. Limpiar búsqueda (opcional)
-  // busqueda.value = '';
+
 };
 
 onMounted(async () => {
-  // Inicializar Mapa
+
   const map = L.map('map', { zoomControl: false }).setView([-34.6037, -58.3816], 5);
   L.control.zoom({ position: 'bottomright' }).addTo(map); // Zoom abajo a la derecha
   mapInstance.value = map;
@@ -122,25 +118,24 @@ onMounted(async () => {
     attribution: '&copy; OpenStreetMap'
   }).addTo(map);
 
-  // Fix iconos
   const DefaultIcon = L.icon({
     iconUrl: iconUrl, iconRetinaUrl: iconRetinaUrl, shadowUrl: shadowUrl,
     iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
   });
   L.Marker.prototype.options.icon = DefaultIcon;
 
-  // Cargar Datos
+
   try {
     const response = await apiClient.get('/hechos/mapa');
     hechos.value = response.data;
 
-    // Dibujar marcadores
+
     if (Array.isArray(hechos.value)) {
       hechos.value.forEach(h => {
         if (h.latitud && h.longitud) {
           const marker = L.marker([h.latitud, h.longitud]).addTo(map);
 
-          // Popup lindo con Tailwind dentro
+
           const popupContent = `
             <div class="text-slate-800 min-w-[150px]">
               <h3 class="font-bold text-base mb-1">${h.titulo || 'Hecho sin título'}</h3>
@@ -149,7 +144,7 @@ onMounted(async () => {
           `;
           marker.bindPopup(popupContent);
 
-          // Guardar referencia para poder abrirlo desde el buscador
+
           markersMap.set(`${h.latitud}-${h.longitud}`, marker);
         }
       });

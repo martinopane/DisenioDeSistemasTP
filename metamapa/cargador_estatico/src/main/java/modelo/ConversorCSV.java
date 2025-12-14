@@ -18,7 +18,7 @@ import java.util.List;
 
 public class ConversorCSV implements Conversor {
 
-    // Usamos @Override para asegurarnos de que estamos implementando correctamente el método de la interfaz.
+
     @Override
     public ArrayList<HechoDTO> convertirHechos(String  nombreArchivoClasspath) {
         ArrayList<HechoDTO> hechos = new ArrayList<>();
@@ -32,14 +32,14 @@ public class ConversorCSV implements Conversor {
         }
 
 
-        // El try-with-resources se encarga de cerrar los streams automáticamente
+
         try (InputStream inputStream = Files.newInputStream(path)) {
 
             // Esta validación es CRUCIAL. Si el archivo no se encuentra, inputStream será null.
             /*if (inputStream == null) {
                 System.err.println("FATAL: Archivo CSV no encontrado en el classpath: " + nombreArchivoClasspath);
                 System.err.println("Asegúrate de que el archivo esté en 'src/main/resources/data/'");
-                return hechos; // Devolvemos una lista vacía para no romper la aplicación
+                return hechos;
             }*/
 
 

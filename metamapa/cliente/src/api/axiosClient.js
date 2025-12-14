@@ -35,11 +35,6 @@ axiosClient.interceptors.response.use(
         if (error.response && error.response.status === 401) {
             console.warn("⛔ [Axios] Error 401: Token rechazado por el Backend.");
 
-            // --- MODIFICACIÓN: COMENTAR ESTO PARA QUE NO TE ECHE ---
-            // userStore.clearUser();  // <--- Comentado
-            // router.push('/login');  // <--- Comentado para que no te redirija
-
-            // Opcional: Alerta visual para saber que falló sin irte de la pantalla
             console.error("⚠️ El backend rechazó tu credencial. Revisa la solapa Network/Red.");
         }
         return Promise.reject(error);

@@ -144,7 +144,7 @@ const router = useRouter();
 const handleOriginal = route.params.handle;
 const cargando = ref(true);
 
-// Estado del formulario
+
 const form = ref({
   titulo: '',
   descripcion: '',
@@ -153,26 +153,26 @@ const form = ref({
   criterios: []
 });
 
-// Guardamos el estado original para comparar cambios
+
 let originalData = {};
 
 onMounted(async () => {
   try {
-    // 1. Buscamos la colección actual
+
     const response = await axiosClient.get(`/colecciones`);
     const coleccionEncontrada = response.data.find(c => c.handle === handleOriginal);
 
     if (coleccionEncontrada) {
-      // 2. Cargamos los datos en el formulario
+
       form.value.titulo = coleccionEncontrada.titulo;
       form.value.descripcion = coleccionEncontrada.descripcion;
       form.value.handle = coleccionEncontrada.handle;
 
-      // Intentamos recuperar consenso y criterios si el backend los devuelve, sino defaults
+
       form.value.consenso = coleccionEncontrada.consenso || 'ConsensoAbsoluto';
       form.value.criterios = coleccionEncontrada.criterios || [];
 
-      // 3. Guardamos copia profunda para comparar después
+
       originalData = JSON.parse(JSON.stringify(form.value));
     } else {
       alert("Colección no encontrada");
@@ -195,7 +195,7 @@ const eliminarCriterio = (index) => {
 
 const guardarCambios = async () => {
   try {
-    // 4. Lógica de "Solo lo modificado" (Partial Update)
+
     const payload = {};
 
     // Comparamos campo por campo
@@ -204,18 +204,17 @@ const guardarCambios = async () => {
     if (form.value.handle !== originalData.handle) payload.handle = form.value.handle;
     if (form.value.consenso !== originalData.consenso) payload.consenso = form.value.consenso;
 
-    // Para criterios (array complejo), si cambió algo enviamos todo el array nuevo
+
     if (JSON.stringify(form.value.criterios) !== JSON.stringify(originalData.criterios)) {
       payload.criterios = form.value.criterios;
     }
 
-    // 5. Verificamos si hay algo que enviar
+
     if (Object.keys(payload).length === 0) {
       alert("No has realizado ninguna modificación.");
       return;
     }
 
-    // 6. Enviamos solo el payload con los cambios
     await axiosAdmin.patch(`/admin/colecciones/${handleOriginal}`, payload);
 
     alert('Colección modificada con éxito');
