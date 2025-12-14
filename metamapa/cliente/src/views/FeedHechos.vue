@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-slate-100 py-8 relative">
     <div class="max-w-2xl mx-auto px-4">
 
-      <div class="mb-6 flex items-center justify-between">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-0">
         <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
 
         <div class="flex items-center gap-4">
@@ -42,7 +42,7 @@
               {{ hecho.titulo ? hecho.titulo.charAt(0).toUpperCase() : 'H' }}
             </div>
             <div class="flex-grow">
-              <div class="flex items-baseline justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
                 <h3 class="font-bold text-slate-900 text-base leading-tight">{{ hecho.titulo }}</h3>
                 <span class="text-xs text-slate-500 whitespace-nowrap ml-2">{{ formatearFecha(hecho.fechaHecho) }}</span>
               </div>
@@ -84,14 +84,14 @@
             </div>
           </div>
 
-          <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[65%]" title="Ver en mapa">
+          <div class="p-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 bg-slate-50/50">
+            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group w-full sm:max-w-[65%]" title="Ver en mapa">
               <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
               <span class="font-medium text-slate-600 truncate">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
 
             <button @click="abrirModalEliminacion(hecho)"
-                    class="text-xs font-medium text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
+                    class="text-xs font-medium text-red-500 w-full sm:w-auto justify-center sm:justify-start hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
               Solicitar Baja
             </button>
