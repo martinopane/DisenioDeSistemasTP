@@ -327,6 +327,19 @@ public class Hecho {
             map.put("ubicacion", ubiMap);
         }
 
+
+        List<Map<String, Object>> multimediaList = new ArrayList<>();
+        if (this.contenidosMultimedia != null) {
+            for (ContenidoMultimedia cm : this.contenidosMultimedia) {
+                Map<String, Object> mediaMap = new HashMap<>();
+                mediaMap.put("id", cm.getId());
+
+                multimediaList.add(mediaMap);
+            }
+        }
+        map.put("contenidosMultimedia", multimediaList);
+
+
         return map;
     }
 
@@ -356,6 +369,7 @@ public class Hecho {
     public void setColecciones(List<Coleccion> colecciones) {
         this.colecciones = colecciones;
     }
+
     public boolean esEditable() {
         if (this.fechaCarga == null) return true; // Si no tiene fecha, asumimos editable
         long diasDiferencia = ChronoUnit.DAYS.between(this.fechaCarga, LocalDate.now());
