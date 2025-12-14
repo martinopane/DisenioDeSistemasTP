@@ -3,7 +3,7 @@ import router from '../router';
 import { userStore } from '../stores/userStore';
 
 const config = window.config || {};
-const apiUrl = config.API_URL || "http://localhost:8080";
+const apiUrl = config.API_URL;
 
 const axiosClient = axios.create({
     baseURL: apiUrl + '/api',
