@@ -220,7 +220,7 @@ services:
       #- "--tracing.safeQueryParams.PARAM1=VALUE1"
 
       # Tracing - Open Telemetry
-      - "--tracing.otel=false"
+      - "--tracing.otlp=false"
       - "--tracing.otlp.http=false"
       #- "--tracing.otlp.http.endpoint=https://localhost:4318/v1/tracing"
       #- "--tracing.otlp.http.headers.HEADER1=VALUE1"
