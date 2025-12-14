@@ -45,8 +45,10 @@ services:
     image: "traefik:v3"
     hostname: "traefik"
     ports:
-      - "80:80"
-      - "443:443"
+      - "80:80" # web
+      - "443:443" # websecure
+      #- "8070:8080" # traefik
+      #- "9100:9100" # metrics
     #expose:
     networks:
       traefik-net:
@@ -55,31 +57,226 @@ services:
       #keycloak-net:
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # Traefik Dynamic configuration via Docker labels
     labels:
+
+      # Enable self‑routing
       - "traefik.enable=true"
-      - "traefik.http.routers.dashboard.entrypoints=websecure"
-      - "traefik.http.routers.dashboard.tls=true"
+
+      # Dashboard router
       - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.dashboard.entryPoints=websecure"
       - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.tls=true"
+
+      # Basic‑auth middleware
       - "traefik.http.routers.dashboard.middlewares=auth"
       - "traefik.http.middlewares.auth.basicauth.usersfile=/user-credentials"
+      #- "traefik.http.middlewares.dashboard-auth.basicauth.users=<PASTE_HASH_HERE>"
+      #- "traefik.http.routers.dashboard.middlewares=dashboard-auth@docker"
+      # TODO: Implement security features using middlewares, such as authentication (basicAuth, digestAuth, forwardAuth) or allowlisting.
+
+    # https://doc.traefik.io/traefik/reference/install-configuration/configuration-options/
     command:
+
+      # API & Dashboard
       - "--api=true"
+      - "--api.basepath=/"
       - "--api.dashboard=true"
+      - "--api.debug=true"
+      - "--api.disabledashboardad=false"
+      - "--api.insecure=false"
+
+      # File Provider
+      - "--providers.file.directory=/dynamic/"
+      - "--providers.file.watch=true"
+
+      # Docker Provider
       - "--providers.docker=true"
+      - "--providers.providersThrottleDuration=2s"
+      - "--providers.docker.endpoint=unix:///var/run/docker.sock"
+      - "--providers.docker.username="
+      - "--providers.docker.password="
+      - "--providers.docker.useBindPortIP=false"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=traefik-net"
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443"
-      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--providers.docker.defaultRule=Host(`{{ normalize .Name }}`)"
+      - "--providers.docker.httpClientTimeout=0"
+      - "--providers.docker.watch=true"
+      - "--providers.docker.constraints="
+      - "--providers.docker.allowEmptyServices=false"
+
+      # Middlewares - AddPrefix
+      #- "traefik.http.middlewares.add-prefix.addPrefix.prefix=/foo"
+
+      # Middlewares - ContentType
+      #- "traefik.http.middlewares.autodetect.contenttype=true"
+
+      # Middlewares - Errors
+      #- "traefik.http.middlewares.error-pages.errors.status=500,501,503,505-599"
+      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.418=404"
+      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.502-504=500"
+      #- "traefik.http.middlewares.error-pages.errors.service=error-handler-service"
+      #- "traefik.http.middlewares.error-pages.errors.query=/{status}.html?url={url}&originalStatus={originalStatus}"
+      # Middlewares - ForwardAuth
+      #- "traefik.http.middlewares.forward-auth.forwardauth.address=https://example.com/auth"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.trustForwardHeader=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeaders="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeadersRegex="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authRequestHeaders="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.addAuthCookiesToResponse="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.forwardBody=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.maxBodySize=1" # in MB
+      #- "traefik.http.middlewares.forward-auth.forwardauth.headerField="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveLocationHeader=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveRequestMethod=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.ca="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.cert="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.key="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.caSecret="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.certSecret="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.insecureSkipVerify=false"
+
+      # Middlewares - Secure Headers
+      #####- "traefik.http.middlewares.secure-headers.headers.frameDeny=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.sslRedirect=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.browserXssFilter=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000"
+
+      # Middlewares - IPAllowList
+      #####- "traefik.http.middlewares.ip-allowlist.ipallowlist.sourceRange=127.0.0.1/32,192.168.0.0/16,10.0.0.0/8"
+
+      # Apply middlewares to whoami router
+      #####- "traefik.http.routers.whoami.middlewares=secure-headers,ip-allowlist"
+
+      # EntryPoints - Web
+      - "--entryPoints.web.address=:80/tcp"
+      - "--entryPoints.web.asDefault=true"
+      - "--entryPoints.web.forwardedHeaders.trustedIPs="
+      - "--entryPoints.web.forwardedHeaders.insecure=false"
+      - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
-      - "--providers.file.directory=/configuration/"
-      - "--providers.file.watch=true"
+      - "--entryPoints.web.http.redirections.entryPoint.permanent=true"
+      #- "--entryPoints.web.middlewares="
+      - "--entryPoints.web.observability.accessLogs=true"
+      - "--entryPoints.web.observability.metrics=false"
+      - "--entryPoints.web.observability.tracing=false"
+      - "--entryPoints.web.observability.traceVerbosity=minimal"
+      - "--entryPoints.web.transport.keepAliveMaxRequests=0"
+
+      # EntryPoints - WebSecure
+      - "--entryPoints.websecure.address=:443/tcp"
+      - "--entryPoints.websecure.asDefault=true"
+      - "--entryPoints.websecure.forwardedHeaders.trustedIPs="
+      - "--entryPoints.websecure.forwardedHeaders.insecure=false"
+      #- "--entryPoints.websecure.middlewares="
+      - "--entryPoints.websecure.http.tls=true"
+      - "--entryPoints.websecure.observability.accessLogs=true"
+      - "--entryPoints.websecure.observability.metrics=true"
+      - "--entryPoints.websecure.observability.tracing=true"
+      - "--entryPoints.websecure.observability.traceVerbosity=minimal"
+      - "--entryPoints.websecure.transport.keepAliveMaxRequests=0"
+
+      # Logs: concern everything that happens to Traefik itself (startup, configuration, events, shutdown, and so on)
+      - "--log=true"
       - "--log.filePath=/var/log/traefik.log"
-      - "--log.level=DEBUG"
-      - "--accesslog=true"
+      - "--log.format=json" # common, json
+      - "--log.level=DEBUG" # TRACE, DEBUG, INFO, WARN, ERROR, FATAL, and PANIC
+      - "--log.noColor=false"
+      - "--log.maxSize=100" # in MB
+      - "--log.maxAge=0" # in days
+      - "--log.maxBackups=0"
+      - "--log.compress=false"
+
+      # Access Logs: concern everything that happens to the requests handled by Traefik.
+      - "--accesslog=true" # Enable access logs to stdout
       - "--accesslog.filepath=/var/log/access.log"
       - "--accesslog.format=json" #common
+      - "--accesslog.bufferingSize=0"
+      - "--accesslog.addInternals=false"
+      #- "--accesslog.filters.statuscodes=400-599" # 200,400-404,500-503
+      - "--accesslog.filters.retryAttempts=false"
+      - "--accesslog.filters.minDuration=0"
+      - "--accesslog.fields.defaultMode=keep"
+      #- "--accesslog.fields.names.NAME1=MODE"
+      - "--accesslog.fields.names.StartUTC=drop"
+      ##- "--accesslog.fields.names.ClientUsername=drop"
+      - "--accesslog.fields.headers.defaultMode=keep"
+      #- "--accesslog.fields.headers.names.NAME1=MODE"
+      ##- "--accesslog.fields.headers.names.User-Agent=redact"
+      ##- "--accesslog.fields.headers.names.Content-Type=keep"
+
+      # Tracing
+      - "--tracing=true"
+      - "--tracing.addInternals=false"
+      - "--tracing.serviceName=traefik"
+      #- "--tracing.resourceAttributes.ATTRIBUTE1=VALUE1"
+      - "--tracing.sampleRate=1.0"
+      #- "--tracing.capturedRequestHeaders.HEADER1=VALUE1"
+      #- "--tracing.capturedResponseHeaders.HEADER1=VALUE1"
+      #- "--tracing.safeQueryParams.PARAM1=VALUE1"
+
+      # Tracing - Open Telemetry
+      #- "--tracing.otel=true"
+      - "--tracing.otlp.http=false"
+      - "--tracing.otlp.http.endpoint=https://localhost:4318/v1/tracing"
+      #- "--tracing.otlp.http.headers.HEADER1=VALUE1"
+
+      # EntryPoints - Metrics
+      - "--entryPoints.metrics.address=:8082/tcp"
+      - "--entryPoints.metrics.asDefault=true"
+      - "--entryPoints.metrics.forwardedHeaders.trustedIPs="
+      - "--entryPoints.metrics.forwardedHeaders.insecure=false"
+      #- "--entryPoints.metrics.middlewares="
+      #- "--entryPoints.metrics.http.tls=false"
+      - "--entryPoints.metrics.observability.accessLogs=true"
+      - "--entryPoints.metrics.observability.metrics=true"
+      - "--entryPoints.metrics.observability.tracing=true"
+      - "--entryPoints.metrics.observability.traceVerbosity=minimal"
+      - "--entryPoints.metrics.transport.keepAliveMaxRequests=0"
+
+      # Metrics
+      - "--metrics=true"
+      - "--metrics.addInternals=false"
+
+      # Metrics - Open Telemetry
+      - "--metrics.otlp=false"
+      - "--metrics.otlp.serviceName=traefik"
+      #- "--metrics.otlp.resourceAttributes.ATTRIBUTE1=VALUE1"
+      - "--metrics.otlp.addEntryPointsLabels=true"
+      - "--metrics.otlp.addRoutersLabels=false"
+      - "--metrics.otlp.addServicesLabels=true"
+      - "--metrics.otlp.explicitBoundaries=.005, .01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10"
+      - "--metrics.otlp.pushInterval=10s"
+      - "--metrics.otlp.http=false"
+      - "--metrics.otlp.http.endpoint=https://localhost:4318/v1/metrics"
+      #- "--metrics.otlp.http.headers.HEADER1=VALUE1"
+
+      # Metrics - InfluxDB v2
+      - "--metrics.influxdb2=true"
+      - "--metrics.influxDB2.addEntryPointsLabels=true"
+      - "--metrics.influxDB2.addRoutersLabels=false"
+      - "--metrics.influxDB2.addServicesLabels=true"
+      #- "--metrics.influxDB2.additionalLabels.LABEL1=VALUE1"
+      - "--metrics.influxDB2.pushInterval=10s"
+      - "--metrics.influxDB2.address=http://localhost:8086/tcp"
+      - "--metrics.influxDB2.token="
+      - "--metrics.influxDB2.org="
+      - "--metrics.influxDB2.bucket="
+
+      # Metrics - Prometheus
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.addEntryPointsLabels=true"
+      - "--metrics.prometheus.addRoutersLabels=false"
+      - "--metrics.prometheus.addServicesLabels=true"
+      - "--metrics.prometheus.buckets=0.100000,0.300000,1.200000,5.000000"
+      - "--metrics.prometheus.manualRouting=false"
+      - "--metrics.prometheus.entryPoint=traefik" # metrics
+      #- "--metrics.prometheus.headerLabels.LABEL1=VALUE1"
+
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
       TZ: America/Argentina/Buenos_Aires
@@ -92,10 +289,12 @@ services:
       #- "./traefik/certs/metamapa/metamapa.com/rootCA.key:/certs/metamapa.com.key" # PRIVATE KEY
       - "${DOMAIN_CERT_PATH}:/certs/bundle_nginx.crt" # CERTIFICATE
       #- "./traefik/certs/metamapa/metamapa.com/rootCA.pem:/certs/bundle_nginx.crt" # CERTIFICATE
-      - "./traefik/configuration:/configuration"
-      - "./traefik/user-credentials:/user-credentials:ro"
+      - "./traefik/dynamic/:/dynamic/:ro"
+      - "./traefik/user-credentials:/user-credentials:ro" # htpasswd -nb admin "P@ssw0rd" | sed -e 's/\$/\$\$/g'
       - "./traefik/opt/var/log/:/var/log/"
-
+      #- "./letsencrypt:/letsencrypt"
+    #security_opt:
+      #- no-new-privileges:true
 
   cliente:
     container_name: "cliente"
@@ -119,8 +318,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cliente.rule=Host(`${CLIENTE_HOST}`)"
-      - "traefik.http.routers.cliente.entrypoints=websecure"
+      - "traefik.http.routers.cliente.entryPoints=websecure"
       - "traefik.http.routers.cliente.tls=true"
+      - "traefik.http.routers.cliente.service=cliente"
+      - "traefik.http.services.cliente.loadbalancer.server.port=80"
+      - "traefik.http.services.cliente.loadbalancer.server.scheme=http"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -170,10 +372,21 @@ services:
       - "${KEYCLOAK_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.agregador.rule=Host(`${AGREGADOR_HOST}`)"
-      - "traefik.http.routers.agregador.entrypoints=websecure"
-      - "traefik.http.routers.agregador.tls=true"
-      - "traefik.http.services.agregador.loadbalancer.server.port=8080"
+
+      - "traefik.http.routers.agregador-publica.rule=Host(`${PUBLICA_HOST}`)"
+      - "traefik.http.routers.agregador-publica.entryPoints=websecure"
+      - "traefik.http.routers.agregador-publica.tls=true"
+      - "traefik.http.routers.agregador-publica.service=agregador-publica"
+      - "traefik.http.services.agregador-publica.loadbalancer.server.port=8080"
+      - "traefik.http.services.agregador-publica.loadbalancer.server.scheme=http"
+
+      - "traefik.http.routers.agregador-administrativa.rule=Host(`${ADMINISTRATIVA_HOST}`)"
+      - "traefik.http.routers.agregador-administrativa.entryPoints=websecure"
+      - "traefik.http.routers.agregador-administrativa.tls=true"
+      - "traefik.http.routers.agregador-administrativa.service=agregador-administrativa"
+      - "traefik.http.services.agregador-administrativa.loadbalancer.server.port=8081"
+      - "traefik.http.services.agregador-administrativa.loadbalancer.server.scheme=http"
+
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -231,9 +444,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.estadisticas.rule=Host(`${ESTADISTICAS_HOST}`)"
-      - "traefik.http.routers.estadisticas.entrypoints=websecure"
+      - "traefik.http.routers.estadisticas.entryPoints=websecure"
       - "traefik.http.routers.estadisticas.tls=true"
+      - "traefik.http.routers.estadisticas.service=estadisticas"
       - "traefik.http.services.estadisticas.loadbalancer.server.port=8082"
+      - "traefik.http.services.estadisticas.loadbalancer.server.scheme=http"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -291,9 +506,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_dinamico_1.rule=Host(`${CARGADOR_DINAMICO_1_HOST}`)"
-      - "traefik.http.routers.cargador_dinamico_1.entrypoints=websecure"
+      - "traefik.http.routers.cargador_dinamico_1.entryPoints=websecure"
       - "traefik.http.routers.cargador_dinamico_1.tls=true"
+      - "traefik.http.routers.cargador_dinamico_1.service=cargador_dinamico_1"
       - "traefik.http.services.cargador_dinamico_1.loadbalancer.server.port=8083"
+      - "traefik.http.services.cargador_dinamico_1.loadbalancer.server.scheme=http"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -349,9 +566,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`${CARGADOR_ESTATICO_1_HOST}`)"
-      - "traefik.http.routers.cargador_estatico_1.entrypoints=websecure"
+      - "traefik.http.routers.cargador_estatico_1.entryPoints=websecure"
       - "traefik.http.routers.cargador_estatico_1.tls=true"
+      - "traefik.http.routers.cargador_estatico_1.service=cargador_estatico_1"
       - "traefik.http.services.cargador_estatico_1.loadbalancer.server.port=8084"
+      - "traefik.http.services.cargador_estatico_1.loadbalancer.server.scheme=http"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -397,9 +616,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_proxy_1.rule=Host(`${CARGADOR_PROXY_1_HOST}`)"
-      - "traefik.http.routers.cargador_proxy_1.entrypoints=websecure"
+      - "traefik.http.routers.cargador_proxy_1.entryPoints=websecure"
       - "traefik.http.routers.cargador_proxy_1.tls=true"
+      - "traefik.http.routers.cargador_proxy_1.service=cargador_proxy_1"
       - "traefik.http.services.cargador_proxy_1.loadbalancer.server.port=8085"
+      - "traefik.http.services.cargador_proxy_1.loadbalancer.server.scheme=http"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -480,9 +701,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.keycloak.rule=Host(`${KEYCLOAK_HOST}`)"
-      - "traefik.http.routers.keycloak.entrypoints=websecure"
+      - "traefik.http.routers.keycloak.entryPoints=websecure"
       - "traefik.http.routers.keycloak.tls=true"
+      - "traefik.http.routers.keycloak.service=keycloak"
       - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
+      - "traefik.http.services.keycloak.loadbalancer.server.scheme=http"
     command:
       - "start"
 
@@ -722,9 +945,21 @@ services:
       - "host.docker.internal:host-gateway"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.grafana.rule=Host(`${GRAFANA_HOST}`)"
-      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.rule=Host(`${GRAFANA_HOST}`) && PathPrefix(`/`)"
+      - "traefik.http.routers.grafana.entryPoints=websecure"
       - "traefik.http.routers.grafana.tls=true"
+      #- "traefik.http.routers.grafana.observability.accesslogs=false"
+      #- "traefik.http.routers.grafana.observability.metrics=false"
+      #- "traefik.http.routers.grafana.observability.tracing=false"
+      #- "traefik.http.routers.grafana.observability.traceVerbosity=minimal"
+      #- "traefik.http.routers.grafana.middlewares=secure-headers,ip-allowlist" # auth,ratelimit
+      - "traefik.http.routers.grafana.service=grafana"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+      - "traefik.http.services.grafana.loadbalancer.server.scheme=http"
+      #- "traefik.http.services.grafana.loadbalancer.sticky.cookie=true"
+      #- "traefik.http.services.grafana.loadbalancer.sticky.cookie.name=sticky_cookie"
+      #- "traefik.http.services.grafana.loadbalancer.sticky.cookie.secure=true"
+      #- "traefik.http.services.grafana.loadbalancer.sticky.cookie.httpOnly=true"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -769,8 +1004,11 @@ services:
     #labels:
       #- "traefik.enable=true"
       #- "traefik.http.routers.loki.rule=Host(`${LOKI_HOST}`)"
-      #- "traefik.http.routers.loki.entrypoints=websecure"
+      #- "traefik.http.routers.loki.entryPoints=websecure"
       #- "traefik.http.routers.loki.tls=true"
+      #- "traefik.http.routers.loki.service=loki"
+      #- "traefik.http.services.loki.loadbalancer.server.port=3100"
+      #- "traefik.http.services.loki.loadbalancer.server.scheme=http"
     command:
       - "-config.file=/etc/loki/local-config.yaml"
     entrypoint: /usr/local/bin/entrypoint.sh
@@ -838,8 +1076,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.prometheus.rule=Host(`${PROMETHEUS_HOST}`)"
-      - "traefik.http.routers.prometheus.entrypoints=websecure"
+      - "traefik.http.routers.prometheus.entryPoints=websecure"
       - "traefik.http.routers.prometheus.tls=true"
+      - "traefik.http.routers.prometheus.service=prometheus"
+      - "traefik.http.services.prometheus.loadbalancer.server.port=9090"
+      - "traefik.http.services.prometheus.loadbalancer.server.scheme=http"
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus/"
@@ -912,8 +1153,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cadvisor.rule=Host(`${CADVISOR_HOST}`)"
-      - "traefik.http.routers.cadvisor.entrypoints=websecure"
+      - "traefik.http.routers.cadvisor.entryPoints=websecure"
       - "traefik.http.routers.cadvisor.tls=true"
+      - "traefik.http.routers.cadvisor.service=cadvisor"
+      - "traefik.http.services.cadvisor.loadbalancer.server.port=8080"
+      - "traefik.http.services.cadvisor.loadbalancer.server.scheme=http"
     #command:
       #- --logtostderr
     #entrypoint: /usr/local/bin/entrypoint.sh
@@ -951,8 +1195,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.influxdb.rule=Host(`${INFLUXDB_HOST}`)"
-      - "traefik.http.routers.influxdb.entrypoints=websecure"
+      - "traefik.http.routers.influxdb.entryPoints=websecure"
       - "traefik.http.routers.influxdb.tls=true"
+      - "traefik.http.routers.influxdb.service=influxdb"
+      - "traefik.http.services.influxdb.loadbalancer.server.port=8086"
+      - "traefik.http.services.influxdb.loadbalancer.server.scheme=http"
     #command:
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -1023,25 +1270,28 @@ services:
       - "host.docker.internal:host-gateway"
     labels:
       - "traefik.enable=true"
+
       # WEB GUI
-      #- "traefik.tcp.routers.mailpit_gui.entrypoints=web-secure"
       - "traefik.http.routers.mailpit_gui.rule=Host(`${MAILPIT_HOST}`)"
-      - "traefik.http.routers.mailpit_gui.entrypoints=websecure"
+      - "traefik.http.routers.mailpit_gui.entryPoints=websecure"
       - "traefik.http.routers.mailpit_gui.tls=true"
       - "traefik.http.routers.mailpit_gui.service=svc_mailpit_gui"
       - "traefik.http.services.svc_mailpit_gui.loadbalancer.server.port=8025"
+      - "traefik.http.services.svc_mailpit_gui.loadbalancer.server.scheme=http"
+      
       # SMTP SERVER
       # tls true is needed to use HostSNI
       - "traefik.tcp.routers.mailpit_smtp.tls=false" # true
       # You must specify HostSNI, if "*" or specific hostname, depends on your needs
       #- "traefik.tcp.routers.mailpit_smtp.rule=HostSNI(`*`)"
       - "traefik.tcp.routers.mailpit_smtp.rule=HostSNI(`${MAILPIT_HOST}`)"
-      - "traefik.tcp.routers.mailpit_smtp.entrypoints=smtp"
+      - "traefik.tcp.routers.mailpit_smtp.entryPoints=smtp"
       - "traefik.tcp.routers.mailpit_smtp.service=mailpit_smtp"
       - "traefik.tcp.services.mailpit_smtp.loadbalancer.server.port=1025"
       #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].main=${MAILPIT_HOST}"
       #- "traefik.tcp.routers.mailpit_smtp.tls.domains[0].sans="
       #- "traefik.tcp.routers.mailpit_smtp.tls.passthrough=true"
+
     #command:
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -1126,4 +1376,3 @@ services:
       - "./mailpit/log/:/log/"
       - "./mailpit/auth/:/auth/"
       - "./mailpit/certs/:/certs/"
-
