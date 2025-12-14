@@ -1,7 +1,6 @@
 import axios from 'axios';
 
-
-const adminUrl = "http://localhost:8081";
+const adminUrl = window.config.AGREGADOR_ADMIN_API_URL;
 
 const axiosAdmin = axios.create({
     baseURL: adminUrl,

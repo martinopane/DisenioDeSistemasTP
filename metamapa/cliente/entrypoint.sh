@@ -31,7 +31,11 @@ cp -rf /home/usr/share/nginx/html/ /usr/share/nginx/
 if [ -f /home/nginx.conf.template ]; then
     echo "Generating /etc/nginx/conf.d/default.conf from /home/nginx.conf.template"
 
-    envsubst '${AGREGADOR_PUBLIC_API_URL} ${CARGADOR_DINAMICO_1_API_URL}' \
+    envsubst \
+    ' \
+    ${AGREGADOR_PUBLIC_API_URL} \
+    ${CARGADOR_DINAMICO_1_API_URL} \
+    ' \
         < /home/nginx.conf.template \
         > /etc/nginx/conf.d/default.conf
 fi
@@ -49,7 +53,17 @@ if [ -f /home/config.js.template ]; then
     : "${OAUTH_REDIRECT_URI:=/auth/callback}"
     export API_URL OAUTH_ISSUER OAUTH_CLIENT_ID OAUTH_SCOPE OAUTH_REDIRECT_URI
 
-    /usr/bin/envsubst '\${API_URL} \${OAUTH_ISSUER} \${OAUTH_CLIENT_ID} \${OAUTH_SCOPE} \${OAUTH_REDIRECT_URI}' \
+    /usr/bin/envsubst \
+        ' \
+        \${API_URL} \
+        \${OAUTH_ISSUER} \
+        \${OAUTH_CLIENT_ID} \
+        \${OAUTH_SCOPE} \
+        \${OAUTH_REDIRECT_URI} \
+        \${AGREGADOR_PUBLIC_API_URL} \
+        \${AGREGADOR_ADMIN_API_URL} \
+        \${CARGADOR_DINAMICO_1_API_URL} \
+        ' \
         < /home/config.js.template \
         > /usr/share/nginx/html/config.js
 fi
