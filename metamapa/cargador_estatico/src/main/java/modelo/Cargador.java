@@ -9,7 +9,7 @@ public class Cargador {
     private ArrayList<Dataset> datasetsProcesados;
     private Date fechaUltimaConsulta;
 
-    /* ---- CONSTRUCTOR, SETTERS, GETTERS ---- */
+
 
     public Cargador() {
 
@@ -39,7 +39,7 @@ public class Cargador {
         this.fechaUltimaConsulta = fechaUltimaConsulta;
     }
 
-    /* --------------------------------------- */
+
 
     public void cargarDataset(String nombre){
         conexionFileServer.agregarDataset(nombre);

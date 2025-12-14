@@ -70,7 +70,7 @@
            focus:ring-2 focus:ring-indigo-500 transition" />
       </div>
 
-      <!-- Resultados combinados -->
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
         <div v-for="item in resultadosCombinados" :key="item.tipo + '-' + item.id" class="p-4 rounded-xl border border-slate-800 bg-slate-900/40 
@@ -78,7 +78,7 @@
           <div class="flex justify-between items-center">
             <p class="text-white font-semibold text-base">{{ item.nombre }}</p>
 
-            <!-- Badge -->
+
             <span class="text-xs px-2 py-1 rounded-full" :class="item.tipo === 'categoria'
                 ? 'bg-indigo-700/40 text-indigo-300 border border-indigo-700/60'
                 : 'bg-emerald-700/40 text-emerald-300 border border-emerald-700/60'">
@@ -86,7 +86,7 @@
             </span>
           </div>
 
-          <!-- Subinfo -->
+
           <p class="text-slate-400 text-sm mt-1" v-if="item.tipo === 'coleccion'">
             Handle: <span class="text-indigo-400">{{ item.handle }}</span>
           </p>
@@ -103,7 +103,7 @@
           </div>
         </div>
 
-        <!-- Si no hay búsqueda → no mostrar nada -->
+
         <div v-if="searchGlobal.length > 0 && resultadosCombinados.length === 0"
           class="col-span-2 text-center text-slate-500 mt-4">
           No se encontraron resultados.
@@ -113,9 +113,7 @@
     </div>
   </div>
 
-  <!-- ======================= -->
-  <!--   TODAS LAS CATEGORÍAS  -->
-  <!-- ======================= -->
+
 </template>
 
 
@@ -141,7 +139,7 @@ const colecciones = ref([]);
 const top10 = ref([]);
 const searchGlobal = ref("");
 
-// Cargar datos
+
 onMounted(async () => {
   try {
     const resCat = await apiClient.get('/categorias');
@@ -163,9 +161,7 @@ onMounted(async () => {
   }
 });
 
-/* -----------------------------------------
-   FILTROS
-------------------------------------------*/
+
 
 const resultadosCombinados = computed(() => {
   const q = searchGlobal.value.toLowerCase().trim();
@@ -186,9 +182,6 @@ const resultadosCombinados = computed(() => {
 });
 
 
-/* -----------------------------------------
-   NAVEGACIÓN
-------------------------------------------*/
 const verEstadisticas = (item) => {
   if (item.tipo === "categoria") {
     router.push(`/estadisticas/categorias/${item.id}`);

@@ -35,11 +35,11 @@ const error = ref(null);
 onMounted(async () => {
   try {
     await handleCallback();
-    // Si todo sale bien, vamos al home
+
     router.push('/');
   } catch (err) {
     console.error("Error en callback:", err);
-    // Mostramos el error en pantalla en lugar de colgar
+
     if (err.message && err.message.includes("No matching state")) {
       error.value = "Tu sesión de login expiró. Por favor, vuelve a intentar iniciar sesión.";
     } else {

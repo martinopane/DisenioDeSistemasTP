@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class EstaticaController {
-    // El controlador ahora maneja una lista de DTOs
+
     private final ArrayList<HechoDTO> hechosCargados;
 
     public EstaticaController(ArrayList<HechoDTO> hechos) {

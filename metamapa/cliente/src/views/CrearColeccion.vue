@@ -181,18 +181,44 @@
             </div>
 
             <!-- Ubicación -->
-            <div v-if="criterioActual.tipo === 'Ubicacion'" class="mb-3">
-              <label class="font-bold">País</label>
-              <input v-model="criterioActual.pais" type="text" class="w-full border rounded px-2 py-1 mb-2" />
-              <label class="font-bold">Provincia</label>
-              <input v-model="criterioActual.provincia" type="text" class="w-full border rounded px-2 py-1 mb-2" />
-              <label class="font-bold">Localidad</label>
-              <input v-model="criterioActual.localidad" type="text" class="w-full border rounded px-2 py-1" />
+            <!-- Ubicación -->
+            <div v-if="criterioActual.tipo === 'Ubicacion'" class="mb-3 space-y-2">
+
+              <!-- Nivel -->
+              <label class="font-bold text-sm">Nivel de Ubicación</label>
+              <select v-model="criterioActual.nivel" class="w-full border rounded px-2 py-1 bg-white">
+                <option value="PAIS">Solo país</option>
+                <option value="PROVINCIA">País + provincia</option>
+                <option value="LOCALIDAD">País + provincia + localidad</option>
+              </select>
+
+              <!-- Buscador -->
+              <label class="font-bold text-sm mt-2">Buscar ubicación</label>
+              <input v-model="ubicacionBusqueda" @input="buscarUbicacion" type="text"
+                placeholder="Ej: Argentina, Córdoba, Villa María" class="w-full border rounded px-2 py-1" />
+
+              <!-- Resultados -->
+              <ul v-if="ubicacionResultados.length" class="border rounded max-h-40 overflow-y-auto text-sm">
+                <li v-for="(r, i) in ubicacionResultados" :key="i" @click="seleccionarUbicacion(r)"
+                  class="p-2 hover:bg-gray-100 cursor-pointer">
+                  {{ r.display_name }}
+                </li>
+              </ul>
+
+              <!-- Resultado -->
+              <div class="text-xs text-gray-600 mt-2">
+                <div><strong>País:</strong> {{ criterioActual.pais || '-' }}</div>
+                <div><strong>Provincia:</strong> {{ criterioActual.provincia || '-' }}</div>
+                <div><strong>Localidad:</strong> {{ criterioActual.localidad || '-' }}</div>
+              </div>
+
             </div>
+
 
             <!-- Botones -->
             <div class="flex justify-end mt-4 gap-2">
-              <button type="button" @click="cancelarCriterio" class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
+              <button type="button" @click="cancelarCriterio"
+                class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
 
               <button type="button" @click="confirmarCriterio"
                 class="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded font-bold">
@@ -241,6 +267,7 @@ const criterioActual = ref({
   fin: "",
   texto: "",
   origen: [],
+  nivel: "LOCALIDAD",
   pais: "",
   provincia: "",
   localidad: ""
@@ -263,6 +290,18 @@ const cancelarCriterio = () => {
 
 const confirmarCriterio = () => {
   if (!criterioActual.value.tipo) return
+
+  if (criterioActual.value.tipo === "Ubicacion") {
+
+    if (criterioActual.value.nivel === "PAIS") {
+      criterioActual.value.provincia = ""
+      criterioActual.value.localidad = ""
+    }
+
+    if (criterioActual.value.nivel === "PROVINCIA") {
+      criterioActual.value.localidad = ""
+    }
+  }
 
   criteriosAgregados.value.push(JSON.parse(JSON.stringify(criterioActual.value)))
   cancelarCriterio()
@@ -317,9 +356,43 @@ onMounted(async () => {
   ]
 })
 
-/* ============================================================
-   🔥 MAPPER que convierte criterios del frontend → backend
-   ============================================================ */
+const ubicacionBusqueda = ref("")
+const ubicacionResultados = ref([])
+
+const buscarUbicacion = async () => {
+  if (ubicacionBusqueda.value.length < 3) {
+    ubicacionResultados.value = []
+    return
+  }
+
+  const res = await axios.get(
+    `https://nominatim.openstreetmap.org/search`,
+    {
+      params: {
+        q: ubicacionBusqueda.value,
+        format: "json",
+        addressdetails: 1,
+        limit: 5
+      }
+    }
+  )
+
+  ubicacionResultados.value = res.data
+}
+
+const seleccionarUbicacion = (item) => {
+  const addr = item.address || {}
+
+  criterioActual.value.pais = addr.country || ""
+  criterioActual.value.provincia = addr.state || addr.region || ""
+  criterioActual.value.localidad =
+    addr.city || addr.town || addr.village || addr.municipality || ""
+
+  ubicacionResultados.value = []
+  ubicacionBusqueda.value = item.display_name
+}
+
+
 const mapearCriteriosParaBackend = () => {
   const result = []
 
@@ -365,9 +438,14 @@ const mapearCriteriosParaBackend = () => {
         break
 
       /* ----------- TÍTULO Y UBICACIÓN → NO SOPORTADO POR EL BACKEND ----------- */
-      case "titulocontiene":
       case "ubicacion":
-        console.warn("Criterio ignorado porque el backend no lo soporta:", c)
+        result.push({
+          tipo: "ubicacion",
+          nivel: c.nivel,
+          pais: c.pais,
+          provincia: c.provincia || null,
+          localidad: c.localidad || null
+        })
         break
     }
   })

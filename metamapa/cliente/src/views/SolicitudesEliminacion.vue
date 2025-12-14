@@ -169,7 +169,7 @@ const procesando = ref(false);
 const config = window.config;
 const API_URL = config.API_URL;
 
-// Estado para el Modal y Notificaciones
+
 const modal = ref({ visible: false, id: null, accion: null, mensaje: '' });
 const notificacion = ref({ visible: false, mensaje: '', tipo: 'success' });
 
@@ -191,7 +191,7 @@ const cargarSolicitudes = async () => {
   }
 };
 
-// --- LÓGICA DEL MODAL ---
+
 const abrirModalConfirmacion = (solicitud, accion) => {
   const mensaje = accion === 'APROBAR'
       ? `Estás a punto de eliminar permanentemente el hecho "${solicitud.hecho?.titulo || 'Desconocido'}". Esta acción no se puede deshacer.`
@@ -231,14 +231,14 @@ const ejecutarAccion = async () => {
 
   } catch (error) {
     console.error(error);
-    cerrarModal(); // Cerramos modal para mostrar el error
+    cerrarModal();
     mostrarNotificacion("Error al procesar: " + (error.response?.data || "Error de servidor"), 'error');
   } finally {
     procesando.value = false;
   }
 };
 
-// --- LÓGICA DE NOTIFICACIÓN ---
+
 const mostrarNotificacion = (mensaje, tipo = 'success') => {
   notificacion.value = { visible: true, mensaje, tipo };
   setTimeout(() => {
@@ -255,7 +255,7 @@ const getUrlImagen = (id) => {
   return `${API_URL}/api/multimedia/${id}`;
 };
 
-// Opcional: Si quieres hacer click en la imagen para agrandarla
+
 const abrirImagen = (url) => {
   window.open(url, '_blank');
 };

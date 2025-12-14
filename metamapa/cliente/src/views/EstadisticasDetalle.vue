@@ -19,7 +19,7 @@
         </div>
 
 
-        <!-- Hechos totales (solo categoría) -->
+
         <div v-if="tipo === 'categoria'" class="mb-6 p-4 rounded-xl border border-slate-800 bg-slate-900/40">
           <p class="text-slate-300 text-sm">Hechos totales:</p>
           <p class="text-indigo-400 text-2xl font-bold">
@@ -34,9 +34,6 @@
           </p>
         </div>
 
-        <!-- =============================== -->
-        <!--     TABLA ESTADÍSTICAS PROV    -->
-        <!-- =============================== -->
 
         <h2 class="text-white font-bold text-lg mb-3">Estadísticas por provincia</h2>
 
@@ -59,9 +56,7 @@
         </div>
 
 
-        <!-- =============================== -->
-        <!--    TABLA ESTADÍSTICAS HORA      -->
-        <!-- =============================== -->
+
 
         <div v-if="tipo === 'categoria'">
           <h2 class="text-white font-bold text-lg mb-3">Estadísticas por hora</h2>
@@ -108,7 +103,7 @@ onMounted(async () => {
   const id = route.params.id;
   const path = route.path;
 
-  // Determinar tipo según la URL
+
   if (path.includes("/categorias/")) {
     tipo.value = "categoria";
     titulo.value = "Estadísticas de categoría";

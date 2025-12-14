@@ -150,9 +150,6 @@
 
 </main>
 <script>
-    // Obtén la URL de la API desde una variable global o de entorno
-    const publicApiUrl = window.config.AGREGADOR_PUBLIC_API_URL;
-
     document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('colecciones-container');
         const spinner = document.getElementById('loading-spinner');
@@ -163,7 +160,7 @@
         // 2. Definir la URL de la API (basado en ColeccionController.java)
         // Usa una ruta relativa, asumiendo que el frontend se sirve desde la misma
         // instancia de Javalin o un proxy redirige /colecciones a tu API.
-        const apiUrl = `${publicApiUrl}/colecciones`;
+        const apiUrl = 'http://localhost:8080/colecciones';
 
         // 3. Hacer el fetch
         fetch(apiUrl)

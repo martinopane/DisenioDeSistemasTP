@@ -17,9 +17,10 @@ import Estadisticas from './views/Estadisticas.vue';
 import explorar from './views/explorar.vue';
 import ModificarColeccion from './views/ModificarColeccion.vue';
 
-// IMPORTANTE: Usamos el store para validar
+
 import { userStore } from './stores/userStore';
 import AgregarFuentes from './views/AgregarFuentes.vue';
+import Busqueda from './views/Busqueda.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -33,7 +34,7 @@ const routes = [
   { path: '/estadisticas', name: 'Estadisticas', component: Estadisticas },
   { path: '/novedades', name: 'Novedades', component: FeedHechos },
 
-  // Rutas Protegidas (Usuario)
+
   {
     path: '/mis-hechos',
     name: 'MisHechos',
@@ -44,8 +45,10 @@ const routes = [
     path: '/nuevo-hecho',
     name: 'CrearHecho',
     component: CrearHecho
-    // Sin requiresAuth para permitir acceso y que la vista maneje el anónimo
+
   },
+
+
   {
     path: '/editar-hecho/:id',
     name: 'EditarHecho',
@@ -53,10 +56,17 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/solicitudes', // Ojo: Esta ruta suele ser de admin, ajustala si es necesario
+    path: '/solicitudes',
     name: 'Solicitudes',
     component: SolicitudesEliminacion,
     meta: { requiresAdmin: true }
+  },
+
+
+  {
+    path: '/busqueda',
+    name: 'Busqueda',
+    component: Busqueda
   },
 
   // Rutas Admin
@@ -117,7 +127,7 @@ router.beforeEach((to, from, next) => {
   // Verificar Auth General
   if (to.meta.requiresAuth) {
     if (!userStore.isAuthenticated) {
-      return next('/login'); // Va al login interno
+      return next('/login');
     }
   }
 

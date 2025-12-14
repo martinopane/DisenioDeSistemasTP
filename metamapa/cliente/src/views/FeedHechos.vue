@@ -4,10 +4,19 @@
 
       <div class="mb-6 flex items-center justify-between">
         <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
-        <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          Actualizar
-        </button>
+
+        <div class="flex items-center gap-4">
+          <button @click="$router.push('/busqueda')"
+                  class="bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 font-medium py-1.5 px-3 rounded-lg border border-slate-300 shadow-sm transition-all text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-500 hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            Filtrar
+          </button>
+
+          <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Actualizar
+          </button>
+        </div>
       </div>
 
       <div v-if="cargando && hechos.length === 0" class="flex flex-col items-center justify-center py-20">
@@ -162,37 +171,37 @@ import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
 import { userStore } from '../stores/userStore';
 
-// Configuración
-const config = window.config;
+
+const config = window.config || { API_URL: 'http://localhost:8080' };
 const LIMITE_POR_PAGINA = 20;
 
-// Estado Reactivo
+
 const hechos = ref([]);
 const cargando = ref(false);
 const paginaActual = ref(1);
 const hayMasDatos = ref(true);
 
-// Estado Modal Eliminación
+
 const modalAbierto = ref(false);
 const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
-// Estado Toast Notificación
+
 const toast = ref({ visible: false, mensaje: '' });
 
-// Estado Lightbox
+
 const imagenLightbox = ref(null);
 
-// --- FUNCIONES TOAST ---
+
 const mostrarNotificacion = (mensaje) => {
   toast.value = { visible: true, mensaje };
   setTimeout(() => {
     toast.value.visible = false;
-  }, 4000); // Se oculta automáticamente después de 4 segundos
+  }, 4000);
 };
 
-// --- PAGINACIÓN ---
+
 const cargarPagina = async () => {
   if (cargando.value) return;
   cargando.value = true;
@@ -212,10 +221,10 @@ const cargarPagina = async () => {
 const cargarMas = () => { paginaActual.value++; cargarPagina(); };
 const recargarTodo = () => { hechos.value = []; paginaActual.value = 1; hayMasDatos.value = true; cargarPagina(); };
 
-// --- LÓGICA ELIMINACIÓN ---
+
 const abrirModalEliminacion = (hecho) => {
   if (!userStore.isAuthenticated) {
-    alert("Debes iniciar sesión para reportar un hecho."); // Aquí un alert simple está bien como fallback de login
+    alert("Debes iniciar sesión para reportar un hecho.");
     return;
   }
   hechoParaEliminar.value = hecho;
@@ -238,7 +247,7 @@ const enviarSolicitudEliminacion = async () => {
       descripcion: motivoEliminacion.value
     });
 
-    // REEMPLAZO DEL ALERT POR LA NOTIFICACIÓN LINDA
+
     cerrarModal();
     mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.");
 
@@ -250,7 +259,7 @@ const enviarSolicitudEliminacion = async () => {
   }
 };
 
-// --- HELPERS ---
+
 const abrirLightbox = (url) => { imagenLightbox.value = url; };
 const cerrarLightbox = () => { imagenLightbox.value = null; };
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;

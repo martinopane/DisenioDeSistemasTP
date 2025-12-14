@@ -34,7 +34,7 @@ public class FileServer {
         System.out.println("Sirviendo y guardando archivos en: " + baseDir);
     }
 
-    // ----------------- Descargar archivos -----------------
+
     static class FileDownloadHandler implements HttpHandler {
         private final Path baseDir;
 
@@ -68,7 +68,7 @@ public class FileServer {
         }
     }
 
-    // ----------------- Subir archivos -----------------
+
     static class FileUploadHandler implements HttpHandler {
         private final Path baseDir;
 
@@ -83,7 +83,7 @@ public class FileServer {
                 return;
             }
 
-            // Leer todo el body como bytes
+
             byte[] body = exchange.getRequestBody().readAllBytes();
 
             // Nombre de archivo (query param ?name=archivo.txt)
