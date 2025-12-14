@@ -1,5 +1,6 @@
 package persistencia;
 
+import jakarta.persistence.EntityTransaction;
 import modelo.Colecciones.Ubicacion;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -27,33 +28,46 @@ public class RepositorioUbicaciones {
 
     public Ubicacion save(Ubicacion ubicacion) {
         EntityManager em = JPAUtil.getEntityManager();
-        Ubicacion persistida;
+        EntityTransaction tx = em.getTransaction();
         try {
+            tx.begin();
 
-            if(ubicacion.getProvincia() == null && ubicacion.getLocalidad() == null){
-                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais", Ubicacion.class)
-                        .setParameter("pais", ubicacion.getPais())
-                        .getSingleResult();
+            Ubicacion persistida;
+            try {
+
+                if(ubicacion.getProvincia() == null && ubicacion.getLocalidad() == null){
+                    persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais", Ubicacion.class)
+                            .setParameter("pais", ubicacion.getPais())
+                            .getSingleResult();
+                }
+                else if(ubicacion.getLocalidad() == null){
+                    persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia", Ubicacion.class)
+                            .setParameter("pais", ubicacion.getPais())
+                            .setParameter("provincia", ubicacion.getProvincia())
+                            .getSingleResult();
+                }
+                else{
+                    persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia and u.localidad = :localidad", Ubicacion.class)
+                            .setParameter("pais", ubicacion.getPais())
+                            .setParameter("provincia", ubicacion.getProvincia())
+                            .setParameter("localidad", ubicacion.getLocalidad())
+                            .getSingleResult();
+                }
+            } catch (NoResultException e) {
+
+                em.persist(ubicacion);
+                persistida = ubicacion;
             }
-            else if(ubicacion.getLocalidad() == null){
-                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia", Ubicacion.class)
-                        .setParameter("pais", ubicacion.getPais())
-                        .setParameter("provincia", ubicacion.getProvincia())
-                        .getSingleResult();
-            }
-            else{
-                persistida = em.createQuery("FROM Ubicacion u where u.pais = :pais and u.provincia = :provincia and u.localidad = :localidad", Ubicacion.class)
-                        .setParameter("pais", ubicacion.getPais())
-                        .setParameter("provincia", ubicacion.getProvincia())
-                        .setParameter("localidad", ubicacion.getLocalidad())
-                        .getSingleResult();
-            }
+
+            tx.commit();
+            return persistida;
+
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            throw e;
+        } finally {
+            em.close();
         }
-        catch (NoResultException e){
-            em.persist(ubicacion);
-            return ubicacion;
-        }
-        return persistida;
     }
 
 
@@ -76,7 +90,7 @@ public class RepositorioUbicaciones {
 
     public Ubicacion buscarPorUbicacionEstandarizada(String pais, String ciudad, String localidad) {
 
-        EntityManager em = JPAUtil.getEntityManager(); // Usamos 'em' para consistencia
+        EntityManager em = JPAUtil.getEntityManager();
         try {
             TypedQuery<Ubicacion> query = em.createQuery(
                     "SELECT u FROM Ubicacion u WHERE u.pais = :pais AND u.localidad = :ciudad AND u.localidad = :localidad", Ubicacion.class);
