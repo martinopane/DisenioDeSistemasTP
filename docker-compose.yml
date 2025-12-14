@@ -220,9 +220,9 @@ services:
       #- "--tracing.safeQueryParams.PARAM1=VALUE1"
 
       # Tracing - Open Telemetry
-      #- "--tracing.otel=true"
+      - "--tracing.otel=false"
       - "--tracing.otlp.http=false"
-      - "--tracing.otlp.http.endpoint=https://localhost:4318/v1/tracing"
+      #- "--tracing.otlp.http.endpoint=https://localhost:4318/v1/tracing"
       #- "--tracing.otlp.http.headers.HEADER1=VALUE1"
 
       # EntryPoints - Metrics
@@ -252,7 +252,7 @@ services:
       - "--metrics.otlp.explicitBoundaries=.005, .01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10"
       - "--metrics.otlp.pushInterval=10s"
       - "--metrics.otlp.http=false"
-      - "--metrics.otlp.http.endpoint=https://localhost:4318/v1/metrics"
+      #- "--metrics.otlp.http.endpoint=https://localhost:4318/v1/metrics"
       #- "--metrics.otlp.http.headers.HEADER1=VALUE1"
 
       # Metrics - InfluxDB v2
@@ -262,7 +262,7 @@ services:
       - "--metrics.influxDB2.addServicesLabels=true"
       #- "--metrics.influxDB2.additionalLabels.LABEL1=VALUE1"
       - "--metrics.influxDB2.pushInterval=10s"
-      - "--metrics.influxDB2.address=http://localhost:8086/tcp"
+      - "--metrics.influxDB2.address=http://influxdb:8086/tcp"
       - "--metrics.influxDB2.token="
       - "--metrics.influxDB2.org="
       - "--metrics.influxDB2.bucket="
@@ -723,12 +723,9 @@ services:
       - "--db-username=${KEYCLOAK_DB_USERNAME}"
       - "--db-password=${KEYCLOAK_DB_PASSWORD}"
 
-      - "--hostname=${KEYCLOAK_HOSTNAME}"
-      #- "--hostname=http://localhost:8088"
-      - "--hostname-admin=${KEYCLOAK_HOSTNAME_ADMIN}"
-      #- "--hostname-admin=http://localhost:8088"
-      #- "--hostname-debug=${KEYCLOAK_HOSTNAME_DEBUG}"
-      #- "--hostname-debug=localhost"
+      - "--hostname=${KEYCLOAK_HOSTNAME}" # http://localhost:8088
+      - "--hostname-admin=${KEYCLOAK_HOSTNAME_ADMIN}" # http://localhost:8088
+      #- "--hostname-debug=${KEYCLOAK_HOSTNAME_DEBUG}" # localhost
 
       - "--http-enabled=true"
       - "--http-host=0.0.0.0"
@@ -804,12 +801,9 @@ services:
       KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME}
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
 
-      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
-      #KC_HOSTNAME: "http://localhost:8088"
-      KC_HOSTNAME_ADMIN: ${KEYCLOAK_HOSTNAME_ADMIN}
-      #KC_HOSTNAME_ADMIN: "http://localhost:8088"
-      #KC_HOSTNAME_DEBUG: ${KEYCLOAK_HOSTNAME_DEBUG}
-      #KC_HOSTNAME_DEBUG: "localhost"
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME} # "http://localhost:8088"
+      KC_HOSTNAME_ADMIN: ${KEYCLOAK_HOSTNAME_ADMIN} # "http://localhost:8088"
+      #KC_HOSTNAME_DEBUG: ${KEYCLOAK_HOSTNAME_DEBUG} # "localhost"
 
       KC_HTTP_ENABLED: "true"
       KC_HTTP_HOST: "0.0.0.0"
