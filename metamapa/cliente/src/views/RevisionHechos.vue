@@ -132,14 +132,14 @@ const comentario = ref('');
 const inputEtiqueta = ref('');
 const etiquetasSeleccionadas = ref([]);
 
-
-
 const obtenerNombreCategoria = (cat) => {
   if (!cat) return 'General';
   if (typeof cat === 'object' && cat.nombre) return cat.nombre;
   return cat; // Si es string directo
 };
-s
+
+// --- AQUÍ ESTABA EL ERROR (la 's' suelta) ---
+
 const formatearUbicacion = (ubi) => {
   if (!ubi) return 'Ubicación no disponible';
 
@@ -160,7 +160,6 @@ const formatearUbicacion = (ubi) => {
   return 'Ubicación sin datos';
 };
 
-
 const formatearUsuario = (hecho) => {
   if (hecho.anonimo) return 'Anónimo';
   if (hecho.contribuyente) {
@@ -168,8 +167,6 @@ const formatearUsuario = (hecho) => {
   }
   return 'Usuario Desconocido';
 };
-
-
 
 onMounted(() => {
   cargarPendientes();
