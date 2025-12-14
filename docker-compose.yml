@@ -327,9 +327,9 @@ services:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
 
-      - AGREGADOR_PUBLIC_API_URL=http://agregador:8080
-      - AGREGADOR_ADMIN_API_URL=http://agregador:8081
-      - CARGADOR_DINAMICO_1_API_URL=http://cargador_dinamico_1:8083
+      - AGREGADOR_PUBLIC_API_URL=${AGREGADOR_PUBLIC_API_URL}
+      - AGREGADOR_ADMIN_API_URL=${AGREGADOR_ADMIN_API_URL}
+      - CARGADOR_DINAMICO_1_API_URL=${CARGADOR_DINAMICO_1_API_URL}
 
       - API_URL=${CLIENTE_API_URL}
       - OAUTH_ISSUER=${CLIENTE_OAUTH_ISSUER}
@@ -457,7 +457,7 @@ services:
       DB_PORT: 3306
       DB_SCHEMA: estadisticas
       DB_USER: estadisticas
-      DB_PASS: ${ESTADISTICAS_DB_PASS}
+      DB_PASS: ${STATISTICS_DB_PASS}
       DB_TABLE_PREFIX: mm_
       DB_CHARSET: utf8mb4
 
@@ -467,8 +467,8 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006
 
-      CLIENT_URL: "https://cliente-dev.metamapa.com"
-      STATISTICS_URL: "https://estadisticas-dev.metamapa.com"
+      CLIENT_URL: ${CLIENT_URL}
+      STATISTICS_URL: ${STATISTICS_URL}
 
     depends_on:
       - db_metamapa
@@ -529,7 +529,7 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007
 
-      DYNAMIC_URL: "http://localhost:8083"
+      DYNAMIC_URL: ${DYNAMIC_URL}
 
     depends_on:
       - db_metamapa
