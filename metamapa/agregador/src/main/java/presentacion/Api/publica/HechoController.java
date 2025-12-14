@@ -343,60 +343,70 @@ public class HechoController {
 
     private static void buscarHechosConFiltrosHandler(Context ctx) {
         try {
+            // --- 1. Obtención de Parámetros ---
             String categoria = ctx.queryParam("categoria");
-            String fechaReporteDesdeStr = ctx.queryParam("fechaReporteDesde");
-            String fechaReporteHastaStr = ctx.queryParam("fechaReporteHasta");
-            String fechaAcontecimientoDesdeStr = ctx.queryParam("fechaAcontecimientoDesde");
-            String fechaAcontecimientoHastaStr = ctx.queryParam("fechaAcontecimientoHasta");
-            String latStr = ctx.queryParam("lat");
-            String lonStr = ctx.queryParam("lon");
             String provincia = ctx.queryParam("provincia");
 
-            // --- NUEVOS PARÁMETROS ---
-            String tipoFuenteStr = ctx.queryParam("tipoFuente");
-            TipoFuente tipoFuente = null;
-            if (tipoFuenteStr != null && !tipoFuenteStr.isEmpty()) {
-                try { tipoFuente = TipoFuente.valueOf(tipoFuenteStr.toUpperCase()); } catch (Exception e) {}
-            }
-
+            // FILTRO ORIGEN (Con limpieza y Logs)
             String origenStr = ctx.queryParam("origen");
             Origen origen = null;
-            if (origenStr != null && !origenStr.isEmpty()) {
-                try { origen = Origen.valueOf(origenStr.toUpperCase()); } catch (Exception e) {}
+            if (origenStr != null && !origenStr.trim().isEmpty()) {
+                try {
+                    // .trim() elimina espacios accidentales que rompen el enum
+                    origen = Origen.valueOf(origenStr.trim().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    System.err.println("❌ [HechoController] Error parseando Origen: " + origenStr);
+                }
             }
 
+            // FILTRO TIPO FUENTE
+            String tipoFuenteStr = ctx.queryParam("tipoFuente");
+            TipoFuente tipoFuente = null;
+            if (tipoFuenteStr != null && !tipoFuenteStr.trim().isEmpty()) {
+                try {
+                    tipoFuente = TipoFuente.valueOf(tipoFuenteStr.trim().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    System.err.println("❌ [HechoController] Error parseando TipoFuente: " + tipoFuenteStr);
+                }
+            }
+
+            Boolean soloRegistrados = ctx.queryParamAsClass("soloRegistrados", Boolean.class).getOrDefault(null);
             Boolean esAnonimo = ctx.queryParamAsClass("esAnonimo", Boolean.class).getOrDefault(null);
 
 
-            LocalDate fechaReporteDesde = parsearFecha(fechaReporteDesdeStr);
-            LocalDate fechaReporteHasta = parsearFecha(fechaReporteHastaStr);
-            LocalDate fechaAcontecimientoDesde = parsearFecha(fechaAcontecimientoDesdeStr);
-            LocalDate fechaAcontecimientoHasta = parsearFecha(fechaAcontecimientoHastaStr);
-            Double lat = latStr != null ? Double.parseDouble(latStr) : null;
-            Double lon = lonStr != null ? Double.parseDouble(lonStr) : null;
+            System.out.println("🔍 [Filtros] Origen: " + origen + " | TipoFuente: " + tipoFuente + " | SoloReg: " + soloRegistrados);
 
+            // Fechas y Coordenadas
+            LocalDate fRepD = parsearFecha(ctx.queryParam("fechaReporteDesde"));
+            LocalDate fRepH = parsearFecha(ctx.queryParam("fechaReporteHasta"));
+            LocalDate fHechoD = parsearFecha(ctx.queryParam("fechaAcontecimientoDesde"));
+            LocalDate fHechoH = parsearFecha(ctx.queryParam("fechaAcontecimientoHasta"));
+            Double lat = parseDoubleSeguro(ctx.queryParam("lat"));
+            Double lon = parseDoubleSeguro(ctx.queryParam("lon"));
 
+            // --- 2. Llamada al Repositorio ---
             List<Hecho> resultados = repositorioHechos.buscarConFiltros(
-                    categoria, fechaReporteDesde, fechaReporteHasta,
-                    fechaAcontecimientoDesde, fechaAcontecimientoHasta,
+                    categoria, fRepD, fRepH, fHechoD, fHechoH,
                     lat, lon, provincia,
-                    tipoFuente,
-                    origen,
-                    esAnonimo
+                    tipoFuente, origen, soloRegistrados
             );
 
-            // Serialización con toMap() para que viajen todos los datos
+            // --- 3. Respuesta ---
             List<Map<String, Object>> respuestaJson = new ArrayList<>();
             for (Hecho h : resultados) {
                 respuestaJson.add(h.toMap());
             }
-
             ctx.json(respuestaJson);
 
         } catch (Exception e) {
             e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno");
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno: " + e.getMessage());
         }
+    }
+
+
+    private static Double parseDoubleSeguro(String s) {
+        return (s != null && !s.trim().isEmpty()) ? Double.parseDouble(s) : null;
     }
 
     private static LocalDate parsearFecha(String fechaStr) {

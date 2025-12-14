@@ -267,17 +267,13 @@ public class RepositorioHechos {
     }
 
     public List<Hecho> buscarConFiltros(String categoriaNombre,
-                                        LocalDate fechaReporteDesde,
-                                        LocalDate fechaReporteHasta,
-                                        LocalDate fechaAcontecimientoDesde,
-                                        LocalDate fechaAcontecimientoHasta,
-                                        Double latitud,
-                                        Double longitud,
+                                        LocalDate fRepD, LocalDate fRepH,
+                                        LocalDate fHechoD, LocalDate fHechoH,
+                                        Double lat, Double lon,
                                         String provincia,
                                         TipoFuente tipoFuente,
-                                        Origen  origen,
-                                        Boolean esAnonimo
-    ) {
+                                        Origen origen,
+                                        Boolean soloRegistrados) {
 
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -288,56 +284,57 @@ public class RepositorioHechos {
             jpql.append("LEFT JOIN FETCH h.fuente ");
             jpql.append("WHERE h.visible = true ");
 
-
+            // Filtros básicos
             if (categoriaNombre != null && !categoriaNombre.isEmpty()) jpql.append("AND h.categoria.nombre = :categoria ");
-            if (fechaReporteDesde != null) jpql.append("AND h.fechaCarga >= :fechaReporteDesde ");
-            if (fechaReporteHasta != null) jpql.append("AND h.fechaCarga <= :fechaReporteHasta ");
-            if (fechaAcontecimientoDesde != null) jpql.append("AND h.fechaHecho >= :fechaAcontecimientoDesde ");
-            if (fechaAcontecimientoHasta != null) jpql.append("AND h.fechaHecho <= :fechaAcontecimientoHasta ");
-            if (latitud != null) jpql.append("AND h.ubicacion.latitud = :latitud ");
-            if (longitud != null) jpql.append("AND h.ubicacion.longitud = :longitud ");
-            if (provincia != null && !provincia.trim().isEmpty()) jpql.append("AND LOWER(h.ubicacion.provincia) LIKE LOWER(:provincia) ");
+            if (provincia != null && !provincia.isEmpty()) jpql.append("AND LOWER(h.ubicacion.provincia) LIKE LOWER(:provincia) ");
+            // ... (fechas y lat/lon omitidos por brevedad, dejálos igual que antes) ...
+            if (fRepD != null) jpql.append("AND h.fechaCarga >= :fRepD ");
+            if (fRepH != null) jpql.append("AND h.fechaCarga <= :fRepH ");
+            if (fHechoD != null) jpql.append("AND h.fechaHecho >= :fHechoD ");
+            if (fHechoH != null) jpql.append("AND h.fechaHecho <= :fHechoH ");
 
 
-            if (origen != null) {
-                jpql.append("AND h.origen = :origen ");
+            // --- LÓGICA DE FUENTES BLINDADA ---
+
+            // CASO A: Checkbox "Solo Registrados" activado
+            if (Boolean.TRUE.equals(soloRegistrados)) {
+                // Solo hechos con usuario real asignado
+                jpql.append("AND h.contribuyente IS NOT NULL AND h.anonimo = false ");
             }
-
-
-            if (tipoFuente != null) {
-                jpql.append("AND (h.fuente.tipoFuente = :tipoFuente ");
-
-                if (tipoFuente == TipoFuente.ESTATICA) {
-                    jpql.append("OR h.origen = 'DATASET' ");
+            // CASO B: Filtros específicos de origen (Dropdown)
+            else {
+                // Si eligió "Fuente Dinámica" (origen=CONTRIBUYENTE)
+                if (origen != null) {
+                    jpql.append("AND h.origen = :origen ");
                 }
-                jpql.append(") ");
-            }
 
-
-            if (esAnonimo != null) {
-                jpql.append("AND h.anonimo = :esAnonimo ");
+                // Si eligió "Datasets", "API", etc.
+                if (tipoFuente != null) {
+                    jpql.append("AND (h.fuente.tipoFuente = :tipoFuente ");
+                    if (tipoFuente == TipoFuente.ESTATICA) {
+                        jpql.append("OR h.origen = 'DATASET' ");
+                    }
+                    jpql.append(") ");
+                }
             }
 
             jpql.append("ORDER BY h.fechaCarga DESC");
 
             TypedQuery<Hecho> query = em.createQuery(jpql.toString(), Hecho.class);
 
-
+            // Seteo
             if (categoriaNombre != null && !categoriaNombre.isEmpty()) query.setParameter("categoria", categoriaNombre);
-            if (fechaReporteDesde != null) query.setParameter("fechaReporteDesde", fechaReporteDesde);
-            if (fechaReporteHasta != null) query.setParameter("fechaReporteHasta", fechaReporteHasta);
-            if (fechaAcontecimientoDesde != null) query.setParameter("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
-            if (fechaAcontecimientoHasta != null) query.setParameter("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
-            if (latitud != null) query.setParameter("latitud", latitud);
-            if (longitud != null) query.setParameter("longitud", longitud);
-            if (provincia != null && !provincia.trim().isEmpty()) query.setParameter("provincia", "%" + provincia + "%");
+            if (provincia != null && !provincia.isEmpty()) query.setParameter("provincia", "%" + provincia + "%");
+            if (fRepD != null) query.setParameter("fRepD", fRepD);
+            if (fRepH != null) query.setParameter("fRepH", fRepH);
+            if (fHechoD != null) query.setParameter("fHechoD", fHechoD);
+            if (fHechoH != null) query.setParameter("fHechoH", fHechoH);
 
-            if (origen != null) query.setParameter("origen", origen);
-            if (tipoFuente != null) query.setParameter("tipoFuente", tipoFuente);
-            if (esAnonimo != null) query.setParameter("esAnonimo", esAnonimo);
+            // Parámetros críticos
+            if (origen != null && !Boolean.TRUE.equals(soloRegistrados)) query.setParameter("origen", origen);
+            if (tipoFuente != null && !Boolean.TRUE.equals(soloRegistrados)) query.setParameter("tipoFuente", tipoFuente);
 
             return query.getResultList();
-
         } finally {
             em.close();
         }

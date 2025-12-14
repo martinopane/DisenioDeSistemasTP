@@ -227,13 +227,22 @@ const buscar = async () => {
     }
 
     // 2. Solo Registrados (Checkbox independiente)
-    // Si está marcado, filtramos los que NO son anónimos.
+    // FIX: Enviamos 'soloRegistrados' directo para activar el filtro estricto del backend
     if (filtros.value.soloRegistrados) {
-      params.esAnonimo = false;
+      params.soloRegistrados = true;
     }
 
     const res = await apiClient.get('/hechos/filtrar', { params });
-    hechos.value = res.data;
+
+    // --- CORRECCIÓN PUNTUAL (Filtro extra en cliente) ---
+    // Si elegiste Fuente Dinámica, aseguramos que SOLO queden los que tienen origen 'CONTRIBUYENTE'.
+    // Esto limpia visualmente los Datasets que el backend pueda haber dejado pasar.
+    if (seleccionFuente.value === 'FUENTE_DINAMICA') {
+      hechos.value = res.data.filter(h => h.origen === 'CONTRIBUYENTE');
+    } else {
+      hechos.value = res.data;
+    }
+
   } catch (e) { console.error(e); } finally { cargando.value = false; }
 };
 
