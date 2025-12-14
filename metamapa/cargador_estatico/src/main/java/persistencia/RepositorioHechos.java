@@ -1,4 +1,4 @@
-package control;
+package persistencia;
 
 import modelo.Hecho;
 

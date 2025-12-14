@@ -6,7 +6,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 
-public class RepositorioEtiquetas {
+public class  RepositorioEtiquetas {
 
     private static RepositorioEtiquetas instancia;
 

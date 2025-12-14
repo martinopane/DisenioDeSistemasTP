@@ -2,7 +2,7 @@ package modelo;
 
 import java.time.LocalDate;
 
-public class Hecho {
+public class  Hecho {
     private String titulo;
     private String descripcion;
     private String categoria;
