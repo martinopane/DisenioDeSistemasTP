@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
 
-// Función segura para leer el usuario sin romper la página
+
 const getSafeUserData = () => {
     try {
         const data = localStorage.getItem('user_data');
@@ -23,7 +23,7 @@ export const userStore = reactive({
     get token() { return state.token || localStorage.getItem('admin_token') },
 
     get isAuthenticated() {
-        // Verificamos si existe el token en memoria o disco
+
         const t = state.token || localStorage.getItem('admin_token');
         return !!t;
     },
@@ -32,7 +32,7 @@ export const userStore = reactive({
         return state.user?.esAdmin === true || state.user?.esAdmin === 'true';
     },
 
-    // Acciones
+
     setUser(userData) {
         state.user = userData;
         if (userData.token) {
@@ -49,7 +49,7 @@ export const userStore = reactive({
         localStorage.removeItem('user_data');
     },
 
-    // Compatibilidad
+
     hasRole(role) {
         if (role === 'ADMIN') return this.isAdmin;
         return false;

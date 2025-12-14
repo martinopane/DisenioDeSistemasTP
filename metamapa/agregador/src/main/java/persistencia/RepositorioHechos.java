@@ -1,5 +1,6 @@
 package persistencia;
 
+import modelo.Colecciones.Fuentes.TipoFuente;
 import modelo.Colecciones.Hecho;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.*;
@@ -7,6 +8,7 @@ import modelo.Colecciones.Fuentes.Fuente;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.NoResultException;
+import modelo.Colecciones.Origen;
 import presentacion.Api.publica.HechoParaMapaDTO;
 
 import java.time.LocalDate;
@@ -40,7 +42,7 @@ public class RepositorioHechos {
     public List<Hecho> buscarPorContribuyente(Long idContribuyente) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // LOG DE DIAGNÓSTICO: Ver qué ID está llegando realmente
+
             System.out.println("🕵️ [RepositorioHechos] Buscando aportes para Contribuyente ID: " + idContribuyente);
 
 
@@ -104,11 +106,10 @@ public class RepositorioHechos {
             em.close();
         }
     }
+
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // IMPORTANTE: Usamos DISTINCT y LEFT JOIN FETCH para traer la colección de multimedia
-
             return em.createQuery(
                     "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion WHERE h.visible = true",
                     Hecho.class
@@ -208,6 +209,7 @@ public class RepositorioHechos {
             }
         }
     }
+
     public boolean existeHechoConTitulo(String titulo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -215,7 +217,7 @@ public class RepositorioHechos {
             Long count = em.createQuery("SELECT COUNT(h) FROM Hecho h WHERE h.titulo = :titulo AND h.visible = true", Long.class)
                     .setParameter("titulo", titulo)
                     .getSingleResult();
-            // Si el conteo es mayor a 0, significa que ya existe.
+
             return count > 0;
         } finally {
             em.close();
@@ -227,7 +229,7 @@ public class RepositorioHechos {
     public List<Hecho> buscarPendientes() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // Traemos con FETCH para que no falle al serializar (mismo fix de antes)
+
             String jpql = "SELECT h FROM Hecho h " +
                     "LEFT JOIN FETCH h.categoria " +
                     "LEFT JOIN FETCH h.ubicacion " +
@@ -248,7 +250,7 @@ public class RepositorioHechos {
         try {
             int offset = (pagina - 1) * tamanio;
 
-            // Ordenamos por fecha de carga descendente (lo más nuevo primero)
+
             String jpql = "SELECT h FROM Hecho h " +
                     "LEFT JOIN FETCH h.categoria " +
                     "LEFT JOIN FETCH h.ubicacion " +
@@ -264,73 +266,75 @@ public class RepositorioHechos {
         }
     }
 
-    // filtros de busqueda
     public List<Hecho> buscarConFiltros(String categoriaNombre,
                                         LocalDate fechaReporteDesde,
                                         LocalDate fechaReporteHasta,
                                         LocalDate fechaAcontecimientoDesde,
                                         LocalDate fechaAcontecimientoHasta,
                                         Double latitud,
-                                        Double longitud) {
+                                        Double longitud,
+                                        String provincia,
+                                        TipoFuente tipoFuente,
+                                        Origen  origen,
+                                        Boolean esAnonimo
+    ) {
 
         EntityManager em = JPAUtil.getEntityManager();
         try {
             StringBuilder jpql = new StringBuilder("SELECT h FROM Hecho h ");
             jpql.append("LEFT JOIN FETCH h.categoria ");
             jpql.append("LEFT JOIN FETCH h.ubicacion ");
+            jpql.append("LEFT JOIN FETCH h.contribuyente ");
+            jpql.append("LEFT JOIN FETCH h.fuente ");
             jpql.append("WHERE h.visible = true ");
 
-            // Construcción dinámica de la consulta
-            if (categoriaNombre != null && !categoriaNombre.isEmpty()) {
-                jpql.append("AND h.categoria.nombre = :categoria ");
-            }
-            if (fechaReporteDesde != null) {
-                jpql.append("AND h.fechaCarga >= :fechaReporteDesde ");
-            }
-            if (fechaReporteHasta != null) {
-                jpql.append("AND h.fechaCarga <= :fechaReporteHasta ");
-            }
-            if (fechaAcontecimientoDesde != null) {
-                jpql.append("AND h.fechaHecho >= :fechaAcontecimientoDesde ");
-            }
-            if (fechaAcontecimientoHasta != null) {
-                jpql.append("AND h.fechaHecho <= :fechaAcontecimientoHasta ");
-            }
-            // Para ubicación exacta (comparación directa de floats/doubles)
-            if (latitud != null) {
-                jpql.append("AND h.ubicacion.latitud = :latitud ");
-            }
-            if (longitud != null) {
-                jpql.append("AND h.ubicacion.longitud = :longitud ");
+
+            if (categoriaNombre != null && !categoriaNombre.isEmpty()) jpql.append("AND h.categoria.nombre = :categoria ");
+            if (fechaReporteDesde != null) jpql.append("AND h.fechaCarga >= :fechaReporteDesde ");
+            if (fechaReporteHasta != null) jpql.append("AND h.fechaCarga <= :fechaReporteHasta ");
+            if (fechaAcontecimientoDesde != null) jpql.append("AND h.fechaHecho >= :fechaAcontecimientoDesde ");
+            if (fechaAcontecimientoHasta != null) jpql.append("AND h.fechaHecho <= :fechaAcontecimientoHasta ");
+            if (latitud != null) jpql.append("AND h.ubicacion.latitud = :latitud ");
+            if (longitud != null) jpql.append("AND h.ubicacion.longitud = :longitud ");
+            if (provincia != null && !provincia.trim().isEmpty()) jpql.append("AND LOWER(h.ubicacion.provincia) LIKE LOWER(:provincia) ");
+
+
+            if (origen != null) {
+                jpql.append("AND h.origen = :origen ");
             }
 
-            // Ordenamiento por defecto
+
+            if (tipoFuente != null) {
+                jpql.append("AND (h.fuente.tipoFuente = :tipoFuente ");
+                // Compatibilidad: Si busca datasets, incluimos también los que tienen Origen=DATASET
+                if (tipoFuente == TipoFuente.ESTATICA) {
+                    jpql.append("OR h.origen = 'DATASET' ");
+                }
+                jpql.append(") ");
+            }
+
+
+            if (esAnonimo != null) {
+                jpql.append("AND h.anonimo = :esAnonimo ");
+            }
+
             jpql.append("ORDER BY h.fechaCarga DESC");
 
             TypedQuery<Hecho> query = em.createQuery(jpql.toString(), Hecho.class);
 
-            // Seteo de parámetros dinámicos
-            if (categoriaNombre != null && !categoriaNombre.isEmpty()) {
-                query.setParameter("categoria", categoriaNombre);
-            }
-            if (fechaReporteDesde != null) {
-                query.setParameter("fechaReporteDesde", fechaReporteDesde);
-            }
-            if (fechaReporteHasta != null) {
-                query.setParameter("fechaReporteHasta", fechaReporteHasta);
-            }
-            if (fechaAcontecimientoDesde != null) {
-                query.setParameter("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
-            }
-            if (fechaAcontecimientoHasta != null) {
-                query.setParameter("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
-            }
-            if (latitud != null) {
-                query.setParameter("latitud", latitud);
-            }
-            if (longitud != null) {
-                query.setParameter("longitud", longitud);
-            }
+
+            if (categoriaNombre != null && !categoriaNombre.isEmpty()) query.setParameter("categoria", categoriaNombre);
+            if (fechaReporteDesde != null) query.setParameter("fechaReporteDesde", fechaReporteDesde);
+            if (fechaReporteHasta != null) query.setParameter("fechaReporteHasta", fechaReporteHasta);
+            if (fechaAcontecimientoDesde != null) query.setParameter("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
+            if (fechaAcontecimientoHasta != null) query.setParameter("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
+            if (latitud != null) query.setParameter("latitud", latitud);
+            if (longitud != null) query.setParameter("longitud", longitud);
+            if (provincia != null && !provincia.trim().isEmpty()) query.setParameter("provincia", "%" + provincia + "%");
+
+            if (origen != null) query.setParameter("origen", origen);
+            if (tipoFuente != null) query.setParameter("tipoFuente", tipoFuente);
+            if (esAnonimo != null) query.setParameter("esAnonimo", esAnonimo);
 
             return query.getResultList();
 

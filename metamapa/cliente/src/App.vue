@@ -6,7 +6,7 @@ import { userStore } from './stores/userStore';
 import axiosClient from './api/axiosClient';
 import axiosAdmin from './api/axiosAdmin';
 
-// IMPORTACIÓN DEL WIDGET
+
 import AccesibilidadWidget from './components/AccesibilidadWidget.vue';
 
 const usuario = ref(null);
@@ -24,7 +24,6 @@ const sincronizarConBackend = async (kcUser) => {
 
     console.log(" Sincronización Backend:", data);
 
-    // Actualizamos el store con la verdad del backend (data.esAdmin)
     userStore.setUser({
       nombre: kcUser.profile.preferred_username || kcUser.profile.name,
       email: kcUser.profile.email,
@@ -34,7 +33,7 @@ const sincronizarConBackend = async (kcUser) => {
 
   } catch (error) {
     console.error(" Error sincronizando usuario con backend:", error);
-    // Fallback por si el backend está caído
+
     userStore.setUser({
       nombre: kcUser.profile.preferred_username,
       email: kcUser.profile.email,

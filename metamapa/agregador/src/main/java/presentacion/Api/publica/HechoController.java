@@ -9,6 +9,7 @@ import io.javalin.http.UnauthorizedResponse; // Importar
 import jakarta.persistence.EntityManager;
 import modelo.Agregador.ClienteCargador;
 import modelo.Colecciones.*;
+import modelo.Colecciones.Fuentes.TipoFuente;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
 import persistencia.RepositorioCuentas;
@@ -17,6 +18,7 @@ import persistencia.RepositorioSolicitudes;
 import modelo.Agregador.Agregador;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 public class HechoController {
@@ -29,6 +31,8 @@ public class HechoController {
         app.get("/api/hechos", HechoController::consultarHechosHandler);
         app.get("/api/hechos/mapa", HechoController::consultarHechosParaMapaHandler);
 
+        app.get("/api/hechos/filtrar", HechoController::buscarHechosConFiltrosHandler);
+
         // Rutas que requieren autenticación
         app.get("/api/hechos/mis-hechos", HechoController::consultarMisHechosHandler);
 
@@ -36,6 +40,7 @@ public class HechoController {
         app.get("/api/multimedia/{id}", HechoController::obtenerMultimediaHandler);
         app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
         app.get("/api/hechos/{idHecho}", HechoController::consultarHechoHandler);
+
 
         app.put("/api/hechos/{idHecho}", HechoController::modificarHechoHandler);
         app.post("/api/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
@@ -332,5 +337,71 @@ public class HechoController {
         } finally {
             em.close();
         }
+    }
+
+
+    private static void buscarHechosConFiltrosHandler(Context ctx) {
+        try {
+            String categoria = ctx.queryParam("categoria");
+            String fechaReporteDesdeStr = ctx.queryParam("fechaReporteDesde");
+            String fechaReporteHastaStr = ctx.queryParam("fechaReporteHasta");
+            String fechaAcontecimientoDesdeStr = ctx.queryParam("fechaAcontecimientoDesde");
+            String fechaAcontecimientoHastaStr = ctx.queryParam("fechaAcontecimientoHasta");
+            String latStr = ctx.queryParam("lat");
+            String lonStr = ctx.queryParam("lon");
+            String provincia = ctx.queryParam("provincia");
+
+            // --- NUEVOS PARÁMETROS ---
+            String tipoFuenteStr = ctx.queryParam("tipoFuente");
+            TipoFuente tipoFuente = null;
+            if (tipoFuenteStr != null && !tipoFuenteStr.isEmpty()) {
+                try { tipoFuente = TipoFuente.valueOf(tipoFuenteStr.toUpperCase()); } catch (Exception e) {}
+            }
+
+            String origenStr = ctx.queryParam("origen");
+            Origen origen = null;
+            if (origenStr != null && !origenStr.isEmpty()) {
+                try { origen = Origen.valueOf(origenStr.toUpperCase()); } catch (Exception e) {}
+            }
+
+            Boolean esAnonimo = ctx.queryParamAsClass("esAnonimo", Boolean.class).getOrDefault(null);
+
+
+            LocalDate fechaReporteDesde = parsearFecha(fechaReporteDesdeStr);
+            LocalDate fechaReporteHasta = parsearFecha(fechaReporteHastaStr);
+            LocalDate fechaAcontecimientoDesde = parsearFecha(fechaAcontecimientoDesdeStr);
+            LocalDate fechaAcontecimientoHasta = parsearFecha(fechaAcontecimientoHastaStr);
+            Double lat = latStr != null ? Double.parseDouble(latStr) : null;
+            Double lon = lonStr != null ? Double.parseDouble(lonStr) : null;
+
+
+            List<Hecho> resultados = repositorioHechos.buscarConFiltros(
+                    categoria, fechaReporteDesde, fechaReporteHasta,
+                    fechaAcontecimientoDesde, fechaAcontecimientoHasta,
+                    lat, lon, provincia,
+                    tipoFuente,
+                    origen,
+                    esAnonimo
+            );
+
+            // Serialización con toMap() para que viajen todos los datos
+            List<Map<String, Object>> respuestaJson = new ArrayList<>();
+            for (Hecho h : resultados) {
+                respuestaJson.add(h.toMap());
+            }
+
+            ctx.json(respuestaJson);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno");
+        }
+    }
+
+    private static LocalDate parsearFecha(String fechaStr) {
+        if (fechaStr == null || fechaStr.trim().isEmpty()) {
+            return null;
+        }
+        return LocalDate.parse(fechaStr);
     }
 }

@@ -1,12 +1,12 @@
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
-// 1. Obtener configuración o valores por defecto (seguridad ante fallos)
+
 const config = window.config || {};
 const authority = config.OAUTH_ISSUER || "http://localhost:8080/realms/metamapa";
 const clientId = config.OAUTH_CLIENT_ID || "metamapa-frontend";
 const scope = config.OAUTH_SCOPE || "openid profile email";
 
-// 2. Configuración de OIDC
+
 const settings = {
     authority: authority,
     client_id: clientId,
@@ -18,10 +18,10 @@ const settings = {
     automaticSilentRenew: true,
 };
 
-// 3. Inicializar Manager
+
 export const mgr = new UserManager(settings);
 
-// 4. Funciones exportadas (API limpia)
+
 export async function login() { return mgr.signinRedirect(); }
 export async function logout() { return mgr.signoutRedirect(); }
 export async function handleCallback() { return mgr.signinRedirectCallback(); }

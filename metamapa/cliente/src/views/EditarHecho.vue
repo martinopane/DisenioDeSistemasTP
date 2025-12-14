@@ -135,7 +135,7 @@ const guardarCambios = async () => {
 
 onMounted(() => {
   if (!userStore.isAuthenticated) {
-    // Redirigir si no está logueado (protección extra)
+
     // router.push('/');
   }
 

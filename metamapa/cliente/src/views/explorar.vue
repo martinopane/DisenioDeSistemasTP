@@ -100,7 +100,7 @@ const formatearFecha = (fecha) => {
 onMounted(async () => {
   
   try {
-    // Caso: Explorando colección específica
+
     tituloVista.value = `Colección: ${handle}`;
     const res = await apiClient.get(`/colecciones/${handle}/hechos`);
     hechos.value = res.data;

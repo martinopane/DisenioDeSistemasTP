@@ -279,44 +279,52 @@ public class Hecho {
         map.put("descripcion", this.descripcion);
         map.put("fechaHecho", this.fechaHecho);
         map.put("fechaCarga", this.fechaCarga);
+        map.put("origen", this.origen);
+        map.put("anonimo", this.anonimo);
 
-        // Protección contra LazyInitializationException para Categoria
-        try {
-            if(this.categoria != null) {
-                map.put("categoria", this.categoria.getNombre());
-            }
-        } catch (LazyInitializationException e) {
-            // Si no se cargó la categoría, simplemente no la incluimos o ponemos null
-            map.put("categoria", null);
+
+        String textoAutor;
+        if (Boolean.TRUE.equals(this.anonimo)) {
+            textoAutor = "Anónimo";
+        } else if (this.contribuyente != null) {
+            textoAutor = this.contribuyente.getNombre() + " " + this.contribuyente.getApellido();
+
+
+            Map<String, Object> cData = new HashMap<>();
+            cData.put("id", this.contribuyente.getId());
+            cData.put("nombre", this.contribuyente.getNombre());
+            map.put("contribuyente", cData);
+        } else {
+
+            textoAutor = "@" + (this.origen != null ? this.origen.toString() : "Desconocido");
+        }
+        map.put("autor", textoAutor);
+
+
+        if (this.fuente != null) {
+            Map<String, Object> fMap = new HashMap<>();
+            fMap.put("id", this.fuente.getId());
+            fMap.put("tipoFuente", this.fuente.getTipoFuente());
+            fMap.put("nombre", this.fuente.getTipoFuente() != null ? this.fuente.getTipoFuente().toString() : "Externa");
+            map.put("fuente", fMap);
         }
 
-        // Protección contra LazyInitializationException para Ubicacion
-        try {
-            if(this.ubicacion != null) {
-                map.put("ubicacion", Map.of(
-                        "latitud", this.ubicacion.getLatitud(),
-                        "longitud", this.ubicacion.getLongitud()
-                ));
-            }
-        } catch (LazyInitializationException e) {
-            map.put("ubicacion", null);
+
+        if (this.categoria != null) {
+            Map<String, Object> catMap = new HashMap<>();
+            catMap.put("id", this.categoria.getId());
+            catMap.put("nombre", this.categoria.getNombre());
+            map.put("categoria", catMap);
         }
 
-        // Protección contra LazyInitializationException para Colecciones (La causa más probable)
-        try {
-            if(this.colecciones != null && !this.colecciones.isEmpty()) {
-                // Forzamos un acceso para detonar la excepción aquí si no está cargada
-                List<String> handles = colecciones.stream()
-                        .map(Coleccion::getHandler)
-                        .toList();
-                map.put("colecciones", handles);
-            }
-        } catch (LazyInitializationException e) {
-            // Ignoramos las colecciones si no se cargaron en la query
-            // Esto evita que la API falle con error 500
-        } catch (Exception e) {
-            // Otros errores
-            System.err.println("Error serializando colecciones de hecho " + id + ": " + e.getMessage());
+
+        if (this.ubicacion != null) {
+            Map<String, Object> ubiMap = new HashMap<>();
+            ubiMap.put("latitud", this.ubicacion.getLatitud());
+            ubiMap.put("longitud", this.ubicacion.getLongitud());
+            ubiMap.put("provincia", this.ubicacion.getProvincia());
+            ubiMap.put("localidad", this.ubicacion.getLocalidad());
+            map.put("ubicacion", ubiMap);
         }
 
         return map;

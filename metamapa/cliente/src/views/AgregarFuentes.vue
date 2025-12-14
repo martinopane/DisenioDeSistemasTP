@@ -10,9 +10,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <!-- --------------------------------------------- -->
-        <!-- CARGA DE DATASETS ESTÁTICOS -->
-        <!-- --------------------------------------------- -->
+
         <div class="admin-card group">
           <div class="card-icon bg-blue-900/30 group-hover:bg-blue-600 text-blue-400 group-hover:text-white">
             <!-- Ícono carpeta + -->
@@ -40,9 +38,7 @@
           <p v-if="uploadMessage" class="text-sm mt-3 text-blue-300">{{ uploadMessage }}</p>
         </div>
 
-        <!-- --------------------------------------------- -->
-        <!-- LISTA DE DATASETS DISPONIBLES -->
-        <!-- --------------------------------------------- -->
+
         <div class="admin-card group">
           <div class="card-icon bg-green-900/30 group-hover:bg-green-600 text-green-400 group-hover:text-white">
             <svg xmlns="http://www.w3.org/2000/svg"
@@ -69,9 +65,6 @@
           </div>
         </div>
 
-        <!-- --------------------------------------------- -->
-        <!-- AGREGAR FUENTE PROXY -->
-        <!-- --------------------------------------------- -->
         <div class="admin-card group">
           <div class="card-icon bg-purple-900/30 group-hover:bg-purple-600 text-purple-400 group-hover:text-white">
             <svg xmlns="http://www.w3.org/2000/svg"
@@ -97,9 +90,7 @@
           <p v-if="proxyMessage" class="text-sm mt-3 text-purple-300">{{ proxyMessage }}</p>
         </div>
 
-        <!-- --------------------------------------------- -->
-        <!-- LISTA DE PROXIES -->
-        <!-- --------------------------------------------- -->
+
         <div class="admin-card group">
           <div class="card-icon bg-yellow-900/30 group-hover:bg-yellow-600 text-yellow-400 group-hover:text-white">
             <svg xmlns="http://www.w3.org/2000/svg"
@@ -138,17 +129,13 @@ const proxies = ref([]);
 const newProxyUrl = ref("");
 const proxyMessage = ref("");
 
-// ----------------------------
-// Cargar lista de datasets
-// ----------------------------
+
 async function loadDatasets() {
   const res = await apiClient.get("datasets/");
   datasets.value = res.data;
 }
 
-// ----------------------------
-// Subir datasets CSV
-// ----------------------------
+
 function onFilesSelected(e) {
   filesToUpload.value = Array.from(e.target.files);
 }
@@ -173,9 +160,7 @@ async function uploadDatasets() {
   }
 }
 
-// ----------------------------
-// Fuentes Proxy (simples, en memoria)
-// ----------------------------
+
 function addProxy() {
   if (!newProxyUrl.value.trim()) return;
 

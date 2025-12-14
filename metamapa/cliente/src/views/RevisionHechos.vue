@@ -132,16 +132,14 @@ const comentario = ref('');
 const inputEtiqueta = ref('');
 const etiquetasSeleccionadas = ref([]);
 
-// --- FUNCIONES DE FORMATO VISUAL ---
 
-// Extrae solo el nombre si la categoría viene como objeto JSON
+
 const obtenerNombreCategoria = (cat) => {
   if (!cat) return 'General';
   if (typeof cat === 'object' && cat.nombre) return cat.nombre;
   return cat; // Si es string directo
 };
-
-// Formatea la ubicación priorizando dirección sobre coordenadas
+s
 const formatearUbicacion = (ubi) => {
   if (!ubi) return 'Ubicación no disponible';
 
@@ -152,10 +150,9 @@ const formatearUbicacion = (ubi) => {
   if (ubi.localidad) partes.push(ubi.localidad);
 
   if (partes.length > 0) {
-    return partes.join(' › '); // Usamos flecha bonita en vez de asterisco
+    return partes.join(' › ');
   }
 
-  // Fallback a coordenadas si no hay dirección textual
   if (ubi.latitud && ubi.longitud) {
     return `Lat: ${ubi.latitud.toFixed(4)}, Lon: ${ubi.longitud.toFixed(4)}`;
   }
@@ -163,16 +160,16 @@ const formatearUbicacion = (ubi) => {
   return 'Ubicación sin datos';
 };
 
-// Muestra nombre real o Anónimo
+
 const formatearUsuario = (hecho) => {
   if (hecho.anonimo) return 'Anónimo';
   if (hecho.contribuyente) {
     return `${hecho.contribuyente.nombre} ${hecho.contribuyente.apellido}`;
   }
-  return 'Usuario Desconocido'; // Caso borde (no anónimo pero sin datos)
+  return 'Usuario Desconocido';
 };
 
-// --- LOGICA DE NEGOCIO (Igual que antes) ---
+
 
 onMounted(() => {
   cargarPendientes();

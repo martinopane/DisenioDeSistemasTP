@@ -104,7 +104,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axiosClient from '../api/axiosClient';
-import { userStore } from '../stores/userStore'; // Importar el store
+import { userStore } from '../stores/userStore';
 
 const router = useRouter();
 const colecciones = ref([]);

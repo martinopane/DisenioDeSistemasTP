@@ -5,11 +5,45 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Criterios/CriterioUbicacion.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioUbicaciones.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioUbicaciones.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Busqueda.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/control/EstaticaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/control/EstaticaController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/Cargador.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/Cargador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/ConversorCSV.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/ConversorCSV.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/example/FileServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_estatico/src/main/java/modelo/example/FileServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/Cargador.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/Cargador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/FuenteDemo.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/FuenteDemo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/FuenteMetaMapa.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/FuenteMetaMapa.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/Integracion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Logica/Integracion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Persistencia/FuenteIntegrada.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cargador_proxy/src/main/java/Persistencia/FuenteIntegrada.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/entrypoint.sh" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/entrypoint.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/api/axiosAdmin.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/api/axiosAdmin.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/api/axiosClient.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/api/axiosClient.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/api/clientEstadisticas.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/api/clientEstadisticas.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/api/clientEstatica.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/api/clientEstatica.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/auth/authService.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/auth/authService.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/main.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/main.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/stores/userStore.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/stores/userStore.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/AgregarFuentes.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/AgregarFuentes.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Callback.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Callback.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Colecciones.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/EditarHecho.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/EditarHecho.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Estadisticas.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Estadisticas.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/EstadisticasDetalle.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/EstadisticasDetalle.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/GestionUsuarios.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/GestionUsuarios.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Mapa.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Mapa.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/ModificarColeccion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/ModificarColeccion.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/RevisionHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/RevisionHechos.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/SolicitudesEliminacion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/SolicitudesEliminacion.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/explorar.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/traefik/configuration/certificates.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/traefik/dynamic/tls.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,33 +95,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Main (1).executor&quot;: &quot;Run&quot;,
-    &quot;Application.Main.executor&quot;: &quot;Debug&quot;,
-    &quot;Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ConsensoFactoryTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ConsensoMayoriaSimpleTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.FiltradorTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.HechoTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SolicitudEliminacionTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.modelo.SolicitudEliminacion in agregador.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.1.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main (1).executor": "Run",
+    "Application.Main.executor": "Debug",
+    "Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor": "Run",
+    "JUnit.ConsensoFactoryTest.executor": "Run",
+    "JUnit.ConsensoMayoriaSimpleTest.executor": "Run",
+    "JUnit.FiltradorTest.executor": "Run",
+    "JUnit.HechoTest.executor": "Run",
+    "JUnit.SolicitudEliminacionTest.executor": "Run",
+    "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "Merging main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.keymap",
+    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.1.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\asus\Documents\facu2025\dds-2025-tpa-metamapa\metamapa\cliente\public" />
@@ -243,7 +277,7 @@
       <workItem from="1765638963126" duration="12140000" />
       <workItem from="1765656313485" duration="9747000" />
       <workItem from="1765686701043" duration="6022000" />
-      <workItem from="1765726137811" duration="9500000" />
+      <workItem from="1765726137811" duration="9815000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />

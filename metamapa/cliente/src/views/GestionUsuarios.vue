@@ -160,7 +160,6 @@ const usuarios = ref([]);
 const busqueda = ref('');
 const loading = ref(true);
 
-// Estados de Modals
 const mostrarModalCrear = ref(false);
 const mostrarModalEliminar = ref(false);
 const creando = ref(false);
@@ -183,7 +182,7 @@ const form = reactive({
   esAdmin: false
 });
 
-// --- FUNCIONES AUXILIARES ---
+
 const mostrarNotificacion = (titulo, mensaje, tipo = 'exito') => {
   notificacion.titulo = titulo;
   notificacion.mensaje = mensaje;
@@ -196,7 +195,7 @@ const abrirModalCrear = () => { mostrarModalCrear.value = true; };
 
 const cerrarModal = () => {
   mostrarModalCrear.value = false;
-  // Resetear form
+
   form.usuario = '';
   form.email = '';
   form.nombre = '';
@@ -204,7 +203,6 @@ const cerrarModal = () => {
   form.esAdmin = false;
 };
 
-// --- LOGICA DE DATOS ---
 
 const cargarUsuarios = async () => {
   loading.value = true;
@@ -235,8 +233,7 @@ const crearUsuario = async () => {
 };
 
 const toggleAdmin = async (user) => {
-  // Confirmación simple para cambio de rol (menos crítico)
-  // Podrías poner modal aquí también si quisieras
+
   if(!confirm(`¿Cambiar rol a ${user.usuario}?`)) return;
 
   const nuevoEstado = !user.esAdmin;
@@ -251,7 +248,6 @@ const toggleAdmin = async (user) => {
   }
 };
 
-// --- LÓGICA DE ELIMINACIÓN (MODAL) ---
 
 const confirmarEliminacion = (user) => {
   usuarioAEliminar.value = user;

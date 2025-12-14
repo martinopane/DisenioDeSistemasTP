@@ -13,7 +13,7 @@ public class FuenteMetaMapa implements TipoIntegracion {
     @Override
     public ArrayList<Hecho> importarHechos(String link) {
         try {
-            // 1. Hacer la llamada GET a la API externa
+
             List<Hecho> hechosExternos = Unirest.get(link)
                     .asObject(new GenericType<List<Hecho>>(){})
                     .ifFailure(response -> {
@@ -23,7 +23,7 @@ public class FuenteMetaMapa implements TipoIntegracion {
                     .getBody();
 
             if (hechosExternos != null) {
-                // 2. "Traducir" los hechos
+
 
                 return new ArrayList<>(hechosExternos);
             }

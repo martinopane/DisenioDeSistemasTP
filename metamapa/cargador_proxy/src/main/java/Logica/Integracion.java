@@ -13,8 +13,6 @@ public class Integracion {
         return tipoIntegracion.importarHechos(url);
     }
 
-    /* ---- CONSTRUCTORES, GETTERS Y SETTERS ---- */
-
     public Integracion(String url) {
         this.url = url;
     }

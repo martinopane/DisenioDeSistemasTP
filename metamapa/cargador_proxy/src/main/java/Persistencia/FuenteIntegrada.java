@@ -5,7 +5,7 @@ public class FuenteIntegrada {
     private String url;
     private TipoFuente tipo;
 
-    /* ---- CONSTRUCTORES, GETTERS Y SETTERS ---- */
+
 
     public FuenteIntegrada(String nombre, String url, TipoFuente tipo) {
         this.nombre = nombre;
@@ -37,5 +37,4 @@ public class FuenteIntegrada {
         this.tipo = tipo;
     }
 
-    /* ------------------------------------------ */
 }
