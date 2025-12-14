@@ -64,6 +64,9 @@
 
 
 <script>
+
+    const adminApiUrl = window.config.AGREGADOR_ADMIN_API_URL;
+
     /**
      * Gestiona una solicitud (aprueba o rechaza) usando la API POST de Admin (Puerto 8081).
      * @param {number} idSolicitud - El ID de la solicitud a gestionar.
@@ -72,7 +75,7 @@
     function gestionarSolicitud(idSolicitud, accion) {
         // ID de admin hardcodeado según la documentación de prueba
         const adminId = 1;
-        const url = `http://localhost:8081/admin/solicitudes/${idSolicitud}/${accion}`;
+        const url = `${adminApiUrl}/admin/solicitudes/${idSolicitud}/${accion}`;
 
         console.log(`Enviando GESTIÓN [${accion.toUpperCase()}] a: ${url}`);
 
@@ -108,7 +111,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const tbody = document.getElementById('tabla-solicitudes-body');
 
-        fetch('http://localhost:8081/admin/solicitudes')
+        fetch(`${adminApiUrl}/admin/solicitudes`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Error al cargar solicitudes: ' + response.statusText);

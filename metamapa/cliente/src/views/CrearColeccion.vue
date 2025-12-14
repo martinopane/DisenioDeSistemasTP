@@ -385,8 +385,10 @@ const crearColeccion = async () => {
     criterios: mapearCriteriosParaBackend()
   }
 
+  const adminUrl = window.config.AGREGADOR_ADMIN_API_URL;
+
   try {
-    await axios.post("http://localhost:8081/admin/colecciones", payload, {
+    await axios.post(`${adminUrl}/admin/colecciones`, payload, {
       headers: {
         Authorization: "Bearer " + userStore.token
       }

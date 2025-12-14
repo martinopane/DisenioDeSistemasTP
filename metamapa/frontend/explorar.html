@@ -73,7 +73,9 @@
 
 
 <script>
-    // --- FUNCIÓN SOLICITAR ELIMINACIÓN (Puerto 8080) ---
+
+    const publicApiUrl = window.config.AGREGADOR_PUBLIC_API_URL;
+    
     function solicitarEliminacion(idHecho) {
         const descripcion = prompt("Por favor, ingrese el motivo de la solicitud de eliminación (ej: Hecho duplicado, información incorrecta):");
 
@@ -90,7 +92,7 @@
         console.log("Enviando solicitud POST a /solicitudes:", bodyData);
 
         // API PÚBLICA (Paso 5 del doc)
-        fetch('http://localhost:8080/solicitudes', {
+        fetch(`${publicApiUrl}/solicitudes`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -116,7 +118,7 @@
 
     // --- SCRIPT DE CARGA DE PÁGINA (Puerto 8080) ---
     document.addEventListener('DOMContentLoaded', function() {
-        fetch('http://localhost:8080/hechos')
+        fetch(`${publicApiUrl}/hechos`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Error al cargar los hechos: ' + response.statusText);

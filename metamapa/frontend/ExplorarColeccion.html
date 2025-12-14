@@ -146,6 +146,8 @@
 </main>
 
 <script>
+    const publicApiUrl = window.config.AGREGADOR_PUBLIC_API_URL;
+
     document.addEventListener('DOMContentLoaded', () => {
         const hechosContainer = document.getElementById('hechos-container');
         const spinner = document.getElementById('loading-spinner');
@@ -175,7 +177,7 @@
 
         // 2. Primero, buscar los detalles de la colección (para el título)
         // (Asumo que tenés un endpoint para esto, basado en ColeccionController.java)
-        const coleccionApiUrl = `http://localhost:8080/colecciones/${handle}`;
+        const coleccionApiUrl = `${publicApiUrl}/colecciones/${handle}`;
 
         fetch(coleccionApiUrl)
             .then(response => {
@@ -201,7 +203,7 @@
 
         // Función para buscar y renderizar los hechos
         function fetchHechos(handle) {
-            const hechosApiUrl = `http://localhost:8080/colecciones/${handle}/hechos`;
+            const hechosApiUrl = `${publicApiUrl}/colecciones/${handle}/hechos`;
 
             fetch(hechosApiUrl)
                 .then(response => {

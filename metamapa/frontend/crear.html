@@ -124,6 +124,8 @@
 
 
 <script>
+    const dynamicApiUrl = window.config.CARGADOR_DINAMICO_1_API_URL;
+    
     document.getElementById('crear-hecho-form').addEventListener('submit', function(e) {
         e.preventDefault();
 
@@ -146,9 +148,7 @@
             formData.append('archivos', archivosInput.files[i]);
         }
 
-        // --- ¡AQUÍ LA CORRECCIÓN! ---
-        // Apuntamos al puerto 8083, donde corre el cargador_dinamico
-        fetch('http://localhost:8083/hechos', {
+        fetch(`${dynamicApiUrl}/hechos`, {
             method: 'POST',
             body: formData
         })

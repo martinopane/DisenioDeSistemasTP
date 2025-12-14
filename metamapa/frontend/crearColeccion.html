@@ -178,8 +178,10 @@
                 consenso: formData.get('consenso')
             };
 
+            const adminUrl = window.config.AGREGADOR_ADMIN_API_URL;
+
             // 3. Definir URL de la API (según documentación)
-            const apiUrl = 'http://localhost:8081/admin/colecciones';
+            const apiUrl = `${adminUrl}/admin/colecciones`;
 
             // 4. Enviar Petición POST
             fetch(apiUrl, {

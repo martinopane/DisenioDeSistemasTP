@@ -91,6 +91,9 @@
 
 <!-- ===== Script para inicializar el mapa  ===== -->
 <script>
+
+    const publicApiUrl = window.config.AGREGADOR_PUBLIC_API_URL;
+
     document.addEventListener('DOMContentLoaded', function() {
 
         // 1. Inicializar el mapa (centrado en Argentina)
@@ -104,7 +107,7 @@
 
         // 3. Obtener los hechos desde nuestro backend (usando la API genérica)
 
-        const apiUrl = 'http://localhost:8080/hechos/mapa';
+        const apiUrl = `${publicApiUrl}/hechos/mapa`;
 
         fetch(apiUrl)
             .then(response => {
