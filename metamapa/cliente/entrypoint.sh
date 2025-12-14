@@ -63,6 +63,8 @@ if [ -f /home/config.js.template ]; then
         \${AGREGADOR_PUBLIC_API_URL} \
         \${AGREGADOR_ADMIN_API_URL} \
         \${CARGADOR_DINAMICO_1_API_URL} \
+        \${STATISTICS_API_URL} \
+        \${STATIC_API_URL} \
         ' \
         < /home/config.js.template \
         > /usr/share/nginx/html/config.js

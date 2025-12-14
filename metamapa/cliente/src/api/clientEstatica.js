@@ -1,12 +1,9 @@
 import axios from 'axios';
 
-
-const config = window.config || {};
-const apiUrl = /*hay que poner una var global para la de estadisticas*/ "https://cargador_estatico_1-dev.metamapa.com/";
+const staticApiUrl = window.config.STATIC_API_URL;
 
 const apiClient = axios.create({
-    baseURL: apiUrl
+    baseURL: staticApiUrl
 });
-
 
 export default apiClient;

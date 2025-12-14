@@ -1,13 +1,10 @@
 import axios from 'axios';
 import { getUser } from '../auth/authService';
 
-
-const config = window.config || {};
-const apiUrl = /*hay que poner una var global para la de estadisticas*/ "https://estadisticas-dev.metamapa.com";
+const statisticsApiUrl = window.config.STATISTICS_API_URL;
 
 const apiClient = axios.create({
-    baseURL: apiUrl
+    baseURL: statisticsApiUrl
 });
-
 
 export default apiClient;
