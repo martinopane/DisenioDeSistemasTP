@@ -7,11 +7,13 @@ import jakarta.persistence.EntityManager;
 import kong.unirest.HttpStatus;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.EstadoHecho;
+import modelo.Colecciones.Etiqueta;
 import modelo.Colecciones.Hecho;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
 import persistencia.RepositorioHechos;
 import persistencia.RepositorioSolicitudes;
+import persistencia.RepositorioEtiquetas;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +25,7 @@ public class HechoController {
         // Listar todas las solicitudes (pendientes, aceptadas, etc.)
         app.get("/admin/solicitudes", HechoController::listarSolicitudesHandler);
         app.get("/hechos/pendientes", HechoController::listarPendientesHandler);
+        app.get("/admin/etiquetas", HechoController::listarEtiquetasHandler);
         // Acciones para aprobar o rechazar una solicitud
         app.post("/admin/solicitudes/{id}/aprobar", HechoController::aprobarSolicitudHandler);
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
@@ -42,6 +45,11 @@ public class HechoController {
                 .collect(Collectors.toList());
 
         ctx.json(dtos);
+    }
+
+    private static void listarEtiquetasHandler(Context ctx) {
+        List<Etiqueta> etiquetas = RepositorioEtiquetas.getInstancia().listarTodas();
+        ctx.json(etiquetas);
     }
 
     private static void listarPendientesHandler(Context ctx) {
@@ -71,7 +79,7 @@ public class HechoController {
             switch (accion) {
                 case "APROBAR":
                     hecho.setEstado(EstadoHecho.ACEPTADA);
-                    // Si se aprueba, borramos comentarios viejos para limpiar
+
                     hecho.setComentarioRevision(null);
                     break;
                 case "RECHAZAR":

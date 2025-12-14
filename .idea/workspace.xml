@@ -5,7 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/ColeccionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearColeccion.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -20,6 +22,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="75778838f39be3c8909a3ebcb40c05632750aef7" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -52,33 +59,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.Main (1).executor": "Run",
-    "Application.Main.executor": "Debug",
-    "Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor": "Run",
-    "JUnit.ConsensoFactoryTest.executor": "Run",
-    "JUnit.ConsensoMayoriaSimpleTest.executor": "Run",
-    "JUnit.FiltradorTest.executor": "Run",
-    "JUnit.HechoTest.executor": "Run",
-    "JUnit.SolicitudEliminacionTest.executor": "Run",
-    "JUnit.modelo.SolicitudEliminacion in agregador.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "preferences.keymap",
-    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.3.5\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.Main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Application.Main.executor&quot;: &quot;Debug&quot;,
+    &quot;Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ConsensoFactoryTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ConsensoMayoriaSimpleTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.FiltradorTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.HechoTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.SolicitudEliminacionTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.modelo.SolicitudEliminacion in agregador.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.1.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\asus\Documents\facu2025\dds-2025-tpa-metamapa\metamapa\cliente\public" />
@@ -89,7 +96,20 @@
       <recent name="middlewares" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Main (1)">
+  <component name="RunManager" selected="Application.FileServer">
+    <configuration name="FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.FileServer" />
+      <module name="cargador_estatica" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="Main (1)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main" />
       <module name="agregador" />
@@ -103,15 +123,12 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="envFilePaths">
-        <option value="$PROJECT_DIR$/metamapa/estadisticas/.env" />
-      </option>
-      <option name="MAIN_CLASS_NAME" value="org.example.Main" />
-      <module name="estadisticas" />
+    <configuration name="modelo.example.FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="modelo.example.FileServer" />
+      <module name="cargador_estatica" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.*" />
+          <option name="PATTERN" value="modelo.example.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -119,17 +136,15 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ConsensoFactoryTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="agregador" />
+    <configuration name="modelo.example.Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="modelo.example.Main" />
+      <module name="cargador_estatica" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="Consenso.*" />
+          <option name="PATTERN" value="modelo.example.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="Consenso" />
-      <option name="MAIN_CLASS_NAME" value="Consenso.ConsensoFactoryTest" />
-      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -155,33 +170,20 @@
       </deployment>
       <method v="2" />
     </configuration>
-    <configuration name="docker-compose.dev.yml.estadisticas: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
-      <deployment type="docker-compose.yml">
-        <settings>
-          <option name="services">
-            <list>
-              <option value="estadisticas" />
-            </list>
-          </option>
-          <option name="sourceFilePath" value="docker-compose.dev.yml" />
-        </settings>
-      </deployment>
-      <method v="2" />
-    </configuration>
     <list>
+      <item itemvalue="Application.FileServer" />
+      <item itemvalue="Application.modelo.example.FileServer" />
+      <item itemvalue="Application.modelo.example.Main" />
       <item itemvalue="Application.Main (1)" />
-      <item itemvalue="Application.Main" />
-      <item itemvalue="Docker.docker-compose.dev.yml.estadisticas: Compose Deployment" />
-      <item itemvalue="JUnit.ConsensoFactoryTest" />
       <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.modelo.example.Main" />
+        <item itemvalue="Application.modelo.example.FileServer" />
         <item itemvalue="Application.Main (1)" />
-        <item itemvalue="Application.Main" />
-        <item itemvalue="Docker.docker-compose.dev.yml.estadisticas: Compose Deployment" />
-        <item itemvalue="JUnit.ConsensoMayoriaSimpleTest" />
-        <item itemvalue="JUnit.ConsensoFactoryTest" />
+        <item itemvalue="Application.FileServer" />
+        <item itemvalue="Application.Main (1)" />
       </list>
     </recent_temporary>
   </component>
@@ -235,7 +237,11 @@
       <workItem from="1765400936269" duration="315000" />
       <workItem from="1765461641024" duration="26639000" />
       <workItem from="1765547363605" duration="18243000" />
-      <workItem from="1765594315840" duration="6810000" />
+      <workItem from="1765594315840" duration="6965000" />
+      <workItem from="1765638963126" duration="12140000" />
+      <workItem from="1765656313485" duration="9747000" />
+      <workItem from="1765686701043" duration="6022000" />
+      <workItem from="1765726137811" duration="2233000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />
@@ -276,6 +282,17 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/cargador_dinamica/src/main/java/org/example/Main.java</url>
+          <line>13</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

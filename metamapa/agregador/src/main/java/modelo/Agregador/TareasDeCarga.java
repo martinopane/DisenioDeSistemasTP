@@ -1,5 +1,6 @@
 package modelo.Agregador;
 
+import jakarta.persistence.NoResultException;
 import modelo.Colecciones.*;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Fuentes.TipoFuente;
@@ -225,11 +226,25 @@ public class TareasDeCarga {
     }
 
     private static Fuente asegurarFuente(EntityManager em, String nombreFile, TipoFuente tipo) {
-        Fuente fuente = new Fuente();
-        fuente = new Fuente();
-        fuente.setTipoFuente(tipo);
-        fuente.setUrl(nombreFile);
-        em.persist(fuente);
-        return fuente;
+        Fuente fuente;
+        try {
+            fuente = em.createQuery("FROM Fuente f where f.url = :n and f.tipoFuente = :t", Fuente.class)
+                    .setParameter("n", nombreFile)
+                    .setParameter("t", tipo)
+                    .getSingleResult();
+        }
+        catch (NoResultException e) {
+            fuente = null;
+        }
+        if(fuente == null) {
+            Fuente f = new Fuente();
+            f.setUrl(nombreFile);
+            f.setTipo(tipo);
+            f.setReprocesar(false);
+            em.persist(f);
+            return f;
+        } else{
+            return fuente;
+        }
     }
 }

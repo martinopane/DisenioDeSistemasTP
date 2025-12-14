@@ -21,6 +21,7 @@ public  class Fuente {
     private Set<Hecho> hechos = new HashSet<>();
 
     @JsonIgnore
+    @Column(unique = true)
     private String url;
 
     private Boolean reprocesar;
