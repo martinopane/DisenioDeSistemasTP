@@ -6,9 +6,10 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import modelo.Colecciones.Fuentes.*;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.ArrayList;
-
+import org.hibernate.LazyInitializationException;
 import jakarta.persistence.*;
 
 @Entity
@@ -52,11 +53,16 @@ public class Hecho {
     @Column (name = "origen")
     private Origen origen;
 
-    @Column (name = "visible")
-    private Boolean visible; //TODO: esto no tendria que ir
 
     @Column (name = "anonimo")
     private Boolean anonimo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado")
+    private EstadoHecho estado;
+
+    @Column(name = "visible")
+    private Boolean visible;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fuente_id")
@@ -70,6 +76,10 @@ public class Hecho {
             fetch = FetchType.EAGER
     )
     private List<ContenidoMultimedia> contenidosMultimedia = new ArrayList<>();
+
+    @Column(name = "comentario_revision", columnDefinition = "TEXT")
+    private String comentarioRevision;
+
 
     @JsonIgnore
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
@@ -102,17 +112,18 @@ public class Hecho {
     @ManyToMany(mappedBy = "hechosConsensuados", fetch = FetchType.LAZY)
     private List<Coleccion> coleccionesConsensuadas = new ArrayList<>();
 
-
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
+    @JoinColumn(name = "contribuyente_id")
+    private Contribuyente contribuyente;
 
     public String getTitulo() {
         return titulo;
-    }
+    }   
 
 
 
     public Hecho() {
         this.fechaCarga = LocalDate.now();
-        this.visible = true;
         this.anonimo = false;
         this.contenidosMultimedia = new ArrayList<>();
         this.etiquetas = new ArrayList<>();
@@ -202,13 +213,7 @@ public class Hecho {
         this.origen = origen;
     }
 
-    public Boolean getVisible() {
-        return visible;
-    }
 
-    public void setVisible(Boolean visible) {
-        this.visible = visible;
-    }
 
     public Boolean getAnonimo() {
         return anonimo;
@@ -275,25 +280,93 @@ public class Hecho {
         map.put("fechaHecho", this.fechaHecho);
         map.put("fechaCarga", this.fechaCarga);
 
+        // Protección contra LazyInitializationException para Categoria
+        try {
+            if(this.categoria != null) {
+                map.put("categoria", this.categoria.getNombre());
+            }
+        } catch (LazyInitializationException e) {
+            // Si no se cargó la categoría, simplemente no la incluimos o ponemos null
+            map.put("categoria", null);
+        }
 
-        if(this.categoria != null) {
-            map.put("categoria", this.categoria.getNombre());
+        // Protección contra LazyInitializationException para Ubicacion
+        try {
+            if(this.ubicacion != null) {
+                map.put("ubicacion", Map.of(
+                        "latitud", this.ubicacion.getLatitud(),
+                        "longitud", this.ubicacion.getLongitud()
+                ));
+            }
+        } catch (LazyInitializationException e) {
+            map.put("ubicacion", null);
         }
-        if(this.ubicacion != null) {
-            map.put("ubicacion", Map.of(
-                    "latitud", this.ubicacion.getLatitud(),
-                    "longitud", this.ubicacion.getLongitud()
-            ));
-        }
-        if(this.colecciones != null) {
-            List<String> handles = colecciones.stream().map(Coleccion::getHandler).toList();
-            map.put("colecciones", handles);
+
+        // Protección contra LazyInitializationException para Colecciones (La causa más probable)
+        try {
+            if(this.colecciones != null && !this.colecciones.isEmpty()) {
+                // Forzamos un acceso para detonar la excepción aquí si no está cargada
+                List<String> handles = colecciones.stream()
+                        .map(Coleccion::getHandler)
+                        .toList();
+                map.put("colecciones", handles);
+            }
+        } catch (LazyInitializationException e) {
+            // Ignoramos las colecciones si no se cargaron en la query
+            // Esto evita que la API falle con error 500
+        } catch (Exception e) {
+            // Otros errores
+            System.err.println("Error serializando colecciones de hecho " + id + ": " + e.getMessage());
         }
 
         return map;
     }
 
+    public Contribuyente getContribuyente() {
+        return contribuyente;
+    }
 
+    public void setContribuyente(Contribuyente contribuyente) {
+        this.contribuyente = contribuyente;
+    }
 
+    public void setVisible(Boolean visible) {
+        this.visible = visible;
+    }
 
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public List<Coleccion> getColecciones() {
+        if (this.colecciones == null) {
+            this.colecciones = new ArrayList<>();
+        }
+        return colecciones;
+    }
+
+    public void setColecciones(List<Coleccion> colecciones) {
+        this.colecciones = colecciones;
+    }
+    public boolean esEditable() {
+        if (this.fechaCarga == null) return true; // Si no tiene fecha, asumimos editable
+        long diasDiferencia = ChronoUnit.DAYS.between(this.fechaCarga, LocalDate.now());
+        return diasDiferencia <= 7;
+    }
+
+    public EstadoHecho getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoHecho estado) {
+        this.estado = estado;
+    }
+
+    public String getComentarioRevision() {
+        return comentarioRevision;
+    }
+
+    public void setComentarioRevision(String comentarioRevision) {
+        this.comentarioRevision = comentarioRevision;
+    }
 }

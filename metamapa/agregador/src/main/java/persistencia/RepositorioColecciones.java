@@ -8,6 +8,10 @@ import jakarta.persistence.*;
 
 import modelo.Colecciones.Coleccion;
 
+//imports para filtros de colecciones en la busqueda :
+import modelo.Colecciones.Hecho;
+import java.time.LocalDate;
+
 public class  RepositorioColecciones {
     private static RepositorioColecciones instancia;
 
@@ -95,7 +99,18 @@ public class  RepositorioColecciones {
         coleccion.completarColeccion();
         try {
             em.getTransaction().begin();
-            em.merge(coleccion); // Persist es para entidades nuevas
+            Coleccion coleccionPersistida = em.merge(coleccion);
+            if (coleccion.getHechos() != null) {
+                for (Hecho h : coleccion.getHechos()) {
+                    // Buscamos el hecho gestionado en la sesión actual
+                    Hecho hechoManaged = em.find(Hecho.class, h.getId());
+                    if (hechoManaged != null) {
+                        // Añadimos la colección persistida a la lista del hecho
+                        hechoManaged.getColecciones().add(coleccionPersistida);
+                        // Al estar managed, Hibernate detectará el cambio al hacer commit
+                    }
+                }
+            }
             em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
@@ -155,5 +170,91 @@ public class  RepositorioColecciones {
             em.close();
         }
     }
+
+    public List<Hecho> buscarHechosDeColeccionConFiltros(String handleColeccion,
+                                                         String categoriaNombre,
+                                                         LocalDate fechaReporteDesde,
+                                                         LocalDate fechaReporteHasta,
+                                                         LocalDate fechaAcontecimientoDesde,
+                                                         LocalDate fechaAcontecimientoHasta,
+                                                         Double latitud,
+                                                         Double longitud) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // Hacemos JOIN desde Coleccion hacia sus hechos ('c.hechos')
+            // Nota: Si en tu lógica de negocio prefieres mostrar solo los 'consensuados',
+            // cambia 'JOIN c.hechos h' por 'JOIN c.hechosConsensuados h'
+            StringBuilder jpql = new StringBuilder("SELECT h FROM Coleccion c JOIN c.hechos h ");
+
+            // Traemos las relaciones del Hecho para evitar LazyInitializationException
+            jpql.append("LEFT JOIN FETCH h.categoria ");
+            jpql.append("LEFT JOIN FETCH h.ubicacion ");
+
+            // Filtro principal: La colección específica
+            jpql.append("WHERE c.handle = :handle ");
+            jpql.append("AND h.visible = true "); // Asumimos que solo queremos hechos visibles
+
+            // --- Filtros Dinámicos (aplicados sobre el alias 'h' del Hecho) ---
+
+            if (categoriaNombre != null && !categoriaNombre.isEmpty()) {
+                jpql.append("AND h.categoria.nombre = :categoria ");
+            }
+            if (fechaReporteDesde != null) {
+                jpql.append("AND h.fechaCarga >= :fechaReporteDesde ");
+            }
+            if (fechaReporteHasta != null) {
+                jpql.append("AND h.fechaCarga <= :fechaReporteHasta ");
+            }
+            if (fechaAcontecimientoDesde != null) {
+                jpql.append("AND h.fechaHecho >= :fechaAcontecimientoDesde ");
+            }
+            if (fechaAcontecimientoHasta != null) {
+                jpql.append("AND h.fechaHecho <= :fechaAcontecimientoHasta ");
+            }
+            if (latitud != null) {
+                jpql.append("AND h.ubicacion.latitud = :latitud ");
+            }
+            if (longitud != null) {
+                jpql.append("AND h.ubicacion.longitud = :longitud ");
+            }
+
+            // Ordenamiento
+            jpql.append("ORDER BY h.fechaCarga DESC");
+
+            TypedQuery<Hecho> query = em.createQuery(jpql.toString(), Hecho.class);
+
+            // --- Seteo de Parámetros ---
+
+            query.setParameter("handle", handleColeccion);
+
+            if (categoriaNombre != null && !categoriaNombre.isEmpty()) {
+                query.setParameter("categoria", categoriaNombre);
+            }
+            if (fechaReporteDesde != null) {
+                query.setParameter("fechaReporteDesde", fechaReporteDesde);
+            }
+            if (fechaReporteHasta != null) {
+                query.setParameter("fechaReporteHasta", fechaReporteHasta);
+            }
+            if (fechaAcontecimientoDesde != null) {
+                query.setParameter("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
+            }
+            if (fechaAcontecimientoHasta != null) {
+                query.setParameter("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
+            }
+            if (latitud != null) {
+                query.setParameter("latitud", latitud);
+            }
+            if (longitud != null) {
+                query.setParameter("longitud", longitud);
+            }
+
+            return query.getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
+
 
 }

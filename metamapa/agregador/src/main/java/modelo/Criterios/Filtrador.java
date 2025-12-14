@@ -2,8 +2,7 @@ package modelo.Criterios;
 
 import modelo.Colecciones.Hecho;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class Filtrador {
@@ -22,9 +21,22 @@ public class Filtrador {
     }
 
     public List<Hecho> filtrarHechos(List<Hecho> hechos, List<CriterioDePertenencia> criterios) {
+        Map<Class<? extends CriterioDePertenencia>, List<CriterioDePertenencia>> criteriosPorTipo =
+                criterios.stream()
+                        .collect(Collectors.groupingBy(CriterioDePertenencia::getClass));
 
 
-        if (hechos == null) {
+        return hechos.stream()
+                .filter(hecho ->
+                        criteriosPorTipo.values().stream()
+                                .allMatch(listaDelMismoTipo ->
+                                        listaDelMismoTipo.stream()
+                                                .anyMatch(c -> c.cumpleCriterio(hecho))
+                                )
+                )
+                .collect(Collectors.toList());
+
+        /*if (hechos == null) {
             System.err.println("WARN (Filtrador): La lista de hechos de entrada era null.");
             return new ArrayList<>();
         }
@@ -54,7 +66,7 @@ public class Filtrador {
                     return false;
                 }
             });
-        }).collect(Collectors.toList());
+        }).collect(Collectors.toList());*/
     }
 
     public boolean cumpleTodosLosCriterios(Hecho hecho, List<CriterioDePertenencia> criterios) {

@@ -21,9 +21,24 @@ public class Main {
         EstaticaController controller = new EstaticaController(hechos);
 
         Javalin api = Javalin.create(javalinConfig -> {
-            javalinConfig.plugins.enableCors(cors -> cors.add(it -> it.anyHost()));
+            javalinConfig.plugins.enableCors(cors -> cors.add(it -> {
+                it.allowHost("https://cliente-dev.metamapa.com");
+                it.allowCredentials = true;
+            }));
             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
         }).start(8084);
+
+        api.before(ctx -> {
+            ctx.header("Access-Control-Allow-Origin", "https://cliente-dev.metamapa.com");
+            ctx.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+            ctx.header("Access-Control-Allow-Headers", "Content-Type,Authorization");
+            ctx.header("Access-Control-Allow-Credentials", "true");
+        });
+
+        api.options("/*", ctx -> {
+            ctx.status(204);
+        });
+
 
 
         controller.addRoutes(api);

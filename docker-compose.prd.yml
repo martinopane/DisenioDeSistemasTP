@@ -1,0 +1,135 @@
+
+services:
+
+  traefik:
+    container_name: "traefik-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  cliente:
+    container_name: "cliente-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  agregador:
+    container_name: "agregador-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  estadisticas:
+    container_name: "estadisticas-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  cargador_dinamico_1:
+    container_name: "cargador_dinamico_1-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  cargador_estatico_1:
+    container_name: "cargador_estatico_1-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  cargador_proxy_1:
+    container_name: "cargador_proxy_1-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  db_metamapa:
+    container_name: "db-metamapa-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  keycloak:
+    container_name: "keycloak-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  db_keycloak:
+    container_name: "db-keycloak-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  grafana:
+    container_name: "grafana-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  loki:
+    container_name: "loki-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  promtail:
+    container_name: "promtail-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  prometheus:
+    container_name: "prometheus-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  node_exporter:
+    container_name: "node_exporter-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  cadvisor:
+    container_name: "cadvisor-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  influxdb:
+    container_name: "influxdb-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:
+
+  telegraf:
+    container_name: "telegraf-prd"
+    build:
+      args:
+        app_env: prd
+    #volumes:
+
+  mailpit:
+    container_name: "mailpit-prd"
+    #build:
+      #args:
+        #app_env: prd
+    #volumes:

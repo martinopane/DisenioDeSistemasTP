@@ -23,18 +23,14 @@ public class   ColeccionController {
     public static void addRoutes(Javalin app) {
 
         // Operaciones CRUD sobre las colecciones
-        app.get("/colecciones", ColeccionController::consultarColeccionesHandler);
-        app.get("/colecciones/{handle}", ColeccionController::consultarColeccionHandler);
+        app.get("/api/colecciones", ColeccionController::consultarColeccionesHandler);
+        app.get("/api/colecciones/{handle}", ColeccionController::consultarColeccionHandler);
 
         // Consulta de hechos dentro de una colección.
-        app.get("/colecciones/{handle}/hechos", ColeccionController::consultarHechosHandler);
-        app.get("/colecciones/{handle}/hechos/{idHecho}", ColeccionController::consultarHechoHandler);
+        app.get("/api/colecciones/{handle}/hechos", ColeccionController::consultarHechosHandler);
+        app.get("/api/colecciones/{handle}/hechos/{idHecho}", ColeccionController::consultarHechoHandler);
 
-        // Ejemplo de uso: Navegación filtrada sobre una colección
-        //app.get("/colecciones/{idColeccion}/hechos&filtroUbicacion=Argentina", ColeccionController::consultarHechoHandler);
 
-        // Ejemplo de uso: Navegación curada o irrestricta sobre una colección.
-        //app.get("/colecciones/{idColeccion}/hechos&navegacion=irrestricta", ColeccionController::consultarHechoHandler);
 
     }
 

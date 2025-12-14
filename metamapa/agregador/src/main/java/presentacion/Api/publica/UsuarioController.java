@@ -3,95 +3,79 @@ package presentacion.Api.publica;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
+import io.javalin.http.UnauthorizedResponse;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
-import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Permiso;
 import modelo.Colecciones.Rol;
+import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
+import persistencia.RepositorioCuentas;
+import persistencia.RepositorioHechos;
+import persistencia.RepositorioSolicitudes;
 
-import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class UsuarioController {
 
     public static void addRoutes(Javalin app) {
         app.get("/api/me", UsuarioController::obtenerPerfil);
+        app.get("/api/mis-hechos", UsuarioController::misHechos);
+        app.get("/api/mis-solicitudes", UsuarioController::misSolicitudes);
     }
 
-    private static void obtenerPerfil(Context ctx) {
-        // 1. Obtener datos del Token (inyectados por AuthMiddleware)
-        String keycloakId = ctx.attribute("keycloak_id");
-        String username = ctx.attribute("username");
-        String email = ctx.attribute("email");
-        String nombreReal = ctx.attribute("given_name");
-        String apellidoReal = ctx.attribute("family_name");
+    private static void misHechos(Context ctx) {
+        Cuenta cuenta = obtenerCuentaDelContexto(ctx);
 
-        if (keycloakId == null) {
-            ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("error", "Token inválido o falta autenticación"));
+        if (cuenta == null) {
+            ctx.status(HttpStatus.UNAUTHORIZED).result("Debe iniciar sesión");
             return;
         }
 
-        EntityManager em = JPAUtil.getEntityManager();
+        if (cuenta.getContribuyente() == null) {
+            ctx.json(List.of());
+            return;
+        }
 
-        try {
-            Cuenta cuenta = null;
+        List<Hecho> hechos = RepositorioHechos.getInstancia().buscarPorContribuyente(cuenta.getContribuyente().getId());
 
-            // 2. Buscar cuenta por Keycloak ID
-            try {
-                cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.keycloakId = :kid", Cuenta.class)
-                        .setParameter("kid", keycloakId)
-                        .getSingleResult();
-            } catch (NoResultException e) {
-                // No se encontró por ID de Keycloak.
-                // 3. ESTRATEGIA DE VINCULACIÓN O CREACIÓN
+        List<Map<String, Object>> result = hechos.stream().map(h -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", h.getId());
+            map.put("titulo", h.getTitulo());
+            map.put("fechaHecho", h.getFechaHecho().toString());
+            map.put("estado", h.getEstado().toString());
+            return map;
+        }).collect(Collectors.toList());
 
-                em.getTransaction().begin();
-                try {
-                    // A. Intentamos buscar por USERNAME (para vincular admins precargados)
-                    try {
-                        cuenta = em.createQuery("SELECT c FROM Cuenta c WHERE c.user = :user", Cuenta.class)
-                                .setParameter("user", username)
-                                .getSingleResult();
+        ctx.json(result);
+    }
+    private static Cuenta obtenerCuentaDelContexto(Context ctx) {
 
-                        // Si existe, actualizamos su Keycloak ID y Email
-                        cuenta.setKeycloakId(keycloakId);
-                        cuenta.setEmail(email);
-                        em.merge(cuenta);
-                        System.out.println("Cuenta existente vinculada: " + username);
+        Cuenta cuenta = ctx.attribute("usuario");
+        if (cuenta == null) {
 
-                    } catch (NoResultException exUser) {
-                        // B. Si no existe por username, CREAMOS UNO NUEVO COMPLETO
-                        String nombreFinal = (nombreReal != null && !nombreReal.isEmpty()) ? nombreReal : username;
-                        String apellidoFinal = (apellidoReal != null && !apellidoReal.isEmpty()) ? apellidoReal : "Sin Apellido";
-
-                        Contribuyente nuevoContribuyente = new Contribuyente(nombreFinal, apellidoFinal, LocalDate.now());
-
-                        // No necesitamos persistir el contribuyente por separado si usamos CascadeType.ALL en Cuenta,
-                        // pero para asegurar que tenga ID, lo hacemos así o confiamos en el cascade.
-                        // Lo haremos explícito para evitar problemas de ID nulo.
-                        em.persist(nuevoContribuyente);
-
-                        cuenta = new Cuenta();
-                        cuenta.setUser(username);
-                        cuenta.setKeycloakId(keycloakId);
-                        cuenta.setEmail(email);
-                        cuenta.setEsAdministrador(false); // Por defecto
-                        cuenta.setContribuyente(nuevoContribuyente);
-
-                        em.persist(cuenta);
-                        System.out.println("Nueva cuenta creada: " + username);
-                    }
-
-                    em.getTransaction().commit();
-                } catch (Exception ex) {
-                    if (em.getTransaction().isActive()) em.getTransaction().rollback();
-                    throw ex;
-                }
+            String idStr = ctx.attribute("idUsuario");
+            if (idStr != null) {
+                return RepositorioCuentas.getInstancia().buscarPorId(Long.parseLong(idStr));
             }
+        }
+        return cuenta;
+    }
 
-            // 4. Construir respuesta (DTO)
+    private static void obtenerPerfil(Context ctx) {
+        Cuenta cuenta = obtenerCuentaDelContexto(ctx);
+        if (cuenta == null) {
+            throw new UnauthorizedResponse("Usuario no autenticado o token inválido");
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            cuenta = em.find(Cuenta.class, cuenta.getId());
+            if (cuenta == null) throw new UnauthorizedResponse("Usuario no encontrado DB");
+
             Map<String, Object> respuesta = new HashMap<>();
             respuesta.put("id", cuenta.getId());
             respuesta.put("username", cuenta.getUser());
@@ -102,43 +86,59 @@ public class UsuarioController {
                 respuesta.put("contribuyente_id", cuenta.getContribuyente().getId());
             }
 
-            // Roles
+            // Roles y Permisos (Lógica existente)
             List<String> roles = new ArrayList<>();
-            if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
-                roles.add("ADMIN");
-            }
+            if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) roles.add("ADMIN");
             if (cuenta.getRoles() != null) {
-                for (Rol r : cuenta.getRoles()) {
-                    roles.add(r.getNombre());
-                }
+                cuenta.getRoles().forEach(r -> roles.add(r.getNombre()));
             }
             respuesta.put("roles", roles);
 
-            // Permisos
             Set<String> permisos = new HashSet<>();
             if (cuenta.getRoles() != null) {
-                for (Rol r : cuenta.getRoles()) {
-                    if (r.getPermisos() != null) {
-                        for (Permiso p : r.getPermisos()) {
-                            permisos.add(p.getNombre());
-                        }
-                    }
-                }
+                cuenta.getRoles().forEach(r -> {
+                    if (r.getPermisos() != null) r.getPermisos().forEach(p -> permisos.add(p.getNombre()));
+                });
             }
-            if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
-                permisos.add("admin.todo");
-            }
+            if (Boolean.TRUE.equals(cuenta.getEsAdministrador())) permisos.add("admin.todo");
             respuesta.put("permissions", permisos);
 
             ctx.json(respuesta);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(Map.of("error", e.getMessage()));
         } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
+            em.close();
         }
+    }
+
+
+    private static void misSolicitudes(Context ctx) {
+        Cuenta cuenta = obtenerCuentaDelContexto(ctx);
+
+        if (cuenta == null) {
+            ctx.status(HttpStatus.UNAUTHORIZED).result("Debe iniciar sesión");
+            return;
+        }
+
+        List<SolicitudEliminacion> solicitudes = RepositorioSolicitudes.getSolicitudInstancia().obtenerPorSolicitante(cuenta.getId());
+
+        List<Map<String, Object>> dtos = solicitudes.stream().map(s -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", s.getId());
+            map.put("fechaSolicitud", s.getFechaSolicitud().toString());
+            map.put("motivo", s.getDescripcion());
+
+            // Nombre simple del estado
+            map.put("estado", s.getEstado().getClass().getSimpleName().replace("Estado", "").toUpperCase());
+
+            if (s.getHecho() != null) {
+                map.put("hechoTitulo", s.getHecho().getTitulo());
+                map.put("hechoId", s.getHecho().getId());
+            } else {
+                map.put("hechoTitulo", "Hecho Eliminado / Desconocido");
+            }
+
+            return map;
+        }).collect(Collectors.toList());
+
+        ctx.json(dtos);
     }
 }

@@ -1,5 +1,9 @@
 package Modelo;
 
+import Modelo.dtos.ColeccionDTO;
+import Modelo.dtos.HechoDTO;
+import Modelo.dtos.Mapper;
+import Modelo.dtos.SolicitudDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,15 +11,14 @@ import jakarta.ws.rs.core.Response;
 import org.apache.cxf.Bus;
 import org.apache.cxf.BusFactory;
 import org.apache.cxf.jaxrs.client.WebClient;
-import org.apache.cxf.phase.PhaseManager;
 import org.apache.cxf.transport.ConduitInitiatorManager;
 import org.apache.cxf.transport.http.DestinationRegistry;
-import org.apache.cxf.transport.http.HTTPConduitFactory;
 import org.apache.cxf.transport.http.HTTPTransportFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Importador {
     private void setupBus() {
@@ -35,13 +38,40 @@ public class Importador {
         cim.registerConduitInitiator("https://cxf.apache.org/transports/http", httpTransportFactory);
     }
 
+    public List<Hecho> realizarImportacion() throws JsonProcessingException{
+        List<Hecho> hechos = importarHechos();
+        List<Coleccion> colecciones = importarColecciones();
+        List<Solicitud> solicitudes = importarSolicitudes();
+
+        for(Coleccion coleccion : colecciones){
+            List<Hecho> hechosColeccion = importarHechosColeccion(coleccion.getHandle());
+            hechos.forEach(hecho -> {
+                if(hechosColeccion.stream().anyMatch(hecho1 -> hecho1.getId() == hecho.getId())){
+                    hecho.getColecciones().add(coleccion);
+                }
+            });
+        }
+
+        for(Hecho h : hechos){
+            for(Solicitud solicitud : solicitudes){
+                if(solicitud.getIdHecho() == h.getId()){
+                    h.getSolicitudes().add(solicitud);
+                }
+            }
+        }
+
+        return hechos;
+    }
+
     public List<Hecho> importarHechos() throws JsonProcessingException {
 
         setupBus();
 
-        List<Hecho> hechos = new ArrayList<Hecho>();
+        List<Hecho> hechos = new ArrayList<>();
 
-        WebClient clientHechos = WebClient.create("http://agregador-dev:8080/hechos");
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/hechos/");
         clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
 
@@ -55,8 +85,8 @@ public class Importador {
             String body = response.readEntity(String.class);
 
             if(status == 200){
-                Hecho[] hechosResponse = objectMapper.readValue(body, Hecho[].class);
-                hechos = Arrays.asList(hechosResponse);
+                HechoDTO[] hechosResponse = objectMapper.readValue(body, HechoDTO[].class);
+                hechos = Arrays.stream(hechosResponse).map(Mapper::fromDTO).collect(Collectors.toList());
             }
 
             System.out.println("Importación de hechos terminada con exito.");
@@ -68,6 +98,111 @@ public class Importador {
             System.err.println("Error al conectar con el servicio de hechos: " + e.getMessage());
             return null;
         }
+
+    }
+
+    public List<Coleccion> importarColecciones() throws JsonProcessingException {
+        setupBus();
+
+        List<Coleccion> colecciones = new ArrayList<>();
+
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient client = WebClient.create(agregadorPublicApiUrl + "/colecciones/");
+        client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+        try{
+            Response response = client.header("Content-Type", "application/json").get();
+
+            int status = response.getStatus();
+            String body = response.readEntity(String.class);
+
+            if(status == 200){
+                ColeccionDTO[] coleccionesResponse = objectMapper.readValue(body, ColeccionDTO[].class);
+                colecciones = Arrays.stream(coleccionesResponse).map(Mapper::fromDTO).collect(Collectors.toList());
+            }
+
+            System.out.println("Importación de colecciones terminada con exito.");
+        }
+        catch (Exception e){
+            e.printStackTrace();
+            System.err.println("Error al conectar con el servicio Agregador: " + e.getMessage());
+        }
+
+        return colecciones;
+    }
+
+    public List<Solicitud> importarSolicitudes() throws JsonProcessingException {
+        setupBus();
+        List<Solicitud> solicitudes = new ArrayList<>();
+
+        String agregadorAdminApiUrl = System.getenv("AGREGADOR_ADMIN_API_URL");
+
+        WebClient client = WebClient.create(agregadorAdminApiUrl + "/admin/solicitudes");
+        client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+        try{
+            Response response = client.header("Content-Type", "application/json").get();
+
+            int status = response.getStatus();
+            String body = response.readEntity(String.class);
+
+            if(status == 200){
+                SolicitudDTO[] solicitudesResponse = objectMapper.readValue(body, SolicitudDTO[].class);
+                solicitudes = Arrays.stream(solicitudesResponse).map(Mapper::fromDTO).collect(Collectors.toList());
+            }
+
+            System.out.println("Importación de solicitudes terminada con exito.");
+        }
+        catch (Exception e){
+            e.printStackTrace();
+            System.err.println("Error al conectar con el servicio Agregador: " + e.getMessage());
+        }
+
+        return solicitudes;
+    }
+
+    public List<Hecho> importarHechosColeccion(String handle) throws JsonProcessingException {
+        setupBus();
+
+        List<Hecho> hechos = new ArrayList<>();
+
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/colecciones/" + handle + "/hechos?modo=IRRESTRICTA");
+        clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+        try{
+            Response response = clientHechos.header("Content-Type", "application/json").get();
+
+            int status = response.getStatus();
+            String body = response.readEntity(String.class);
+
+            if(status == 200){
+                HechoDTO[] hechosResponse = objectMapper.readValue(body, HechoDTO[].class);
+                hechos = Arrays.stream(hechosResponse).map(Mapper::fromDTO).collect(Collectors.toList());
+            }
+
+            System.out.println("Importación de hechos terminada con exito.");
+
+            return hechos;
+        }
+        catch (Exception e){
+            e.printStackTrace();
+            System.err.println("Error al conectar con el servicio de hechos: " + e.getMessage());
+            return null;
+        }
+
+
 
     }
 }

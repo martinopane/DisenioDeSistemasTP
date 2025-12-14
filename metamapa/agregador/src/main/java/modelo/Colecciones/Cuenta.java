@@ -3,6 +3,7 @@ package modelo.Colecciones;
 import jakarta.persistence.*;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +25,9 @@ public class Cuenta {
 
     @Column(name = "nombre_usuario", unique = true, nullable = false)
     private String user;
+
+    @Column(name = "password_hash", nullable = true)
+    private String passwordHash;
 
 
     @Column(name = "defaultAnonimo")
@@ -63,6 +67,9 @@ public class Cuenta {
 
     }
 
+    public Cuenta(String admin, String mail) {
+    }
+
     public Long getId() {
         return id;
     }
@@ -93,13 +100,19 @@ public class Cuenta {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public List<Rol> getRoles() { return roles; }
-
-
     public void setRoles(List<Rol> roles) { this.roles = roles; }
     public void agregarRol(Rol rol) { this.roles.add(rol); }
-
     public void setContribuyente(Contribuyente contribuyente) { this.contribuyente = contribuyente;   }
     public Contribuyente getContribuyente() {
         return contribuyente;
     }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public boolean tienePasswordLocal() {
+        return this.passwordHash != null && !this.passwordHash.isEmpty();
+    }
+
+
 }

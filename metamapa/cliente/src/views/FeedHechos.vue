@@ -1,21 +1,21 @@
 <template>
-  <div class="min-h-screen bg-slate-100 py-8">
+  <div class="min-h-screen bg-slate-100 py-8 relative">
     <div class="max-w-2xl mx-auto px-4">
 
       <div class="mb-6 flex items-center justify-between">
         <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
-        <button @click="cargarHechos" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
+        <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           Actualizar
         </button>
       </div>
 
-      <div v-if="cargando" class="flex flex-col items-center justify-center py-20">
+      <div v-if="cargando && hechos.length === 0" class="flex flex-col items-center justify-center py-20">
         <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
         <p class="text-slate-400 text-sm">Buscando reportes...</p>
       </div>
 
-      <div v-else-if="hechosOrdenados.length === 0" class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">
+      <div v-else-if="hechos.length === 0 && !cargando" class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 mb-4 text-slate-400">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
         </div>
@@ -26,7 +26,7 @@
       </div>
 
       <div v-else class="space-y-5">
-        <div v-for="hecho in hechosOrdenados" :key="hecho.id" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
+        <div v-for="hecho in hechos" :key="hecho.id" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
 
           <div class="p-4 flex gap-3">
             <div class="flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
@@ -37,18 +37,25 @@
                 <h3 class="font-bold text-slate-900 text-base leading-tight">{{ hecho.titulo }}</h3>
                 <span class="text-xs text-slate-500 whitespace-nowrap ml-2">{{ formatearFecha(hecho.fechaHecho) }}</span>
               </div>
+
               <p class="text-slate-500 text-xs flex items-center gap-1 mt-0.5">
-                <span>@{{ hecho.origen || 'colaborador' }}</span> ·
+                <span v-if="hecho.contribuyente">
+                   @{{ hecho.contribuyente.nombre }} {{ hecho.contribuyente.apellido }}
+                </span>
+                <span v-else>
+                   @{{ hecho.origen }}
+                </span>
+                <span>·</span>
                 <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border border-slate-200">
-                  {{ hecho.categoria?.nombre || hecho.categoriaNombre || 'General' }}
+                  {{ hecho.categoria?.nombre || 'General' }}
                 </span>
               </p>
             </div>
           </div>
 
           <div class="px-4 pb-2">
-            <p class="text-slate-800 text-sm leading-relaxed whitespace-pre-line">
-              {{ hecho.descripcion || hecho.resumen || 'Sin descripción disponible.' }}
+            <p class="text-slate-800 text-sm leading-relaxed whitespace-pre-line line-clamp-3">
+              {{ hecho.descripcion }}
             </p>
           </div>
 
@@ -64,134 +71,193 @@
                     alt="Evidencia"
                     @error="$event.target.src = 'https://via.placeholder.com/400x300?text=Error'"
                 >
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                  <svg class="w-8 h-8 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
-                </div>
               </div>
             </div>
           </div>
 
           <div class="p-3 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
-
-            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[75%]" title="Ver en mapa">
+            <div class="flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 cursor-pointer transition-colors group max-w-[65%]" title="Ver en mapa">
               <svg class="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span class="font-medium text-slate-600">{{ formatearUbicacion(hecho.ubicacion) }}</span>
+              <span class="font-medium text-slate-600 truncate">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
 
-            <div class="flex items-center gap-3">
-              <button @click="abrirModalEliminacion(hecho)" class="text-xs font-medium text-red-500 hover:text-red-700 flex items-center gap-1 transition-colors">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                Eliminar
-              </button>
-            </div>
+            <button @click="abrirModalEliminacion(hecho)"
+                    class="text-xs font-medium text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              Solicitar Baja
+            </button>
           </div>
         </div>
       </div>
+
+      <div class="py-8 text-center" v-if="hechos.length > 0">
+        <div v-if="cargando" class="flex justify-center items-center gap-2 text-blue-600">
+          <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
+          <span class="text-sm font-medium">Cargando más sucesos...</span>
+        </div>
+        <button v-else-if="hayMasDatos" @click="cargarMas" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-full border border-slate-300 shadow-sm transition-all transform active:scale-95 text-sm flex items-center gap-2 mx-auto">
+          ⬇️ Ver más hechos anteriores
+        </button>
+        <div v-else class="text-slate-400 text-xs uppercase tracking-wider font-bold mt-4">
+          — Fin de los reportes —
+        </div>
+      </div>
+
     </div>
 
     <div v-if="modalAbierto" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
       <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all scale-100">
-        <h3 class="font-bold text-slate-800 mb-4">Solicitar Eliminación</h3>
-        <p class="text-sm text-slate-600 mb-4">¿Por qué deseas eliminar el hecho: <br><strong>"{{ hechoParaEliminar?.titulo }}"</strong>?</p>
-        <textarea v-model="motivoEliminacion" rows="3" class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Escribe un motivo..."></textarea>
+        <h3 class="font-bold text-slate-800 mb-4 text-lg">Solicitar Eliminación</h3>
+        <p class="text-sm text-slate-600 mb-4">
+          ¿Por qué deseas eliminar este reporte? <br>
+          <span class="font-semibold text-slate-800">"{{ hechoParaEliminar?.titulo }}"</span>
+        </p>
+        <textarea v-model="motivoEliminacion" rows="3"
+                  class="w-full border border-slate-300 rounded-lg p-3 text-sm mb-4 focus:ring-2 focus:ring-blue-500 outline-none resize-none text-slate-900 bg-white"
+                  placeholder="Ej: Es información falsa, ofensiva o duplicada..."></textarea>
         <div class="flex justify-end gap-3">
-          <button @click="cerrarModal" class="text-slate-500 text-sm px-4 py-2 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
-          <button @click="enviarSolicitudEliminacion" class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2" :disabled="enviandoSolicitud">
+          <button @click="cerrarModal" class="text-slate-500 text-sm px-4 py-2 hover:bg-slate-100 rounded-lg transition font-medium">Cancelar</button>
+          <button @click="enviarSolicitudEliminacion"
+                  class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700 transition flex items-center gap-2 font-medium shadow-sm hover:shadow"
+                  :disabled="enviandoSolicitud">
             <span v-if="enviandoSolicitud" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar' }}
+            {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar Solicitud' }}
           </button>
         </div>
       </div>
     </div>
 
     <div v-if="imagenLightbox" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in" @click="cerrarLightbox">
-      <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
+      <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">✕</button>
       <img :src="imagenLightbox" class="max-w-full max-h-[90vh] rounded shadow-2xl object-contain cursor-default" @click.stop>
     </div>
+
+    <Transition
+        enter-active-class="transform ease-out duration-300 transition"
+        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+        leave-active-class="transition ease-in duration-100"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
+      <div v-if="toast.visible" class="fixed bottom-6 right-6 z-[300] bg-white border-l-4 border-green-500 rounded-lg shadow-2xl p-4 flex items-center gap-4 max-w-sm animate-slide-up">
+        <div class="flex-shrink-0 bg-green-100 rounded-full p-2">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm">¡Solicitud Enviada!</h4>
+          <p class="text-slate-600 text-xs mt-0.5 leading-snug">{{ toast.mensaje }}</p>
+        </div>
+        <button @click="toast.visible = false" class="ml-auto text-slate-400 hover:text-slate-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </Transition>
 
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
+import { userStore } from '../stores/userStore';
 
-const hechos = ref([]);
-const cargando = ref(true);
+// Configuración
 const config = window.config || { API_URL: 'http://localhost:8080' };
+const LIMITE_POR_PAGINA = 20;
 
-// Variables Modal
+// Estado Reactivo
+const hechos = ref([]);
+const cargando = ref(false);
+const paginaActual = ref(1);
+const hayMasDatos = ref(true);
+
+// Estado Modal Eliminación
 const modalAbierto = ref(false);
 const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
-// Variables Lightbox
+// Estado Toast Notificación
+const toast = ref({ visible: false, mensaje: '' });
+
+// Estado Lightbox
 const imagenLightbox = ref(null);
 
-const abrirLightbox = (url) => { imagenLightbox.value = url; };
-const cerrarLightbox = () => { imagenLightbox.value = null; };
+// --- FUNCIONES TOAST ---
+const mostrarNotificacion = (mensaje) => {
+  toast.value = { visible: true, mensaje };
+  setTimeout(() => {
+    toast.value.visible = false;
+  }, 4000); // Se oculta automáticamente después de 4 segundos
+};
 
-// Ordenamiento por fecha descendente
-const hechosOrdenados = computed(() => {
-  return [...hechos.value].sort((a, b) => {
-    const dateA = a.fechaHecho ? new Date(a.fechaHecho) : new Date(0);
-    const dateB = b.fechaHecho ? new Date(b.fechaHecho) : new Date(0);
-    return dateB - dateA;
-  });
-});
-
-// Cargar datos
-const cargarHechos = async () => {
+// --- PAGINACIÓN ---
+const cargarPagina = async () => {
+  if (cargando.value) return;
   cargando.value = true;
+
   try {
-    const response = await axiosClient.get('/hechos');
-    hechos.value = Array.isArray(response.data) ? response.data : [];
+    const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}`);
+    if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
+    if (paginaActual.value === 1) hechos.value = data;
+    else hechos.value.push(...data);
   } catch (error) {
     console.error("Error cargando feed:", error);
-    hechos.value = [];
   } finally {
     cargando.value = false;
   }
 };
 
-// Lógica Modal
+const cargarMas = () => { paginaActual.value++; cargarPagina(); };
+const recargarTodo = () => { hechos.value = []; paginaActual.value = 1; hayMasDatos.value = true; cargarPagina(); };
+
+// --- LÓGICA ELIMINACIÓN ---
 const abrirModalEliminacion = (hecho) => {
+  if (!userStore.isAuthenticated) {
+    alert("Debes iniciar sesión para reportar un hecho."); // Aquí un alert simple está bien como fallback de login
+    return;
+  }
   hechoParaEliminar.value = hecho;
   motivoEliminacion.value = '';
   modalAbierto.value = true;
 };
+
 const cerrarModal = () => {
   modalAbierto.value = false;
   hechoParaEliminar.value = null;
 };
+
 const enviarSolicitudEliminacion = async () => {
   if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");
+
   enviandoSolicitud.value = true;
   try {
     await axiosClient.post('/solicitudes', {
       id_hecho: String(hechoParaEliminar.value.id),
       descripcion: motivoEliminacion.value
     });
-    alert("Solicitud enviada correctamente.");
+
+    // REEMPLAZO DEL ALERT POR LA NOTIFICACIÓN LINDA
     cerrarModal();
+    mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.");
+
   } catch (e) {
+    console.error(e);
     alert("Hubo un error al enviar la solicitud.");
   } finally {
     enviandoSolicitud.value = false;
   }
 };
 
-// --- HELPERS DE FORMATO ---
-
+// --- HELPERS ---
+const abrirLightbox = (url) => { imagenLightbox.value = url; };
+const cerrarLightbox = () => { imagenLightbox.value = null; };
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
 const formatearFecha = (fechaStr) => {
   if (!fechaStr) return '';
   try {
-    // Fix zona horaria: Creamos la fecha usando los componentes locales
     const [anio, mes, dia] = fechaStr.split('-');
     const fecha = new Date(anio, mes - 1, dia);
     return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(fecha);
@@ -200,39 +266,23 @@ const formatearFecha = (fechaStr) => {
 
 const formatearUbicacion = (ubi) => {
   if (!ubi) return 'Sin ubicación';
-
   const partes = [];
-  // Agregamos todas las partes disponibles
   if (ubi.localidad && ubi.localidad !== 'Desconocida') partes.push(ubi.localidad);
   if (ubi.provincia && ubi.provincia !== 'Desconocido') partes.push(ubi.provincia);
   if (ubi.pais && ubi.pais !== 'Desconocido') partes.push(ubi.pais);
-
   if (partes.length > 0) return partes.join(', ');
-
-  // Fallback a coordenadas
   if (ubi.latitud && ubi.longitud) return `${ubi.latitud.toFixed(4)}, ${ubi.longitud.toFixed(4)}`;
-
   return 'Ubicación desconocida';
 };
 
-onMounted(cargarHechos);
+onMounted(() => {
+  cargarPagina();
+});
 </script>
 
 <style scoped>
-/* Animación suave para el lightbox */
-.animate-fade-in {
-  animation: fadeIn 0.2s ease-out;
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-/* Ocultar scrollbar en galería */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.animate-fade-in { animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 </style>

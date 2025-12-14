@@ -62,12 +62,7 @@ public class ContenidoMultimedia {
     public String getUrl() {
         if (this.getId() != null) {
 
-            String baseUrl = System.getenv("CARGADOR_DINAMICO_EXTERNA_URL");
-
-            if (baseUrl == null || baseUrl.isEmpty()) {
-
-                baseUrl = "http://localhost:8083";
-            }
+            String baseUrl = System.getenv("DYNAMIC_URL");
 
             if(baseUrl.endsWith("/")) {
                 baseUrl = baseUrl.substring(0, baseUrl.length() - 1);

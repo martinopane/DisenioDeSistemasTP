@@ -2,11 +2,18 @@ package presentacion.Api.administrativa;
 
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import jakarta.persistence.EntityManager;
+import kong.unirest.HttpStatus;
 import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.EstadoHecho;
+import modelo.Colecciones.Etiqueta;
+import modelo.Colecciones.Hecho;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
+import persistencia.RepositorioHechos;
 import persistencia.RepositorioSolicitudes;
+import persistencia.RepositorioEtiquetas;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,11 +24,15 @@ public class HechoController {
     public static void addRoutes(Javalin app) {
         // Listar todas las solicitudes (pendientes, aceptadas, etc.)
         app.get("/admin/solicitudes", HechoController::listarSolicitudesHandler);
+        app.get("/hechos/pendientes", HechoController::listarPendientesHandler);
+        app.get("/admin/etiquetas", HechoController::listarEtiquetasHandler);
         // Acciones para aprobar o rechazar una solicitud
         app.post("/admin/solicitudes/{id}/aprobar", HechoController::aprobarSolicitudHandler);
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
-    }
+        app.post("/hechos/{id}/revision", HechoController::revisarHechoHandler);
 
+
+    }
 
     private static void listarSolicitudesHandler(Context ctx) {
 
@@ -29,12 +40,74 @@ public class HechoController {
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
         List<SolicitudEliminacion> solicitudes = repo.findAll();
 
+        List<SolicitudDTO> dtos = solicitudes.stream()
+                .map(SolicitudDTO::new)
+                .collect(Collectors.toList());
 
-        ctx.json(solicitudes.stream()
-                .map(SolicitudEliminacion::toMap)
-                .collect(Collectors.toList()));
+        ctx.json(dtos);
     }
 
+    private static void listarEtiquetasHandler(Context ctx) {
+        List<Etiqueta> etiquetas = RepositorioEtiquetas.getInstancia().listarTodas();
+        ctx.json(etiquetas);
+    }
+
+    private static void listarPendientesHandler(Context ctx) {
+        List<Hecho> pendientes = RepositorioHechos.getInstancia().buscarPendientes();
+        ctx.json(pendientes);
+    }
+
+    private static void revisarHechoHandler(Context ctx) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Long idHecho = Long.parseLong(ctx.pathParam("id"));
+            Map<String, String> body = ctx.bodyAsClass(Map.class);
+
+            String accion = body.get("accion"); // APROBAR, RECHAZAR, SUGERIR
+            String comentario = body.get("comentario");
+
+            em.getTransaction().begin();
+            Hecho hecho = em.find(Hecho.class, idHecho);
+
+            if (hecho == null) {
+                ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
+                em.getTransaction().rollback();
+                return;
+            }
+
+            // Aplicar la decisión del admin
+            switch (accion) {
+                case "APROBAR":
+                    hecho.setEstado(EstadoHecho.ACEPTADA);
+
+                    hecho.setComentarioRevision(null);
+                    break;
+                case "RECHAZAR":
+                    hecho.setEstado(EstadoHecho.RECHAZADA);
+                    hecho.setComentarioRevision(comentario);
+                    break;
+                case "SUGERIR":
+                    hecho.setEstado(EstadoHecho.ACEPTADA_CON_SUGERENCIA);
+                    hecho.setComentarioRevision(comentario);
+                    break;
+                default:
+                    ctx.status(HttpStatus.BAD_REQUEST).result("Acción inválida");
+                    em.getTransaction().rollback();
+                    return;
+            }
+
+            em.merge(hecho);
+            em.getTransaction().commit();
+            ctx.status(HttpStatus.OK).json(hecho);
+
+        } catch (Exception e) {
+            if(em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error interno");
+        } finally {
+            em.close();
+        }
+    }
 
     private static void aprobarSolicitudHandler(Context ctx) {
         Long id = ctx.pathParamAsClass("id", Long.class).get();
@@ -46,14 +119,13 @@ public class HechoController {
             return;
         }
 
-        SolicitudEliminacion solicitud = solOpt.get();
-        Cuenta admin = obtenerAdminDesdeBody(ctx);
-        if (admin == null) {
-            return; // El método obtenerAdminDesdeBody ya maneja la respuesta de error
-        }
-        solicitud.aceptar(admin);
 
-        // 2. Persistimos el cambio de estado
+        Cuenta admin = ctx.attribute("usuario");
+        if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
+
+
+        SolicitudEliminacion solicitud = solOpt.get();
+        solicitud.aceptar(admin);
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());
@@ -69,17 +141,12 @@ public class HechoController {
             return;
         }
 
+
+        Cuenta admin = ctx.attribute("usuario");
+        if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
+
         SolicitudEliminacion solicitud = solOpt.get();
-
-        Cuenta admin = obtenerAdminDesdeBody(ctx);
-        if (admin == null) {
-            return;
-        }
-
-        // 1. Llamamos a la lógica de negocio (Modelo)
         solicitud.rechazar(admin);
-
-        // 2. Persistimos el cambio de estado
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());

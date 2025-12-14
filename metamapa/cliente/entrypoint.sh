@@ -27,22 +27,31 @@ env >> /etc/environment
 cp -rf /home/usr/share/nginx/html/ /usr/share/nginx/
 #rm -rf /home/usr/share/nginx/html/
 
+# Genera el nginx.conf final a partir de la plantilla, reemplazando las variables de entorno necesarias
+if [ -f /home/nginx.conf.template ]; then
+    echo "Generating /etc/nginx/conf.d/default.conf from /home/nginx.conf.template"
+
+    envsubst '${AGREGADOR_PUBLIC_API_URL} ${CARGADOR_DINAMICO_1_API_URL}' \
+        < /home/nginx.conf.template \
+        > /etc/nginx/conf.d/default.conf
+fi
+
 # Rellena un config.js accesible por la app (window.__APP_CONFIG__)
 # Usa envsubst para reemplazar variables tipo ${API_URL} ${OAUTH_ISSUER} ${OAUTH_CLIENT_ID}, etc.
-
 if [ -f /home/config.js.template ]; then
-  echo "Generating runtime config from template..."
-  # exporta todas las variables que quieras exponer
-  : "${API_URL:=/api}"
-  : "${OAUTH_ISSUER:=}"
-  : "${OAUTH_CLIENT_ID:=}"
-  : "${OAUTH_SCOPE:=openid profile email}"
-  : "${OAUTH_REDIRECT_URI:=/auth/callback}"
-  export API_URL OAUTH_ISSUER OAUTH_CLIENT_ID OAUTH_SCOPE OAUTH_REDIRECT_URI
+    echo "Generating /usr/share/nginx/html/config.js from /home/config.js.template"
 
-  /usr/bin/envsubst '\$API_URL \$OAUTH_ISSUER \$OAUTH_CLIENT_ID \$OAUTH_SCOPE \$OAUTH_REDIRECT_URI' \
-    < /home/config.js.template \
-    > /usr/share/nginx/html/config.js
+    # Define valores por defecto si no están definidos
+    : "${API_URL:=/api}"
+    : "${OAUTH_ISSUER:=}"
+    : "${OAUTH_CLIENT_ID:=}"
+    : "${OAUTH_SCOPE:=openid profile email}"
+    : "${OAUTH_REDIRECT_URI:=/auth/callback}"
+    export API_URL OAUTH_ISSUER OAUTH_CLIENT_ID OAUTH_SCOPE OAUTH_REDIRECT_URI
+
+    /usr/bin/envsubst '\${API_URL} \${OAUTH_ISSUER} \${OAUTH_CLIENT_ID} \${OAUTH_SCOPE} \${OAUTH_REDIRECT_URI}' \
+        < /home/config.js.template \
+        > /usr/share/nginx/html/config.js
 fi
 
 exec nginx -g 'daemon off;'

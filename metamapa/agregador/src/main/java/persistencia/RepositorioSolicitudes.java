@@ -1,6 +1,6 @@
 package persistencia;
 
-import jakarta.persistence.EntityManager;
+import jakarta.persistence.*;
 import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
@@ -9,9 +9,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 import modelo.SolicitudEliminacion.EstadoPendiente;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
-import jakarta.persistence.NoResultException;
+
 import static java.util.Arrays.asList;
 
 public class RepositorioSolicitudes {
@@ -43,9 +41,18 @@ public class RepositorioSolicitudes {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
-            SolicitudEliminacion solicitud = em.find(SolicitudEliminacion.class, id);
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho " +
+                    "WHERE s.id = :id";
 
-            return Optional.ofNullable(solicitud);
+            SolicitudEliminacion solicitud = em.createQuery(jpql, SolicitudEliminacion.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+
+            return Optional.of(solicitud);
+        } catch (NoResultException e) {
+            return Optional.empty();
         } finally {
             em.close();
         }
@@ -101,8 +108,28 @@ public class RepositorioSolicitudes {
     public List<SolicitudEliminacion> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("FROM SolicitudEliminacion", SolicitudEliminacion.class)
-                    .getResultList();
+
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho h " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.contenidosMultimedia " +
+                    "WHERE TYPE(s.estado) = EstadoPendiente";
+
+            return em.createQuery(jpql, SolicitudEliminacion.class).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<SolicitudEliminacion> obtenerPorSolicitante(Long idUsuario) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            String jpql = "SELECT s FROM SolicitudEliminacion s WHERE s.solicitante.id = :idUsuario ORDER BY s.fechaSolicitud DESC";
+            TypedQuery<SolicitudEliminacion> query = em.createQuery(jpql, SolicitudEliminacion.class);
+            query.setParameter("idUsuario", idUsuario);
+            return query.getResultList();
         } finally {
             em.close();
         }

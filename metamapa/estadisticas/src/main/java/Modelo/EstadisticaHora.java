@@ -17,13 +17,9 @@ public abstract class EstadisticaHora extends Estadistica {
     private int cantidad;
 
     public void calcularEstadistica(Hecho hecho) {
-        if(hecho.obtenerHora() == hora && getReporte() == null){
+        if (hecho.obtenerHora() == hora && getReporte() == null) {
             cantidad++;
         }
-    }
-
-    public void persistirse(){
-        RepositorioEstadisticaHora.get().insert(this);
     }
 
     public Map<String, Object> toMap() {

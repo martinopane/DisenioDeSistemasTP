@@ -1,0 +1,214 @@
+package presentacion.Api.administrativa;
+
+import io.javalin.Javalin;
+import io.javalin.http.Context;
+import io.javalin.http.HttpStatus;
+import jakarta.persistence.EntityManager;
+import modelo.Colecciones.Contribuyente;
+import modelo.Colecciones.Cuenta;
+import modelo.Colecciones.Rol;
+import persistencia.JPAUtil;
+import persistencia.RepositorioCuentas;
+import util.KeycloakAdminClient;
+import util.SeguridadUtils;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.stream.Collectors;
+
+public class UsuarioAdminController {
+
+    private static RepositorioCuentas repo = RepositorioCuentas.getInstancia();
+ 
+
+    public static void addRoutes(Javalin app) {
+
+        System.out.println("🚀 [DEBUG] Cargando rutas de UsuarioAdminController (incluye POST /admin/usuarios)");
+        app.get("/admin/usuarios", UsuarioAdminController::listarUsuarios);
+        app.post("/admin/usuarios", UsuarioAdminController::crearUsuario);
+        app.patch("/admin/usuarios/{id}/rol-admin", UsuarioAdminController::cambiarRolAdmin);
+        app.delete("/admin/usuarios/{id}", UsuarioAdminController::eliminarUsuario);
+    }
+
+    private static void listarUsuarios(Context ctx) {
+        List<Cuenta> cuentas = RepositorioCuentas.getInstancia().listarTodas();
+
+        List<Map<String, Object>> respuesta = cuentas.stream().map(c -> {
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", c.getId());
+            map.put("usuario", c.getUser());
+            map.put("email", c.getEmail() != null ? c.getEmail() : "");
+            map.put("esAdmin", c.getEsAdministrador());
+
+            String nombreCompleto = "N/A";
+            if (c.getContribuyente() != null) {
+                nombreCompleto = c.getContribuyente().getNombre() + " " + c.getContribuyente().getApellido();
+            }
+            map.put("nombreCompleto", nombreCompleto);
+
+            return map;
+        }).collect(Collectors.toList());
+
+        ctx.json(respuesta);
+    }
+
+
+    private static void cambiarRolAdmin(Context ctx) {
+        Long id = Long.parseLong(ctx.pathParam("id"));
+        Boolean hacerAdmin = ctx.bodyAsClass(BodyRol.class).esAdmin;
+
+        Cuenta cuenta = repo.buscarPorId(id);
+        if (cuenta == null) {
+            ctx.status(404).result("Usuario no encontrado");
+            return;
+        }
+
+        Rol rolAdmin = repo.buscarRolPorNombre("ADMIN");
+        if (rolAdmin == null) {
+            ctx.status(500).result("Error interno: Rol ADMIN no existe en BD");
+            return;
+        }
+
+        boolean yaEsAdmin = cuenta.getRoles().stream()
+                .anyMatch(r -> r.getNombre().equals("ADMIN"));
+
+        if (hacerAdmin && !yaEsAdmin) {
+            cuenta.agregarRol(rolAdmin);
+        } else if (!hacerAdmin && yaEsAdmin) {
+
+            cuenta.getRoles().removeIf(r -> r.getNombre().equals("ADMIN"));
+        }
+
+        cuenta.setEsAdministrador(hacerAdmin);
+
+        repo.actualizar(cuenta);
+        ctx.json(new UsuarioDTO(cuenta));
+    }
+    private static class BodyRol {
+        public Boolean esAdmin;
+    }
+
+    private static void crearUsuario(Context ctx) {
+        NuevoUsuarioDTO body = ctx.bodyAsClass(NuevoUsuarioDTO.class);
+
+        // Validaciones básicas
+        if (body.usuario == null || body.password == null) {
+            ctx.status(400).result("Usuario y contraseña son obligatorios");
+            return;
+        }
+
+        if (repo.buscarPorNombre(body.usuario) != null) {
+            ctx.status(409).result("El nombre de usuario ya existe");
+            return;
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+
+            // 1. Crear Contribuyente (Obligatorio por diseño de BD)
+            Contribuyente c = new Contribuyente();
+            c.setNombre(body.nombre != null ? body.nombre : body.usuario);
+            c.setApellido("Local"); // Apellido por defecto para locales
+            c.setFechaNacimiento(LocalDate.now());
+            em.persist(c);
+
+            // 2. Crear Cuenta
+            Cuenta nuevaCuenta = new Cuenta();
+            nuevaCuenta.setUser(body.usuario);
+            nuevaCuenta.setEmail(body.email);
+            nuevaCuenta.setPasswordHash(SeguridadUtils.hashPassword(body.password));
+            nuevaCuenta.setContribuyente(c);
+            nuevaCuenta.setEsAdministrador(body.esAdmin);
+
+            // 3. Asignar Rol si es Admin
+            if (Boolean.TRUE.equals(body.esAdmin)) {
+                // Buscamos el rol de forma segura dentro de la transacción
+                Rol rolAdmin = em.createQuery("SELECT r FROM Rol r WHERE r.nombre = 'ADMIN'", Rol.class)
+                        .getResultStream().findFirst().orElse(null);
+
+                if (rolAdmin != null) {
+                    nuevaCuenta.agregarRol(rolAdmin);
+                }
+            }
+
+            em.persist(nuevaCuenta);
+            em.getTransaction().commit();
+
+            ctx.status(201).json(new UsuarioDTO(nuevaCuenta));
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(500).result("Error creando usuario: " + e.getMessage());
+        } finally {
+            em.close();
+        }
+    }
+
+    private static void eliminarUsuario(Context ctx) {
+        Long id;
+        try {
+            id = Long.parseLong(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("ID inválido");
+            return;
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Cuenta cuenta = em.find(Cuenta.class, id);
+
+            if (cuenta == null) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.NOT_FOUND).result("Usuario no encontrado");
+                return;
+            }
+
+
+            if (cuenta.getKeycloakId() != null && !cuenta.getKeycloakId().isEmpty()) {
+                boolean keycloakBorrado = KeycloakAdminClient.eliminarUsuarioKeycloak(cuenta.getKeycloakId());
+                if (!keycloakBorrado) {
+                    System.err.println("⚠️ Advertencia: No se pudo borrar de Keycloak (o no existía).");
+                }
+            }
+
+            em.createQuery("UPDATE SolicitudEliminacion s SET s.resueltoPor = null WHERE s.resueltoPor.id = :idCuenta")
+                    .setParameter("idCuenta", id)
+                    .executeUpdate();
+
+            em.createQuery("DELETE FROM SolicitudEliminacion s WHERE s.solicitante.id = :idCuenta")
+                    .setParameter("idCuenta", id)
+                    .executeUpdate();
+
+            if (cuenta.getContribuyente() != null) {
+                Long idContribuyente = cuenta.getContribuyente().getId();
+
+                em.createQuery("UPDATE Hecho h SET h.contribuyente = null WHERE h.contribuyente.id = :idContribuyente")
+                        .setParameter("idContribuyente", idContribuyente)
+                        .executeUpdate();
+            }
+
+            cuenta.getRoles().clear();
+            em.merge(cuenta);
+            em.flush();
+
+
+            em.remove(cuenta);
+            em.getTransaction().commit();
+
+            ctx.status(HttpStatus.NO_CONTENT);
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(Map.of("error", "Error interno: " + e.getMessage()));
+        } finally {
+            em.close();
+        }
+    }
+
+}

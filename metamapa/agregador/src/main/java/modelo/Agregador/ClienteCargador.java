@@ -1,5 +1,6 @@
 package modelo.Agregador;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import kong.unirest.HttpResponse;
@@ -23,9 +24,10 @@ public class ClienteCargador {
     public ClienteCargador() {
         this.mapper = new ObjectMapper();
         this.mapper.registerModule(new JavaTimeModule());
+        this.mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
-    // CLASE AUXILIAR PARA TRANSPORTAR DATOS EN MEMORIA
+
     public static class ArchivoMemoria {
         public String nombre;
         public byte[] contenido;
@@ -36,7 +38,7 @@ public class ClienteCargador {
         }
     }
 
-    //Recibe lista de ArchivoMemoria en vez de UploadedFile
+
     public Hecho publicarHecho(Map<String, Object> campos, List<ArchivoMemoria> archivos) throws Exception {
 
         Map<String, Object> camposParaUnirest = new java.util.HashMap<>(campos);
@@ -45,7 +47,7 @@ public class ClienteCargador {
                 .fields(camposParaUnirest);
 
         for (ArchivoMemoria file : archivos) {
-            // Enviamos los bytes al microservicio
+
             request.field("archivos", file.contenido, file.nombre);
         }
 

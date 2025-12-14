@@ -1,73 +1,154 @@
-package middlewares;
+package Middlewares;
 
-import com.auth0.jwk.Jwk;
 import com.auth0.jwk.JwkProvider;
-import com.auth0.jwk.UrlJwkProvider;
+import com.auth0.jwk.JwkProviderBuilder;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.auth0.jwt.interfaces.JWTVerifier;
 import io.javalin.http.Context;
-import io.javalin.http.HandlerType; // Importar esto
+import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.UnauthorizedResponse;
 import java.net.URL;
 import java.security.interfaces.RSAPublicKey;
-import java.util.List;
-import java.util.Map;
-import java.util.Collections;
+import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
+import modelo.Colecciones.Contribuyente;
+import modelo.Colecciones.Cuenta;
+import persistencia.RepositorioCuentas;
+import util.JwtService;
 
 public class AuthMiddleware {
 
-    // ... (configuración estática igual que antes) ...
-    private static final String JWKS_URL = "http://keycloak:8080/realms/metamapa/protocol/openid-connect/certs";
-    private static JwkProvider provider;
+    private static final String KEYCLOAK_URL = "http://keycloak:8080/realms/metamapa";
+    private static JwkProvider jwkProvider;
 
     static {
         try {
-            provider = new UrlJwkProvider(new URL(JWKS_URL));
+            jwkProvider = new JwkProviderBuilder(new URL(KEYCLOAK_URL + "/protocol/openid-connect/certs"))
+                    .cached(10, 24, TimeUnit.HOURS)
+                    .build();
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("⚠️ [AuthMiddleware] Error iniciando JwkProvider: " + e.getMessage());
         }
     }
 
     public static void validarToken(Context ctx) {
-        // === CORRECCIÓN CORS: Permitir OPTIONS sin autenticación ===
-        if (ctx.method().equals(HandlerType.OPTIONS)) {
-            return; // Dejar pasar, el handler de OPTIONS en Main.java responderá 200
-        }
-        // ===========================================================
+        validarToken(ctx, false);
+    }
 
+    public static void validarTokenOpcional(Context ctx) {
+        if (ctx.header("Authorization") != null) {
+            try {
+                validarToken(ctx, false);
+            } catch (Exception e) {
+                System.out.println("ℹ️ [AuthMiddleware] Token opcional inválido: " + e.getMessage());
+            }
+        }
+    }
+
+    public void verificarAdmin(Context ctx) {
+        validarToken(ctx, true);
+    }
+
+    private static void validarToken(Context ctx, boolean requiereAdmin) {
         String header = ctx.header("Authorization");
+
         if (header == null || !header.startsWith("Bearer ")) {
-            throw new UnauthorizedResponse("Token faltante");
+            System.out.println("❌ [AuthMiddleware] Token faltante o mal formado en: " + ctx.path());
+            throw new UnauthorizedResponse("Token faltante o formato inválido");
         }
 
         String token = header.substring(7);
 
         try {
             DecodedJWT jwt = JWT.decode(token);
-            Jwk jwk = provider.get(jwt.getKeyId());
-            Algorithm algorithm = Algorithm.RSA256((RSAPublicKey) jwk.getPublicKey(), null);
-            algorithm.verify(jwt);
+            String issuer = jwt.getIssuer();
 
-            // --- DATOS BÁSICOS ---
-            ctx.attribute("keycloak_id", jwt.getSubject());
-            ctx.attribute("username", jwt.getClaim("preferred_username").asString());
-            ctx.attribute("email", jwt.getClaim("email").asString());
-            ctx.attribute("given_name", jwt.getClaim("given_name").asString());
-            ctx.attribute("family_name", jwt.getClaim("family_name").asString());
+            if ("metamapa-local".equals(issuer)) {
+                // --- CASO 1: TOKEN LOCAL (ADMIN) ---
+                DecodedJWT validLocal = util.JwtService.validateToken(token);
+                if (validLocal == null) {
+                    System.out.println("❌ [AuthMiddleware] Token local inválido.");
+                    throw new Exception("Firma del token local inválida o expirada.");
+                }
 
-            // --- EXTRAER ROLES ---
-            Map<String, Object> realmAccess = jwt.getClaim("realm_access").asMap();
-            List<String> keycloakRoles = Collections.emptyList();
+                Long id = Long.parseLong(validLocal.getSubject());
+                Cuenta cuenta = RepositorioCuentas.getInstancia().buscarPorId(id);
 
-            if (realmAccess != null && realmAccess.containsKey("roles")) {
-                keycloakRoles = (List<String>) realmAccess.get("roles");
+                if (cuenta == null) {
+                    System.out.println("❌ [AuthMiddleware] ID Usuario " + id + " no encontrado.");
+                    throw new UnauthorizedResponse("Usuario local no encontrado.");
+                }
+
+                // --- CORRECCIÓN: AUTOCURACIÓN DE CONTRIBUYENTE ---
+                // Si el Admin existe pero no tiene contribuyente (ej: base vieja), lo creamos ahora.
+                if (cuenta.getContribuyente() == null) {
+                    System.out.println("🔧 [AuthMiddleware] Reparando Admin sin perfil de contribuyente...");
+                    Contribuyente c = new Contribuyente();
+                    c.setNombre("Administrador");
+                    c.setApellido("Local");
+                    c.setFechaNacimiento(LocalDate.of(2000, 1, 1));
+
+                    cuenta.setContribuyente(c);
+                    RepositorioCuentas.getInstancia().actualizar(cuenta);
+                    System.out.println("✅ [AuthMiddleware] Perfil de contribuyente creado para Admin.");
+                }
+                // -------------------------------------------------
+
+                if (requiereAdmin && !Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
+                    throw new ForbiddenResponse("Usuario local sin permisos de Administrador.");
+                }
+
+                ctx.attribute("usuario", cuenta);
+
+            } else {
+                // --- CASO 2: TOKEN KEYCLOAK ---
+                if (jwkProvider == null) {
+                    throw new Exception("Proveedor Keycloak no disponible.");
+                }
+
+                RSAPublicKey publicKey = (RSAPublicKey) jwkProvider.get(jwt.getKeyId()).getPublicKey();
+                Algorithm algorithm = Algorithm.RSA256(publicKey, null);
+
+                JWTVerifier verifier = JWT.require(algorithm).acceptLeeway(60).build();
+                verifier.verify(token);
+
+                String keycloakId = jwt.getSubject();
+                Cuenta cuenta = RepositorioCuentas.getInstancia().buscarPorKeycloakId(keycloakId);
+
+                // Auto-provisioning (JIT)
+                if (cuenta == null) {
+                    cuenta = new Cuenta();
+                    cuenta.setKeycloakId(keycloakId);
+                    String email = jwt.getClaim("email").asString();
+                    String username = jwt.getClaim("preferred_username").asString();
+                    String givenName = jwt.getClaim("given_name").asString();
+                    String familyName = jwt.getClaim("family_name").asString();
+
+                    cuenta.setEmail(email);
+                    cuenta.setUser(username != null ? username : "user_" + keycloakId.substring(0,8));
+
+                    Contribuyente nuevoContribuyente = new Contribuyente();
+                    nuevoContribuyente.setNombre(givenName != null ? givenName : "Usuario");
+                    nuevoContribuyente.setApellido(familyName != null ? familyName : "Keycloak");
+                    nuevoContribuyente.setFechaNacimiento(LocalDate.of(2000, 1, 1));
+
+                    cuenta.setContribuyente(nuevoContribuyente);
+
+                    RepositorioCuentas.getInstancia().actualizar(cuenta);
+                }
+
+                if (requiereAdmin && !Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
+                    throw new ForbiddenResponse("Usuario Keycloak sin rol de Admin.");
+                }
+
+                ctx.attribute("usuario", cuenta);
             }
 
-            ctx.attribute("keycloak_roles", keycloakRoles);
-
         } catch (Exception e) {
-            throw new UnauthorizedResponse("Token inválido: " + e.getMessage());
+            System.out.println("❌ [AuthMiddleware] Error Auth: " + e.getMessage());
+            throw new UnauthorizedResponse("Autenticación fallida: " + e.getMessage());
         }
     }
 }

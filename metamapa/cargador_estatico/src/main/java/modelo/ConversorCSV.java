@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -21,15 +24,23 @@ public class ConversorCSV implements Conversor {
         ArrayList<HechoDTO> hechos = new ArrayList<>();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+        Path path = Paths.get("/app/datasets/" + nombreArchivoClasspath);
+
+        if (!Files.exists(path)) {
+            System.err.println("Archivo no encontrado: " + path);
+            return hechos;
+        }
+
+
         // El try-with-resources se encarga de cerrar los streams automáticamente
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(nombreArchivoClasspath)) {
+        try (InputStream inputStream = Files.newInputStream(path)) {
 
             // Esta validación es CRUCIAL. Si el archivo no se encuentra, inputStream será null.
-            if (inputStream == null) {
+            /*if (inputStream == null) {
                 System.err.println("FATAL: Archivo CSV no encontrado en el classpath: " + nombreArchivoClasspath);
                 System.err.println("Asegúrate de que el archivo esté en 'src/main/resources/data/'");
                 return hechos; // Devolvemos una lista vacía para no romper la aplicación
-            }
+            }*/
 
 
             try (InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
