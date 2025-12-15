@@ -213,7 +213,7 @@ fixLeafletIcons();
 
 const router = useRouter();
 
-// --- ESTADO Y VALIDACIÓN DE AUTH ---
+
 const modalLoginVisible = ref(false);
 
 const irALogin = () => {
@@ -223,7 +223,7 @@ const irALogin = () => {
 const volverAlFeed = () => {
   router.push('/novedades');
 };
-// -----------------------------------
+
 
 const form = reactive({
   titulo: '',
@@ -265,10 +265,10 @@ let map = null;
 let marker = null;
 
 onMounted(async () => {
-  // ✅ VERIFICAR AUTENTICACIÓN AL ENTRAR
+
   if (!userStore.isAuthenticated) {
     modalLoginVisible.value = true;
-    return; // No inicializamos mapa ni GPS para ahorrar recursos si no puede postear
+    return;
   }
 
   initMap();
@@ -378,7 +378,7 @@ const handleFileUpload = (event) => {
 };
 
 const submitHecho = async () => {
-  // Doble verificación de seguridad
+
   if (!userStore.isAuthenticated) {
     modalLoginVisible.value = true;
     return;
