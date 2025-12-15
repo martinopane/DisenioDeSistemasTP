@@ -19,8 +19,7 @@ public class Main {
     public static void main(String[] args) throws JsonProcessingException, InterruptedException {
         Importador importador = new Importador();
 
-        /*
-        Timer timer = new Timer();
+        /*Timer timer = new Timer();
         GeneradorEstadisticas generador = new GeneradorEstadisticas();
         timer.scheduleAtFixedRate(generador, 180000, 3600000);*/
 

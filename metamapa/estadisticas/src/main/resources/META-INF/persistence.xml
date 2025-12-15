@@ -26,12 +26,12 @@
             <property name="hibernate.connection.username" value="root"/>
             <property name="hibernate.connection.password" value="foobarbaz"/>
             -->
-            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
             <!-- <property name="hibernate.hbm2ddl.auto" value="update"/> -->
 
             <!--<property name="hibernate.dialect" value="org.hibernate.dialect.MySQL57Dialect"/>-->
             <!--      <property name="hibernate.hbm2ddl.auto" value="update"/>-->
-            <property name="hibernate.hikari.leakDetectionThreshold" value="500"/>
+            <property name="hibernate.hikari.leakDetectionThreshold" value="5000"/>
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
 

@@ -21,16 +21,6 @@ public class Categoria {
     @Column(name = "cantidadHechosTotales")
     private int hechosTotales;
 
-    public int hechosTotales(){
-        int cantidad = 0;
-
-        for (EstadisticaHora e : estadisticaHoras) {
-            cantidad += e.getCantidad();
-        }
-
-        return cantidad;
-    }
-
     public void calcularEstadisticas(Hecho hecho){
         if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia().getNombre()) && e.getReporte() == null)){
             EstadisticaProvinciaCategoria nuevaEstadistica = new EstadisticaProvinciaCategoria(hecho.getProvincia(), 0);
@@ -124,16 +114,6 @@ public class Categoria {
         this.estadisticaHoras = estadisticaHoras;
     }
 
-    public void addEstadisticaProvincia(EstadisticaProvinciaCategoria estadistica){
-        estadistica.setCategoria(this);
-        estadisticasProvincias.add(estadistica);
-    }
-
-    public void addEstadisticaHora(EstadisticaHoraCategoria estadistica){
-        estadistica.setCategoria(this);
-        estadisticaHoras.add(estadistica);
-    }
-
 
     public long getId() {
         return id;
@@ -145,10 +125,6 @@ public class Categoria {
 
     public int getHechosTotales() {
         return hechosTotales;
-    }
-
-    public void setHechosTotales(int hechosTotales) {
-        this.hechosTotales = hechosTotales;
     }
 
 

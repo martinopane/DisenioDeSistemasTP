@@ -30,8 +30,4 @@ public class RepositorioEstadisticasSolicitudes {
                 .getResultList();
         return res.isEmpty() ? null : res.get(0);
     }
-
-    public EstadisticaSolicitudes update(EntityManager em, EstadisticaSolicitudes e){
-        return em.merge(e);
-    }
 }

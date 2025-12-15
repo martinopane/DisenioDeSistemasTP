@@ -27,24 +27,8 @@ public class RepositorioColecciones {
         return coleccion;
     }
 
-    public Coleccion saveOrGetColeccion(EntityManager em, Coleccion coleccion){
-        Coleccion existente = findByHandle(em, coleccion.getHandle());
-        if(existente != null) return existente;
-        em.persist(coleccion);
-        return coleccion;
-    }
-
     public Coleccion findById(EntityManager em, Long id){
         return em.find(Coleccion.class, id);
-    }
-
-    public Coleccion findByHandle(EntityManager em, String handle){
-        List<Coleccion> res = em.createQuery(
-                        "SELECT c FROM Coleccion c WHERE c.handle = :handle", Coleccion.class)
-                .setParameter("handle", handle)
-                .setMaxResults(1)
-                .getResultList();
-        return res.isEmpty() ? null : res.get(0);
     }
 
     public List<Coleccion> listAll(EntityManager em){

@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-// RepositorioEstadisticaProvinciaCategoria.java
 public class RepositorioEstadisticaProvinciaCategoria {
     private static RepositorioEstadisticaProvinciaCategoria instancia;
     private RepositorioEstadisticaProvinciaCategoria(){}

@@ -22,7 +22,7 @@ public class BDUtils {
             props.put("jakarta.persistence.jdbc.user", System.getenv("DB_USER"));
             props.put("jakarta.persistence.jdbc.password", System.getenv("DB_PASS"));
             // Propiedades de Hibernate que también son necesarias
-            props.put("hibernate.hbm2ddl.auto", "create-drop");
+            props.put("hibernate.hbm2ddl.auto", "update");
             props.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
 
 
@@ -41,27 +41,6 @@ public class BDUtils {
 
     public static EntityManager getEntityManager() {
         return entityManagerFactory.createEntityManager();
-    }
-
-    public static void comenzarTransaccion(EntityManager em) {
-        EntityTransaction tx = em.getTransaction();
-        if (!tx.isActive()) {
-            tx.begin();
-        }
-    }
-
-    public static void commit(EntityManager em) {
-        EntityTransaction tx = em.getTransaction();
-        if (tx.isActive()) {
-            tx.commit();
-        }
-    }
-
-    public static void rollback(EntityManager em) {
-        EntityTransaction tx = em.getTransaction();
-        if (tx.isActive()) {
-            tx.rollback();
-        }
     }
 
 }

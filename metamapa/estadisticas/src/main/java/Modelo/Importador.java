@@ -43,6 +43,10 @@ public class Importador {
         List<Coleccion> colecciones = importarColecciones();
         List<Solicitud> solicitudes = importarSolicitudes();
 
+        /*System.out.println("Hechos: " + hechos.size());
+        System.out.println("Colecciones: " + colecciones.size());
+        System.out.println("Solicitudes: " + solicitudes.size());*/
+
         for(Coleccion coleccion : colecciones){
             List<Hecho> hechosColeccion = importarHechosColeccion(coleccion.getHandle());
             hechos.forEach(hecho -> {
@@ -96,7 +100,7 @@ public class Importador {
         catch (Exception e){
             e.printStackTrace();
             System.err.println("Error al conectar con el servicio de hechos: " + e.getMessage());
-            return null;
+            return new ArrayList<>();
         }
 
     }
@@ -201,8 +205,5 @@ public class Importador {
             System.err.println("Error al conectar con el servicio de hechos: " + e.getMessage());
             return null;
         }
-
-
-
     }
 }
