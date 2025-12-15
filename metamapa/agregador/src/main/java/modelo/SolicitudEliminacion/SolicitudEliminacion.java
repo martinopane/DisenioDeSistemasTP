@@ -23,8 +23,8 @@ public class SolicitudEliminacion {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
-    @JoinColumn(name = "id_solicitante", nullable = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_solicitante")
     private Cuenta solicitante;
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
@@ -43,14 +43,10 @@ public class SolicitudEliminacion {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaResolucion;
 
-    @JsonIgnore
-
-    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
-    @JoinColumn(name = "hecho_id", nullable = false)
+    @OneToOne
     private Hecho hecho;
 
-    @Transient
-    private DetectorSpam detector;
+
 
     /*public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.id = id;
@@ -71,6 +67,9 @@ public class SolicitudEliminacion {
     }*/
 
     public SolicitudEliminacion() {
+        this.fechaSolicitud = LocalDate.now();
+
+        this.estado = new EstadoPendiente();
     }
 
     /*public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
@@ -86,19 +85,17 @@ public class SolicitudEliminacion {
 
 
     public SolicitudEliminacion(String descripcion, LocalDate fecha, Cuenta solicitante, Hecho hecho) {
-        this.descripcion = descripcion;
+        this.setDescripcion(descripcion);
         this.fechaSolicitud = fecha;
         this.solicitante = solicitante;
         this.hecho = hecho;
-        this.detector = DetectorSpam.getInstancia();
 
-        if (detector.esSpam(descripcion)) {
-            this.estado = new EstadoSpam();
-            this.fechaResolucion = LocalDate.now();
-        } else {
+        if (this.estado == null) {
             this.estado = new EstadoPendiente();
         }
+
     }
+
 
     public static boolean esValida(SolicitudEliminacion solicitud, List<String> errores) {
         if (solicitud == null) {
@@ -140,7 +137,7 @@ public class SolicitudEliminacion {
         }
 
         if (this.estado != null) {
-            // Usamos getNombre para que el frontend reciba "PENDIENTE", "ACEPTADO", etc.
+
             map.put("estado", this.estado.getNombre());
         } else {
             map.put("estado", null);
@@ -152,10 +149,27 @@ public class SolicitudEliminacion {
     public Integer getId() { return id; }
     public EstadoSolicitud getEstado() { return this.estado; }
     public String getDescripcion() { return descripcion; }
-    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+
+
+        if (DetectorSpam.getInstancia().esSpam(descripcion)) {
+
+            this.estado = new EstadoSpam();
+            this.fechaResolucion = LocalDate.now();
+            System.out.println(">>> SPAM DETECTADO: Estado cambiado a SPAM (Rechazo automático).");
+        }
+    }
     public Cuenta getSolicitante() { return solicitante; }
     public void setSolicitante(Cuenta cuenta) { this.solicitante = cuenta; }
-    public void setEstado(EstadoSolicitud estado) { this.estado = estado; }
+    public void setEstado(EstadoSolicitud nuevoEstado) {
+
+        if (this.estado instanceof EstadoSpam) {
+            System.out.println(">>> BLOQUEO: No se puede cambiar el estado de una solicitud SPAM.");
+            return;
+        }
+        this.estado = nuevoEstado;
+    }
     public Cuenta getResueltoPor() { return resueltoPor; }
     public void setResueltoPor(Cuenta resueltoPor) { this.resueltoPor = resueltoPor; }
     public LocalDate getFechaResolucion() { return fechaResolucion; }
