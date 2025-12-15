@@ -334,4 +334,35 @@ public class RepositorioHechos {
         }
     }
 
+    public List<Hecho> buscarPaginados(int pagina, int tamanio, String orden) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            int offset = (pagina - 1) * tamanio;
+
+            // Lógica de ordenamiento dinámico
+            String orderByClause = "h.fechaHecho DESC"; // Default: Más nuevos primero (por fecha del suceso)
+
+            if ("titulo_asc".equals(orden)) {
+                orderByClause = "h.titulo ASC";
+            } else if ("titulo_desc".equals(orden)) {
+                orderByClause = "h.titulo DESC";
+            } else if ("antiguos".equals(orden)) {
+                orderByClause = "h.fechaHecho ASC";
+            }
+
+            String jpql = "SELECT h FROM Hecho h " +
+                    "LEFT JOIN FETCH h.categoria " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "WHERE h.visible = true " +
+                    "ORDER BY " + orderByClause;
+
+            return em.createQuery(jpql, Hecho.class)
+                    .setFirstResult(offset)
+                    .setMaxResults(tamanio)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
 }

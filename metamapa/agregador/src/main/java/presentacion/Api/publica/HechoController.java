@@ -65,6 +65,7 @@ public class HechoController {
         try {
             String paginaRaw = ctx.queryParam("page");
             String limiteRaw = ctx.queryParam("limit");
+            String orden = ctx.queryParam("sort");
 
             List<Hecho> hechos;
 
@@ -79,7 +80,9 @@ public class HechoController {
                 int limite = ctx.queryParamAsClass("limit", Integer.class)
                         .check(l -> l > 0, "limit debe ser > 0")
                         .get();
-                hechos = repositorioHechos.buscarPaginados(pagina, limite);
+
+
+                hechos = repositorioHechos.buscarPaginados(pagina, limite, orden);
             } else {
                 ctx.status(HttpStatus.BAD_REQUEST)
                         .result("Debe enviar page y limit juntos, o ninguno");

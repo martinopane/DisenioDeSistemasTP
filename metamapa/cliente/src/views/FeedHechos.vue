@@ -3,25 +3,43 @@
     <div class="max-w-2xl mx-auto px-4">
 
       <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-0">
-        <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Últimos Sucesos</h1>
+          <p class="text-xs text-slate-500 font-medium mt-1">
+            Mostrando {{ hechos.length }} sucesos
+          </p>
+        </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 md:gap-4">
+
+          <div class="relative">
+            <select v-model="filtroOrden" @change="cambiarOrden"
+                    class="appearance-none bg-white border border-slate-300 text-slate-700 text-sm font-medium py-1.5 pl-3 pr-8 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer transition-all hover:bg-slate-50">
+              <option value="fecha_desc">📅 Más Nuevos</option>
+              <option value="antiguos">🗓️ Más Antiguos</option>
+              <option value="titulo_asc">🔤 Título (A-Z)</option>
+              <option value="titulo_desc">🔠 Título (Z-A)</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+          </div>
+
           <button @click="$router.push('/busqueda')"
                   class="bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 font-medium py-1.5 px-3 rounded-lg border border-slate-300 shadow-sm transition-all text-sm flex items-center gap-2">
             <svg class="w-4 h-4 text-slate-500 hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-            Filtrar
+            <span class="hidden sm:inline">Filtrar</span>
           </button>
 
-          <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-            Actualizar
+          <button @click="recargarTodo" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1 transition-colors p-2 hover:bg-blue-50 rounded-lg" title="Recargar">
+            <svg class="w-4 h-4" :class="{'animate-spin': cargando && hechos.length === 0}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           </button>
         </div>
       </div>
 
       <div v-if="cargando && hechos.length === 0" class="flex flex-col items-center justify-center py-20">
         <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mb-4"></div>
-        <p class="text-slate-400 text-sm">Buscando reportes...</p>
+        <p class="text-slate-400 text-sm">Cargando sucesos...</p>
       </div>
 
       <div v-else-if="hechos.length === 0 && !cargando" class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">
@@ -115,20 +133,16 @@
     </div>
 
     <div v-if="modalLoginVisible" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-fade-in">
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 transform transition-all scale-100 text-center">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 text-center transform transition-all scale-100">
         <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 mb-4">
-          <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
+          <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
         </div>
         <h3 class="text-lg font-bold text-slate-900 mb-2">Inicia Sesión</h3>
         <p class="text-sm text-slate-500 mb-6 leading-relaxed">
           Para realizar acciones como solicitar la baja de un suceso, necesitas tener una cuenta activa.
         </p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-          <button @click="modalLoginVisible = false" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">
-            Cancelar
-          </button>
+          <button @click="modalLoginVisible = false" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">Cancelar</button>
           <button @click="irALogin" class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2">
             Ir a Conectarse
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
@@ -203,6 +217,7 @@ const hechos = ref([]);
 const cargando = ref(false);
 const paginaActual = ref(1);
 const hayMasDatos = ref(true);
+const filtroOrden = ref('fecha_desc'); // ✅ Estado para el filtro
 
 const modalAbierto = ref(false);
 const modalLoginVisible = ref(false);
@@ -220,18 +235,19 @@ const mostrarNotificacion = (mensaje) => {
   }, 4000);
 };
 
-
+// --- LOGICA DE CARGA ORIGINAL CON SOPORTE DE ORDENAMIENTO ---
 const cargarPagina = async () => {
   if (cargando.value) return;
   cargando.value = true;
 
   try {
-    const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}`);
+    // ✅ Enviamos el parámetro 'sort' al backend
+    const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}&sort=${filtroOrden.value}`);
 
     if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
 
     if (paginaActual.value === 1) hechos.value = data;
-    else hechos.value.push(...data); // ✅ Se mantiene la lógica de agregar abajo
+    else hechos.value.push(...data);
 
   } catch (error) {
     console.error("Error cargando feed:", error);
@@ -241,11 +257,21 @@ const cargarPagina = async () => {
 };
 
 const cargarMas = () => { paginaActual.value++; cargarPagina(); };
-const recargarTodo = () => { hechos.value = []; paginaActual.value = 1; hayMasDatos.value = true; cargarPagina(); };
+
+const recargarTodo = () => {
+  hechos.value = [];
+  paginaActual.value = 1;
+  hayMasDatos.value = true;
+  cargarPagina();
+};
+
+// ✅ Nueva función para manejar el cambio del select
+const cambiarOrden = () => {
+  recargarTodo();
+};
 
 const abrirModalEliminacion = (hecho) => {
   if (!userStore.isAuthenticated) {
-
     modalLoginVisible.value = true;
     return;
   }
@@ -254,9 +280,7 @@ const abrirModalEliminacion = (hecho) => {
   modalAbierto.value = true;
 };
 
-const irALogin = () => {
-  router.push('/login');
-};
+const irALogin = () => { router.push('/login'); };
 
 const cerrarModal = () => {
   modalAbierto.value = false;
