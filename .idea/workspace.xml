@@ -4,9 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
+    <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="Merge branch 'main' of https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/CrearHecho.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/HechoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -252,7 +253,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765506921080</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="Merge branch 'main' of https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml">
+      <option name="closed" value="true" />
+      <created>1765824222423</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1765824222423</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -283,6 +292,12 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="detector de spam andando" />
+    <MESSAGE value="detector de spam" />
+    <MESSAGE value="Merge branch 'main' of https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml" />
+    <option name="LAST_COMMIT_MESSAGE" value="Merge branch 'main' of https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

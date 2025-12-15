@@ -186,14 +186,25 @@
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
     >
-      <div v-if="toast.visible" class="fixed bottom-6 right-6 z-[300] bg-white border-l-4 border-green-500 rounded-lg shadow-2xl p-4 flex items-center gap-4 max-w-sm animate-slide-up">
-        <div class="flex-shrink-0 bg-green-100 rounded-full p-2">
-          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      <div v-if="toast.visible"
+           class="fixed bottom-6 right-6 z-[300] bg-white border-l-4 rounded-lg shadow-2xl p-4 flex items-center gap-4 max-w-sm animate-slide-up"
+           :class="toast.tipo === 'error' ? 'border-red-500' : 'border-green-500'">
+
+        <div class="flex-shrink-0 rounded-full p-2"
+             :class="toast.tipo === 'error' ? 'bg-red-100' : 'bg-green-100'">
+
+          <svg v-if="toast.tipo !== 'error'" class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+
+          <svg v-else class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
         </div>
+
         <div>
-          <h4 class="font-bold text-slate-900 text-sm">¡Solicitud Enviada!</h4>
+          <h4 class="font-bold text-slate-900 text-sm">
+            {{ toast.tipo === 'error' ? '¡Solicitud Rechazada!' : '¡Solicitud Enviada!' }}
+          </h4>
           <p class="text-slate-600 text-xs mt-0.5 leading-snug">{{ toast.mensaje }}</p>
         </div>
+
         <button @click="toast.visible = false" class="ml-auto text-slate-400 hover:text-slate-600">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
@@ -217,7 +228,7 @@ const hechos = ref([]);
 const cargando = ref(false);
 const paginaActual = ref(1);
 const hayMasDatos = ref(true);
-const filtroOrden = ref('fecha_desc'); // ✅ Estado para el filtro
+const filtroOrden = ref('fecha_desc');
 
 const modalAbierto = ref(false);
 const modalLoginVisible = ref(false);
@@ -225,23 +236,23 @@ const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
-const toast = ref({ visible: false, mensaje: '' });
+
+const toast = ref({ visible: false, mensaje: '', tipo: 'success' });
 const imagenLightbox = ref(null);
 
-const mostrarNotificacion = (mensaje) => {
-  toast.value = { visible: true, mensaje };
+
+const mostrarNotificacion = (mensaje, tipo = 'success') => {
+  toast.value = { visible: true, mensaje, tipo };
   setTimeout(() => {
     toast.value.visible = false;
   }, 4000);
 };
 
-// --- LOGICA DE CARGA ORIGINAL CON SOPORTE DE ORDENAMIENTO ---
 const cargarPagina = async () => {
   if (cargando.value) return;
   cargando.value = true;
 
   try {
-    // ✅ Enviamos el parámetro 'sort' al backend
     const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}&sort=${filtroOrden.value}`);
 
     if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
@@ -265,7 +276,6 @@ const recargarTodo = () => {
   cargarPagina();
 };
 
-// ✅ Nueva función para manejar el cambio del select
 const cambiarOrden = () => {
   recargarTodo();
 };
@@ -287,18 +297,25 @@ const cerrarModal = () => {
   hechoParaEliminar.value = null;
 };
 
+
 const enviarSolicitudEliminacion = async () => {
   if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");
 
   enviandoSolicitud.value = true;
   try {
-    await axiosClient.post('/solicitudes', {
+    const response = await axiosClient.post('/solicitudes', {
       id_hecho: String(hechoParaEliminar.value.id),
       descripcion: motivoEliminacion.value
     });
 
     cerrarModal();
-    mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.");
+
+
+    if (response.data && response.data.estado === 'SPAM') {
+      mostrarNotificacion("El sistema ha rechazado la solicitud automáticamente por detectar contenido sospechoso (SPAM).", 'error');
+    } else {
+      mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.", 'success');
+    }
 
   } catch (e) {
     console.error(e);

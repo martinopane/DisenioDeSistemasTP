@@ -251,6 +251,10 @@ public class HechoController {
 
             repositorioSolicitudes.guardar(solicitud);
             ctx.status(HttpStatus.CREATED).json(solicitud.toMap());
+            ctx.json(Map.of(
+                    "mensaje", "Solicitud creada",
+                    "estado", solicitud.getEstado().getNombre()
+            ));
 
         } catch (Exception e) {
             ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json("Error al crear solicitud");
