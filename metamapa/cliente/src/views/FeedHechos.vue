@@ -114,6 +114,29 @@
 
     </div>
 
+    <div v-if="modalLoginVisible" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-fade-in">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 transform transition-all scale-100 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 mb-4">
+          <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">Inicia Sesión</h3>
+        <p class="text-sm text-slate-500 mb-6 leading-relaxed">
+          Para realizar acciones como solicitar la baja de un suceso, necesitas tener una cuenta activa.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button @click="modalLoginVisible = false" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">
+            Cancelar
+          </button>
+          <button @click="irALogin" class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2">
+            Ir a Conectarse
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div v-if="modalAbierto" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
       <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all scale-100">
         <h3 class="font-bold text-slate-800 mb-4 text-lg">Solicitar Eliminación</h3>
@@ -170,29 +193,25 @@
 import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
 import { userStore } from '../stores/userStore';
+import { useRouter } from 'vue-router';
 
-
+const router = useRouter();
 const config = window.config;
 const LIMITE_POR_PAGINA = 20;
-
 
 const hechos = ref([]);
 const cargando = ref(false);
 const paginaActual = ref(1);
 const hayMasDatos = ref(true);
 
-
 const modalAbierto = ref(false);
+const modalLoginVisible = ref(false);
 const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
-
 const toast = ref({ visible: false, mensaje: '' });
-
-
 const imagenLightbox = ref(null);
-
 
 const mostrarNotificacion = (mensaje) => {
   toast.value = { visible: true, mensaje };
@@ -208,9 +227,12 @@ const cargarPagina = async () => {
 
   try {
     const { data } = await axiosClient.get(`/hechos?page=${paginaActual.value}&limit=${LIMITE_POR_PAGINA}`);
+
     if (data.length < LIMITE_POR_PAGINA) hayMasDatos.value = false;
+
     if (paginaActual.value === 1) hechos.value = data;
-    else hechos.value.push(...data);
+    else hechos.value.push(...data); // ✅ Se mantiene la lógica de agregar abajo
+
   } catch (error) {
     console.error("Error cargando feed:", error);
   } finally {
@@ -221,15 +243,19 @@ const cargarPagina = async () => {
 const cargarMas = () => { paginaActual.value++; cargarPagina(); };
 const recargarTodo = () => { hechos.value = []; paginaActual.value = 1; hayMasDatos.value = true; cargarPagina(); };
 
-
 const abrirModalEliminacion = (hecho) => {
   if (!userStore.isAuthenticated) {
-    alert("Debes iniciar sesión para reportar un hecho.");
+
+    modalLoginVisible.value = true;
     return;
   }
   hechoParaEliminar.value = hecho;
   motivoEliminacion.value = '';
   modalAbierto.value = true;
+};
+
+const irALogin = () => {
+  router.push('/login');
 };
 
 const cerrarModal = () => {
@@ -247,7 +273,6 @@ const enviarSolicitudEliminacion = async () => {
       descripcion: motivoEliminacion.value
     });
 
-
     cerrarModal();
     mostrarNotificacion("La solicitud ha sido recibida correctamente y será revisada por un administrador.");
 
@@ -259,26 +284,17 @@ const enviarSolicitudEliminacion = async () => {
   }
 };
 
-
 const abrirLightbox = (url) => { imagenLightbox.value = url; };
 const cerrarLightbox = () => { imagenLightbox.value = null; };
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
 const formatearFecha = (fecha) => {
   if (!fecha) return '';
-
-  // Caso 1: Array que envía Java [2001, 2, 18]
   if (Array.isArray(fecha)) {
     const [anio, mes, dia] = fecha;
-    // Rellenamos con 0 a la izquierda si es necesario (ej: 2 -> 02)
-    const diaStr = String(dia).padStart(2, '0');
-    const mesStr = String(mes).padStart(2, '0');
-    return `${diaStr}/${mesStr}/${anio}`;
+    return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
   }
-
-  // Caso 2: String clásico "2001-02-18" (Fallback)
   if (typeof fecha === 'string') {
-    // Si viene con formato fecha-hora, cortamos
     const simpleDate = fecha.split('T')[0];
     if (simpleDate.includes('-')) {
       const [anio, mes, dia] = simpleDate.split('-');
@@ -286,7 +302,6 @@ const formatearFecha = (fecha) => {
     }
     return fecha;
   }
-
   return fecha;
 };
 
