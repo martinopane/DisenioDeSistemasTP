@@ -583,6 +583,8 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
 
+      CLIENT_URL: ${CLIENT_URL}
+
     depends_on:
       - traefik
     restart: unless-stopped
