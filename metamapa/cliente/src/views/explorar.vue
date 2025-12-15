@@ -1,11 +1,7 @@
-{
-type: existing file
-fileName: dds-2025-tpa-metamapa/metamapa/cliente/src/views/explorar.vue
-content:
 <template>
-  <div class="bg-[#0f172a] min-h-screen flex justify-center">
+  <div class="bg-[#0f172a] min-h-screen flex justify-center relative">
 
-    <div class="w-full max-w-2xl border-x border-slate-800 min-h-screen">
+    <div class="w-full max-w-2xl border-x border-slate-800 min-h-screen pb-20">
 
       <div class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex justify-between items-center">
         <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
@@ -38,89 +34,128 @@ content:
 
       <div v-if="modo === 'CURADA'" class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <p>Viendo <strong>Colección Curada</strong>. Solo hechos que cumplen estrictamente los criterios definidos.</p>
+        <p>Viendo <strong>Colección Curada</strong>. Solo hechos validados por la colección.</p>
       </div>
 
       <div v-else class="p-4 bg-pink-900/20 border-b border-pink-500/30 text-pink-200 text-sm flex gap-2 items-center">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-        <p>Viendo <strong>Navegación Irrestricta</strong>. Mostrando todos los hechos disponibles sin filtrar.</p>
+        <p>Viendo <strong>Navegación Irrestricta</strong>. Mostrando todos los hechos disponibles.</p>
       </div>
 
-      <div v-if="cargando" class="p-8 flex justify-center">
-        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-500"></div>
+      <div v-if="cargando" class="p-12 flex justify-center">
+        <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-indigo-500"></div>
       </div>
 
       <div v-else>
-        <div v-if="hechos.length === 0" class="p-8 text-center text-slate-500">
-          No se encontraron hechos para mostrar en modo {{ modo.toLowerCase() }}.
+        <div v-if="hechos.length === 0" class="p-12 text-center text-slate-500 flex flex-col items-center">
+          <svg class="w-12 h-12 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+          <p>No se encontraron hechos en esta vista.</p>
         </div>
 
         <article
             v-for="hecho in hechos"
             :key="hecho.id"
-            class="p-4 border-b border-slate-800 hover:bg-slate-900/50 transition cursor-pointer flex gap-4"
+            class="p-5 border-b border-slate-800 hover:bg-slate-800/40 transition flex gap-4 group"
         >
           <div class="flex-shrink-0">
-            <div class="h-10 w-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-300">
+            <div class="h-12 w-12 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 group-hover:border-indigo-500/50 group-hover:text-indigo-400 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               </svg>
             </div>
           </div>
 
-          <div class="flex-grow">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="font-bold text-white text-base">{{ hecho.autor || 'Colaborador' }}</span>
-              <span class="text-slate-500 text-sm">@{{ hecho.fuente || 'comunidad' }}</span>
-              <span class="text-slate-500 text-sm">·</span>
-              <span class="text-slate-500 text-sm">{{ formatearFecha(hecho.fechaHecho) }}</span>
+          <div class="flex-grow min-w-0">
+
+            <div class="flex items-center flex-wrap gap-2 mb-2 text-sm">
+              <span v-if="hecho.anonimo" class="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold bg-slate-700 text-slate-300 border border-slate-600">
+                Anónimo
+              </span>
+              <span v-else-if="hecho.contribuyente" class="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold bg-green-900/30 text-green-400 border border-green-800">
+                Registrado
+              </span>
+              <span v-else class="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold bg-blue-900/30 text-blue-400 border border-blue-800">
+                {{ hecho.origen || 'Externo' }}
+              </span>
+
+              <span class="font-bold text-slate-200">{{ hecho.autor }}</span>
+              <span class="text-slate-500">·</span>
+              <span class="text-slate-500">{{ formatearFecha(hecho.fechaHecho) }}</span>
             </div>
 
-            <h3 v-if="hecho.titulo" class="text-white font-semibold text-lg mb-1">{{ hecho.titulo }}</h3>
+            <h3 class="text-white font-bold text-lg leading-tight mb-2">
+              {{ hecho.titulo || 'Hecho registrado sin título' }}
+            </h3>
 
-            <p class="text-slate-300 text-base mb-3 leading-normal">
+            <p class="text-slate-300 text-base mb-3 leading-relaxed whitespace-pre-line">
               {{ hecho.descripcion }}
             </p>
 
-            <div v-if="hecho.ubicacion" class="mt-3 rounded-xl border border-slate-700 overflow-hidden bg-slate-800 h-48 relative">
-              <div class="absolute inset-0 flex items-center justify-center text-slate-500 bg-slate-800">
-                   <span class="text-sm flex items-center gap-2">
-                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
-                      Ubicación: {{ hecho.ubicacion.latitud }}, {{ hecho.ubicacion.longitud }}
-                   </span>
+            <div v-if="hecho.ubicacion" class="flex items-center gap-1 text-xs text-indigo-400 mb-3 font-medium">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              {{ formatearUbicacion(hecho.ubicacion) }}
+            </div>
+
+            <div v-if="hecho.contenidosMultimedia && hecho.contenidosMultimedia.length > 0"
+                 class="flex gap-2 overflow-x-auto pb-2 mb-2 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+              <div
+                  v-for="media in hecho.contenidosMultimedia"
+                  :key="media.id"
+                  class="flex-shrink-0 h-40 w-64 rounded-lg overflow-hidden border border-slate-700 relative bg-black group/img cursor-zoom-in"
+                  @click="abrirLightbox(construirUrlImagen(media))"
+              >
+                <div class="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition-colors z-10"></div>
+                <img
+                    :src="construirUrlImagen(media)"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-105"
+                    alt="Evidencia multimedia"
+                    @error="manejarErrorImagen"
+                />
               </div>
             </div>
 
-            <div class="flex justify-between mt-3 text-slate-500 max-w-md">
-              <button class="flex items-center gap-2 hover:text-indigo-400 transition group">
-                <svg class="h-5 w-5 group-hover:bg-indigo-500/10 rounded-full p-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
-                <span class="text-xs">Ver en Mapa</span>
-              </button>
-            </div>
           </div>
         </article>
 
-        <div class="p-6 text-center border-b border-slate-800">
-          <button class="text-indigo-400 hover:text-indigo-300 text-sm">Fin de los resultados</button>
+        <div class="p-8 text-center text-slate-600 text-sm">
+          Fin de los resultados
         </div>
       </div>
 
     </div>
+
+    <div v-if="imagenLightbox"
+         class="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+         @click="cerrarLightbox">
+
+      <button class="absolute top-5 right-5 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition z-20">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+
+      <img :src="imagenLightbox"
+           class="max-w-full max-h-[90vh] rounded-lg shadow-2xl object-contain cursor-default select-none"
+           @click.stop />
+    </div>
+
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted } from 'vue';
 import apiClient from '../api/axiosClient';
-import { userStore } from '../stores/userStore';
 import { useRoute } from 'vue-router';
 
+
+const config = window.config || {};
+
 const route = useRoute();
-const handle = route.params.handle
+const handle = route.params.handle;
 const hechos = ref([]);
 const cargando = ref(true);
 const tituloVista = ref('Explorar');
-const modo = ref('CURADA'); // Estado del modo de navegación
+const modo = ref('CURADA');
+
+const imagenLightbox = ref(null);
 
 const scrollTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -131,10 +166,44 @@ const formatearFecha = (fecha) => {
   return new Date(fecha).toLocaleDateString('es-AR', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
+const formatearUbicacion = (u) => {
+  if (!u) return 'Ubicación desconocida';
+  const partes = [];
+  if (u.localidad) partes.push(u.localidad);
+  if (u.provincia) partes.push(u.provincia);
+  if (u.pais) partes.push(u.pais);
+  if (partes.length > 0) return partes.join(', ');
+  if (u.latitud && u.longitud) return `${u.latitud.toFixed(4)}, ${u.longitud.toFixed(4)}`;
+  return 'Ubicación sin definir';
+};
+
+const construirUrlImagen = (media) => {
+  if (!media) return '';
+  if (media.url && (media.url.startsWith('http') || media.url.startsWith('https'))) {
+    return media.url;
+  }
+  if (media.id) {
+    const baseUrl = config.API_URL || '/api';
+    return `${baseUrl}/api/multimedia/${media.id}`;
+  }
+  return '';
+};
+
+const manejarErrorImagen = (e) => {
+  e.target.style.display = 'none';
+};
+
+const abrirLightbox = (url) => {
+  if(url) imagenLightbox.value = url;
+};
+
+const cerrarLightbox = () => {
+  imagenLightbox.value = null;
+};
+
 const cargarHechos = async () => {
   cargando.value = true;
   try {
-    // Se pasa el parámetro 'modo' a la API
     const res = await apiClient.get(`/colecciones/${handle}/hechos`, {
       params: { modo: modo.value }
     });
@@ -158,4 +227,8 @@ onMounted(async () => {
   await cargarHechos();
 });
 </script>
-}
+
+<style scoped>
+.animate-fade-in { animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
