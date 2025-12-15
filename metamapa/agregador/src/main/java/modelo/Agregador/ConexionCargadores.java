@@ -9,18 +9,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import modelo.Colecciones.ExternalUbicacion; // Asegúrate que este import sea correcto
+import modelo.Colecciones.ExternalUbicacion;
 import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Fuentes.TipoFuente;
 import modelo.Colecciones.Ubicacion;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
-import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.config.RequestConfig; // IMPORTANTE
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.util.Timeout; // IMPORTANTE
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
-import org.apache.hc.core5.util.Timeout;
 import persistencia.RepositorioFuentes;
 
 import java.time.LocalDate;
@@ -34,23 +34,42 @@ public class ConexionCargadores {
     private final CloseableHttpClient httpClient;
 
     public ConexionCargadores() {
-        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO");
-        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO");
- 
+
+        String envEstatica = System.getenv("URL_CARGADOR_ESTATICO");
+        String envDinamica = System.getenv("URL_CARGADOR_DINAMICO");
+        String baseEstatica = (envEstatica != null && !envEstatica.isEmpty())
+                ? envEstatica
+                : "http://cargador_estatico_1:8084/";
+
+
+        if (!baseEstatica.endsWith("/")) {
+            baseEstatica += "/";
+        }
+        this.urlEstatica = baseEstatica;
+
+        String baseDinamica = (envDinamica != null && !envDinamica.isEmpty())
+                ? envDinamica
+                : "http://cargador_dinamico_1:8083/api/hechos";
+
+
+        if (!baseDinamica.endsWith("/api/hechos")) {
+            if (baseDinamica.endsWith("/")) {
+                baseDinamica = baseDinamica.substring(0, baseDinamica.length() - 1);
+            }
+            baseDinamica += "/api/hechos";
+        }
+        this.urlDinamica = baseDinamica;
+
+
+        System.out.println("🔌 [Config] URL Estática Normalizada: " + this.urlEstatica);
+        System.out.println("🔌 [Config] URL Dinámica Normalizada: " + this.urlDinamica);
+
         this.objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        RequestConfig config = RequestConfig.custom()
-                .setConnectTimeout(Timeout.ofMilliseconds(5000))
-                .setResponseTimeout(Timeout.ofMilliseconds(5000))
-                .build();
-
-
-        this.httpClient = HttpClients.custom()
-                .setDefaultRequestConfig(config)
-                .build();
+        this.httpClient = HttpClients.createDefault();
     }
 
 
@@ -59,19 +78,22 @@ public class ConexionCargadores {
         List<Fuente> fuentesEstaticasExistentes = RepositorioFuentes.get().findByTipoFuente(TipoFuente.ESTATICA);
         List<String> fuentesEstaticasAgregador = fuentesEstaticasExistentes.stream().map(Fuente::getUrl).toList();
         List<String> fuentesEstaticas = List.of();
+
+        // Ahora es seguro concatenar porque urlEstatica tiene "/" al final
         HttpGet request1 = new HttpGet(urlEstatica + "datasets");
+
         try (CloseableHttpResponse response = httpClient.execute(request1)) {
             int statusCode = response.getCode();
-            System.out.println("Respuesta del cargador estático: " + statusCode);
+            System.out.println("Respuesta del cargador estático (datasets): " + statusCode);
             if (statusCode >= 200 && statusCode < 300) {
                 HttpEntity entity = response.getEntity();
                 String jsonResponse = EntityUtils.toString(entity);
                 fuentesEstaticas = objectMapper.readValue(jsonResponse, new TypeReference<List<String>>() {});
             } else {
-                System.err.println("Error al obtener hechos del cargador estático. Código: " + statusCode);
+                System.err.println("Error listando datasets. Código: " + statusCode);
             }
         } catch (Exception e) {
-            System.err.println("Fallo I/O en conexión con cargador estático (" + urlEstatica + "): " + e.getMessage());
+            System.err.println("❌ Fallo I/O estático (" + urlEstatica + "): " + e.getMessage());
         }
 
         Set<String> fuentesNuevas = new HashSet<>();
@@ -86,7 +108,7 @@ public class ConexionCargadores {
             HttpGet request2 = new HttpGet(urlEstatica + "datasets/" + f);
             try (CloseableHttpResponse response = httpClient.execute(request2)) {
                 int statusCode = response.getCode();
-                System.out.println("Respuesta del cargador estático: " + statusCode);
+                System.out.println("Descargando dataset " + f + ": " + statusCode);
                 if (statusCode >= 200 && statusCode < 300) {
                     HttpEntity entity = response.getEntity();
                     String jsonResponse = EntityUtils.toString(entity);
@@ -94,14 +116,12 @@ public class ConexionCargadores {
                     hechosRaw.forEach(h -> h.setUrlFuente(f));
                     hechoDTOs.addAll(hechosRaw);
                 } else {
-                    System.err.println("Error al obtener hechos del cargador estático. Código: " + statusCode);
+                    System.err.println("Error descargando dataset. Código: " + statusCode);
                 }
             } catch (Exception e) {
-                System.err.println("Fallo I/O en conexión con cargador estático (" + urlEstatica + "): " + e.getMessage());
+                System.err.println("❌ Fallo I/O dataset " + f + ": " + e.getMessage());
             }
         }
-
-        System.out.println("Conectando a cargador estático: " + urlEstatica);
 
         return hechoDTOs;
     }
@@ -116,7 +136,6 @@ public class ConexionCargadores {
         this.contenidosMultimedia = contenidosMultimedia;
     }
 
-
     public List<HechoDTO> obtenerHechosDinamica() {
         System.out.println("Conectando a cargador dinámico: " + urlDinamica);
         HttpGet request = new HttpGet(urlDinamica);
@@ -126,13 +145,12 @@ public class ConexionCargadores {
             if (statusCode >= 200 && statusCode < 300) {
                 HttpEntity entity = response.getEntity();
                 String jsonResponse = EntityUtils.toString(entity);
-
                 return objectMapper.readValue(jsonResponse, new TypeReference<List<HechoDTO>>() {});
             } else {
-                System.err.println("Error al obtener hechos del cargador dinámico. Código: " + statusCode);
+                System.err.println("Error dinámico. Código: " + statusCode);
             }
         } catch (Exception e) {
-            System.err.println("Fallo I/O en conexión con cargador dinámico (" + urlDinamica + "): " + e.getMessage());
+            System.err.println("❌ Fallo I/O dinámico (" + urlDinamica + "): " + e.getMessage());
         }
         return new ArrayList<>();
     }
@@ -190,6 +208,7 @@ public class ConexionCargadores {
             }
             return this.categoria;
         }
+
         public void setCategoria(String categoria) { this.categoria = categoria; }
         public void setCategoriaObj(CategoriaDTO categoriaObj) { this.categoriaObj = categoriaObj; }
 
@@ -201,9 +220,9 @@ public class ConexionCargadores {
         }
         public Double getLongitud() {
             if (this.ubicacionObj != null && this.ubicacionObj.getLongitud() != null) {
-                return this.ubicacionObj.getLongitud(); // Fuente dinámica
+                return this.ubicacionObj.getLongitud();
             }
-            return this.longitud; // Fuente estática
+            return this.longitud;
         }
 
         @JsonProperty("latitud")
@@ -224,22 +243,17 @@ public class ConexionCargadores {
         @JsonProperty("categoria")
         public void setCategoriaPolimorfica(JsonNode node) {
             if (node == null) return;
-
             if (node.isTextual()) {
-
                 this.categoria = node.asText();
                 this.categoriaObj = null;
             } else if (node.isObject()) {
-
                 ObjectMapper tempMapper = new ObjectMapper();
                 tempMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
                 this.categoriaObj = tempMapper.convertValue(node, CategoriaDTO.class);
                 this.categoria = null;
             }
         }
     }
-
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CategoriaDTO {
@@ -247,7 +261,6 @@ public class ConexionCargadores {
         public String getNombre() { return nombre; }
         public void setNombre(String nombre) { this.nombre = nombre; }
     }
-
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class UbicacionDTO {
@@ -259,25 +272,16 @@ public class ConexionCargadores {
         public void setLongitud(Double longitud) { this.longitud = longitud; }
     }
 
-
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ContenidoMultimediaDTO {
         public String nombre;
         public String tipoMime;
         public String url;
-
-        // Getters y Setters
         public String getNombre() { return nombre; }
         public void setNombre(String nombre) { this.nombre = nombre; }
-
         public String getTipoMime() { return tipoMime; }
         public void setTipoMime(String tipoMime) { this.tipoMime = tipoMime; }
-
         public String getUrl() { return url; }
         public void setUrl(String url) { this.url = url; }
     }
-
-
-
 }
-

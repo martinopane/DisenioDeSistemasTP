@@ -264,13 +264,30 @@ const abrirLightbox = (url) => { imagenLightbox.value = url; };
 const cerrarLightbox = () => { imagenLightbox.value = null; };
 const getUrlImagen = (id) => `${config.API_URL}/api/multimedia/${id}`;
 
-const formatearFecha = (fechaStr) => {
-  if (!fechaStr) return '';
-  try {
-    const [anio, mes, dia] = fechaStr.split('-');
-    const fecha = new Date(anio, mes - 1, dia);
-    return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(fecha);
-  } catch (e) { return fechaStr; }
+const formatearFecha = (fecha) => {
+  if (!fecha) return '';
+
+  // Caso 1: Array que envía Java [2001, 2, 18]
+  if (Array.isArray(fecha)) {
+    const [anio, mes, dia] = fecha;
+    // Rellenamos con 0 a la izquierda si es necesario (ej: 2 -> 02)
+    const diaStr = String(dia).padStart(2, '0');
+    const mesStr = String(mes).padStart(2, '0');
+    return `${diaStr}/${mesStr}/${anio}`;
+  }
+
+  // Caso 2: String clásico "2001-02-18" (Fallback)
+  if (typeof fecha === 'string') {
+    // Si viene con formato fecha-hora, cortamos
+    const simpleDate = fecha.split('T')[0];
+    if (simpleDate.includes('-')) {
+      const [anio, mes, dia] = simpleDate.split('-');
+      return `${dia}/${mes}/${anio}`;
+    }
+    return fecha;
+  }
+
+  return fecha;
 };
 
 const formatearUbicacion = (ubi) => {

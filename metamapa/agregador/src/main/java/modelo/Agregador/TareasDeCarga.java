@@ -14,26 +14,22 @@ import java.util.*;
 
 public class TareasDeCarga {
 
+    private static final int BATCH_SIZE = 10;
 
-    private static final int BATCH_SIZE = 20;
 
     private static class UbicacionEnriquecidaTemp {
-        String pais;
-        String provincia;
-        String localidad;
-
+        String pais, provincia, localidad;
         public UbicacionEnriquecidaTemp(String pais, String provincia, String localidad) {
-            this.pais = pais;
-            this.provincia = provincia;
-            this.localidad = localidad;
+            this.pais = pais; this.provincia = provincia; this.localidad = localidad;
         }
     }
 
     public static void ejecutarCargas() {
-        System.out.println("🚀 [TareasDeCarga] Iniciando proceso de carga...");
+        System.out.println("🚀 [TareasDeCarga] Iniciando proceso de carga incremental...");
 
         ConexionCargadores conexion = new ConexionCargadores();
 
+        // 1. Obtener datos crudos
         List<ConexionCargadores.HechoDTO> hechosDinamicosDTO = conexion.obtenerHechosDinamica();
         System.out.println("📥 Obtenidos " + hechosDinamicosDTO.size() + " hechos dinámicos.");
 
@@ -61,64 +57,71 @@ public class TareasDeCarga {
         ExternalUbicacion servicioUbicacion = ExternalUbicacion.getInstancia();
         Map<String, UbicacionEnriquecidaTemp> cacheApiTemp = new HashMap<>();
 
-
-        System.out.println("🌍 Iniciando enriquecimiento de ubicaciones (SIN conexión a DB)...");
-        int llamadasApi = 0;
-
-        for (ConexionCargadores.HechoDTO dto : todosHechosDTO) {
-
-            if (dto.getTitulo() == null || titulosExistentes.contains(dto.getTitulo()) || dto.getLatitud() == null || dto.getLongitud() == null) {
-                continue;
-            }
-
-            String coordsKey = dto.getLatitud() + "," + dto.getLongitud();
-
-
-            if (!mapaUbicaciones.containsKey(coordsKey) && !cacheApiTemp.containsKey(coordsKey)) {
-                try {
-
-                    Ubicacion ubiApi = servicioUbicacion.obtenerUbicacionNormalizada(dto.getLatitud(), dto.getLongitud());
-
-                    cacheApiTemp.put(coordsKey, new UbicacionEnriquecidaTemp(ubiApi.getPais(), ubiApi.getProvincia(), ubiApi.getLocalidad()));
-                    llamadasApi++;
-
-
-                    Thread.sleep(1000);
-
-                } catch (Exception e) {
-                    System.err.println("⚠️ Fallo API ubicación para " + coordsKey + ": " + e.getMessage());
-                    cacheApiTemp.put(coordsKey, new UbicacionEnriquecidaTemp("Desconocido", "Desconocido", "Desconocida"));
-                }
-            }
-        }
-        System.out.println("🌍 Enriquecimiento terminado. " + llamadasApi + " llamadas a API realizadas.");
-
-
-
-        System.out.println("💾 Iniciando persistencia masiva...");
+        System.out.println("🔄 Procesando " + todosHechosDTO.size() + " hechos...");
 
         EntityManager em = JPAUtil.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
-        int hechosGuardados = 0;
+        EntityTransaction tx = null;
+
+        int procesados = 0;
+        int guardadosTotal = 0;
+        int llamadasApi = 0;
 
         try {
+            tx = em.getTransaction();
             tx.begin();
 
             for (ConexionCargadores.HechoDTO dto : todosHechosDTO) {
+                procesados++;
 
 
-                if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty() || titulosExistentes.contains(dto.getTitulo())) {
-                    continue;
+                if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) continue;
+                if (titulosExistentes.contains(dto.getTitulo())) continue; // Ya existe
+
+                Double lat = dto.getLatitud();
+                Double lon = dto.getLongitud();
+                if (lat == null || lon == null) continue;
+
+
+                String coordsKey = lat + "," + lon;
+                Ubicacion ubicacion = mapaUbicaciones.get(coordsKey);
+
+                if (ubicacion == null) {
+
+                    UbicacionEnriquecidaTemp datosEnriquecidos = cacheApiTemp.get(coordsKey);
+
+                    if (datosEnriquecidos == null) {
+                        try {
+                            System.out.print("🌍 API Call [" + procesados + "/" + todosHechosDTO.size() + "] para " + coordsKey + "... ");
+
+                            Ubicacion ubiApi = servicioUbicacion.obtenerUbicacionNormalizada(lat, lon);
+
+                            datosEnriquecidos = new UbicacionEnriquecidaTemp(ubiApi.getPais(), ubiApi.getProvincia(), ubiApi.getLocalidad());
+                            cacheApiTemp.put(coordsKey, datosEnriquecidos);
+
+                            System.out.println("✅ " + ubiApi.getPais() + " - " + ubiApi.getProvincia());
+                            llamadasApi++;
+
+
+                            Thread.sleep(1000);
+
+                        } catch (Exception e) {
+                            System.out.println("⚠️ Fallo API (se usará Desconocido): " + e.getMessage());
+                            datosEnriquecidos = new UbicacionEnriquecidaTemp("Desconocido", "Desconocido", "Desconocida");
+                            cacheApiTemp.put(coordsKey, datosEnriquecidos);
+                        }
+                    }
+
+                    // Creamos la nueva entidad Ubicacion
+                    ubicacion = new Ubicacion(lat, lon);
+                    ubicacion.setPais(datosEnriquecidos.pais);
+                    ubicacion.setProvincia(datosEnriquecidos.provincia);
+                    ubicacion.setLocalidad(datosEnriquecidos.localidad);
+
+                    em.persist(ubicacion);
+
+                    mapaUbicaciones.put(coordsKey, ubicacion);
                 }
 
-
-                Origen origenEnum = parsearOrigen(dto.getOrigen());
-                TipoFuente tipoFuente = (origenEnum == Origen.DATASET) ? TipoFuente.ESTATICA : TipoFuente.DINAMICA;
-
-                Fuente fuente = null;
-                if (dto.getUrlFuente() != null) {
-                    fuente = asegurarFuente(em, dto.getUrlFuente(), tipoFuente);
-                }
 
                 String nombreCat = (dto.getCategoriaNombre() != null) ? dto.getCategoriaNombre() : "Desconocida";
                 Categoria categoria = mapaCategorias.get(nombreCat);
@@ -129,28 +132,11 @@ public class TareasDeCarga {
                 }
 
 
-                Double lat = dto.getLatitud();
-                Double lon = dto.getLongitud();
-                if (lat == null || lon == null) continue;
-
-                String key = lat + "," + lon;
-                Ubicacion ubicacion = mapaUbicaciones.get(key);
-
-                if (ubicacion == null) {
-                    ubicacion = new Ubicacion(lat, lon);
-
-
-                    UbicacionEnriquecidaTemp datosApi = cacheApiTemp.get(key);
-                    if (datosApi != null) {
-                        ubicacion.setPais(datosApi.pais);
-                        ubicacion.setProvincia(datosApi.provincia);
-                        ubicacion.setLocalidad(datosApi.localidad);
-                    } else {
-                        ubicacion.setPais("Desconocido"); // Fallback
-                    }
-
-                    em.persist(ubicacion);
-                    mapaUbicaciones.put(key, ubicacion);
+                Origen origenEnum = parsearOrigen(dto.getOrigen());
+                TipoFuente tipoFuente = (origenEnum == Origen.DATASET) ? TipoFuente.ESTATICA : TipoFuente.DINAMICA;
+                Fuente fuente = null;
+                if (dto.getUrlFuente() != null) {
+                    fuente = asegurarFuente(em, dto.getUrlFuente(), tipoFuente);
                 }
 
 
@@ -178,28 +164,34 @@ public class TareasDeCarga {
 
                 em.persist(hecho);
                 titulosExistentes.add(hecho.getTitulo());
-                hechosGuardados++;
+                guardadosTotal++;
 
-
-                if (hechosGuardados % BATCH_SIZE == 0) {
+                // --- F. Commit Parcial (Batch) ---
+                if (guardadosTotal % BATCH_SIZE == 0) {
                     em.flush();
                     em.clear();
 
+                    tx.commit();
+                    tx.begin();
+                    System.out.println("💾 [Progreso] " + guardadosTotal + " hechos guardados en DB. Memoria limpiada.");
+
+                    mapaCategorias = repoCategorias.findAllAsMap();
+                    mapaUbicaciones = repoUbicaciones.findAllAsMap();
                 }
             }
 
             tx.commit();
-            System.out.println("✅ Transacción finalizada con éxito.");
+            System.out.println("✅ Transacción finalizada. Total guardados: " + guardadosTotal);
 
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
-            System.err.println("❌ Error en persistencia: " + e.getMessage());
+            System.err.println("❌ Error crítico en carga: " + e.getMessage());
             e.printStackTrace();
         } finally {
             if (em != null) em.close();
         }
 
-        System.out.println("🏁 [TareasDeCarga] Fin. Hechos guardados: " + hechosGuardados);
+        System.out.println("🏁 [TareasDeCarga] Fin. Llamadas API: " + llamadasApi);
     }
 
     private static Origen parsearOrigen(String origenStr) {
@@ -210,8 +202,10 @@ public class TareasDeCarga {
         }
     }
 
+
     private static Fuente asegurarFuente(EntityManager em, String nombreFile, TipoFuente tipo) {
         try {
+            // Intentamos buscar en el contexto actual
             return em.createQuery("FROM Fuente f where f.url = :n and f.tipoFuente = :t", Fuente.class)
                     .setParameter("n", nombreFile)
                     .setParameter("t", tipo)
