@@ -34,9 +34,6 @@ public class TareasDeCarga {
 
         ConexionCargadores conexion = new ConexionCargadores();
 
-
-
-
         List<ConexionCargadores.HechoDTO> hechosDinamicosDTO = conexion.obtenerHechosDinamica();
         System.out.println("📥 Obtenidos " + hechosDinamicosDTO.size() + " hechos dinámicos.");
 

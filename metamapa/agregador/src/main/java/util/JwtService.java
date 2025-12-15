@@ -18,7 +18,6 @@ public class JwtService {
 
     private static final Algorithm algorithmLocal = Algorithm.HMAC256(SECRET_LOCAL);
 
-    // 1. GENERAR JWT (Para Admin Local)
     public static String createLocalToken(Cuenta cuenta) {
         return JWT.create()
                 .withSubject(cuenta.getId().toString())
@@ -30,15 +29,15 @@ public class JwtService {
                 .sign(algorithmLocal);
     }
 
-    // 2. VALIDAR Y DECODIFICAR JWT (Híbrido)
+
     public static DecodedJWT validateToken(String token) {
         try {
-            // Decodificamos primero para ver quién lo emitió (sin verificar firma aún)
+
             DecodedJWT jwtUnverified = JWT.decode(token);
             String issuer = jwtUnverified.getIssuer();
 
             if (ISSUER_LOCAL.equals(issuer)) {
-                // A) Si es NUESTRO token (Local), verificamos la firma con nuestro secreto
+
                 JWTVerifier verifier = JWT.require(algorithmLocal)
                         .withIssuer(ISSUER_LOCAL)
                         .build();
@@ -46,7 +45,7 @@ public class JwtService {
 
             } else {
 
-                // Verificamos expiración manualmente ya que no verificamos firma aquí
+
                 Date expiresAt = jwtUnverified.getExpiresAt();
                 if (expiresAt != null && expiresAt.before(new Date())) {
                     throw new RuntimeException("Token expirado");

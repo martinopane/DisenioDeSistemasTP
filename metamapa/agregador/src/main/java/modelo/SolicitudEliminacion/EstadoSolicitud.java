@@ -12,8 +12,6 @@ abstract public class EstadoSolicitud {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-
     public  EstadoSolicitud() {
 
     }

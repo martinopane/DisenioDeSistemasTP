@@ -66,7 +66,7 @@ public class AuthMiddleware {
             String issuer = jwt.getIssuer();
 
             if ("metamapa-local".equals(issuer)) {
-                // --- CASO 1: TOKEN LOCAL (ADMIN) ---
+
                 DecodedJWT validLocal = util.JwtService.validateToken(token);
                 if (validLocal == null) {
                     System.out.println("❌ [AuthMiddleware] Token local inválido.");
@@ -81,8 +81,7 @@ public class AuthMiddleware {
                     throw new UnauthorizedResponse("Usuario local no encontrado.");
                 }
 
-                // --- CORRECCIÓN: AUTOCURACIÓN DE CONTRIBUYENTE ---
-                // Si el Admin existe pero no tiene contribuyente (ej: base vieja), lo creamos ahora.
+
                 if (cuenta.getContribuyente() == null) {
                     System.out.println("🔧 [AuthMiddleware] Reparando Admin sin perfil de contribuyente...");
                     Contribuyente c = new Contribuyente();
@@ -103,7 +102,7 @@ public class AuthMiddleware {
                 ctx.attribute("usuario", cuenta);
 
             } else {
-                // --- CASO 2: TOKEN KEYCLOAK ---
+
                 if (jwkProvider == null) {
                     throw new Exception("Proveedor Keycloak no disponible.");
                 }

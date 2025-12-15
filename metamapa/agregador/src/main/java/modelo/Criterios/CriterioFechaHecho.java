@@ -20,12 +20,9 @@ public class CriterioFechaHecho extends CriterioDePertenencia {
 
     }
 
-    // ... (tus getters y setters pueden quedar igual) ...
-
-    // 2. Añadir @Override
     @Override
     public boolean cumpleCriterio(Hecho hecho) {
-        // 3. Mejorar la lógica para manejar fechas nulas (opcionales)
+
         if (hecho.getFechaHecho() == null) {
             return false;
         }

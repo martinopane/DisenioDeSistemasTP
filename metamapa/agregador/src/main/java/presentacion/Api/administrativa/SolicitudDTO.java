@@ -13,10 +13,9 @@ public class SolicitudDTO {
     public String estado;
 
 
-    // Datos del solicitante
+
     public String nombre_solicitante;
 
-    // Datos del Hecho (Objeto anidado simple)
     public HechoResumenDTO hecho;
 
     public static class HechoResumenDTO {
@@ -36,7 +35,6 @@ public class SolicitudDTO {
         public String tipo;
     }
 
-    // Constructor que mapea desde la Entidad
     public SolicitudDTO(SolicitudEliminacion solicitud) {
         this.id = solicitud.getId();
         this.descripcion = solicitud.getDescripcion();

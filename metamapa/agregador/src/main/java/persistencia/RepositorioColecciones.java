@@ -59,7 +59,7 @@ public class  RepositorioColecciones {
                     .setParameter("handle", handleBuscado)
                     .getSingleResult();
 
-            // Paso 2: Despertar la SEGUNDA lista (hechos) en una consulta separada
+
             em.createQuery(
                             "SELECT DISTINCT c FROM Coleccion c " +
                                     "LEFT JOIN FETCH c.hechos " +
@@ -77,17 +77,16 @@ public class  RepositorioColecciones {
                             Coleccion.class
                     )
                     .setParameter("id", coleccion.getId())
-                    .getSingleResult(); // Esto fuerza la carga de 'hechosConsensuados'
+                    .getSingleResult();
 
-            // Ahora la entidad 'coleccion' está completa (managed)
-            // y tiene todas sus listas LAZY inicializadas.
+
             return Optional.of(coleccion);
 
         } catch (NoResultException e) {
-            return Optional.empty(); // Ocurre si el handle no se encuentra
+            return Optional.empty();
         } finally {
             if(em != null) {
-                em.close(); // Cerramos la sesión
+                em.close();
             }
         }
 
@@ -102,12 +101,12 @@ public class  RepositorioColecciones {
             Coleccion coleccionPersistida = em.merge(coleccion);
             if (coleccion.getHechos() != null) {
                 for (Hecho h : coleccion.getHechos()) {
-                    // Buscamos el hecho gestionado en la sesión actual
+
                     Hecho hechoManaged = em.find(Hecho.class, h.getId());
                     if (hechoManaged != null) {
-                        // Añadimos la colección persistida a la lista del hecho
+
                         hechoManaged.getColecciones().add(coleccionPersistida);
-                        // Al estar managed, Hibernate detectará el cambio al hacer commit
+
                     }
                 }
             }
@@ -116,7 +115,7 @@ public class  RepositorioColecciones {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
-            throw e; // Re-lanzar la excepción para que el controlador la vea
+            throw e;
         } finally {
             em.close();
         }
@@ -182,12 +181,10 @@ public class  RepositorioColecciones {
                                                          Double longitud) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // Hacemos JOIN desde Coleccion hacia sus hechos ('c.hechos')
-            // Nota: Si en tu lógica de negocio prefieres mostrar solo los 'consensuados',
-            // cambia 'JOIN c.hechos h' por 'JOIN c.hechosConsensuados h'
+
             StringBuilder jpql = new StringBuilder("SELECT h FROM Coleccion c JOIN c.hechos h ");
 
-            // Traemos las relaciones del Hecho para evitar LazyInitializationException
+
             jpql.append("LEFT JOIN FETCH h.categoria ");
             jpql.append("LEFT JOIN FETCH h.ubicacion ");
 

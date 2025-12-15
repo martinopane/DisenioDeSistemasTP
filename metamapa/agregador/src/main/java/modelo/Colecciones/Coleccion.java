@@ -208,8 +208,6 @@ public class Coleccion {
         this.hechos = hechos;
     }
 
-
-
     public static boolean esValida(Coleccion coleccion, List<String> errores) {
 
         if (coleccion == null) {

@@ -14,11 +14,13 @@ import modelo.Colecciones.Fuentes.Fuente;
 import modelo.Colecciones.Fuentes.TipoFuente;
 import modelo.Colecciones.Ubicacion;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.util.Timeout;
 import persistencia.RepositorioFuentes;
 
 import java.time.LocalDate;
@@ -40,10 +42,18 @@ public class ConexionCargadores {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        this.httpClient = HttpClients.createDefault();
+        RequestConfig config = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofMilliseconds(5000))
+                .setResponseTimeout(Timeout.ofMilliseconds(5000))
+                .build();
+
+
+        this.httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(config)
+                .build();
     }
 
-    // Método existente para la carga estática (sin cambios)
+
     public ArrayList<HechoDTO> obtenerHechosEstatica() {
         ArrayList<HechoDTO> hechoDTOs = new ArrayList<>();
         List<Fuente> fuentesEstaticasExistentes = RepositorioFuentes.get().findByTipoFuente(TipoFuente.ESTATICA);
@@ -106,7 +116,7 @@ public class ConexionCargadores {
         this.contenidosMultimedia = contenidosMultimedia;
     }
 
-    // --- NUEVO MÉTODO para la carga dinámica ---
+
     public List<HechoDTO> obtenerHechosDinamica() {
         System.out.println("Conectando a cargador dinámico: " + urlDinamica);
         HttpGet request = new HttpGet(urlDinamica);
@@ -117,8 +127,6 @@ public class ConexionCargadores {
                 HttpEntity entity = response.getEntity();
                 String jsonResponse = EntityUtils.toString(entity);
 
-                // El JSON del cargador_dinamico puede ser más complejo
-                // (ej. Categoria y Ubicacion son objetos anidados)
                 return objectMapper.readValue(jsonResponse, new TypeReference<List<HechoDTO>>() {});
             } else {
                 System.err.println("Error al obtener hechos del cargador dinámico. Código: " + statusCode);
@@ -176,18 +184,14 @@ public class ConexionCargadores {
             this.urlFuente = urlFuente;
         }
 
-        // --- Lógica para obtener el nombre de la categoría ---
         public String getCategoriaNombre() {
             if (this.categoriaObj != null && this.categoriaObj.getNombre() != null) {
                 return this.categoriaObj.getNombre();
             }
             return this.categoria;
         }
-
         public void setCategoria(String categoria) { this.categoria = categoria; }
         public void setCategoriaObj(CategoriaDTO categoriaObj) { this.categoriaObj = categoriaObj; }
-
-
 
         public Double getLatitud() {
             if (this.ubicacionObj != null && this.ubicacionObj.getLatitud() != null) {

@@ -137,17 +137,6 @@ public class Hecho {
         this.ubicacion = ubicacion;
         this.categoria = categoria;
         this.origen = origen;
-
-
-        /*
-        if (this.ubicacion != null) {
-            this.ubicacion.agregarHecho(this);
-        }
-        if (this.categoria != null) {
-            this.categoria.getHechos().add(this);
-        }
-
-         */
     }
 
 

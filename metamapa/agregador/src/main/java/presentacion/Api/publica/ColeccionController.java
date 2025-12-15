@@ -30,8 +30,6 @@ public class   ColeccionController {
         app.get("/api/colecciones/{handle}/hechos", ColeccionController::consultarHechosHandler);
         app.get("/api/colecciones/{handle}/hechos/{idHecho}", ColeccionController::consultarHechoHandler);
 
-
-
     }
 
 
@@ -80,17 +78,12 @@ public class   ColeccionController {
 
         Filtrador filtrador = Filtrador.getInstancia();
 
-
-
-        // 1. Filtrar por criterios de la COLECCIÓN (con chequeo null)
         List<CriterioDePertenencia> criteriosColeccion = coleccion.getCriteriosDePertenencia();
         if (criteriosColeccion == null) {
             criteriosColeccion = new ArrayList<>(); // Asegurar lista vacía si es null
         }
         List<Hecho> hechosDeLaColeccion = filtrador.filtrarHechos(hechosParaFiltrar, criteriosColeccion);
 
-
-        // 2. Filtrar por criterios de la QUERY
         List<CriterioDePertenencia> criteriosQuery = new ArrayList<>();
         String categoria = ctx.queryParam("categoria");
         if (categoria != null && !categoria.isEmpty()) {
@@ -101,7 +94,7 @@ public class   ColeccionController {
         if (fechaDesde != null || fechaHasta != null) {
             criteriosQuery.add(new CriterioFechaHecho(fechaDesde, fechaHasta));
         }
-        // TODO: Añadir CriterioUbicacion
+
 
         List<Hecho> hechosFiltrados;
         if (hechosDeLaColeccion == null) {
@@ -114,14 +107,6 @@ public class   ColeccionController {
                 hechosFiltrados = new ArrayList<>();
             }
         }
-        // TODO: Añadir CriterioUbicacion si vienen los params de lat/lng
-        // if (latitud != null && longitud != null) {
-        //    Ubicacion u = new Ubicacion(latitud, longitud); // Asumo un constructor
-        //    criterios.add(new CriterioUbicacion(u));
-        // }
-
-
-        // 5. Responder con DTOs
 
         if (hechosFiltrados == null) {
             hechosFiltrados = new ArrayList<>();
@@ -141,7 +126,7 @@ public class   ColeccionController {
         RepositorioHechos repoHechos = RepositorioHechos.getInstancia(); // Usar tu repo
         Filtrador filtrador = Filtrador.getInstancia(); // Usar tu filtrador
 
-        // 1. Buscar colección por handle
+
         Optional<Coleccion> coleccionOpt = repoCol.getColeccion(handle);
         if (coleccionOpt.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND).json("Colección no encontrada con handle: " + handle);
@@ -149,7 +134,7 @@ public class   ColeccionController {
         }
         Coleccion coleccion = coleccionOpt.get();
 
-        // 2. Buscar el hecho por ID
+
 
         Hecho hecho = repoHechos.obtenerPorId(idHecho);
         if (hecho == null) {
@@ -157,7 +142,7 @@ public class   ColeccionController {
             return;
         }
 
-        // 3. Validar que el hecho pertenezca a la colección
+
 
         List<CriterioDePertenencia> criteriosColeccion = coleccion.getCriteriosDePertenencia();
         boolean pertenece = filtrador.cumpleTodosLosCriterios(hecho, criteriosColeccion);

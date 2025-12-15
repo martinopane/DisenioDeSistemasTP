@@ -63,7 +63,7 @@ public class ColeccionController {
 
         } catch (Exception e) {
             ctx.status(HttpStatus.BAD_REQUEST).json("Error en el formato del JSON o al guardar: " + e.getMessage()); // Usar 400 Bad Request
-            e.printStackTrace(); // Loguear el error para debug
+            e.printStackTrace();
         }
     }
 
@@ -71,10 +71,10 @@ public class ColeccionController {
     private static void reemplazarColeccionHandler(Context ctx) {
         String handle = ctx.pathParam("handle");
         RepositorioColecciones repo = RepositorioColecciones.get();
-        Optional<Coleccion> coleccionOpt = repo.getColeccion(handle); // Buscar por handle
+        Optional<Coleccion> coleccionOpt = repo.getColeccion(handle);
 
         if (coleccionOpt.isEmpty()) {
-            ctx.status(HttpStatus.NOT_FOUND).json("Colección no encontrada con handle: " + handle); // Usar 404 Not Found
+            ctx.status(HttpStatus.NOT_FOUND).json("Colección no encontrada con handle: " + handle);
             return;
         }
 
@@ -113,20 +113,18 @@ public class ColeccionController {
 
                 TipoFuente tipo = TipoFuente.valueOf(tipoStr.toUpperCase());
 
-                // Verificar si ya existe una fuente con ese tipo + url
                 Fuente existente = repoFuentes.buscarFuenteExistente(tipo, url);
                 if (existente != null) {
                     result.add(existente);
                     continue;
                 }
 
-                // Crear nueva
+
                 Fuente nueva = new Fuente();
                 nueva.setTipoFuente(tipo);
                 nueva.setUrl(url);
                 nueva.setReprocesar(false);
 
-                // Persistirla
                 repoFuentes.save(nueva);
 
                 result.add(nueva);
@@ -174,14 +172,14 @@ public class ColeccionController {
                 coleccion.setConsenso(ConsensoFactory.crear((String) body.get("consenso")));
                 modificado = true;
             }
-            // "Agregar o quitar fuentes" se implementa cambiando los criterios
+
             if (body.containsKey("criterios") /* || body.containsKey("otros_criterios") */) {
                 List<Map<String, Object>> criterios = (List<Map<String, Object>>) body.get("criterios");
                 coleccion.setCriteriosDePertenencia(parsearCriterios(criterios));
                 modificado = true;
             }
 
-            // Solo actualizamos si hubo cambios
+
             if (modificado) {
                 repo.actualizarColeccion(coleccion);
             }
@@ -272,10 +270,6 @@ public class ColeccionController {
                     System.out.println("Criterio no reconocido: " + tipo);
             }
         }
-
-
-        // TODO: Añadir más criterios si se necesitan (fecha, ubicación, etc.)
-        // if (body.containsKey("criterio_fecha_desde")) { ... }
 
         return criterios;
     }

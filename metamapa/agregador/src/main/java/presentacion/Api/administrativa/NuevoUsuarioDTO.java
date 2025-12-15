@@ -7,6 +7,5 @@ public class NuevoUsuarioDTO {
     public String nombre;
     public Boolean esAdmin;
 
-    // Constructor vacío necesario para Javalin/Jackson
     public NuevoUsuarioDTO() {}
 }

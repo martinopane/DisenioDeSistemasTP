@@ -11,10 +11,8 @@ public class NormalizarCategoria implements Normalizador {
 
     private static final Map<String, String> mapaSinonimos = new HashMap<>();
 
-    // Bloque estático para inicializar el mapa
+
     static {
-        // Clave = Término a normalizar (en mayúsculas)
-        // Valor = Término estándar
         mapaSinonimos.put("INCENDIOS", "INCENDIO");
         mapaSinonimos.put("FUEGO", "INCENDIO");
         mapaSinonimos.put("INCENDIO FORESTAL", "INCENDIO");

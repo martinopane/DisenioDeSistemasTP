@@ -19,35 +19,30 @@ public class DataSeeder {
         try {
             tx.begin();
 
-            // 1. Crear Roles por defecto
             Rol rolAdmin = crearOObtenerRol(em, "ADMIN");
             Rol rolUsuario = crearOObtenerRol(em, "USUARIO");
 
-            // 2. Crear Usuario Admin por defecto
             Cuenta adminCuenta = buscarCuentaPorNombre(em, "admin");
 
             if (adminCuenta == null) {
                 System.out.println("Sembrando usuario Admin por defecto...");
 
-                // --- CORRECCIÓN IMPORTANTE: Crear Contribuyente primero ---
-                // Tu modelo exige que una Cuenta tenga un Contribuyente asocia do (not null)
                 Contribuyente contribuyenteAdmin = new Contribuyente();
                 contribuyenteAdmin.setNombre("Administrador");
                 contribuyenteAdmin.setApellido("Sistema");
                 contribuyenteAdmin.setFechaNacimiento(LocalDate.of(2000, 1, 1)); // Fecha dummy
-                // Guardamos el contribuyente primero
+
                 em.persist(contribuyenteAdmin);
 
-                // Ahora creamos la cuenta
+
                 Cuenta nuevoAdmin = new Cuenta();
                 nuevoAdmin.setUser("admin"); // Esto asigna al campo 'user' (mapeado a 'nombre_usuario')
                 nuevoAdmin.setEmail("admin@metamapa.com");
                 nuevoAdmin.setEsAdministrador(true);
 
-                // Asignamos el contribuyente creado
+
                 nuevoAdmin.setContribuyente(contribuyenteAdmin);
 
-                // Password hash
                 nuevoAdmin.setPasswordHash(SeguridadUtils.hashPassword("admin123"));
 
                 nuevoAdmin.agregarRol(rolAdmin);

@@ -40,7 +40,7 @@ public class RepositorioHechos {
         }
     }
 
-    // --- NUEVO MÉTODO ---
+
     public void saveConFuente(Hecho hecho, TipoFuente tipoFuente) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

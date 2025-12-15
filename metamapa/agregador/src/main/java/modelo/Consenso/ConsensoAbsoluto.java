@@ -8,7 +8,6 @@ import java.util.List;
 
 public class ConsensoAbsoluto implements Consenso{
 
-
     public ConsensoAbsoluto() {
         super();
     }

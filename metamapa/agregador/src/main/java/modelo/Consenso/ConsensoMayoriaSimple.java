@@ -1,7 +1,5 @@
 package modelo.Consenso;
 
-
-
 import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Fuentes.Fuente;
 

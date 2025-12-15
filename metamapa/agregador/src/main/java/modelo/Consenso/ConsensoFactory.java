@@ -1,11 +1,11 @@
-// Archivo: agregador/src/main/java/modelo/Consenso/ConsensoFactory.java
+
 package modelo.Consenso;
 
 public class ConsensoFactory {
 
     public static Consenso crear(String nombreConsenso) {
         if (nombreConsenso == null || nombreConsenso.isEmpty()) {
-            return new ConsensoTrue(); // Default
+            return new ConsensoTrue();
         }
 
         switch (nombreConsenso.toUpperCase()) {
@@ -16,7 +16,7 @@ public class ConsensoFactory {
             case "MULTIPLES_MENCIONES":
                 return new ConsensoMultiplesMenciones();
             default:
-                // Si no se reconoce, o es TRUE, devuelvo el default
+
                 return new ConsensoTrue();
         }
     }

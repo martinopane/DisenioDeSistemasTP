@@ -30,10 +30,8 @@ public class AuthController {
             String hash = SeguridadUtils.hashPassword(body.password);
             if (hash.equals(cuenta.getPasswordHash())) {
 
-                // GENERACIÓN DE JWT ESTÁNDAR
                 String token = JwtService.createLocalToken(cuenta);
 
-                // CORRECCIÓN AQUÍ: Usar cuenta.getEsAdministrador() en vez de 'true' fijo
                 boolean esAdminReal = Boolean.TRUE.equals(cuenta.getEsAdministrador());
 
                 ctx.json(new LoginResponse("Login exitoso", true, esAdminReal, cuenta.getUser(), token));
@@ -58,7 +56,6 @@ public class AuthController {
         ctx.json(new LoginResponse("Sincronizado", true, cuenta.getEsAdministrador(), cuenta.getUser(), null));
     }
 
-    // DTOs
     private static class LoginRequest { public String usuario; public String password; }
     private static class KeycloakLoginRequest { public String keycloakId; public String username; public String email; }
     private static class LoginResponse {

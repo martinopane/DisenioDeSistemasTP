@@ -22,11 +22,11 @@ import java.util.stream.Collectors;
 public class HechoController {
 
     public static void addRoutes(Javalin app) {
-        // Listar todas las solicitudes (pendientes, aceptadas, etc.)
+
         app.get("/admin/solicitudes", HechoController::listarSolicitudesHandler);
         app.get("/hechos/pendientes", HechoController::listarPendientesHandler);
         app.get("/admin/etiquetas", HechoController::listarEtiquetasHandler);
-        // Acciones para aprobar o rechazar una solicitud
+
         app.post("/admin/solicitudes/{id}/aprobar", HechoController::aprobarSolicitudHandler);
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
         app.post("/hechos/{id}/revision", HechoController::revisarHechoHandler);

@@ -12,6 +12,9 @@ import presentacion.Api.publica.GraphQLController;
 import java.io.IOException;
 import modelo.Agregador.TareasDeCarga;
 
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.util.thread.QueuedThreadPool;
+
 import persistencia.*;
 import presentacion.Api.administrativa.UsuarioAdminController;
 import presentacion.Api.publica.ModoNavegacion;
@@ -19,7 +22,6 @@ import presentacion.Api.publica.ModoNavegacion;
 public class Main {
     public static void main(String[] args) {
 
-        System.out.println("✅ [INIT] Version con FIX CORS V2 Cargada");
 
         System.out.println("🔄 [INIT] Inicializando EntityManagerFactory...");
 
@@ -38,7 +40,12 @@ public class Main {
 
 
         Javalin api_publica = Javalin.create(config -> {
-            // 1. Habilitamos CORS globalmente aquí. El plugin manejará los headers y OPTIONS.
+            config.jetty.server(() -> {
+                QueuedThreadPool pool = new QueuedThreadPool();
+                pool.setName("jetty-server-public");
+                return new Server(pool);
+            });
+
             config.plugins.enableCors(cors -> {
                 cors.add(it -> it.anyHost());
             });
@@ -47,6 +54,13 @@ public class Main {
         });
 
         Javalin api_administrativa = Javalin.create(config -> {
+
+            config.jetty.server(() -> {
+                QueuedThreadPool pool = new QueuedThreadPool();
+                pool.setName("jetty-server-admin");
+                return new Server(pool);
+            });
+
             config.plugins.enableCors(cors -> {
                 cors.add(it -> it.anyHost());
             });

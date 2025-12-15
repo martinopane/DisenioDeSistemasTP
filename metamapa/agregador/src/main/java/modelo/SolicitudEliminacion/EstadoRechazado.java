@@ -6,12 +6,9 @@ import modelo.Colecciones.Cuenta;
 @DiscriminatorValue("RECHAZADO")
 public class EstadoRechazado extends EstadoSolicitud {
 
-
-
     public EstadoRechazado() {
 
     }
-    // ------------------------------------
 
     @Override
     public void aceptar(SolicitudEliminacion solicitud, Cuenta admin) {

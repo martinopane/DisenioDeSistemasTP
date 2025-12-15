@@ -27,10 +27,9 @@ public  class Fuente {
     private Boolean reprocesar;
 
     @Enumerated(EnumType.STRING)
-    //@Column(unique = true) //me vigila  que no se cree mas de una fila con el mismo tipo de fuente
+
     private TipoFuente tipoFuente;
 
-    // Constructor sin argumentos requerido por JPA
     public Fuente() {
         this.hechos = new HashSet<>();
     }
@@ -102,8 +101,6 @@ public  class Fuente {
         if (this.hechos == null || hecho == null) {
             return false;
         }
-
-
         return this.hechos.stream().anyMatch(h ->
                 h.getTitulo().equals(hecho.getTitulo()) &&
                         h.getFechaHecho().equals(hecho.getFechaHecho())

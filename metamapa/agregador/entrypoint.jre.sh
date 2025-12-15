@@ -38,4 +38,21 @@ export JAVA_TOOL_OPTIONS="${RUN_JAVA_TOOL_OPTIONS}" && \
 exec java -jar agregador.jar
 
 
+echo "⏰ [ENTRYPOINT] Iniciando servicio Cron..."
+service cron start || echo "⚠️ No se pudo iniciar cron con 'service', intentando ejecución directa..." && cron
+
+
+echo "🚀 [ENTRYPOINT] Iniciando Agregador con Logs de DEBUG..."
+
+
+exec java \
+     -Djava.security.egd=file:/dev/./urandom \
+     -Dorg.slf4j.simpleLogger.defaultLogLevel=info \
+     -Dorg.slf4j.simpleLogger.log.com.zaxxer.hikari=debug \
+     -Dorg.slf4j.simpleLogger.log.org.hibernate.engine.jdbc.connections=debug \
+     -jar /app/target/agregador.jar
+
 java -Djava.security.egd=file:/dev/./urandom -jar /opt/app/target/agregador-1.0.jar
+docker exec -it agregador-dev jstack <PID>
+
+

@@ -343,23 +343,23 @@ public class HechoController {
 
     private static void buscarHechosConFiltrosHandler(Context ctx) {
         try {
-            // --- 1. Obtención de Parámetros ---
+
             String categoria = ctx.queryParam("categoria");
             String provincia = ctx.queryParam("provincia");
 
-            // FILTRO ORIGEN (Con limpieza y Logs)
+
             String origenStr = ctx.queryParam("origen");
             Origen origen = null;
             if (origenStr != null && !origenStr.trim().isEmpty()) {
                 try {
-                    // .trim() elimina espacios accidentales que rompen el enum
+
                     origen = Origen.valueOf(origenStr.trim().toUpperCase());
                 } catch (IllegalArgumentException e) {
                     System.err.println("❌ [HechoController] Error parseando Origen: " + origenStr);
                 }
             }
 
-            // FILTRO TIPO FUENTE
+
             String tipoFuenteStr = ctx.queryParam("tipoFuente");
             TipoFuente tipoFuente = null;
             if (tipoFuenteStr != null && !tipoFuenteStr.trim().isEmpty()) {
@@ -376,7 +376,6 @@ public class HechoController {
 
             System.out.println("🔍 [Filtros] Origen: " + origen + " | TipoFuente: " + tipoFuente + " | SoloReg: " + soloRegistrados);
 
-            // Fechas y Coordenadas
             LocalDate fRepD = parsearFecha(ctx.queryParam("fechaReporteDesde"));
             LocalDate fRepH = parsearFecha(ctx.queryParam("fechaReporteHasta"));
             LocalDate fHechoD = parsearFecha(ctx.queryParam("fechaAcontecimientoDesde"));
@@ -384,14 +383,13 @@ public class HechoController {
             Double lat = parseDoubleSeguro(ctx.queryParam("lat"));
             Double lon = parseDoubleSeguro(ctx.queryParam("lon"));
 
-            // --- 2. Llamada al Repositorio ---
             List<Hecho> resultados = repositorioHechos.buscarConFiltros(
                     categoria, fRepD, fRepH, fHechoD, fHechoH,
                     lat, lon, provincia,
                     tipoFuente, origen, soloRegistrados
             );
 
-            // --- 3. Respuesta ---
+
             List<Map<String, Object>> respuestaJson = new ArrayList<>();
             for (Hecho h : resultados) {
                 respuestaJson.add(h.toMap());

@@ -12,12 +12,11 @@ import java.util.Map;
 public class ExternalUbicacion {
     private static ExternalUbicacion instancia;
 
-    // HttpClient y ObjectMapper son thread-safe y reutilizables
     private static final HttpClient httpClient = HttpClient.newHttpClient();
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     private ExternalUbicacion() {
-        // Constructor privado del Singleton
+
     }
 
     public static ExternalUbicacion getInstancia() {
@@ -27,12 +26,7 @@ public class ExternalUbicacion {
         return instancia;
     }
 
-    /**
-     * Llama a la API de Nominatim (OpenStreetMap) para obtener datos de ubicación.
-     * @param latitud Latitud
-     * @param longitud Longitud
-     * @return Un objeto Ubicacion populado con pais, provincia y localidad.
-     */
+
     public Ubicacion obtenerUbicacionNormalizada(Double latitud, Double longitud) {
 
         Ubicacion ubicacion = new Ubicacion(latitud, longitud);

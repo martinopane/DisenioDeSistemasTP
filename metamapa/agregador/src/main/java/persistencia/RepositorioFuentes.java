@@ -82,7 +82,7 @@ public class RepositorioFuentes {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             List<Fuente> fuentes = em.createQuery("FROM Fuente", Fuente.class).getResultList();
-            // Convierte la lista en un mapa para búsqueda rápida
+
             return fuentes.stream()
                     .collect(Collectors.toMap(Fuente::getTipoFuente, Function.identity(), (f1, f2) -> f1));
         } finally {

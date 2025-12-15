@@ -149,7 +149,6 @@ public class SolicitudEliminacion {
         return map;
     }
 
-    // Getters y Setters
     public Integer getId() { return id; }
     public EstadoSolicitud getEstado() { return this.estado; }
     public String getDescripcion() { return descripcion; }

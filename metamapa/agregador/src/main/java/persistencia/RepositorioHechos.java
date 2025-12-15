@@ -287,23 +287,19 @@ public class RepositorioHechos {
             // Filtros básicos
             if (categoriaNombre != null && !categoriaNombre.isEmpty()) jpql.append("AND h.categoria.nombre = :categoria ");
             if (provincia != null && !provincia.isEmpty()) jpql.append("AND LOWER(h.ubicacion.provincia) LIKE LOWER(:provincia) ");
-            // ... (fechas y lat/lon omitidos por brevedad, dejálos igual que antes) ...
+
             if (fRepD != null) jpql.append("AND h.fechaCarga >= :fRepD ");
             if (fRepH != null) jpql.append("AND h.fechaCarga <= :fRepH ");
             if (fHechoD != null) jpql.append("AND h.fechaHecho >= :fHechoD ");
             if (fHechoH != null) jpql.append("AND h.fechaHecho <= :fHechoH ");
 
-
-            // --- LÓGICA DE FUENTES BLINDADA ---
-
-            // CASO A: Checkbox "Solo Registrados" activado
             if (Boolean.TRUE.equals(soloRegistrados)) {
-                // Solo hechos con usuario real asignado
+
                 jpql.append("AND h.contribuyente IS NOT NULL AND h.anonimo = false ");
             }
-            // CASO B: Filtros específicos de origen (Dropdown)
+
             else {
-                // Si eligió "Fuente Dinámica" (origen=CONTRIBUYENTE)
+
                 if (origen != null) {
                     jpql.append("AND h.origen = :origen ");
                 }
@@ -322,7 +318,6 @@ public class RepositorioHechos {
 
             TypedQuery<Hecho> query = em.createQuery(jpql.toString(), Hecho.class);
 
-            // Seteo
             if (categoriaNombre != null && !categoriaNombre.isEmpty()) query.setParameter("categoria", categoriaNombre);
             if (provincia != null && !provincia.isEmpty()) query.setParameter("provincia", "%" + provincia + "%");
             if (fRepD != null) query.setParameter("fRepD", fRepD);
@@ -330,7 +325,6 @@ public class RepositorioHechos {
             if (fHechoD != null) query.setParameter("fHechoD", fHechoD);
             if (fHechoH != null) query.setParameter("fHechoH", fHechoH);
 
-            // Parámetros críticos
             if (origen != null && !Boolean.TRUE.equals(soloRegistrados)) query.setParameter("origen", origen);
             if (tipoFuente != null && !Boolean.TRUE.equals(soloRegistrados)) query.setParameter("tipoFuente", tipoFuente);
 
