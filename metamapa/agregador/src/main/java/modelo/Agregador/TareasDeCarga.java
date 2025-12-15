@@ -36,8 +36,12 @@ public class TareasDeCarga {
         List<ConexionCargadores.HechoDTO> hechosEstaticosDTO = conexion.obtenerHechosEstatica();
         System.out.println("📥 Obtenidos " + hechosEstaticosDTO.size() + " hechos estáticos.");
 
+        List<ConexionCargadores.HechoDTO> hechosProxyDTO = conexion.obtenerHechosProxy();
+        System.out.println("📥 Obtenidos " + hechosProxyDTO.size() + " hechos proxy.");
+
         List<ConexionCargadores.HechoDTO> todosHechosDTO = new ArrayList<>(hechosDinamicosDTO);
         todosHechosDTO.addAll(hechosEstaticosDTO);
+        todosHechosDTO.addAll(hechosProxyDTO);
 
         if (todosHechosDTO.isEmpty()) {
             System.out.println("✅ No hay hechos nuevos. Finalizando.");

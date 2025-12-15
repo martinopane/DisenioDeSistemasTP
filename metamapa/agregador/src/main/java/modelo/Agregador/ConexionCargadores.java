@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class ConexionCargadores {
     private final String urlEstatica;
     private final String urlDinamica;
+    private final String urlProxy;
     private final ObjectMapper objectMapper;
     private final CloseableHttpClient httpClient;
 
@@ -37,6 +38,7 @@ public class ConexionCargadores {
 
         String envEstatica = System.getenv("URL_CARGADOR_ESTATICO");
         String envDinamica = System.getenv("URL_CARGADOR_DINAMICO");
+        String envProxy = System.getenv("URL_CARGADOR_PROXY");
         String baseEstatica = (envEstatica != null && !envEstatica.isEmpty())
                 ? envEstatica
                 : "http://cargador_estatico_1:8084/";
@@ -60,9 +62,18 @@ public class ConexionCargadores {
         }
         this.urlDinamica = baseDinamica;
 
+        String baseProxy = (envProxy != null && !envProxy.isEmpty())
+                ? envProxy
+                : "http://cargador_proxy_1:8085/";
+
+        if (!baseProxy.endsWith("/")) {
+            baseProxy += "/";
+        }
+        this.urlProxy = baseProxy;
 
         System.out.println("🔌 [Config] URL Estática Normalizada: " + this.urlEstatica);
         System.out.println("🔌 [Config] URL Dinámica Normalizada: " + this.urlDinamica);
+        System.out.println("🔌 [Config] URL Proxy Normalizada: " + this.urlProxy);
 
         this.objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -126,16 +137,6 @@ public class ConexionCargadores {
         return hechoDTOs;
     }
 
-    public List<ContenidoMultimediaDTO> contenidosMultimedia;
-
-    public List<ContenidoMultimediaDTO> getContenidosMultimedia() {
-        return contenidosMultimedia;
-    }
-
-    public void setContenidosMultimedia(List<ContenidoMultimediaDTO> contenidosMultimedia) {
-        this.contenidosMultimedia = contenidosMultimedia;
-    }
-
     public List<HechoDTO> obtenerHechosDinamica() {
         System.out.println("Conectando a cargador dinámico: " + urlDinamica);
         HttpGet request = new HttpGet(urlDinamica);
@@ -155,6 +156,43 @@ public class ConexionCargadores {
         return new ArrayList<>();
     }
 
+    public List<HechoDTO> obtenerHechosProxy() {
+        String endpoint = urlProxy + "hechos";
+        System.out.println("Conectando a cargador proxy: " + endpoint);
+
+        HttpGet request = new HttpGet(endpoint);
+        try (CloseableHttpResponse response = httpClient.execute(request)) {
+            int statusCode = response.getCode();
+            System.out.println("Respuesta del cargador proxy: " + statusCode);
+            if (statusCode >= 200 && statusCode < 300) {
+                HttpEntity entity = response.getEntity();
+                String jsonResponse = EntityUtils.toString(entity);
+                List<HechoDTO> hechos = objectMapper.readValue(jsonResponse, new TypeReference<List<HechoDTO>>() {});
+
+                hechos.forEach(h -> h.setTipoFuenteInterno(TipoFuente.PROXY));
+
+                return hechos;
+            } else {
+                System.err.println("Error proxy. Código: " + statusCode);
+            }
+        } catch (Exception e) {
+            System.err.println("❌ Fallo I/O proxy (" + endpoint + "): " + e.getMessage());
+        }
+        return new ArrayList<>();
+    }
+
+    public List<ContenidoMultimediaDTO> contenidosMultimedia;
+
+    public List<ContenidoMultimediaDTO> getContenidosMultimedia() {
+        return contenidosMultimedia;
+    }
+
+    public void setContenidosMultimedia(List<ContenidoMultimediaDTO> contenidosMultimedia) {
+        this.contenidosMultimedia = contenidosMultimedia;
+    }
+
+
+
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class HechoDTO {
@@ -162,6 +200,7 @@ public class ConexionCargadores {
         public String descripcion;
         public String origen;
         public LocalDate fechaHecho;
+        public TipoFuente tipoFuenteInterno;
 
 
         @JsonIgnore
@@ -185,6 +224,14 @@ public class ConexionCargadores {
 
         public void setContenidosMultimedia(List<ContenidoMultimediaDTO> contenidosMultimedia) {
             this.contenidosMultimedia = contenidosMultimedia;
+        }
+
+        public void setTipoFuenteInterno(TipoFuente tipo) {
+            this.tipoFuenteInterno = tipo;
+        }
+
+        public TipoFuente getTipoFuenteInterno() {
+            return this.tipoFuenteInterno;
         }
         public String getTitulo() { return titulo; }
         public void setTitulo(String titulo) { this.titulo = titulo; }
@@ -284,4 +331,6 @@ public class ConexionCargadores {
         public String getUrl() { return url; }
         public void setUrl(String url) { this.url = url; }
     }
+
+
 }
