@@ -35,7 +35,7 @@ public class Mapper {
     }
 
     public static Solicitud fromDTO(SolicitudDTO dto) {
-
-        return new Solicitud(dto.getId_hecho(), Objects.equals(dto.getEstado(), "SPAM"));
+        System.out.println("idHecho: " + dto.getHecho().getId() + " | es Spam: " + Objects.equals(dto.getEstado(), "EstadoSpam"));
+        return new Solicitud(dto.getHecho().getId(), Objects.equals(dto.getEstado(), "EstadoSpam"));
     }
 }

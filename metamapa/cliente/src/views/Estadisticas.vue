@@ -180,21 +180,24 @@ const exportarSolicitudesCSV = () => {
 
 const resultadosCombinados = computed(() => {
   const q = searchGlobal.value.toLowerCase().trim();
-  if (q.length === 0) return []; // No mostrar nada mientras no se escribe
+  if (!q) return [];
 
   const filtradasCategorias = categorias.value
-    .filter(c => c.nombre.toLowerCase().includes(q))
+    .filter(c =>
+      (c.nombre ?? "").toLowerCase().includes(q)
+    )
     .map(c => ({ ...c, tipo: "categoria" }));
 
   const filtradasColecciones = colecciones.value
     .filter(col =>
-      col.nombre.toLowerCase().includes(q) ||
-      col.handle.toLowerCase().includes(q)
+      (col.nombre ?? "").toLowerCase().includes(q) ||
+      (col.handle ?? "").toLowerCase().includes(q)
     )
     .map(col => ({ ...col, tipo: "coleccion" }));
 
   return [...filtradasCategorias, ...filtradasColecciones];
 });
+
 
 
 const verEstadisticas = (item) => {

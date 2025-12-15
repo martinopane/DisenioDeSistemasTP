@@ -77,6 +77,7 @@ public class GeneradorEstadisticas extends TimerTask {
                     catManaged = nueva;
                 }
                 // calcular estadísticas en memoria (usa listas en la entidad)
+                catManaged.setHechosTotales(0);
                 catManaged.calcularEstadisticas(h);
 
                 // Colecciones

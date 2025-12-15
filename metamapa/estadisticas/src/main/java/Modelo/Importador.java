@@ -43,9 +43,9 @@ public class Importador {
         List<Coleccion> colecciones = importarColecciones();
         List<Solicitud> solicitudes = importarSolicitudes();
 
-        /*System.out.println("Hechos: " + hechos.size());
+        System.out.println("Hechos: " + hechos.size());
         System.out.println("Colecciones: " + colecciones.size());
-        System.out.println("Solicitudes: " + solicitudes.size());*/
+        System.out.println("Solicitudes: " + solicitudes.size());
 
         for(Coleccion coleccion : colecciones){
             List<Hecho> hechosColeccion = importarHechosColeccion(coleccion.getHandle());

@@ -52,7 +52,7 @@ public class HechoController {
 
     private static void listarSolicitudesHandler(Context ctx) {
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
-        List<SolicitudEliminacion> solicitudes = repo.findAll();
+        List<SolicitudEliminacion> solicitudes = repo.listAll();
 
         List<SolicitudDTO> dtos = solicitudes.stream()
                 .map(SolicitudDTO::new)

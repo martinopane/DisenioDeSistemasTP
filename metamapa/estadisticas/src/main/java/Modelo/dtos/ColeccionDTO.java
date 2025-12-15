@@ -2,7 +2,7 @@ package Modelo.dtos;
 
 public class ColeccionDTO {
     private String handle;
-    private String nombre;
+    private String titulo;
 
     public String getHandle() {
         return handle;
@@ -13,10 +13,10 @@ public class ColeccionDTO {
     }
 
     public String getNombre() {
-        return nombre;
+        return titulo;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
     }
 }

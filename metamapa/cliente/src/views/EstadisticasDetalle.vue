@@ -18,9 +18,6 @@
 
         <!-- Nombre -->
         <div class="flex justify-between items-center">
-          <h1 class="text-2xl font-bold text-indigo-400 mb-4">
-            {{ datos?.nombre }}
-          </h1>
 
           <!-- Badge -->
           <span class="text-xs px-2 py-1 rounded-full" :class="tipo === 'categoria'

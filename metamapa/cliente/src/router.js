@@ -21,6 +21,7 @@ import ModificarColeccion from './views/ModificarColeccion.vue';
 import { userStore } from './stores/userStore';
 import AgregarFuentes from './views/AgregarFuentes.vue';
 import Busqueda from './views/Busqueda.vue';
+import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -32,9 +33,9 @@ const routes = [
   { path: '/colecciones', name: 'Colecciones', component: Colecciones },
   { path: '/explorar/:handle', name: 'Explorar', component: explorar },
   { path: '/estadisticas', name: 'Estadisticas', component: Estadisticas },
+  { path: '/estadisticas/categorias/:id', name: 'EstadisticasCategoria', component: EstadisticasDetalle},
+  { path: '/estadisticas/colecciones/:id', name: 'EstadisticasColeccion', component: EstadisticasDetalle},
   { path: '/novedades', name: 'Novedades', component: FeedHechos },
-
-
   {
     path: '/mis-hechos',
     name: 'MisHechos',
@@ -47,8 +48,6 @@ const routes = [
     component: CrearHecho
 
   },
-
-
   {
     path: '/editar-hecho/:id',
     name: 'EditarHecho',

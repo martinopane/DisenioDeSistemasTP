@@ -29,7 +29,7 @@ public class RepositorioGeneracion {
     }
 
     public Long getLastGeneracionEstadistica(EntityManager em) {
-        List<GeneracionEstadisticas> resultados = em.createQuery("FROM GeneracionEstadisticas ORDER BY fechaGeneracion asc", GeneracionEstadisticas.class).setMaxResults(1).getResultList();
+        List<GeneracionEstadisticas> resultados = em.createQuery("FROM GeneracionEstadisticas ORDER BY id desc", GeneracionEstadisticas.class).setMaxResults(1).getResultList();
         return resultados.isEmpty() ? null : resultados.getFirst().getId();
     }
 

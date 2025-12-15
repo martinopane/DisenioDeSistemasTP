@@ -127,7 +127,11 @@ public class Categoria {
         return hechosTotales;
     }
 
+    public void setHechosTotales(int hechosTotales) {
+        this.hechosTotales = hechosTotales;
+    }
 
     /* ----------------- */
 }
+
 

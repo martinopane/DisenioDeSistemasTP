@@ -105,6 +105,22 @@ public class RepositorioSolicitudes {
         }
     }
 
+    public List<SolicitudEliminacion> listAll() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+
+            String jpql = "SELECT s FROM SolicitudEliminacion s " +
+                    "LEFT JOIN FETCH s.solicitante " +
+                    "LEFT JOIN FETCH s.hecho h " +
+                    "LEFT JOIN FETCH h.ubicacion " +
+                    "LEFT JOIN FETCH h.contenidosMultimedia ";
+
+            return em.createQuery(jpql, SolicitudEliminacion.class).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public List<SolicitudEliminacion> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {

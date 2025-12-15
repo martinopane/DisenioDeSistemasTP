@@ -1,15 +1,15 @@
 package Modelo.dtos;
 
 public class SolicitudDTO {
-    private int id_hecho;
+    private HechoSolicitudDTO hecho;
     private String estado;
 
-    public int getId_hecho() {
-        return id_hecho;
+    public HechoSolicitudDTO getHecho() {
+        return hecho;
     }
 
-    public void setId_hecho(int id_hecho) {
-        this.id_hecho = id_hecho;
+    public void setHecho(HechoSolicitudDTO hecho) {
+        this.hecho = hecho;
     }
 
     public String getEstado() {
@@ -18,5 +18,17 @@ public class SolicitudDTO {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public static class HechoSolicitudDTO {
+        private int id;
+
+        public int getId() {
+            return id;
+        }
+
+        public void setId(int id) {
+            this.id = id;
+        }
     }
 }
