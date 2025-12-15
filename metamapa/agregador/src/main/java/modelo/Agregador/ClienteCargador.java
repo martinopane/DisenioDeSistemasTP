@@ -14,7 +14,9 @@ import java.util.Map;
 
 public class ClienteCargador {
 
-    private static final String URL_CARGADOR = "http://cargador_dinamico_1:8083/hechos";
+    private static final String URL_CARGADOR_DINAMICO = System.getenv("URL_CARGADOR_DINAMICO");
+    private static final String URL_CARGADOR = URL_CARGADOR_DINAMICO + "/hechos";
+
     private final ObjectMapper mapper;
 
     static {

@@ -15,21 +15,11 @@ import java.util.stream.Collectors;
 public class KeycloakAdminClient {
 
 
-    private static final String KEYCLOAK_URL = System.getenv("KEYCLOAK_HOSTNAME_ADMIN") != null
-            ? System.getenv("KEYCLOAK_HOSTNAME_ADMIN")
-            : "http://keycloak:8080";
-
-    private static final String REALM = "metamapa"; // Realm del proyecto
-    private static final String ADMIN_CLIENT_ID = "admin-cli";
-
-
-    private static final String ADMIN_USERNAME = System.getenv("KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME") != null
-            ? System.getenv("KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME")
-            : "admin";
-
-    private static final String ADMIN_PASSWORD = System.getenv("KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD") != null
-            ? System.getenv("KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD")
-            : "admin";
+    private static final String KEYCLOAK_URL = System.getenv("AGREGADOR_KEYCLOAK_HOST")>;
+    private static final String REALM = System.getenv("AGREGADOR_KEYCLOAK_REALM");
+    private static final String ADMIN_CLIENT_ID = System.getenv("AGREGADOR_KEYCLOAK_CLIENT_ID");
+    private static final String ADMIN_USERNAME = System.getenv("AGREGADOR_KEYCLOAK_ADMIN_USERNAME");
+    private static final String ADMIN_PASSWORD = System.getenv("AGREGADOR_KEYCLOAK_ADMIN_PASSWORD");
 
     private static final HttpClient client = HttpClient.newHttpClient();
     private static final ObjectMapper mapper = new ObjectMapper();

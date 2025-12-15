@@ -20,7 +20,10 @@ import util.JwtService;
 
 public class AuthMiddleware {
 
-    private static final String KEYCLOAK_URL = "http://keycloak:8080/realms/metamapa";
+    private static final String KEYCLOAK_HOST = System.getenv("AGREGADOR_KEYCLOAK_HOST");
+    private static final String REALM = System.getenv("AGREGADOR_KEYCLOAK_REALM");
+
+    private static final String KEYCLOAK_URL = KEYCLOAK_HOST + "/realms/" + REALM;
     private static JwkProvider jwkProvider;
 
     static {

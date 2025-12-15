@@ -32,8 +32,8 @@ public class ConexionCargadores {
     private final CloseableHttpClient httpClient;
 
     public ConexionCargadores() {
-        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO") != null ? System.getenv("URL_CARGADOR_ESTATICO") : "http://cargador_estatico_1:8084/";
-        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO") != null ? System.getenv("URL_CARGADOR_DINAMICO") : "http://cargador_dinamico_1:8083/api/hechos";
+        this.urlEstatica = System.getenv("URL_CARGADOR_ESTATICO");
+        this.urlDinamica = System.getenv("URL_CARGADOR_DINAMICO");
  
         this.objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());

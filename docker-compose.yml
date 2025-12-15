@@ -410,6 +410,15 @@ services:
       #RUN_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=n,address=localhost:5005,suspend=y,onthrow=<FQ exception class name>,onuncaught=<y/n>
       #EXEC_JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
+      URL_CARGADOR_ESTATICO: ${URL_CARGADOR_ESTATICO}
+      URL_CARGADOR_DINAMICO: ${URL_CARGADOR_DINAMICO}
+
+      AGREGADOR_KEYCLOAK_HOST: ${AGREGADOR_KEYCLOAK_HOST}
+      AGREGADOR_KEYCLOAK_REALM: ${AGREGADOR_KEYCLOAK_REALM}
+      AGREGADOR_KEYCLOAK_CLIENT_ID: ${AGREGADOR_KEYCLOAK_CLIENT_ID}
+      AGREGADOR_KEYCLOAK_ADMIN_USERNAME: ${AGREGADOR_KEYCLOAK_ADMIN_USERNAME}
+      AGREGADOR_KEYCLOAK_ADMIN_PASSWORD: ${AGREGADOR_KEYCLOAK_ADMIN_PASSWORD}
+
     depends_on:
       - db_metamapa
       - traefik
