@@ -1,22 +1,50 @@
+{
+type: existing file
+fileName: dds-2025-tpa-metamapa/metamapa/cliente/src/views/explorar.vue
+content:
 <template>
   <div class="bg-[#0f172a] min-h-screen flex justify-center">
 
     <div class="w-full max-w-2xl border-x border-slate-800 min-h-screen">
 
-      <div class="sticky top-0 z-30 bg-[#0f172a]/80 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+      <div class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex justify-between items-center">
         <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
+
+        <div class="flex bg-slate-800 rounded-lg p-1 border border-slate-700">
+          <button
+              @click="cambiarModo('CURADA')"
+              :class="[
+              'px-3 py-1.5 text-xs font-bold rounded-md transition-all',
+              modo === 'CURADA'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
+            ]"
+          >
+            Curada
+          </button>
+          <button
+              @click="cambiarModo('IRRESTRICTA')"
+              :class="[
+              'px-3 py-1.5 text-xs font-bold rounded-md transition-all',
+              modo === 'IRRESTRICTA'
+                ? 'bg-pink-600 text-white shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
+            ]"
+          >
+            Irrestricta
+          </button>
+        </div>
       </div>
 
-      <div class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        <p>Estás viendo una colección curada. Solo aparecerán los hechos que cumplan con los criterios de esta lista.</p>
+      <div v-if="modo === 'CURADA'" class="p-4 bg-indigo-900/20 border-b border-indigo-500/30 text-indigo-200 text-sm flex gap-2 items-center">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <p>Viendo <strong>Colección Curada</strong>. Solo hechos que cumplen estrictamente los criterios definidos.</p>
       </div>
 
-      <button @click="buscar()"
-                  class="bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 font-medium py-1.5 px-3 rounded-lg border border-slate-300 shadow-sm transition-all text-sm flex items-center gap-2">
-            <svg class="w-4 h-4 text-slate-500 hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-            <span class="hidden sm:inline">Filtrar</span>
-      </button>
+      <div v-else class="p-4 bg-pink-900/20 border-b border-pink-500/30 text-pink-200 text-sm flex gap-2 items-center">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <p>Viendo <strong>Navegación Irrestricta</strong>. Mostrando todos los hechos disponibles sin filtrar.</p>
+      </div>
 
       <div v-if="cargando" class="p-8 flex justify-center">
         <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-500"></div>
@@ -24,7 +52,7 @@
 
       <div v-else>
         <div v-if="hechos.length === 0" class="p-8 text-center text-slate-500">
-          No se encontraron hechos para mostrar.
+          No se encontraron hechos para mostrar en modo {{ modo.toLowerCase() }}.
         </div>
 
         <article
@@ -82,18 +110,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted, defineProps } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import apiClient from '../api/axiosClient';
-import { userStore } from '../stores/userStore'; // Importamos el store de usuario
-import { useRoute, useRouter } from 'vue-router';
-
+import { userStore } from '../stores/userStore';
+import { useRoute } from 'vue-router';
 
 const route = useRoute();
-const router = useRouter();
 const handle = route.params.handle
 const hechos = ref([]);
 const cargando = ref(true);
 const tituloVista = ref('Explorar');
+const modo = ref('CURADA'); // Estado del modo de navegación
 
 const scrollTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -104,22 +131,31 @@ const formatearFecha = (fecha) => {
   return new Date(fecha).toLocaleDateString('es-AR', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
-const buscar = () => {
-  router.push(`/busqueda/${handle}`);
-};
-
-
-onMounted(async () => {
-  
+const cargarHechos = async () => {
+  cargando.value = true;
   try {
-
-    tituloVista.value = `Colección: ${handle}`;
-    const res = await apiClient.get(`/colecciones/${handle}/hechos`);
+    // Se pasa el parámetro 'modo' a la API
+    const res = await apiClient.get(`/colecciones/${handle}/hechos`, {
+      params: { modo: modo.value }
+    });
     hechos.value = res.data;
   } catch (e) {
     console.error("Error cargando hechos:", e);
   } finally {
     cargando.value = false;
   }
+};
+
+const cambiarModo = (nuevoModo) => {
+  if (modo.value !== nuevoModo) {
+    modo.value = nuevoModo;
+    cargarHechos();
+  }
+};
+
+onMounted(async () => {
+  tituloVista.value = `Colección: ${handle}`;
+  await cargarHechos();
 });
 </script>
+}

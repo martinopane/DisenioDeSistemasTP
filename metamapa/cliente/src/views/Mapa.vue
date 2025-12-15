@@ -157,7 +157,7 @@ onMounted(async () => {
           `;
           marker.bindPopup(popupContent);
 
-e
+
           marker.on('click', () => {
             map.flyTo([h.latitud, h.longitud], 16, { duration: 1 });
           });
