@@ -11,6 +11,8 @@ type Query {
 
     # Consulta para obtener un hecho individual
     hecho(id: ID!): Hecho
+
+    coleccion(handle: String!): Coleccion
 }
 
 # --- Definición de tus Objetos ---
@@ -57,4 +59,17 @@ type Fuente {
     id: ID
     tipoFuente: String
     nombre: String
+}
+
+type Coleccion {
+  id: ID
+  nombre: String
+  handle: String
+
+  hechos(
+    categoria: String,
+    fechaDesde: String,
+    fechaHasta: String,
+    provincia: String
+  ): [Hecho]
 }

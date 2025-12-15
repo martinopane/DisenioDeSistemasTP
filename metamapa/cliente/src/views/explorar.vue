@@ -12,6 +12,12 @@
         <p>Estás viendo una colección curada. Solo aparecerán los hechos que cumplan con los criterios de esta lista.</p>
       </div>
 
+      <button @click="buscar()"
+                  class="bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 font-medium py-1.5 px-3 rounded-lg border border-slate-300 shadow-sm transition-all text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-500 hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            <span class="hidden sm:inline">Filtrar</span>
+      </button>
+
       <div v-if="cargando" class="p-8 flex justify-center">
         <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-500"></div>
       </div>
@@ -79,10 +85,11 @@
 import { ref, onMounted, defineProps } from 'vue';
 import apiClient from '../api/axiosClient';
 import { userStore } from '../stores/userStore'; // Importamos el store de usuario
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 
 const route = useRoute();
+const router = useRouter();
 const handle = route.params.handle
 const hechos = ref([]);
 const cargando = ref(true);
@@ -96,6 +103,11 @@ const formatearFecha = (fecha) => {
   if (!fecha) return 'Reciente';
   return new Date(fecha).toLocaleDateString('es-AR', { year: 'numeric', month: 'short', day: 'numeric' });
 };
+
+const buscar = () => {
+  router.push(`/busqueda/${handle}`);
+};
+
 
 onMounted(async () => {
   

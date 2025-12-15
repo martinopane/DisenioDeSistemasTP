@@ -22,6 +22,7 @@ import { userStore } from './stores/userStore';
 import AgregarFuentes from './views/AgregarFuentes.vue';
 import Busqueda from './views/Busqueda.vue';
 import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
+import BusquedaColeccion from './views/BusquedaColeccion.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -66,6 +67,12 @@ const routes = [
     path: '/busqueda',
     name: 'Busqueda',
     component: Busqueda
+  },
+
+  {
+    path: '/busqueda/:handle',
+    name: 'BusquedaColeccion',
+    component: BusquedaColeccion
   },
 
   // Rutas Admin

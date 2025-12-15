@@ -5,17 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioSolicitudes.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/GraphQLController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/publica/GraphQLController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/resources/schema.graphqls" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/resources/schema.graphqls" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/router.js" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/router.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Estadisticas.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Estadisticas.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/EstadisticasDetalle.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/EstadisticasDetalle.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Categoria.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/GeneradorEstadisticas.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/GeneradorEstadisticas.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Importador.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/Importador.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/ColeccionDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/ColeccionDTO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/Mapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/Mapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/SolicitudDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Modelo/dtos/SolicitudDTO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioGeneracion.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/estadisticas/src/main/java/Persistencia/Repositorios/RepositorioGeneracion.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -251,7 +244,7 @@
       <workItem from="1765775812529" duration="7717000" />
       <workItem from="1765783757879" duration="1310000" />
       <workItem from="1765785289218" duration="1767000" />
-      <workItem from="1765805668043" duration="15213000" />
+      <workItem from="1765805668043" duration="23133000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />

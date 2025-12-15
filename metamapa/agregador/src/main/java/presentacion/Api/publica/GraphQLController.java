@@ -9,10 +9,12 @@ import graphql.schema.idl.SchemaGenerator;
 import graphql.schema.idl.SchemaParser;
 import graphql.schema.idl.TypeDefinitionRegistry;
 import io.javalin.http.Context;
+import modelo.Colecciones.Coleccion;
 import modelo.Colecciones.Hecho;
 import modelo.Colecciones.Origen;
 import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Fuentes.Fuente;
+import persistencia.RepositorioColecciones;
 import persistencia.RepositorioHechos;
 
 import java.io.IOException;
@@ -28,6 +30,8 @@ public class GraphQLController {
 
     private final GraphQL graphQL;
     private final RepositorioHechos repo = RepositorioHechos.getInstancia();
+    private final RepositorioColecciones repoColecciones = RepositorioColecciones.get();
+
 
     public GraphQLController() throws IOException {
         URL url = getClass().getResource("/schema.graphqls");
@@ -74,6 +78,10 @@ public class GraphQLController {
                             String id = env.getArgument("id");
                             return repo.obtenerPorId(Long.parseLong(id));
                         })
+                        .dataFetcher("coleccion", env -> {
+                            String handle = env.getArgument("handle");
+                            return repoColecciones.getColeccion(handle).orElse(null);
+                        })
                 )
                 // 2. Configuración del Tipo Hecho
                 .type(newTypeWiring("Hecho")
@@ -113,6 +121,29 @@ public class GraphQLController {
                             return f.getTipoFuente() != null ? f.getTipoFuente().toString() : "Externa";
                         })
                 )
+                .type(newTypeWiring("Coleccion")
+                        .dataFetcher("hechos", env -> {
+                            Coleccion c = env.getSource();
+
+                            String categoria = env.getArgument("categoria");
+                            String provincia = env.getArgument("provincia");
+
+                            String fDesdeStr = env.getArgument("fechaDesde");
+                            String fHastaStr = env.getArgument("fechaHasta");
+
+                            LocalDate fDesde = fDesdeStr != null ? LocalDate.parse(fDesdeStr) : null;
+                            LocalDate fHasta = fHastaStr != null ? LocalDate.parse(fHastaStr) : null;
+
+
+                            return c.getHechos().stream()
+                                    .filter(h -> categoria == null || h.getCategoria().getNombre().equalsIgnoreCase(categoria))
+                                    .filter(h -> provincia == null || h.getUbicacion().getProvincia().toLowerCase().contains(provincia.toLowerCase()))
+                                    .filter(h -> fDesde == null || !h.getFechaHecho().isBefore(fDesde))
+                                    .filter(h -> fHasta == null || !h.getFechaHecho().isAfter(fHasta))
+                                    .toList();
+                        })
+                )
+
                 .build();
     }
 
