@@ -14,7 +14,7 @@
       </div>
     </transition>
 
-    <div class="max-w-6xl mx-auto">
+    <div class="max-w-6xl mx-auto relative">
       <h1 class="text-3xl font-bold mb-6 text-indigo-400">Publicar Nuevo Hecho</h1>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -165,6 +165,30 @@
 
       </div>
     </div>
+
+    <div v-if="modalLoginVisible" class="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm transition-opacity animate-fade-in">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 transform transition-all scale-100 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 mb-4">
+          <svg class="h-6 w-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">Acceso Restringido</h3>
+        <p class="text-sm text-slate-500 mb-6 leading-relaxed">
+          Para garantizar la calidad de la información, solo los usuarios  pueden reportar nuevos sucesos, pero tranquilo puedes elegir luego publicar anonimamente.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button @click="volverAlFeed" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">
+            Cancelar
+          </button>
+          <button @click="irALogin" class="px-4 py-2 text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2">
+            Iniciar Sesión
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -188,6 +212,18 @@ const fixLeafletIcons = () => {
 fixLeafletIcons();
 
 const router = useRouter();
+
+
+const modalLoginVisible = ref(false);
+
+const irALogin = () => {
+  router.push('/login');
+};
+
+const volverAlFeed = () => {
+  router.push('/novedades');
+};
+
 
 const form = reactive({
   titulo: '',
@@ -229,6 +265,12 @@ let map = null;
 let marker = null;
 
 onMounted(async () => {
+
+  if (!userStore.isAuthenticated) {
+    modalLoginVisible.value = true;
+    return;
+  }
+
   initMap();
   detectarUbicacion();
 });
@@ -336,6 +378,12 @@ const handleFileUpload = (event) => {
 };
 
 const submitHecho = async () => {
+
+  if (!userStore.isAuthenticated) {
+    modalLoginVisible.value = true;
+    return;
+  }
+
   if (!form.lat || !form.lon || !form.fecha || !form.categoria) {
     mostrarAlerta('Faltan Datos', 'Por favor completa todos los campos y selecciona una ubicación.', 'error');
     return;
@@ -355,11 +403,11 @@ const submitHecho = async () => {
     if (form.provincia) formData.append('provincia', form.provincia);
     if (form.localidad) formData.append('localidad', form.localidad);
 
-    const esAnonimoEnvio = !userStore.isAuthenticated ? true : form.anonimo;
-    formData.append('esAnonimo', esAnonimoEnvio);
+    // Como ahora exigimos login, "esAnonimo" depende solo del checkbox
+    formData.append('esAnonimo', form.anonimo);
 
-    if (userStore.isAuthenticated && userStore.user) {
-      if (userStore.user.id) formData.append('idUsuario', userStore.user.id);
+    if (userStore.user && userStore.user.id) {
+      formData.append('idUsuario', userStore.user.id);
     }
 
     form.archivos.forEach(file => {
@@ -392,5 +440,12 @@ const submitHecho = async () => {
 .slide-fade-enter-from, .slide-fade-leave-to {
   transform: translate(-50%, -20px);
   opacity: 0;
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 </style>
