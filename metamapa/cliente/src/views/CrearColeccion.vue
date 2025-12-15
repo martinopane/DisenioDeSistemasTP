@@ -1,250 +1,304 @@
+{
+type: existing file
+fileName: dds-2025-tpa-metamapa/metamapa/cliente/src/views/CrearColeccion.vue
+content:
 <template>
-  <div class="min-h-screen bg-gray-100 p-6">
-    <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-8">
+  <div class="min-h-screen bg-slate-900 py-10 px-4 sm:px-6 lg:px-8 relative">
+    <div class="max-w-4xl mx-auto">
 
-      <!-- ---------------------------- -->
-      <!-- TÍTULO → IGUAL QUE ANTES -->
-      <!-- ---------------------------- -->
-      <h1 class="text-2xl font-bold text-gray-800 mb-6">Nueva Colección</h1>
+      <div class="mb-8 border-b border-slate-700 pb-4">
+        <h1 class="text-3xl font-bold text-indigo-400">Nueva Colección</h1>
+        <p class="mt-1 text-slate-400 text-sm">Configura los parámetros para agrupar y consensuar hechos.</p>
+      </div>
 
-      <form @submit.prevent="crearColeccion">
+      <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden">
+        <form @submit.prevent="crearColeccion" class="p-8 space-y-8">
 
-        <!-- Título -->
-        <div class="mb-4">
-          <label class="block text-gray-700 font-bold mb-2">Título</label>
-          <input v-model="form.titulo" type="text" required
-            class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
-            placeholder="Ej: Incendios Córdoba 2025" />
-        </div>
+          <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="sm:col-span-4">
+              <label class="block text-sm font-bold text-slate-200 mb-1">Título</label>
+              <input v-model="form.titulo" type="text" required
+                     class="block w-full rounded-lg border-slate-600 bg-slate-700 text-white placeholder-slate-400 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border transition-colors"
+                     placeholder="Ej: Incendios Córdoba 2025" />
+            </div>
 
-        <!-- Descripción -->
-        <div class="mb-4">
-          <label class="block text-gray-700 font-bold mb-2">Descripción</label>
-          <textarea v-model="form.descripcion" rows="3"
-            class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
-          </textarea>
-        </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-bold text-slate-200 mb-1">Algoritmo de Consenso</label>
+              <select v-model="form.consenso"
+                      class="block w-full rounded-lg border-slate-600 bg-slate-700 text-white focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border">
+                <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
+                <option value="ABSOLUTO">Absoluto (Unanimidad)</option>
+                <option value="MULTIPLES_MENCIONES">Múltiples Menciones</option>
+              </select>
+            </div>
 
-        <!-- Consenso -->
-        <div class="mb-6">
-          <label class="block text-gray-700 font-bold mb-2">Algoritmo de Consenso</label>
-          <select v-model="form.consenso" class="w-full border border-gray-300 rounded px-3 py-2 bg-white">
-            <option value="MAYORIA_SIMPLE">Mayoría Simple</option>
-            <option value="ABSOLUTO">Absoluto (Unanimidad)</option>
-            <option value="MULTIPLES_MENCIONES">Múltiples Menciones</option>
-          </select>
-        </div>
-
-        <!-- --------------------------------------- -->
-        <!-- FUENTES DE DATOS: ESTÁTICAS + PROXY + DINÁMICA -->
-        <!-- --------------------------------------- -->
-        <div class="mb-6 p-4 bg-blue-50 rounded border border-blue-100">
-          <h3 class="font-bold text-blue-800 mb-2">Fuentes de Datos</h3>
-
-          <!-- Estáticas -->
-          <div v-if="datasets.length">
-            <p class="text-sm text-blue-700 font-semibold mb-1">Datasets Estáticos:</p>
-            <label v-for="file in datasets" :key="file" class="flex items-center space-x-2 mb-1 cursor-pointer">
-              <input type="checkbox" :value="{ tipo: 'estatica', url: file }" v-model="fuentesSeleccionadas"
-                class="form-checkbox h-5 w-5 text-blue-600" />
-              <span class="text-gray-700">{{ file }}</span>
-            </label>
-
+            <div class="sm:col-span-6">
+              <label class="block text-sm font-bold text-slate-200 mb-1">Descripción</label>
+              <textarea v-model="form.descripcion" rows="3"
+                        class="block w-full rounded-lg border-slate-600 bg-slate-700 text-white placeholder-slate-400 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-4 py-2 border transition-colors resize-none"
+                        placeholder="Describe el propósito de esta colección...">
+              </textarea>
+            </div>
           </div>
 
-          <!-- Proxy -->
-          <div v-if="proxies.length" class="mt-3">
-            <p class="text-sm text-blue-700 font-semibold mb-1">Fuentes Proxy:</p>
-            <label v-for="px in proxies" :key="px" class="flex items-center space-x-2 mb-1 cursor-pointer">
-              <input type="checkbox" :value="{ tipo: 'proxy', url: px }" v-model="fuentesSeleccionadas"
-                class="form-checkbox h-5 w-5 text-blue-600" />
-              <span class="text-gray-700">{{ px }}</span>
-            </label>
+          <hr class="border-slate-700" />
 
+          <div>
+            <h3 class="text-lg font-bold leading-6 text-indigo-400 mb-4 flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              Fuentes de Datos
+            </h3>
+
+            <div class="bg-slate-900/50 rounded-lg p-5 border border-slate-700">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div v-if="datasets.length">
+                  <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Datasets Estáticos</p>
+                  <div class="space-y-2">
+                    <label v-for="file in datasets" :key="file" class="flex items-center p-2 rounded hover:bg-slate-800 transition-all cursor-pointer border border-transparent hover:border-slate-600">
+                      <input type="checkbox" :value="{ tipo: 'estatica', url: file }" v-model="fuentesSeleccionadas"
+                             class="h-5 w-5 text-indigo-500 border-slate-600 rounded focus:ring-indigo-500 bg-slate-700" />
+                      <span class="ml-3 text-sm text-slate-300 font-medium truncate" :title="file">{{ file }}</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="space-y-6">
+                  <div v-if="proxies.length">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Fuentes Proxy</p>
+                    <div class="space-y-2">
+                      <label v-for="px in proxies" :key="px" class="flex items-center p-2 rounded hover:bg-slate-800 transition-all cursor-pointer border border-transparent hover:border-slate-600">
+                        <input type="checkbox" :value="{ tipo: 'proxy', url: px }" v-model="fuentesSeleccionadas"
+                               class="h-5 w-5 text-indigo-500 border-slate-600 rounded focus:ring-indigo-500 bg-slate-700" />
+                        <span class="ml-3 text-sm text-slate-300 font-medium truncate">{{ px }}</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Fuentes Dinámicas</p>
+                    <label class="flex items-center p-2 rounded hover:bg-slate-800 transition-all cursor-pointer border border-transparent hover:border-slate-600">
+                      <input type="checkbox" :value="{ tipo: 'dinamica', url: 'crowdsourcing' }" v-model="fuentesSeleccionadas"
+                             class="h-5 w-5 text-indigo-500 border-slate-600 rounded focus:ring-indigo-500 bg-slate-700" />
+                      <span class="ml-3 text-sm text-slate-300 font-bold">Reportes de Usuarios (Crowdsourcing)</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
           </div>
 
-          <!-- Dinámica -->
-          <div class="mt-3">
-            <p class="text-sm text-blue-700 font-semibold mb-1">Fuentes Dinámicas:</p>
-            <label class="flex items-center space-x-2 cursor-pointer">
-              <input type="checkbox" :value="{ tipo: 'dinamica', url: 'crowdsourcing' }" v-model="fuentesSeleccionadas"
-                class="form-checkbox h-5 w-5 text-blue-600" />
-              <span class="text-gray-700">Reportes de Usuarios (Crowdsourcing)</span>
-            </label>
+          <hr class="border-slate-700" />
 
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-bold leading-6 text-indigo-400 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Criterios de Pertenencia
+              </h3>
+              <button type="button" @click="mostrarModal = true"
+                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-bold rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none shadow-lg transition-colors">
+                + Agregar criterio
+              </button>
+            </div>
+
+            <div class="bg-slate-900/50 rounded-lg p-5 border border-slate-700 min-h-[100px]">
+
+              <div v-if="criteriosAgregados.length" class="space-y-3">
+                <div v-for="(c, i) in criteriosAgregados" :key="i"
+                     class="bg-slate-800 p-3 rounded-lg border border-slate-600 shadow-sm flex justify-between items-center group hover:border-indigo-500 transition-colors">
+
+                  <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-900/50 text-indigo-300 border border-indigo-700">
+                      {{ c.tipo }}
+                    </span>
+                    <p class="text-sm text-slate-300 font-medium">{{ resumirCriterio(c) }}</p>
+                  </div>
+
+                  <button type="button" @click="criteriosAgregados.splice(i, 1)"
+                          class="text-slate-500 hover:text-red-400 transition-colors p-1 rounded-full hover:bg-red-900/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else class="flex flex-col items-center justify-center py-6 text-center">
+                <p class="text-sm text-slate-500 italic">No has definido criterios. Se aceptarán todos los hechos disponibles.</p>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <!-- --------------------------------------- -->
-        <!-- CRITERIOS DE PERTENENCIA -->
-        <!-- --------------------------------------- -->
-        <div class="mb-6 p-4 bg-green-50 rounded border border-green-100">
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="font-bold text-green-800">Criterios de Pertenencia</h3>
-            <button type="button" @click="mostrarModal = true"
-              class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm font-bold">
-              Agregar criterio
+          <div class="pt-6 border-t border-slate-700 flex justify-end gap-3">
+            <button type="button" @click="$router.back()"
+                    class="px-5 py-2.5 rounded-lg text-sm font-bold text-slate-300 bg-slate-700 border border-slate-600 hover:bg-slate-600 transition-colors">
+              Cancelar
+            </button>
+            <button type="submit" :disabled="loading"
+                    class="px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-indigo-500/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+              {{ loading ? 'Creando...' : 'Crear Colección' }}
             </button>
           </div>
 
-          <!-- Tarjetas de criterios -->
-          <div v-if="criteriosAgregados.length" class="space-y-3">
-            <div v-for="(c, i) in criteriosAgregados" :key="i"
-              class="p-3 bg-white border border-green-300 rounded-lg flex justify-between items-center shadow-sm">
-
-              <div>
-                <p class="font-bold text-green-700">{{ c.tipo }}</p>
-                <p class="text-sm text-gray-700">{{ resumirCriterio(c) }}</p>
-              </div>
-
-              <button type="button" @click="criteriosAgregados.splice(i, 1)"
-                class="text-red-500 font-bold text-lg hover:text-red-700">
-                ✕
-              </button>
-            </div>
-          </div>
-
-          <p v-else class="text-gray-500 text-sm">No hay criterios agregados.</p>
-        </div>
-
-        <!-- --------------------------------------- -->
-        <!-- MODAL PARA AGREGAR CRITERIO -->
-        <!-- --------------------------------------- -->
-        <div v-if="mostrarModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div class="bg-white rounded-lg shadow-lg p-6 w-96">
-
-            <h3 class="text-xl font-bold mb-4">Agregar Criterio</h3>
-
-            <!-- Tipo -->
-            <label class="block font-bold mb-1">Tipo</label>
-            <select v-model="criterioActual.tipo" class="w-full border border-gray-300 rounded px-2 py-2 mb-4 bg-white">
-              <option disabled value="">Elegir...</option>
-              <option value="Categoria">Categoría</option>
-              <option value="FechaCarga">Fecha de carga</option>
-              <option value="FechaHecho">Fecha del hecho</option>
-              <option value="TituloContiene">Título contiene</option>
-              <option value="Origen">Origen</option>
-              <option value="Ubicacion">Ubicación</option>
-            </select>
-
-            <!-- Campos dinámicos segun tipo -->
-
-            <!-- Categoría -->
-            <div v-if="criterioActual.tipo === 'Categoria'" class="mb-3">
-              <label class="font-bold">Categoría</label>
-              <input v-model="criterioActual.categoria" type="text" class="w-full border rounded px-2 py-1" />
-            </div>
-
-            <!-- Fecha carga -->
-            <div v-if="criterioActual.tipo === 'FechaCarga'" class="grid grid-cols-2 gap-2 mb-3">
-              <div>
-                <label class="font-bold text-sm">Inicio</label>
-                <input v-model="criterioActual.inicio" type="date" class="w-full border rounded px-1 py-1" />
-              </div>
-              <div>
-                <label class="font-bold text-sm">Fin</label>
-                <input v-model="criterioActual.fin" type="date" class="w-full border rounded px-1 py-1" />
-              </div>
-            </div>
-
-            <!-- Fecha hecho -->
-            <div v-if="criterioActual.tipo === 'FechaHecho'" class="grid grid-cols-2 gap-2 mb-3">
-              <div>
-                <label class="font-bold text-sm">Inicio</label>
-                <input v-model="criterioActual.inicio" type="date" class="w-full border rounded px-1 py-1" />
-              </div>
-              <div>
-                <label class="font-bold text-sm">Fin</label>
-                <input v-model="criterioActual.fin" type="date" class="w-full border rounded px-1 py-1" />
-              </div>
-            </div>
-
-            <!-- Título contiene -->
-            <div v-if="criterioActual.tipo === 'TituloContiene'" class="mb-3">
-              <label class="font-bold">Texto</label>
-              <input v-model="criterioActual.texto" type="text" class="w-full border rounded px-2 py-1" />
-            </div>
-
-            <!-- Origen -->
-            <div v-if="criterioActual.tipo === 'Origen'" class="mb-3 space-y-1">
-              <label class="font-bold">Origen</label>
-              <label class="flex items-center space-x-2">
-                <input type="checkbox" value="manual" v-model="criterioActual.origen" /> <span>Manual</span>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input type="checkbox" value="dataset" v-model="criterioActual.origen" /> <span>Dataset</span>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input type="checkbox" value="contribuyente" v-model="criterioActual.origen" />
-                <span>Contribuyente</span>
-              </label>
-            </div>
-
-            <!-- Ubicación -->
-            <!-- Ubicación -->
-            <div v-if="criterioActual.tipo === 'Ubicacion'" class="mb-3 space-y-2">
-
-              <!-- Nivel -->
-              <label class="font-bold text-sm">Nivel de Ubicación</label>
-              <select v-model="criterioActual.nivel" class="w-full border rounded px-2 py-1 bg-white">
-                <option value="PAIS">Solo país</option>
-                <option value="PROVINCIA">País + provincia</option>
-                <option value="LOCALIDAD">País + provincia + localidad</option>
-              </select>
-
-              <!-- Buscador -->
-              <label class="font-bold text-sm mt-2">Buscar ubicación</label>
-              <input v-model="ubicacionBusqueda" @input="buscarUbicacion" type="text"
-                placeholder="Ej: Argentina, Córdoba, Villa María" class="w-full border rounded px-2 py-1" />
-
-              <!-- Resultados -->
-              <ul v-if="ubicacionResultados.length" class="border rounded max-h-40 overflow-y-auto text-sm">
-                <li v-for="(r, i) in ubicacionResultados" :key="i" @click="seleccionarUbicacion(r)"
-                  class="p-2 hover:bg-gray-100 cursor-pointer">
-                  {{ r.display_name }}
-                </li>
-              </ul>
-
-              <!-- Resultado -->
-              <div class="text-xs text-gray-600 mt-2">
-                <div><strong>País:</strong> {{ criterioActual.pais || '-' }}</div>
-                <div><strong>Provincia:</strong> {{ criterioActual.provincia || '-' }}</div>
-                <div><strong>Localidad:</strong> {{ criterioActual.localidad || '-' }}</div>
-              </div>
-
-            </div>
-
-
-            <!-- Botones -->
-            <div class="flex justify-end mt-4 gap-2">
-              <button type="button" @click="cancelarCriterio"
-                class="px-3 py-1 text-gray-600 hover:underline">Cancelar</button>
-
-              <button type="button" @click="confirmarCriterio"
-                class="bg-green-600 hover:bg-green-700 text-white px-4 py-1 rounded font-bold">
-                Agregar
-              </button>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Botones -->
-        <div class="flex justify-end gap-4">
-          <button type="button" @click="$router.back()"
-            class="text-gray-600 font-semibold hover:underline">Cancelar</button>
-
-          <button type="submit" :disabled="loading"
-            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition disabled:opacity-50">
-            {{ loading ? 'Creando...' : 'Crear Colección' }}
-          </button>
-        </div>
-
-      </form>
+        </form>
+      </div>
     </div>
+
+    <transition
+        enter-active-class="transform ease-out duration-300 transition"
+        enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+        enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+        leave-active-class="transition ease-in duration-100"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
+      <div v-if="showToast" class="fixed bottom-5 right-5 z-50 max-w-sm w-full bg-slate-800 border-l-4 border-green-500 rounded-lg shadow-2xl p-4 flex items-start gap-4">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-bold text-white">¡Éxito!</h3>
+          <p class="mt-1 text-sm text-slate-300">La colección se ha creado correctamente.</p>
+        </div>
+      </div>
+    </transition>
+
+
+    <div v-if="mostrarModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity" @click="cancelarCriterio"></div>
+
+      <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+        <div class="relative bg-slate-800 rounded-lg text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-lg w-full border border-slate-700">
+
+          <div class="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="sm:flex sm:items-start">
+              <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-indigo-900/50 sm:mx-0 sm:h-10 sm:w-10">
+                <svg class="h-6 w-6 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                <h3 class="text-lg leading-6 font-bold text-white" id="modal-title">Agregar Nuevo Criterio</h3>
+                <div class="mt-4 space-y-4">
+
+                  <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tipo de Criterio</label>
+                    <select v-model="criterioActual.tipo" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm py-2 px-3 border">
+                      <option disabled value="">Seleccionar...</option>
+                      <option value="Categoria">Categoría</option>
+                      <option value="FechaCarga">Fecha de carga</option>
+                      <option value="FechaHecho">Fecha del hecho</option>
+                      <option value="TituloContiene">Título contiene</option>
+                      <option value="Origen">Origen</option>
+                      <option value="Ubicacion">Ubicación</option>
+                    </select>
+                  </div>
+
+                  <div v-if="criterioActual.tipo" class="bg-slate-900/50 p-4 rounded-md border border-slate-700">
+
+                    <div v-if="criterioActual.tipo === 'Categoria'">
+                      <label class="block text-sm font-bold text-slate-200 mb-1">Nombre de la Categoría</label>
+                      <input v-model="criterioActual.categoria" type="text" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border placeholder-slate-400" placeholder="Ej: Incendios" />
+                    </div>
+
+                    <div v-if="['FechaCarga', 'FechaHecho'].includes(criterioActual.tipo)" class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1">Desde</label>
+                        <input v-model="criterioActual.inicio" type="date" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-2 py-1 border" />
+                      </div>
+                      <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1">Hasta</label>
+                        <input v-model="criterioActual.fin" type="date" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-2 py-1 border" />
+                      </div>
+                    </div>
+
+                    <div v-if="criterioActual.tipo === 'TituloContiene'">
+                      <label class="block text-sm font-bold text-slate-200 mb-1">Texto a buscar</label>
+                      <input v-model="criterioActual.texto" type="text" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border placeholder-slate-400" />
+                    </div>
+
+                    <div v-if="criterioActual.tipo === 'Origen'" class="space-y-2">
+                      <label class="block text-sm font-bold text-slate-200 mb-1">Seleccionar Origen(es)</label>
+                      <div class="flex flex-col gap-2">
+                        <label class="inline-flex items-center">
+                          <input type="checkbox" value="manual" v-model="criterioActual.origen" class="rounded border-slate-600 bg-slate-700 text-indigo-500 shadow-sm focus:ring-indigo-500 h-4 w-4">
+                          <span class="ml-2 text-sm text-slate-300">Carga Manual</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                          <input type="checkbox" value="dataset" v-model="criterioActual.origen" class="rounded border-slate-600 bg-slate-700 text-indigo-500 shadow-sm focus:ring-indigo-500 h-4 w-4">
+                          <span class="ml-2 text-sm text-slate-300">Dataset</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                          <input type="checkbox" value="contribuyente" v-model="criterioActual.origen" class="rounded border-slate-600 bg-slate-700 text-indigo-500 shadow-sm focus:ring-indigo-500 h-4 w-4">
+                          <span class="ml-2 text-sm text-slate-300">Contribuyente</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div v-if="criterioActual.tipo === 'Ubicacion'" class="space-y-3">
+                      <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1">Nivel de detalle</label>
+                        <select v-model="criterioActual.nivel" class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm py-2 px-3 border">
+                          <option value="PAIS">Solo País</option>
+                          <option value="PROVINCIA">País + Provincia</option>
+                          <option value="LOCALIDAD">País + Provincia + Localidad</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1">Buscar lugar</label>
+                        <div class="relative">
+                          <input v-model="ubicacionBusqueda" @input="buscarUbicacion" type="text"
+                                 placeholder="Ej: Córdoba, Argentina"
+                                 class="block w-full rounded-md border-slate-600 bg-slate-700 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border placeholder-slate-400" />
+
+                          <ul v-if="ubicacionResultados.length" class="absolute z-10 w-full bg-slate-700 border border-slate-600 mt-1 rounded-md shadow-xl max-h-40 overflow-y-auto">
+                            <li v-for="(r, i) in ubicacionResultados" :key="i" @click="seleccionarUbicacion(r)"
+                                class="px-3 py-2 hover:bg-slate-600 cursor-pointer text-sm text-slate-200 border-b last:border-0 border-slate-600">
+                              {{ r.display_name }}
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div class="bg-slate-800 p-2 rounded border border-slate-600 text-xs text-slate-400">
+                        <p><strong class="text-slate-300">Seleccionado:</strong></p>
+                        <p>País: {{ criterioActual.pais || '-' }}</p>
+                        <p>Provincia: {{ criterioActual.provincia || '-' }}</p>
+                        <p>Localidad: {{ criterioActual.localidad || '-' }}</p>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-700">
+            <button type="button" @click="confirmarCriterio"
+                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+              Agregar
+            </button>
+            <button type="button" @click="cancelarCriterio"
+                    class="mt-3 w-full inline-flex justify-center rounded-md border border-slate-600 shadow-sm px-4 py-2 bg-slate-700 text-base font-bold text-slate-300 hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
-
 
 <script setup>
 import { ref, onMounted } from 'vue'
@@ -257,6 +311,7 @@ const router = useRouter()
 
 const loading = ref(false)
 const mostrarModal = ref(false)
+const showToast = ref(false)
 
 const criteriosAgregados = ref([])
 
@@ -307,7 +362,7 @@ const confirmarCriterio = () => {
   cancelarCriterio()
 }
 
-// Tarjetas
+
 const resumirCriterio = (c) => {
   switch (c.tipo) {
     case "Categoria":
@@ -325,16 +380,12 @@ const resumirCriterio = (c) => {
   }
 }
 
-// -------------------------------
-// FUENTES
-// -------------------------------
+
 const datasets = ref([])
 const proxies = ref([])
 const fuentesSeleccionadas = ref([])
 
-// -------------------------------
-// FORM GENERAL
-// -------------------------------
+
 const form = ref({
   titulo: '',
   descripcion: '',
@@ -366,15 +417,15 @@ const buscarUbicacion = async () => {
   }
 
   const res = await axios.get(
-    `https://nominatim.openstreetmap.org/search`,
-    {
-      params: {
-        q: ubicacionBusqueda.value,
-        format: "json",
-        addressdetails: 1,
-        limit: 5
+      `https://nominatim.openstreetmap.org/search`,
+      {
+        params: {
+          q: ubicacionBusqueda.value,
+          format: "json",
+          addressdetails: 1,
+          limit: 5
+        }
       }
-    }
   )
 
   ubicacionResultados.value = res.data
@@ -386,7 +437,7 @@ const seleccionarUbicacion = (item) => {
   criterioActual.value.pais = addr.country || ""
   criterioActual.value.provincia = addr.state || addr.region || ""
   criterioActual.value.localidad =
-    addr.city || addr.town || addr.village || addr.municipality || ""
+      addr.city || addr.town || addr.village || addr.municipality || ""
 
   ubicacionResultados.value = []
   ubicacionBusqueda.value = item.display_name
@@ -401,7 +452,6 @@ const mapearCriteriosParaBackend = () => {
 
     switch (tipo) {
 
-      /* ----------- CATEGORIA ----------- */
       case "categoria":
         result.push({
           tipo: "categoria",
@@ -409,7 +459,7 @@ const mapearCriteriosParaBackend = () => {
         })
         break
 
-      /* ----------- FECHA HECHO ----------- */
+
       case "fechahecho":
         result.push({
           tipo: "fechahecho",
@@ -418,7 +468,6 @@ const mapearCriteriosParaBackend = () => {
         })
         break
 
-      /* ----------- FECHA CARGA ----------- */
       case "fechacarga":
         result.push({
           tipo: "fechacarga",
@@ -427,7 +476,7 @@ const mapearCriteriosParaBackend = () => {
         })
         break
 
-      /* ----------- ORIGEN (multiples → varios criterios) ----------- */
+
       case "origen":
         c.origen.forEach(o => {
           result.push({
@@ -437,7 +486,7 @@ const mapearCriteriosParaBackend = () => {
         })
         break
 
-      /* ----------- TÍTULO Y UBICACIÓN → NO SOPORTADO POR EL BACKEND ----------- */
+
       case "ubicacion":
         result.push({
           tipo: "ubicacion",
@@ -472,8 +521,12 @@ const crearColeccion = async () => {
       }
     })
 
-    alert("Colección creada con éxito")
-    router.push("/colecciones")
+
+    showToast.value = true
+    setTimeout(() => {
+      showToast.value = false
+      router.push("/colecciones")
+    }, 2000)
 
   } catch (err) {
     console.error(err)
@@ -483,3 +536,4 @@ const crearColeccion = async () => {
   }
 }
 </script>
+}
