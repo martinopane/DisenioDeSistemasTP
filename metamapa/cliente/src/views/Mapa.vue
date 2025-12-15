@@ -69,25 +69,29 @@ import apiClient from '../api/axiosClient';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Assets de Leaflet
+
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 
-// Estado
+
 const mapInstance = ref(null);
 const hechos = ref([]);
 const busqueda = ref("");
 const error = ref(null);
 const markersMap = new Map();
-
+let clusterGroup = null;
 
 const resultadosFiltrados = computed(() => {
   if (!busqueda.value) return [];
   const termino = busqueda.value.toLowerCase();
   return hechos.value.filter(h =>
       h.titulo && h.titulo.toLowerCase().includes(termino)
-  ).slice(0, 5); // Limitamos a 5 resultados para no saturar
+  ).slice(0, 5);
 });
 
 const volarAlHecho = (hecho) => {
@@ -95,28 +99,34 @@ const volarAlHecho = (hecho) => {
 
 
   mapInstance.value.flyTo([hecho.latitud, hecho.longitud], 16, {
-    duration: 1.5 // Segundos
+    duration: 1.5
   });
-
 
   const key = `${hecho.latitud}-${hecho.longitud}`;
   const marker = markersMap.get(key);
+
   if (marker) {
-    marker.openPopup();
+
+    if (clusterGroup) {
+      clusterGroup.zoomToShowLayer(marker, () => {
+        marker.openPopup();
+      });
+    } else {
+      marker.openPopup();
+    }
   }
-
-
 };
 
 onMounted(async () => {
 
   const map = L.map('map', { zoomControl: false }).setView([-34.6037, -58.3816], 5);
-  L.control.zoom({ position: 'bottomright' }).addTo(map); // Zoom abajo a la derecha
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
   mapInstance.value = map;
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap'
   }).addTo(map);
+
 
   const DefaultIcon = L.icon({
     iconUrl: iconUrl, iconRetinaUrl: iconRetinaUrl, shadowUrl: shadowUrl,
@@ -124,30 +134,44 @@ onMounted(async () => {
   });
   L.Marker.prototype.options.icon = DefaultIcon;
 
+  clusterGroup = L.markerClusterGroup({
+    showCoverageOnHover: false, // No mostrar el polígono azul al pasar el mouse
+    maxClusterRadius: 50 // Radio para agrupar (más bajo = clusters más pequeños)
+  });
 
   try {
     const response = await apiClient.get('/hechos/mapa');
     hechos.value = response.data;
 
-
     if (Array.isArray(hechos.value)) {
       hechos.value.forEach(h => {
         if (h.latitud && h.longitud) {
-          const marker = L.marker([h.latitud, h.longitud]).addTo(map);
 
+          const marker = L.marker([h.latitud, h.longitud]);
 
           const popupContent = `
             <div class="text-slate-800 min-w-[150px]">
               <h3 class="font-bold text-base mb-1">${h.titulo || 'Hecho sin título'}</h3>
-              <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">Histórico</span>
+              <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">Reporte</span>
             </div>
           `;
           marker.bindPopup(popupContent);
 
+e
+          marker.on('click', () => {
+            map.flyTo([h.latitud, h.longitud], 16, { duration: 1 });
+          });
+
 
           markersMap.set(`${h.latitud}-${h.longitud}`, marker);
+
+
+          clusterGroup.addLayer(marker);
         }
       });
+
+
+      map.addLayer(clusterGroup);
     }
   } catch (e) {
     console.error("Error API:", e);
@@ -157,16 +181,14 @@ onMounted(async () => {
 </script>
 
 <style>
-/* Animación para el dropdown */
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
-/* Forzamos z-index bajo en el mapa para que el buscador flote encima */
 #map { z-index: 0; }
 
-/* Personalización del popup de Leaflet para que combine con Dark Mode */
 .leaflet-popup-content-wrapper {
   border-radius: 0.5rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
+
 </style>
