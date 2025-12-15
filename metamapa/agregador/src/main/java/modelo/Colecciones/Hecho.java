@@ -29,11 +29,11 @@ public class Hecho {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-        @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+        @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
     @JoinColumn(name = "ubicacion_id")
     private Ubicacion ubicacion;
 
@@ -390,5 +390,15 @@ public class Hecho {
 
     public void setComentarioRevision(String comentarioRevision) {
         this.comentarioRevision = comentarioRevision;
+    }
+
+    public String getAutor() {
+        if (Boolean.TRUE.equals(this.anonimo)) {
+            return "Anónimo";
+        } else if (this.contribuyente != null) {
+            return this.contribuyente.getNombre() + " " + this.contribuyente.getApellido();
+        } else {
+            return "@" + (this.origen != null ? this.origen.toString() : "Desconocido");
+        }
     }
 }

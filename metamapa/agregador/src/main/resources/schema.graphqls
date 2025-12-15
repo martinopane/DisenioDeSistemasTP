@@ -1,0 +1,60 @@
+type Query {
+    # Consulta principal con filtros opcionales
+    hechos(
+        categoria: String,
+        fechaDesde: String,
+        fechaHasta: String,
+        provincia: String,
+        origen: String,      # "CONTRIBUYENTE", "DATASET", etc.
+        soloRegistrados: Boolean
+    ): [Hecho]
+
+    # Consulta para obtener un hecho individual
+    hecho(id: ID!): Hecho
+}
+
+# --- Definición de tus Objetos ---
+
+type Hecho {
+    id: ID
+    titulo: String
+    descripcion: String
+    fechaHecho: String
+    fechaCarga: String
+    origen: String
+    anonimo: Boolean
+    autor: String          # Campo calculado que muestra Nombre o Anónimo
+
+    # Relaciones (objetos anidados)
+    ubicacion: Ubicacion
+    categoria: Categoria
+    contribuyente: Contribuyente
+    fuente: Fuente
+}
+
+type Ubicacion {
+    latitud: Float
+    longitud: Float
+    provincia: String
+    localidad: String
+    pais: String
+}
+
+type Categoria {
+    id: ID
+    nombre: String
+}
+
+type Contribuyente {
+    id: ID
+    nombre: String
+    apellido: String
+    email: String
+    nombreUsuario: String
+}
+
+type Fuente {
+    id: ID
+    tipoFuente: String
+    nombre: String
+}
