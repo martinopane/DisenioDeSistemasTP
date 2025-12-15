@@ -16,10 +16,12 @@ import persistencia.RepositorioCuentas;
 import persistencia.RepositorioHechos;
 import persistencia.RepositorioSolicitudes;
 import modelo.Agregador.Agregador;
+import presentacion.Api.administrativa.SolicitudDTO;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class HechoController {
 
@@ -41,19 +43,49 @@ public class HechoController {
         app.get("/api/ubicacion/lookup", HechoController::lookupUbicacionHandler);
         app.get("/api/hechos/{idHecho}", HechoController::consultarHechoHandler);
 
-
         app.put("/api/hechos/{idHecho}", HechoController::modificarHechoHandler);
         app.post("/api/hechos/{idHecho}/reportes", HechoController::reportarHechoHandler);
+        app.get("/api/solicitudes", HechoController::listarSolicitudesHandler);
         app.post("/api/solicitudes", HechoController::crearSolicitudHandler);
         app.post("/api/hechos", HechoController::crearHechoHandler);
     }
 
+    private static void listarSolicitudesHandler(Context ctx) {
+        RepositorioSolicitudes repo = RepositorioSolicitudes.get();
+        List<SolicitudEliminacion> solicitudes = repo.findAll();
+
+        List<SolicitudDTO> dtos = solicitudes.stream()
+                .map(SolicitudDTO::new)
+                .collect(Collectors.toList());
+
+        ctx.json(dtos);
+    }
 
     private static void consultarHechosHandler(Context ctx) {
         try {
-            int pagina = ctx.queryParamAsClass("page", Integer.class).getOrDefault(1);
-            int limite = ctx.queryParamAsClass("limit", Integer.class).getOrDefault(20);
-            List<Hecho> hechos = repositorioHechos.buscarPaginados(pagina, limite);
+            String paginaRaw = ctx.queryParam("page");
+            String limiteRaw = ctx.queryParam("limit");
+
+            List<Hecho> hechos;
+
+            if(paginaRaw == null && limiteRaw == null) {
+                hechos = repositorioHechos.findAll();
+            }
+            else if(paginaRaw != null && limiteRaw != null) {
+                int pagina = ctx.queryParamAsClass("page", Integer.class)
+                        .check(p -> p > 0, "page debe ser > 0")
+                        .get();
+
+                int limite = ctx.queryParamAsClass("limit", Integer.class)
+                        .check(l -> l > 0, "limit debe ser > 0")
+                        .get();
+                hechos = repositorioHechos.buscarPaginados(pagina, limite);
+            } else {
+                ctx.status(HttpStatus.BAD_REQUEST)
+                        .result("Debe enviar page y limit juntos, o ninguno");
+                return;
+            }
+
 
             List<Map<String, Object>> respuesta = new ArrayList<>();
             if (hechos != null) {

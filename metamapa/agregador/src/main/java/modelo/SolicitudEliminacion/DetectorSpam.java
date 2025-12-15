@@ -35,11 +35,11 @@ public class DetectorSpam {
 
         for (String palabra : palabrasClave) {
             if (descripcionLower.contains(palabra)) {
-
+                System.out.println("DETECTÉ SPAM");
                 return true;
             }
         }
-
+        System.out.println("NO DETECTÉ SPAM");
         // Si no encontró ninguna, no es spam
         return false;
     }

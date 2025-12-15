@@ -36,6 +36,6 @@ public class Mapper {
 
     public static Solicitud fromDTO(SolicitudDTO dto) {
 
-        return new Solicitud(dto.getId_hecho(), Objects.equals(dto.getEstado(), "Pendiente"));
+        return new Solicitud(dto.getId_hecho(), Objects.equals(dto.getEstado(), "SPAM"));
     }
 }

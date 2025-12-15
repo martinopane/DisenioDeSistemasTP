@@ -22,7 +22,15 @@
         </table>
       </div>
 
-      <h2 class="text-white font-bold text-lg mb-4">Solicitudes de eliminacion</h2>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-white font-bold text-lg">Solicitudes de eliminación</h2>
+
+        <button @click="exportarSolicitudesCSV" class="text-sm px-3 py-1 rounded-lg bg-slate-800 border border-slate-700
+           text-indigo-400 hover:bg-slate-700 transition">
+          Exportar CSV
+        </button>
+      </div>
+
 
       <div class="p-4 rounded-xl border border-slate-800 bg-slate-900/40">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-6">
@@ -80,8 +88,8 @@
 
 
             <span class="text-xs px-2 py-1 rounded-full" :class="item.tipo === 'categoria'
-                ? 'bg-indigo-700/40 text-indigo-300 border border-indigo-700/60'
-                : 'bg-emerald-700/40 text-emerald-300 border border-emerald-700/60'">
+              ? 'bg-indigo-700/40 text-indigo-300 border border-indigo-700/60'
+              : 'bg-emerald-700/40 text-emerald-300 border border-emerald-700/60'">
               {{ item.tipo === 'categoria' ? 'Categoría' : 'Colección' }}
             </span>
           </div>
@@ -138,6 +146,8 @@ const categorias = ref([]);
 const colecciones = ref([]);
 const top10 = ref([]);
 const searchGlobal = ref("");
+const statisticsBaseUrl = window.config.STATISTICS_API_URL;
+
 
 
 onMounted(async () => {
@@ -157,6 +167,14 @@ onMounted(async () => {
     console.error("Error cargando datos:", err);
   }
 });
+
+const exportarSolicitudesCSV = () => {
+  window.open(
+    `${statisticsBaseUrl}/spam?formato=csv`,
+    "_blank"
+  );
+};
+
 
 
 

@@ -18,7 +18,7 @@ public class Coleccion {
     @Column(name = "nombre")
     private String nombre;
     @OneToMany(mappedBy = "coleccion")
-    private List<EstadisticaProvinciaColeccion> estadisticasProvincias;
+    private List<EstadisticaProvinciaColeccion> estadisticasProvincias = new ArrayList<>();
 
     public void calcularEstadistica(Hecho hecho){
         if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia().getNombre()) && e.getReporte() == null)){

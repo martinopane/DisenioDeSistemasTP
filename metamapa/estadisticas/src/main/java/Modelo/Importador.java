@@ -143,9 +143,9 @@ public class Importador {
         setupBus();
         List<Solicitud> solicitudes = new ArrayList<>();
 
-        String agregadorAdminApiUrl = System.getenv("AGREGADOR_ADMIN_API_URL");
+        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
 
-        WebClient client = WebClient.create(agregadorAdminApiUrl + "/admin/solicitudes");
+        WebClient client = WebClient.create(agregadorPublicApiUrl + "/solicitudes");
         client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();

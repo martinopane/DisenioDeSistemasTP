@@ -4,6 +4,18 @@
 
       <div class="p-4">
 
+        <div class="flex justify-between items-center mb-4">
+          <h1 class="text-2xl font-bold text-indigo-400">
+            {{ datos?.nombre }}
+          </h1>
+
+          <button @click="exportarDetalleCSV" class="text-sm px-3 py-1 rounded-lg bg-slate-800 border border-slate-700
+           text-indigo-400 hover:bg-slate-700 transition">
+            Exportar CSV
+          </button>
+        </div>
+
+
         <!-- Nombre -->
         <div class="flex justify-between items-center">
           <h1 class="text-2xl font-bold text-indigo-400 mb-4">
@@ -12,8 +24,8 @@
 
           <!-- Badge -->
           <span class="text-xs px-2 py-1 rounded-full" :class="tipo === 'categoria'
-                ? 'bg-indigo-700/40 text-indigo-300 border border-indigo-700/60'
-                : 'bg-emerald-700/40 text-emerald-300 border border-emerald-700/60'">
+            ? 'bg-indigo-700/40 text-indigo-300 border border-indigo-700/60'
+            : 'bg-emerald-700/40 text-emerald-300 border border-emerald-700/60'">
             {{ tipo === 'categoria' ? 'Categoría' : 'Colección' }}
           </span>
         </div>
@@ -99,6 +111,22 @@ const datos = ref(null);
 const tipo = ref(null); // 'categoria' | 'coleccion'
 const titulo = ref("Estadísticas");
 
+const exportarDetalleCSV = () => {
+  const id = route.params.id;
+
+  const path =
+    tipo.value === "categoria"
+      ? `/categorias/${id}`
+      : `/colecciones/${id}`;
+
+  window.open(
+    `${window.config.STATISTICS_API_URL}${path}?formato=csv`,
+    "_blank"
+  );
+};
+
+
+
 onMounted(async () => {
   const id = route.params.id;
   const path = route.path;
@@ -118,6 +146,6 @@ onMounted(async () => {
     const res = await apiClient.get(`/colecciones/${id}`);
     datos.value = res.data;
   }
-  
+
 });
 </script>

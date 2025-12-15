@@ -52,7 +52,7 @@ public class SolicitudEliminacion {
     @Transient
     private DetectorSpam detector;
 
-    public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
+    /*public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.id = id;
         this.descripcion = descripcion;
         this.solicitante = solicitante;
@@ -68,12 +68,12 @@ public class SolicitudEliminacion {
         } else {
             this.estado = new EstadoPendiente();
         }
-    }
+    }*/
 
     public SolicitudEliminacion() {
     }
 
-    public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
+    /*public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
         this.id = id;
         this.descripcion = descripcion;
         this.solicitante = solicitante;
@@ -82,7 +82,7 @@ public class SolicitudEliminacion {
         this.fechaResolucion = fechaResolucion;
         this.fechaSolicitud = fechaSolicitud;
         this.hecho = hecho;
-    }
+    }*/
 
 
     public SolicitudEliminacion(String descripcion, LocalDate fecha, Cuenta solicitante, Hecho hecho) {
@@ -93,7 +93,7 @@ public class SolicitudEliminacion {
         this.detector = DetectorSpam.getInstancia();
 
         if (detector.esSpam(descripcion)) {
-            this.estado = new EstadoRechazado();
+            this.estado = new EstadoSpam();
             this.fechaResolucion = LocalDate.now();
         } else {
             this.estado = new EstadoPendiente();

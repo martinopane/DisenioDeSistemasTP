@@ -98,7 +98,7 @@ class SolicitudEliminacionTest {
             );
 
             // Esta aserción ahora debe ser 'true'
-            assertTrue(solicitudSpam.getEstado() instanceof EstadoRechazado, "Debería ser Rechazado automáticamente");
+            assertTrue(solicitudSpam.getEstado() instanceof EstadoSpam, "Debería ser detectado Spam automáticamente");
             assertNotNull(solicitudSpam.getFechaResolucion(), "Debería tener fecha de resolución automática");
             assertNull(solicitudSpam.getResueltoPor(), "El admin resolutor debe ser nulo (fue automático)");
         }
