@@ -54,9 +54,14 @@ public class HechoTest {
         assertEquals("Se quemó algo", resultado.get("descripcion"));
         assertEquals(LocalDate.of(2024, 10, 30), resultado.get("fechaHecho"));
 
+        // --- CORRECCIÓN AQUÍ: La categoría ahora es un Mapa, no un String ---
+        Object categoriaObj = resultado.get("categoria");
+        assertNotNull(categoriaObj, "La categoría no debe ser nula");
+        assertTrue(categoriaObj instanceof Map, "La categoría debe ser un objeto (Map)");
 
-        assertEquals("INCENDIO", resultado.get("categoria"), "La categoría debe ser el nombre");
-
+        Map<String, Object> categoriaMap = (Map<String, Object>) categoriaObj;
+        assertEquals("INCENDIO", categoriaMap.get("nombre"), "El nombre de la categoría debe coincidir");
+        // --------------------------------------------------------------------
 
         assertNotNull(resultado.get("ubicacion"));
         assertTrue(resultado.get("ubicacion") instanceof Map, "La ubicación debe ser un Map");

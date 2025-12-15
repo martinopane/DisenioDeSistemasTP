@@ -8,6 +8,8 @@ import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
+import presentacion.Api.publica.GraphQLController;
+import java.io.IOException;
 import modelo.Agregador.TareasDeCarga;
 
 import persistencia.*;
@@ -17,9 +19,10 @@ import presentacion.Api.publica.ModoNavegacion;
 public class Main {
     public static void main(String[] args) {
 
+        System.out.println("✅ [INIT] Version con FIX CORS V2 Cargada");
 
         System.out.println("🔄 [INIT] Inicializando EntityManagerFactory...");
-        // Inicializamos JPA antes de levantar la API para asegurar conexión a DB
+
         JPAUtil.getEntityManagerFactory();
 
         if (args.length > 0 && args[0].equalsIgnoreCase("--leer_fuentes_disponibles")) {
@@ -27,8 +30,15 @@ public class Main {
             return;
         }
 
-        // 1. Configuración de API PÚBLICA (Puerto 8080)
+               /* LO COMENTO PORQ SI NO EJECUTA EL CARAGDOR ESTTAICO Y DA ERROR
+        Timer timer = new Timer();
+        Agregador agregador = Agregador.getInstancia();
+        timer.scheduleAtFixedRate(agregador, 180000, 3600000);
+        */
+
+
         Javalin api_publica = Javalin.create(config -> {
+            // 1. Habilitamos CORS globalmente aquí. El plugin manejará los headers y OPTIONS.
             config.plugins.enableCors(cors -> {
                 cors.add(it -> it.anyHost());
             });
@@ -36,7 +46,6 @@ public class Main {
             config.staticFiles.add("/static");
         });
 
-        // 2. Configuración de API ADMINISTRATIVA (Puerto 8081)
         Javalin api_administrativa = Javalin.create(config -> {
             config.plugins.enableCors(cors -> {
                 cors.add(it -> it.anyHost());
@@ -45,11 +54,6 @@ public class Main {
             config.staticFiles.add("/static");
         });
 
-        // ==========================================
-        //       MIDDLEWARES Y RUTAS (Registro)
-        // ==========================================
-
-        // Logs de entrada
         api_publica.before(ctx -> System.out.println("📢 [PUBLIC] " + ctx.method() + " " + ctx.path()));
         api_administrativa.before(ctx -> System.out.println("🛡️ [ADMIN] " + ctx.method() + " " + ctx.path()));
 
@@ -66,20 +70,28 @@ public class Main {
         presentacion.Api.administrativa.ColeccionController.addRoutes(api_administrativa);
         presentacion.Api.administrativa.HechoController.addRoutes(api_administrativa);
 
-        // También agregamos auth a la administrativa si es necesario para login interno
         authControllerPublic.addRoutes(api_administrativa);
 
-        // AQUI ESTABA EL PROBLEMA: Registrar esto antes de iniciar el servidor
         UsuarioAdminController.addRoutes(api_administrativa);
 
-        // Middleware de Seguridad (API Pública)
+
+        try {
+            GraphQLController graphQLController = new GraphQLController();
+
+            // Ruta definida como /api/graphql
+            api_publica.post("/api/graphql", graphQLController::handle);
+
+            String portLog = System.getenv("PUBLIC_API_PORT") != null ? System.getenv("PUBLIC_API_PORT") : "8080";
+            System.out.println("⚛️ GraphQL listo en: POST http://localhost:" + portLog + "/api/graphql");
+
+        } catch (IOException e) {
+            System.err.println("❌ Error iniciando GraphQL: " + e.getMessage());
+        }
+
+
         api_publica.before("/api/*", ctx -> {
-            ctx.header("Access-Control-Allow-Origin", "*");
-            ctx.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            ctx.header("Access-Control-Allow-Headers", "Authorization, Content-Type");
 
             if (ctx.method().name().equals("OPTIONS")) {
-                ctx.status(200);
                 return;
             }
 
@@ -90,7 +102,15 @@ public class Main {
                 return;
             }
 
+            if (path.contains("/graphql")) {
+                System.out.println("🔍 [DEBUG] GraphQL Request. Auth opcional.");
+                Middlewares.AuthMiddleware.validarTokenOpcional(ctx);
+                return;
+            }
+
+
             boolean esMisHechos = path.contains("/mis-hechos");
+
             boolean esRutaPublica = (method.equals("GET") && !esMisHechos) ||
                     (method.equals("POST") && path.equals("/api/hechos"));
 
@@ -106,13 +126,12 @@ public class Main {
             }
         });
 
-        // Middleware de Seguridad (API Administrativa)
+        // Middleware de Seguridad Administrativa
         api_administrativa.before("/admin/*", ctx -> {
             if (ctx.method().name().equals("OPTIONS")) return;
             new AuthMiddleware().verificarAdmin(ctx);
         });
 
-        // Validaciones globales de tipos
         JavalinValidation.register(LocalDate.class, s -> {
             try {
                 return LocalDate.parse(s);
@@ -128,12 +147,7 @@ public class Main {
             }
         });
 
-        // Sembrar datos iniciales si es necesario
         new DataSeeder().sembrarDatos();
-
-        // ==========================================
-        //           INICIO DE SERVIDORES
-        // ==========================================
 
         int portPublic = System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080;
         int portAdmin = System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081;

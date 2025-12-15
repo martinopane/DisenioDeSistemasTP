@@ -205,45 +205,77 @@ const buscarSugerencias = async () => {
   } catch (e) { console.error(e); }
 };
 
+
 const buscar = async () => {
   cargando.value = true;
   try {
-    const params = {};
-    if (filtros.value.categoria) params.categoria = filtros.value.categoria;
-    if (filtros.value.provincia) params.provincia = filtros.value.provincia;
-    if (filtros.value.fechaAcontecimientoDesde) params.fechaAcontecimientoDesde = filtros.value.fechaAcontecimientoDesde;
-    if (filtros.value.fechaAcontecimientoHasta) params.fechaAcontecimientoHasta = filtros.value.fechaAcontecimientoHasta;
 
-    // --- LOGICA DE FILTROS ---
-    // 1. Fuente de Datos (Dropdown)
+    const query = `
+      query FiltrarHechos($cat: String, $prov: String, $fDesde: String, $fHasta: String, $origen: String, $soloReg: Boolean) {
+        hechos(
+          categoria: $cat,
+          provincia: $prov,
+          fechaDesde: $fDesde,
+          fechaHasta: $fHasta,
+          origen: $origen,
+          soloRegistrados: $soloReg
+        ) {
+          id
+          titulo
+          descripcion
+          fechaHecho
+          autor
+          anonimo
+          origen
+          categoria { nombre }
+          ubicacion { provincia localidad }
+          contribuyente { nombre apellido }
+          fuente { nombre }
+        }
+      }
+    `;
+
+    // 2. VARIABLES
+    const variables = {
+      cat: filtros.value.categoria || null,
+      prov: filtros.value.provincia || null,
+      fDesde: filtros.value.fechaAcontecimientoDesde || null,
+      fHasta: filtros.value.fechaAcontecimientoHasta || null,
+      soloReg: filtros.value.soloRegistrados || null,
+      origen: null
+    };
+
+    // Mapeo del Select a variables de GraphQL
     if (seleccionFuente.value === 'FUENTE_DINAMICA') {
-      params.origen = 'CONTRIBUYENTE';
+      variables.origen = 'CONTRIBUYENTE';
     } else if (seleccionFuente.value === 'DATASET') {
-      params.tipoFuente = 'ESTATICA';
-    } else if (seleccionFuente.value === 'API_VIVO') {
-      params.tipoFuente = 'DINAMICA';
-    } else if (seleccionFuente.value === 'PROXY') {
-      params.tipoFuente = 'PROXY';
+      variables.origen = 'DATASET';
     }
 
-    // 2. Solo Registrados (Checkbox independiente)
-    // FIX: Enviamos 'soloRegistrados' directo para activar el filtro estricto del backend
-    if (filtros.value.soloRegistrados) {
-      params.soloRegistrados = true;
-    }
+    // 3. PETICIÓN
+    const res = await apiClient.post('/graphql', {
+      query: query,
+      variables: variables
+    });
 
-    const res = await apiClient.get('/hechos/filtrar', { params });
-
-    // --- CORRECCIÓN PUNTUAL (Filtro extra en cliente) ---
-    // Si elegiste Fuente Dinámica, aseguramos que SOLO queden los que tienen origen 'CONTRIBUYENTE'.
-    // Esto limpia visualmente los Datasets que el backend pueda haber dejado pasar.
-    if (seleccionFuente.value === 'FUENTE_DINAMICA') {
-      hechos.value = res.data.filter(h => h.origen === 'CONTRIBUYENTE');
+    if (res.data.errors) {
+      console.error("Errores GraphQL:", res.data.errors);
+      hechos.value = [];
     } else {
-      hechos.value = res.data;
+      let data = res.data.data.hechos || [];
+
+      // Filtro visual extra para Datasets (mismo fix que te había gustado)
+      if (seleccionFuente.value === 'FUENTE_DINAMICA') {
+        data = data.filter(h => h.origen === 'CONTRIBUYENTE');
+      }
+      hechos.value = data;
     }
 
-  } catch (e) { console.error(e); } finally { cargando.value = false; }
+  } catch (e) {
+    console.error("Error buscando:", e);
+  } finally {
+    cargando.value = false;
+  }
 };
 
 const limpiarFiltros = () => {

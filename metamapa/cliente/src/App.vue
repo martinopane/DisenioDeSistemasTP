@@ -7,6 +7,7 @@ import axiosClient from './api/axiosClient';
 import axiosAdmin from './api/axiosAdmin';
 
 import AccesibilidadWidget from './components/AccesibilidadWidget.vue';
+import AvisoPrivacidad from './components/AvisoPrivacidad.vue';
 
 const usuario = ref(null);
 const router = useRouter();
@@ -166,6 +167,7 @@ onMounted(async () => {
     </footer>
 
     <AccesibilidadWidget />
+    <AvisoPrivacidad />
 
   </div>
 </template>

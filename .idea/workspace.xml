@@ -7,8 +7,6 @@
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/Home.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/Home.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,6 +17,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="Vue Composition API Component" />
       </list>
     </option>
   </component>
@@ -83,8 +82,13 @@
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
     "settings.editor.selected.configurable": "preferences.keymap",
-    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.1.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
+    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2024.3.5\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
     "vue.rearranger.settings.migration": "true"
+  },
+  "keyToStringList": {
+    "vue.recent.templates": [
+      "Vue Composition API Component"
+    ]
   }
 }]]></component>
   <component name="RecentsManager">
@@ -243,6 +247,7 @@
       <workItem from="1765656313485" duration="9747000" />
       <workItem from="1765686701043" duration="6022000" />
       <workItem from="1765726137811" duration="9815000" />
+      <workItem from="1765765254584" duration="615000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />
@@ -298,5 +303,13 @@
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
     <select />
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
   </component>
 </project>
