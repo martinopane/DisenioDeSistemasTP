@@ -20,13 +20,6 @@ public class Coleccion {
     @OneToMany(mappedBy = "coleccion")
     private List<EstadisticaProvinciaColeccion> estadisticasProvincias;
 
-    public Provincia provinciaMasReportada(){
-        return estadisticasProvincias.stream()
-                .max(java.util.Comparator.comparingInt(EstadisticaProvincia::getCantidad))
-                .map(EstadisticaProvincia::getProvincia)
-                .orElse(null);
-    }
-
     public void calcularEstadistica(Hecho hecho){
         if(estadisticasProvincias.stream().noneMatch(e -> e.getProvincia().getNombre().equals(hecho.getProvincia().getNombre()) && e.getReporte() == null)){
             EstadisticaProvinciaColeccion nuevaEstadistica = new EstadisticaProvinciaColeccion(hecho.getProvincia(), 0);

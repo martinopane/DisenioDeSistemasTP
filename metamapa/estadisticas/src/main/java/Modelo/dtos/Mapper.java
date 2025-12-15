@@ -35,8 +35,7 @@ public class Mapper {
     }
 
     public static Solicitud fromDTO(SolicitudDTO dto) {
-        Solicitud solicitud = new Solicitud(dto.getId_hecho(), Objects.equals(dto.getEstado(), "Pendiente"));
 
-        return solicitud;
+        return new Solicitud(dto.getId_hecho(), Objects.equals(dto.getEstado(), "Pendiente"));
     }
 }

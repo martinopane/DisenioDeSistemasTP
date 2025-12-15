@@ -480,6 +480,8 @@ services:
 
       CLIENT_URL: ${CLIENT_URL}
       STATISTICS_URL: ${STATISTICS_URL}
+      AGREGADOR_PUBLIC_API_URL: http://agregador:8080/api
+      AGREGADOR_ADMIN_API_URL: http://agregador:8081
 
     depends_on:
       - db_metamapa

@@ -8,7 +8,6 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
-// RepositorioProvincias.java
 public class RepositorioProvincias {
     private static RepositorioProvincias instancia;
     private RepositorioProvincias(){}
@@ -32,9 +31,5 @@ public class RepositorioProvincias {
         if(!res.isEmpty()) return res.get(0);
         em.persist(provincia);
         return provincia;
-    }
-
-    public Provincia findById(EntityManager em, Long id){
-        return em.find(Provincia.class, id);
     }
 }

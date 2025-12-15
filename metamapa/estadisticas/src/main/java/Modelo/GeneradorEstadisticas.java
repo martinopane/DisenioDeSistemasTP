@@ -28,6 +28,7 @@ public class GeneradorEstadisticas extends TimerTask {
     public void run() {
         try {
             List<Hecho> hechos = importador.realizarImportacion();
+            System.out.println(hechos.size());
             generarEstadisticas(hechos);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);

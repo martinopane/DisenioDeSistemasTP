@@ -153,9 +153,6 @@ onMounted(async () => {
     solicitudesTotales.value = resSpam.data.solicitudesTotales;
     solicitudesSpam.value = resSpam.data.solicitudesSpam;
 
-    solicitudesTotales.value = 10;
-    solicitudesSpam.value = 5;
-
   } catch (err) {
     console.error("Error cargando datos:", err);
   }

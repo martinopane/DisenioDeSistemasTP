@@ -260,10 +260,10 @@ public class Coleccion {
          return map;
     }
 
-    public void tareaConsenso() { //TODO: que sea en base a las fuentes de la coleccion
-        List<Fuente> fuentesDisponibles = RepositorioFuentes.get().findAll();
+    public void tareaConsenso() {
         for(Hecho h : this.hechos) {
-            if(consenso.consensuado(h,fuentesDisponibles)){
+            hechosConsensuados.clear();
+            if(consenso.consensuado(h, fuentes)){
                 hechosConsensuados.add(h);
             }
         }
