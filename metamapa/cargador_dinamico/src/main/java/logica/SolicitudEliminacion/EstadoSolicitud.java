@@ -7,7 +7,8 @@ import logica.Cuenta;
 import java.time.LocalDate;
 
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE) // o JOINED, según prefieras
+@Table(name = "estado_solicitud")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "estado_solicitud")
 abstract public class EstadoSolicitud {
     @Id

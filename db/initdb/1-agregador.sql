@@ -1,10 +1,7 @@
 USE agregador;
 
--- ... (tablas anteriores sin cambios: ubicaciones, categorias, etiquetas, fuentes, EstadoSolicitud, contribuyente, roles, permisos) ...
--- (Solo copio la parte de hechos y las anteriores necesarias para contexto si quieres,
--- pero aquí te dejo el script completo de las tablas principales modificado)
 
--- 2. TABLAS INDEPENDIENTES
+
 CREATE TABLE IF NOT EXISTS ubicaciones (
                                            id_ubicacion bigint not null auto_increment,
                                            latitud float(53),
