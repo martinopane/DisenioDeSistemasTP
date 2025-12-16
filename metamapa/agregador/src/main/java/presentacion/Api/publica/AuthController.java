@@ -34,10 +34,19 @@ public class AuthController {
 
                 boolean esAdminReal = Boolean.TRUE.equals(cuenta.getEsAdministrador());
 
-                // Verificamos si tiene datos personales cargados
+
                 boolean perfilCompleto = cuenta.getContribuyente() != null;
 
-                ctx.json(new LoginResponse("Login exitoso", true, esAdminReal, cuenta.getUser(), token, perfilCompleto));
+
+                ctx.json(new LoginResponse(
+                        "Login exitoso",
+                        true,
+                        esAdminReal,
+                        cuenta.getUser(),
+                        cuenta.getEmail(),
+                        token,
+                        perfilCompleto
+                ));
                 return;
             }
         }
@@ -56,10 +65,18 @@ public class AuthController {
             repo.actualizar(cuenta);
         }
 
-
         boolean perfilCompleto = cuenta.getContribuyente() != null;
 
-        ctx.json(new LoginResponse("Sincronizado", true, cuenta.getEsAdministrador(), cuenta.getUser(), null, perfilCompleto));
+
+        ctx.json(new LoginResponse(
+                "Sincronizado",
+                true,
+                cuenta.getEsAdministrador(),
+                cuenta.getUser(),
+                cuenta.getEmail(),
+                null,
+                perfilCompleto
+        ));
     }
 
     private static class LoginRequest { public String usuario; public String password; }
@@ -70,11 +87,19 @@ public class AuthController {
         public boolean success;
         public boolean esAdmin;
         public String usuario;
+        public String email;
         public String token;
         public boolean perfilCompleto;
 
-        public LoginResponse(String m, boolean s, boolean a, String u, String t, boolean pc) {
-            mensaje=m; success=s; esAdmin=a; usuario=u; token=t; perfilCompleto=pc;
+
+        public LoginResponse(String m, boolean s, boolean a, String u, String e, String t, boolean pc) {
+            mensaje = m;
+            success = s;
+            esAdmin = a;
+            usuario = u;
+            email = e;
+            token = t;
+            perfilCompleto = pc;
         }
     }
 }

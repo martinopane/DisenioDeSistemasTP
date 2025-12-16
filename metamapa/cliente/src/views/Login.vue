@@ -78,19 +78,24 @@ const loginAdmin = async () => {
     const { data } = await axiosAdmin.post('/api/auth/login-local', form.value);
 
     if (data.success) {
+      // FIX 1: Usar data.email si existe, sino el usuario. NO usar el hardcodeado.
       userStore.setUser({
         nombre: data.usuario,
-        email: 'admin@metamapa.com',
+        email: data.email || form.value.usuario,
         esAdmin: data.esAdmin,
         token: data.token,
         perfilCompleto: data.perfilCompleto
       });
 
-
       if (data.perfilCompleto === false) {
         router.push('/completar-perfil');
       } else {
-        router.push('/admin');
+        // FIX 2: Redirección condicional
+        if (data.esAdmin) {
+          router.push('/admin');
+        } else {
+          router.push('/novedades');
+        }
       }
     }
   } catch (e) {

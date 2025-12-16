@@ -115,7 +115,7 @@ onMounted(async () => {
                 {{ userStore.user?.nombre || 'Usuario' }}
               </span>
               <span class="block text-xs text-indigo-400 truncate max-w-[150px]" :title="userStore.user?.email">
-                {{ userStore.user?.email }}
+                {{ userStore.user?.email || 'Sin email' }}
               </span>
             </div>
 
