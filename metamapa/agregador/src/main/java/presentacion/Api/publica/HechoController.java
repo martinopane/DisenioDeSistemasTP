@@ -327,7 +327,6 @@ public class HechoController {
                 }
             }
 
-
             String valorAnonimo = campos.get("esAnonimo");
             boolean esAnonimo = Boolean.parseBoolean(valorAnonimo);
 
@@ -337,17 +336,14 @@ public class HechoController {
             if (cuentaEncontrada != null) {
 
                 if (cuentaEncontrada.getContribuyente() != null) {
-
                     hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
-                    if (!esAnonimo) {
-                        hechoCreado.setContribuyente(cuentaEncontrada.getContribuyente());
-                    } else {
-                        hechoCreado.setContribuyente(null);
-                    }
-                } else {
 
+                    hechoCreado.setContribuyente(cuentaEncontrada.getContribuyente());
+
+
+                } else {
                     if (!esAnonimo) {
-                        ctx.status(HttpStatus.FORBIDDEN).result("Perfil incompleto. Debe configurar sus datos personales (nombre y fecha nacimiento) para publicar.");
+                        ctx.status(HttpStatus.FORBIDDEN).result("Perfil incompleto...");
                         return;
                     }
 

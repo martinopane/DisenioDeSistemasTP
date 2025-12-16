@@ -34,7 +34,15 @@
 
             <div class="flex justify-between items-center">
               <div>
-                <h3 class="font-bold text-lg text-indigo-100 group-hover:text-white transition-colors">{{ hecho.titulo }}</h3>
+                <h3 class="font-bold text-lg text-indigo-100 group-hover:text-white transition-colors flex items-center gap-2">
+                  {{ hecho.titulo }}
+
+                  <span v-if="hecho.anonimo"
+                        class="bg-slate-700 text-slate-300 text-[10px] px-2 py-0.5 rounded-full border border-slate-600 flex items-center gap-1 select-none"
+                        title="Publicado como Anónimo">
+                    🕵️ Anónimo
+                  </span>
+                </h3>
                 <p class="text-sm text-slate-400">
                   {{ hecho.fechaHecho }} •
                   <span class="uppercase text-xs font-bold tracking-wide" :class="getEstadoColor(hecho.estado)">
