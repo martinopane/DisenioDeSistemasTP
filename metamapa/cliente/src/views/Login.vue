@@ -75,19 +75,23 @@ const loginAdmin = async () => {
   loading.value = true;
   error.value = '';
   try {
-
     const { data } = await axiosAdmin.post('/api/auth/login-local', form.value);
 
     if (data.success) {
       userStore.setUser({
         nombre: data.usuario,
-        email: 'admin@metamapa.com', // O lo que venga del back
+        email: 'admin@metamapa.com',
         esAdmin: data.esAdmin,
-        token: data.token
+        token: data.token,
+        perfilCompleto: data.perfilCompleto
       });
 
 
-      router.push('/admin');
+      if (data.perfilCompleto === false) {
+        router.push('/completar-perfil');
+      } else {
+        router.push('/admin');
+      }
     }
   } catch (e) {
     console.error(e);

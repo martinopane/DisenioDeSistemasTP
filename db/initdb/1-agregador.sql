@@ -1,7 +1,5 @@
 USE agregador;
 
-
-
 CREATE TABLE IF NOT EXISTS ubicaciones (
                                            id_ubicacion bigint not null auto_increment,
                                            latitud float(53),
@@ -67,7 +65,7 @@ CREATE TABLE IF NOT EXISTS cuentas (
                                        password_hash varchar(255),
                                        defaultAnonimo bit,
                                        esAdmin bit,
-                                       id_contribuyente bigint not null unique,
+                                       id_contribuyente bigint unique,
                                        primary key (id_usuario),
                                        foreign key (id_contribuyente) references contribuyente (id_contribuyente)
 ) engine=InnoDB;
@@ -181,11 +179,11 @@ CREATE TABLE IF NOT EXISTS hecho_contenido (
 ) engine=InnoDB;
 
 CREATE TABLE IF NOT EXISTS coleccion_fuente (
-                                               coleccion_id bigint not null,
-                                               fuente_id bigint not null,
-                                               primary key (coleccion_id, fuente_id),
-                                               foreign key (coleccion_id) references coleccion (id_coleccion),
-                                               foreign key (fuente_id) references fuentes (id)
+                                                coleccion_id bigint not null,
+                                                fuente_id bigint not null,
+                                                primary key (coleccion_id, fuente_id),
+                                                foreign key (coleccion_id) references coleccion (id_coleccion),
+                                                foreign key (fuente_id) references fuentes (id)
 ) engine=InnoDB;
 
 CREATE TABLE IF NOT EXISTS HechoDinamico (

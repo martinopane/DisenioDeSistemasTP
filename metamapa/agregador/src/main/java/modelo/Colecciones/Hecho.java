@@ -118,7 +118,7 @@ public class Hecho {
 
     public String getTitulo() {
         return titulo;
-    }   
+    }
 
 
 
@@ -278,10 +278,11 @@ public class Hecho {
         } else if (this.contribuyente != null) {
             textoAutor = this.contribuyente.getNombre() + " " + this.contribuyente.getApellido();
 
-
             Map<String, Object> cData = new HashMap<>();
             cData.put("id", this.contribuyente.getId());
             cData.put("nombre", this.contribuyente.getNombre());
+            cData.put("edad", this.contribuyente.calcularEdad());
+
             map.put("contribuyente", cData);
         } else {
 
@@ -331,7 +332,6 @@ public class Hecho {
 
         return map;
     }
-
     public Contribuyente getContribuyente() {
         return contribuyente;
     }

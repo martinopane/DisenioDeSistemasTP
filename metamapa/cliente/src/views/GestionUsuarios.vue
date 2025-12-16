@@ -47,18 +47,27 @@
             <tr class="bg-slate-900/50 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-700">
               <th class="p-4 font-medium">Usuario / Email</th>
               <th class="p-4 font-medium">Nombre Real</th>
+              <th class="p-4 font-medium">Edad</th>
               <th class="p-4 font-medium text-center">Acciones</th>
             </tr>
             </thead>
             <tbody class="divide-y divide-slate-700 text-sm">
-            <tr v-if="loading" class="text-center"><td colspan="3" class="p-8 text-slate-500">Cargando usuarios...</td></tr>
-            <tr v-else-if="usuariosFiltrados.length === 0" class="text-center"><td colspan="3" class="p-8 text-slate-500">No se encontraron usuarios.</td></tr>
+            <tr v-if="loading" class="text-center"><td colspan="4" class="p-8 text-slate-500">Cargando usuarios...</td></tr>
+            <tr v-else-if="usuariosFiltrados.length === 0" class="text-center"><td colspan="4" class="p-8 text-slate-500">No se encontraron usuarios.</td></tr>
             <tr v-else v-for="user in usuariosFiltrados" :key="user.id" class="hover:bg-slate-700/30 transition-colors group">
               <td class="p-4">
                 <div class="font-bold text-white">{{ user.usuario }}</div>
                 <div class="text-xs text-slate-500">{{ user.email }}</div>
               </td>
               <td class="p-4 text-slate-300">{{ user.nombreCompleto }}</td>
+
+              <td class="p-4 text-slate-300">
+                <span v-if="user.edad && user.edad !== 'N/A'" class="bg-slate-700 px-2 py-1 rounded text-xs text-indigo-300 border border-indigo-500/30">
+                  {{ user.edad }}
+                </span>
+                <span v-else class="text-slate-600 italic text-xs">--</span>
+              </td>
+
               <td class="p-4 text-center">
                 <div class="flex items-center justify-center gap-3">
                   <button @click="toggleAdmin(user)"
@@ -92,18 +101,34 @@
                 <label class="block text-sm font-medium text-slate-400 mb-1">Usuario (Login)</label>
                 <input v-model="form.usuario" type="text" required class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="ej: admin2" />
               </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-400 mb-1">Email</label>
-                <input v-model="form.email" type="email" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="ej: admin2@metamapa.com" />
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-400 mb-1">Email</label>
+                  <input v-model="form.email" type="email" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="correo@ejemplo.com" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-400 mb-1">Fecha Nacimiento</label>
+                  <input v-model="form.fechaNacimiento" type="date" required class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" />
+                </div>
               </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-400 mb-1">Nombre Real</label>
-                <input v-model="form.nombre" type="text" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="ej: Juan Perez" />
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-400 mb-1">Nombre</label>
+                  <input v-model="form.nombre" type="text" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="Nombre" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-400 mb-1">Apellido</label>
+                  <input v-model="form.apellido" type="text" class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="Apellido" />
+                </div>
               </div>
+
               <div>
                 <label class="block text-sm font-medium text-slate-400 mb-1">Contraseña</label>
                 <input v-model="form.password" type="password" required class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white focus:border-indigo-500 outline-none" placeholder="******" />
               </div>
+
               <div class="flex items-center gap-2 pt-2">
                 <input v-model="form.esAdmin" type="checkbox" id="checkAdmin" class="w-4 h-4 rounded bg-slate-900 border-slate-600 text-indigo-600 focus:ring-indigo-500">
                 <label for="checkAdmin" class="text-sm text-slate-300 select-none cursor-pointer">Otorgar permisos de Administrador</label>
@@ -171,13 +196,15 @@ const notificacion = reactive({
   visible: false,
   titulo: '',
   mensaje: '',
-  tipo: 'exito' // exito | error
+  tipo: 'exito'
 });
 
 const form = reactive({
   usuario: '',
   email: '',
   nombre: '',
+  apellido: '',
+  fechaNacimiento: '',
   password: '',
   esAdmin: false
 });
@@ -199,6 +226,8 @@ const cerrarModal = () => {
   form.usuario = '';
   form.email = '';
   form.nombre = '';
+  form.apellido = '';
+  form.fechaNacimiento = '';
   form.password = '';
   form.esAdmin = false;
 };
@@ -237,13 +266,13 @@ const toggleAdmin = async (user) => {
   if(!confirm(`¿Cambiar rol a ${user.usuario}?`)) return;
 
   const nuevoEstado = !user.esAdmin;
-  user.esAdmin = nuevoEstado; // Optimistic update
+  user.esAdmin = nuevoEstado;
 
   try {
     await axiosAdmin.patch(`/admin/usuarios/${user.id}/rol-admin`, { esAdmin: nuevoEstado });
     mostrarNotificacion('Permisos Actualizados', `Rol de ${user.usuario} modificado.`);
   } catch (error) {
-    user.esAdmin = !nuevoEstado; // Revertir
+    user.esAdmin = !nuevoEstado;
     mostrarNotificacion('Error', 'No se pudo cambiar el rol.', 'error');
   }
 };
@@ -268,7 +297,6 @@ const ejecutarEliminacion = async () => {
   try {
     await axiosAdmin.delete(`/admin/usuarios/${user.id}`);
 
-    // Eliminar localmente
     usuarios.value = usuarios.value.filter(u => u.id !== user.id);
 
     mostrarNotificacion('Usuario Eliminado', `El usuario ${user.usuario} ha sido borrado correctamente.`);
@@ -296,7 +324,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Animación para el Toast */
+
 .slide-fade-enter-active, .slide-fade-leave-active {
   transition: all 0.3s ease;
 }
@@ -305,7 +333,7 @@ onMounted(() => {
   opacity: 0;
 }
 
-/* Animación simple de entrada para los modals */
+
 @keyframes bounceIn {
   0% { transform: scale(0.9); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }

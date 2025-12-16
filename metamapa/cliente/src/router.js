@@ -17,12 +17,12 @@ import Estadisticas from './views/Estadisticas.vue';
 import explorar from './views/explorar.vue';
 import ModificarColeccion from './views/ModificarColeccion.vue';
 
-
 import { userStore } from './stores/userStore';
 import AgregarFuentes from './views/AgregarFuentes.vue';
 import Busqueda from './views/Busqueda.vue';
 import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 import BusquedaColeccion from './views/BusquedaColeccion.vue';
+import CompletarPerfil from './views/CompletarPerfil.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -49,6 +49,14 @@ const routes = [
     component: CrearHecho
 
   },
+
+  {
+    path: '/completar-perfil',
+    name: 'CompletarPerfil',
+    component: CompletarPerfil,
+    meta: { requiresAuth: true }
+  },
+
   {
     path: '/editar-hecho/:id',
     name: 'EditarHecho',

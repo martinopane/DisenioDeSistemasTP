@@ -84,7 +84,6 @@ public class AuthMiddleware {
                     throw new UnauthorizedResponse("Usuario local no encontrado.");
                 }
 
-
                 if (cuenta.getContribuyente() == null) {
                     System.out.println("🔧 [AuthMiddleware] Reparando Admin sin perfil de contribuyente...");
                     Contribuyente c = new Contribuyente();
@@ -96,7 +95,6 @@ public class AuthMiddleware {
                     RepositorioCuentas.getInstancia().actualizar(cuenta);
                     System.out.println("✅ [AuthMiddleware] Perfil de contribuyente creado para Admin.");
                 }
-                // -------------------------------------------------
 
                 if (requiereAdmin && !Boolean.TRUE.equals(cuenta.getEsAdministrador())) {
                     throw new ForbiddenResponse("Usuario local sin permisos de Administrador.");
@@ -104,7 +102,7 @@ public class AuthMiddleware {
 
                 ctx.attribute("usuario", cuenta);
 
-            } else {
+            } else { // TOKEN DE KEYCLOAK
 
                 if (jwkProvider == null) {
                     throw new Exception("Proveedor Keycloak no disponible.");
@@ -119,24 +117,16 @@ public class AuthMiddleware {
                 String keycloakId = jwt.getSubject();
                 Cuenta cuenta = RepositorioCuentas.getInstancia().buscarPorKeycloakId(keycloakId);
 
-                // Auto-provisioning (JIT)
+                // Auto-provisioning (JIT) SIN crear Contribuyente automático
                 if (cuenta == null) {
                     cuenta = new Cuenta();
                     cuenta.setKeycloakId(keycloakId);
                     String email = jwt.getClaim("email").asString();
                     String username = jwt.getClaim("preferred_username").asString();
-                    String givenName = jwt.getClaim("given_name").asString();
-                    String familyName = jwt.getClaim("family_name").asString();
 
                     cuenta.setEmail(email);
                     cuenta.setUser(username != null ? username : "user_" + keycloakId.substring(0,8));
 
-                    Contribuyente nuevoContribuyente = new Contribuyente();
-                    nuevoContribuyente.setNombre(givenName != null ? givenName : "Usuario");
-                    nuevoContribuyente.setApellido(familyName != null ? familyName : "Keycloak");
-                    nuevoContribuyente.setFechaNacimiento(LocalDate.of(2000, 1, 1));
-
-                    cuenta.setContribuyente(nuevoContribuyente);
 
                     RepositorioCuentas.getInstancia().actualizar(cuenta);
                 }

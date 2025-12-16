@@ -226,8 +226,10 @@ public class HechoController {
         ctx.json(respuesta);
 
     }
+
+
     private static void crearSolicitudHandler(Context ctx) {
-        // Validamos token para saber quién pide eliminar (opcional, pero recomendado)
+
         AuthMiddleware.validarToken(ctx);
 
         Map<String, String> body = ctx.bodyAsClass(Map.class);
@@ -285,7 +287,7 @@ public class HechoController {
 
     private static void crearHechoHandler(Context ctx) {
 
-        // 1. Validar token (si hay)
+
         AuthMiddleware.validarTokenOpcional(ctx);
 
         try {
@@ -304,10 +306,10 @@ public class HechoController {
             ClienteCargador cliente = new ClienteCargador();
             Map<String, Object> camposObj = new HashMap<>(campos);
 
-            // Llamada al cargador externo
+
             Hecho hechoCreado = cliente.publicarHecho(camposObj, archivosEnMemoria);
 
-            // Asignar contenido multimedia
+
             List<ContenidoMultimedia> multimedias = hechoCreado.getContenidosMultimedia();
             if (multimedias != null) {
                 for (int i = 0; i < multimedias.size(); i++) {
@@ -317,32 +319,37 @@ public class HechoController {
                 }
             }
 
-            // --- AQUÍ EMPIEZA EL DIAGNÓSTICO ---
+
             String valorAnonimo = campos.get("esAnonimo");
             boolean esAnonimo = Boolean.parseBoolean(valorAnonimo);
 
-            System.out.println("📝 [CREAR HECHO] Recibido 'esAnonimo': " + valorAnonimo + " (Interpretado como: " + esAnonimo + ")");
-
             hechoCreado.setAnonimo(esAnonimo);
-
             Cuenta cuentaEncontrada = ctx.attribute("usuario");
 
-            if (cuentaEncontrada != null && cuentaEncontrada.getContribuyente() != null) {
-                System.out.println("👤 [CREAR HECHO] Usuario identificado: " + cuentaEncontrada.getUser() + " (ID Contrib: " + cuentaEncontrada.getContribuyente().getId() + ")");
+            if (cuentaEncontrada != null) {
 
-                hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+                if (cuentaEncontrada.getContribuyente() != null) {
 
-                if (!esAnonimo) {
-                    hechoCreado.setContribuyente(cuentaEncontrada.getContribuyente());
-                    System.out.println("✅ [CREAR HECHO] Asignando dueño: " + cuentaEncontrada.getContribuyente().getNombre());
+                    hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
+                    if (!esAnonimo) {
+                        hechoCreado.setContribuyente(cuentaEncontrada.getContribuyente());
+                    } else {
+                        hechoCreado.setContribuyente(null);
+                    }
                 } else {
+
+                    if (!esAnonimo) {
+                        ctx.status(HttpStatus.FORBIDDEN).result("Perfil incompleto. Debe configurar sus datos personales (nombre y fecha nacimiento) para publicar.");
+                        return;
+                    }
+
+                    hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
                     hechoCreado.setContribuyente(null);
-                    System.out.println("🕵️ [CREAR HECHO] El usuario pidió ser ANÓNIMO. Se guarda SIN dueño.");
                 }
             } else {
-                System.out.println("⚠️ [CREAR HECHO] No hay usuario autenticado (o no tiene contribuyente). Se guarda como Anónimo.");
+
                 if (!esAnonimo) {
-                    throw new UnauthorizedResponse("Debes estar logueado para crear un hecho no anónimo.");
+                    throw new UnauthorizedResponse("Debes estar logueado y tener perfil completo para crear un hecho no anónimo.");
                 }
                 hechoCreado.setOrigen(Origen.CONTRIBUYENTE);
                 hechoCreado.setContribuyente(null);

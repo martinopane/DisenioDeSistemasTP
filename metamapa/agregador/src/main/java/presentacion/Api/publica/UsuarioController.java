@@ -5,16 +5,15 @@ import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import io.javalin.http.UnauthorizedResponse;
 import jakarta.persistence.EntityManager;
-import modelo.Colecciones.Cuenta;
-import modelo.Colecciones.Hecho;
-import modelo.Colecciones.Permiso;
-import modelo.Colecciones.Rol;
+import modelo.Colecciones.*;
 import modelo.SolicitudEliminacion.SolicitudEliminacion;
 import persistencia.JPAUtil;
 import persistencia.RepositorioCuentas;
 import persistencia.RepositorioHechos;
 import persistencia.RepositorioSolicitudes;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -24,6 +23,7 @@ public class UsuarioController {
         app.get("/api/me", UsuarioController::obtenerPerfil);
         app.get("/api/mis-hechos", UsuarioController::misHechos);
         app.get("/api/mis-solicitudes", UsuarioController::misSolicitudes);
+        app.post("/api/me/completar-perfil", UsuarioController::completarPerfil);
     }
 
     private static void misHechos(Context ctx) {
@@ -64,7 +64,6 @@ public class UsuarioController {
         }
         return cuenta;
     }
-
     private static void obtenerPerfil(Context ctx) {
         Cuenta cuenta = obtenerCuentaDelContexto(ctx);
         if (cuenta == null) {
@@ -109,7 +108,6 @@ public class UsuarioController {
         }
     }
 
-
     private static void misSolicitudes(Context ctx) {
         Cuenta cuenta = obtenerCuentaDelContexto(ctx);
 
@@ -140,5 +138,52 @@ public class UsuarioController {
         }).collect(Collectors.toList());
 
         ctx.json(dtos);
+    }
+
+    private static void completarPerfil(Context ctx) {
+        Cuenta cuenta = obtenerCuentaDelContexto(ctx);
+        if (cuenta == null) {
+            ctx.status(HttpStatus.UNAUTHORIZED).result("Debe iniciar sesión");
+            return;
+        }
+
+
+        if (cuenta.getContribuyente() != null) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("El perfil ya está completo");
+            return;
+        }
+
+        DatosPersonalesDTO body = ctx.bodyAsClass(DatosPersonalesDTO.class);
+
+        if (body.nombre == null || body.apellido == null || body.fechaNacimiento == null) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("Faltan datos obligatorios (nombre, apellido, fechaNacimiento)");
+            return;
+        }
+
+        try {
+            LocalDate fecha = LocalDate.parse(body.fechaNacimiento);
+
+
+            Contribuyente nuevoContribuyente = new Contribuyente(body.nombre, body.apellido, fecha);
+
+            cuenta.setContribuyente(nuevoContribuyente);
+
+
+            RepositorioCuentas.getInstancia().actualizar(cuenta);
+
+            ctx.json(Map.of("mensaje", "Perfil completado exitosamente", "success", true));
+
+        } catch (DateTimeParseException e) {
+            ctx.status(HttpStatus.BAD_REQUEST).result("Formato de fecha inválido. Use YYYY-MM-DD");
+        } catch (Exception e) {
+            e.printStackTrace();
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).result("Error al guardar datos");
+        }
+    }
+
+    private static class DatosPersonalesDTO {
+        public String nombre;
+        public String apellido;
+        public String fechaNacimiento;
     }
 }

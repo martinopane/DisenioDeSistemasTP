@@ -1,13 +1,12 @@
 import { reactive } from 'vue';
 
-
 const getSafeUserData = () => {
     try {
         const data = localStorage.getItem('user_data');
         return data ? JSON.parse(data) : null;
     } catch (e) {
         console.error("⚠️ Error leyendo datos de usuario, limpiando...", e);
-        localStorage.removeItem('user_data'); // Limpiamos para evitar loops
+        localStorage.removeItem('user_data');
         return null;
     }
 };
@@ -23,7 +22,6 @@ export const userStore = reactive({
     get token() { return state.token || localStorage.getItem('admin_token') },
 
     get isAuthenticated() {
-
         const t = state.token || localStorage.getItem('admin_token');
         return !!t;
     },
@@ -33,7 +31,13 @@ export const userStore = reactive({
     },
 
 
+    get isProfileComplete() {
+
+        return state.user?.perfilCompleto === true;
+    },
+
     setUser(userData) {
+
         state.user = userData;
         if (userData.token) {
             state.token = userData.token;
@@ -42,13 +46,20 @@ export const userStore = reactive({
         localStorage.setItem('user_data', JSON.stringify(userData));
     },
 
+
+    setProfileComplete(status) {
+        if (state.user) {
+            state.user.perfilCompleto = status;
+            localStorage.setItem('user_data', JSON.stringify(state.user));
+        }
+    },
+
     clearUser() {
         state.user = null;
         state.token = null;
         localStorage.removeItem('admin_token');
         localStorage.removeItem('user_data');
     },
-
 
     hasRole(role) {
         if (role === 'ADMIN') return this.isAdmin;

@@ -34,7 +34,10 @@ public class AuthController {
 
                 boolean esAdminReal = Boolean.TRUE.equals(cuenta.getEsAdministrador());
 
-                ctx.json(new LoginResponse("Login exitoso", true, esAdminReal, cuenta.getUser(), token));
+                // Verificamos si tiene datos personales cargados
+                boolean perfilCompleto = cuenta.getContribuyente() != null;
+
+                ctx.json(new LoginResponse("Login exitoso", true, esAdminReal, cuenta.getUser(), token, perfilCompleto));
                 return;
             }
         }
@@ -52,16 +55,26 @@ public class AuthController {
             cuenta.setEmail(body.email);
             repo.actualizar(cuenta);
         }
-        // No devolvemos token, el front ya tiene el de Keycloak
-        ctx.json(new LoginResponse("Sincronizado", true, cuenta.getEsAdministrador(), cuenta.getUser(), null));
+
+
+        boolean perfilCompleto = cuenta.getContribuyente() != null;
+
+        ctx.json(new LoginResponse("Sincronizado", true, cuenta.getEsAdministrador(), cuenta.getUser(), null, perfilCompleto));
     }
 
     private static class LoginRequest { public String usuario; public String password; }
     private static class KeycloakLoginRequest { public String keycloakId; public String username; public String email; }
+
     private static class LoginResponse {
-        public String mensaje; public boolean success; public boolean esAdmin; public String usuario; public String token;
-        public LoginResponse(String m, boolean s, boolean a, String u, String t) {
-            mensaje=m; success=s; esAdmin=a; usuario=u; token=t;
+        public String mensaje;
+        public boolean success;
+        public boolean esAdmin;
+        public String usuario;
+        public String token;
+        public boolean perfilCompleto;
+
+        public LoginResponse(String m, boolean s, boolean a, String u, String t, boolean pc) {
+            mensaje=m; success=s; esAdmin=a; usuario=u; token=t; perfilCompleto=pc;
         }
     }
 }

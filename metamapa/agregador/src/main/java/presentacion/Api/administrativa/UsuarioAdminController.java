@@ -13,6 +13,7 @@ import util.KeycloakAdminClient;
 import util.SeguridadUtils;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -44,17 +45,22 @@ public class UsuarioAdminController {
             map.put("esAdmin", c.getEsAdministrador());
 
             String nombreCompleto = "N/A";
+            Object edad = "N/A";
+
             if (c.getContribuyente() != null) {
                 nombreCompleto = c.getContribuyente().getNombre() + " " + c.getContribuyente().getApellido();
+
+                edad = c.getContribuyente().calcularEdad() + " años";
             }
+
             map.put("nombreCompleto", nombreCompleto);
+            map.put("edad", edad);
 
             return map;
         }).collect(Collectors.toList());
 
         ctx.json(respuesta);
     }
-
 
     private static void cambiarRolAdmin(Context ctx) {
         Long id = Long.parseLong(ctx.pathParam("id"));
@@ -87,6 +93,7 @@ public class UsuarioAdminController {
         repo.actualizar(cuenta);
         ctx.json(new UsuarioDTO(cuenta));
     }
+
     private static class BodyRol {
         public Boolean esAdmin;
     }
@@ -94,7 +101,7 @@ public class UsuarioAdminController {
     private static void crearUsuario(Context ctx) {
         NuevoUsuarioDTO body = ctx.bodyAsClass(NuevoUsuarioDTO.class);
 
-        // Validaciones básicas
+
         if (body.usuario == null || body.password == null) {
             ctx.status(400).result("Usuario y contraseña son obligatorios");
             return;
@@ -109,14 +116,27 @@ public class UsuarioAdminController {
         try {
             em.getTransaction().begin();
 
-            // 1. Crear Contribuyente (Obligatorio por diseño de BD)
+
             Contribuyente c = new Contribuyente();
-            c.setNombre(body.nombre != null ? body.nombre : body.usuario);
-            c.setApellido("Local"); // Apellido por defecto para locales
-            c.setFechaNacimiento(LocalDate.now());
+            c.setNombre(body.nombre != null && !body.nombre.isEmpty() ? body.nombre : body.usuario);
+            c.setApellido(body.apellido != null && !body.apellido.isEmpty() ? body.apellido : "Local");
+
+
+            if (body.fechaNacimiento != null && !body.fechaNacimiento.isEmpty()) {
+                try {
+                    c.setFechaNacimiento(LocalDate.parse(body.fechaNacimiento));
+                } catch (DateTimeParseException e) {
+                    em.getTransaction().rollback();
+                    ctx.status(400).result("Formato de fecha inválido (use YYYY-MM-DD)");
+                    return;
+                }
+            } else {
+                c.setFechaNacimiento(LocalDate.of(2000, 1, 1));
+            }
+
+
             em.persist(c);
 
-            // 2. Crear Cuenta
             Cuenta nuevaCuenta = new Cuenta();
             nuevaCuenta.setUser(body.usuario);
             nuevaCuenta.setEmail(body.email);
@@ -124,9 +144,8 @@ public class UsuarioAdminController {
             nuevaCuenta.setContribuyente(c);
             nuevaCuenta.setEsAdministrador(body.esAdmin);
 
-            // 3. Asignar Rol si es Admin
+
             if (Boolean.TRUE.equals(body.esAdmin)) {
-                // Buscamos el rol de forma segura dentro de la transacción
                 Rol rolAdmin = em.createQuery("SELECT r FROM Rol r WHERE r.nombre = 'ADMIN'", Rol.class)
                         .getResultStream().findFirst().orElse(null);
 
