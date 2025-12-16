@@ -44,16 +44,19 @@ public class HechoController {
         Long id = ctx.pathParamAsClass("id", Long.class).get();
         EntityManager em = JPAUtil.getEntityManager();
 
-        // Leer el motivo de forma segura usando el DTO
         String motivo = "Eliminado por administrador.";
         try {
-            MotivoEliminacionDTO dto = ctx.bodyAsClass(MotivoEliminacionDTO.class);
-            if (dto.motivo != null && !dto.motivo.trim().isEmpty()) {
-                motivo = dto.motivo;
+            Map<String, String> body = ctx.bodyAsClass(Map.class);
+            if (body != null && body.containsKey("motivo")) {
+                String m = body.get("motivo");
+                if (m != null && !m.trim().isEmpty()) {
+                    motivo = m;
+                }
             }
         } catch (Exception e) {
             System.out.println("⚠️ No se pudo leer el motivo del body: " + e.getMessage());
         }
+
 
         try {
             em.getTransaction().begin();
@@ -63,13 +66,14 @@ public class HechoController {
                 hecho.setVisible(false);
                 hecho.setEstado(EstadoHecho.RECHAZADA);
 
-                // Asignar el motivo leído
+
                 hecho.setComentarioRevision(motivo);
+                System.out.println("✅ Admin eliminó hecho " + id + ". Motivo guardado: " + motivo);
 
                 em.merge(hecho);
                 em.getTransaction().commit();
 
-                // Devolvemos el objeto actualizado para confirmar
+
                 ctx.status(200).json(hecho.toMap());
             } else {
                 ctx.status(404).json("Hecho no encontrado");
@@ -77,7 +81,7 @@ public class HechoController {
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             e.printStackTrace();
-            ctx.status(500).json("Error interno");
+            ctx.status(500).json("Error interno: " + e.getMessage());
         } finally {
             em.close();
         }

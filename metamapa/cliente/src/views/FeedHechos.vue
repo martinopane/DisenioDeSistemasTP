@@ -350,12 +350,12 @@ const confirmarEliminacionDirecta = async () => {
   if (!idParaEliminarDirecto.value) return;
 
   try {
-    // Usamos POST para enviar el motivo
+
     await axiosAdmin.post(`/admin/hechos/${idParaEliminarDirecto.value}/eliminar`, {
       motivo: motivoEliminacionAdmin.value
     });
 
-    // Eliminamos del array local para que desaparezca al instante
+
     hechos.value = hechos.value.filter(h => h.id !== idParaEliminarDirecto.value);
     mostrarNotificacion("Hecho eliminado correctamente (Admin)", 'success');
 
