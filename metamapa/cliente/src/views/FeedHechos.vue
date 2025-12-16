@@ -187,9 +187,16 @@
           <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
         </div>
         <h3 class="text-lg font-bold text-slate-900 mb-2">¿Eliminar definitivamente?</h3>
-        <p class="text-sm text-slate-500 mb-6 leading-relaxed">
-          Esta acción eliminará el hecho de forma permanente y no se puede deshacer.
+        <p class="text-sm text-slate-500 mb-4 leading-relaxed">
+          Esta acción eliminará el hecho de forma permanente.
         </p>
+
+        <div class="mb-4 text-left">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Motivo de la eliminación (Para el usuario):</label>
+          <textarea v-model="motivoEliminacionAdmin" rows="2"
+                    class="w-full border border-slate-300 rounded p-2 text-sm text-slate-800 focus:ring-2 focus:ring-red-500 outline-none"
+                    placeholder="Ej: Contenido inapropiado..."></textarea>
+        </div>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
           <button @click="cerrarModalConfirmacion" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">Cancelar</button>
           <button @click="confirmarEliminacionDirecta" class="px-4 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2">
@@ -263,9 +270,10 @@ const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
-// NUEVO: Variables para modal confirmación admin
+// Variables para modal confirmación admin
 const modalConfirmacionEliminar = ref(false);
 const idParaEliminarDirecto = ref(null);
+const motivoEliminacionAdmin = ref('');
 
 const toast = ref({ visible: false, mensaje: '', tipo: 'success' });
 const imagenLightbox = ref(null);
@@ -326,9 +334,10 @@ const cerrarModal = () => {
   hechoParaEliminar.value = null;
 };
 
-// --- NUEVA LÓGICA DE ELIMINACIÓN DIRECTA (CON MODAL) ---
+// --- FUNCIÓN CONFIRMACIÓN ADMIN ---
 const pedirConfirmacionEliminacion = (id) => {
   idParaEliminarDirecto.value = id;
+  motivoEliminacionAdmin.value = ''; // Limpiar motivo
   modalConfirmacionEliminar.value = true;
 };
 
@@ -341,9 +350,15 @@ const confirmarEliminacionDirecta = async () => {
   if (!idParaEliminarDirecto.value) return;
 
   try {
-    await axiosAdmin.delete(`/admin/hechos/${idParaEliminarDirecto.value}`);
+    // Usamos POST para enviar el motivo
+    await axiosAdmin.post(`/admin/hechos/${idParaEliminarDirecto.value}/eliminar`, {
+      motivo: motivoEliminacionAdmin.value
+    });
+
+    // Eliminamos del array local para que desaparezca al instante
     hechos.value = hechos.value.filter(h => h.id !== idParaEliminarDirecto.value);
     mostrarNotificacion("Hecho eliminado correctamente (Admin)", 'success');
+
   } catch (e) {
     console.error(e);
     mostrarNotificacion("Error al eliminar el hecho", 'error');
@@ -351,7 +366,7 @@ const confirmarEliminacionDirecta = async () => {
     cerrarModalConfirmacion();
   }
 };
-// --------------------------------------------------------
+// ----------------------------------
 
 const enviarSolicitudEliminacion = async () => {
   if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");

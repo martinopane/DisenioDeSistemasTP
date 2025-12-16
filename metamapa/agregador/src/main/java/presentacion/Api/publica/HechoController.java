@@ -141,6 +141,8 @@ public class HechoController {
             Cuenta cuentaUsuario = ctx.attribute("usuario");
             if (cuentaUsuario == null) throw new UnauthorizedResponse("Usuario no identificado");
 
+
+
             if (cuentaUsuario.getContribuyente() == null) {
                 ctx.status(HttpStatus.FORBIDDEN).result("No tienes perfil de contribuyente.");
                 return;
@@ -152,6 +154,12 @@ public class HechoController {
             if (hecho == null) {
                 em.getTransaction().rollback();
                 ctx.status(HttpStatus.NOT_FOUND).result("Hecho no encontrado");
+                return;
+            }
+
+            if (hecho.getEstado() == EstadoHecho.RECHAZADA) {
+                em.getTransaction().rollback();
+                ctx.status(HttpStatus.FORBIDDEN).result("No puedes editar un hecho que ha sido rechazado permanentemente.");
                 return;
             }
 

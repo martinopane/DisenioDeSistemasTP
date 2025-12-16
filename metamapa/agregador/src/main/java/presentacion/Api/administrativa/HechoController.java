@@ -31,13 +31,59 @@ public class HechoController {
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
         app.post("/hechos/{id}/revision", HechoController::revisarHechoHandler);
 
-        app.delete("/admin/hechos/{id}", HechoController::eliminarHechoDirectoHandler);
+
+        app.post("/admin/hechos/{id}/eliminar", HechoController::eliminarHechoDirectoHandler);
+    }
+
+    public static class MotivoEliminacionDTO {
+        public String motivo;
+    }
 
 
+    private static void eliminarHechoDirectoHandler(Context ctx) {
+        Long id = ctx.pathParamAsClass("id", Long.class).get();
+        EntityManager em = JPAUtil.getEntityManager();
+
+        // Leer el motivo de forma segura usando el DTO
+        String motivo = "Eliminado por administrador.";
+        try {
+            MotivoEliminacionDTO dto = ctx.bodyAsClass(MotivoEliminacionDTO.class);
+            if (dto.motivo != null && !dto.motivo.trim().isEmpty()) {
+                motivo = dto.motivo;
+            }
+        } catch (Exception e) {
+            System.out.println("⚠️ No se pudo leer el motivo del body: " + e.getMessage());
+        }
+
+        try {
+            em.getTransaction().begin();
+            Hecho hecho = em.find(Hecho.class, id);
+
+            if (hecho != null) {
+                hecho.setVisible(false);
+                hecho.setEstado(EstadoHecho.RECHAZADA);
+
+                // Asignar el motivo leído
+                hecho.setComentarioRevision(motivo);
+
+                em.merge(hecho);
+                em.getTransaction().commit();
+
+                // Devolvemos el objeto actualizado para confirmar
+                ctx.status(200).json(hecho.toMap());
+            } else {
+                ctx.status(404).json("Hecho no encontrado");
+            }
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(500).json("Error interno");
+        } finally {
+            em.close();
+        }
     }
 
     private static void listarSolicitudesHandler(Context ctx) {
-
         System.out.println(">>> Petición GET /admin/solicitudes recibida <<<");
         RepositorioSolicitudes repo = RepositorioSolicitudes.get();
         List<SolicitudEliminacion> solicitudes = repo.findAll();
@@ -65,7 +111,7 @@ public class HechoController {
             Long idHecho = Long.parseLong(ctx.pathParam("id"));
             Map<String, String> body = ctx.bodyAsClass(Map.class);
 
-            String accion = body.get("accion"); // APROBAR, RECHAZAR, SUGERIR
+            String accion = body.get("accion");
             String comentario = body.get("comentario");
 
             em.getTransaction().begin();
@@ -77,11 +123,9 @@ public class HechoController {
                 return;
             }
 
-            // Aplicar la decisión del admin
             switch (accion) {
                 case "APROBAR":
                     hecho.setEstado(EstadoHecho.ACEPTADA);
-
                     hecho.setComentarioRevision(null);
                     break;
                 case "RECHAZAR":
@@ -129,12 +173,9 @@ public class HechoController {
 
         if (solicitud.getHecho() != null) {
             solicitud.getHecho().setVisible(false);
-
         }
 
-
         repo.actualizar(solicitud);
-
         ctx.status(200).json(solicitud.toMap());
     }
 
@@ -148,7 +189,6 @@ public class HechoController {
             return;
         }
 
-
         Cuenta admin = ctx.attribute("usuario");
         if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
 
@@ -157,56 +197,5 @@ public class HechoController {
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());
-    }
-
-    private static Cuenta obtenerAdminDesdeBody(Context ctx) {
-        Map<String, Object> body = ctx.bodyAsClass(Map.class);
-        Integer idAdminInt = (Integer) body.get("id_admin");
-
-        if (idAdminInt == null) {
-            ctx.status(400).json("Error: 'id_admin' (Integer) es requerido en el body");
-            return null;
-        }
-
-        EntityManager em = JPAUtil.getEntityManager();
-        Cuenta admin;
-        try {
-            admin = em.find(Cuenta.class, idAdminInt.longValue());
-        } finally {
-            em.close();
-        }
-
-        if (admin == null || !admin.getEsAdministrador()) {
-            ctx.status(403).json("Error: Usuario no es un administrador válido");
-            return null;
-        }
-        return admin;
-    }
-
-    private static void eliminarHechoDirectoHandler(Context ctx) {
-        Long id = ctx.pathParamAsClass("id", Long.class).get();
-        EntityManager em = JPAUtil.getEntityManager();
-
-        try {
-            em.getTransaction().begin();
-            Hecho hecho = em.find(Hecho.class, id);
-
-            if (hecho != null) {
-                hecho.setVisible(false);
-                hecho.setEstado(EstadoHecho.RECHAZADA);
-
-                em.merge(hecho);
-                em.getTransaction().commit();
-                ctx.status(200).json("Hecho eliminado correctamente por administrador");
-            } else {
-                ctx.status(404).json("Hecho no encontrado");
-            }
-        } catch (Exception e) {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
-            e.printStackTrace();
-            ctx.status(500).json("Error interno al eliminar hecho");
-        } finally {
-            em.close();
-        }
     }
 }

@@ -110,9 +110,9 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery("SELECT h FROM Hecho h WHERE h.visible = true ORDER BY h.fechaHecho DESC", Hecho.class)
-                    .getResultList();
 
+            return em.createQuery("SELECT h FROM Hecho h WHERE h.visible = true AND h.estado != 'RECHAZADA' ORDER BY h.fechaHecho DESC", Hecho.class)
+                    .getResultList();
         } finally {
             em.close();
         }
@@ -280,7 +280,7 @@ public class RepositorioHechos {
             jpql.append("LEFT JOIN FETCH h.ubicacion ");
             jpql.append("LEFT JOIN FETCH h.contribuyente ");
             jpql.append("LEFT JOIN FETCH h.fuente ");
-            jpql.append("WHERE h.visible = true ");
+            jpql.append("WHERE h.visible = true AND h.estado != 'RECHAZADA' ");
 
             // Filtros básicos
             if (categoriaNombre != null && !categoriaNombre.isEmpty()) jpql.append("AND h.categoria.nombre = :categoria ");
@@ -336,22 +336,17 @@ public class RepositorioHechos {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             int offset = (pagina - 1) * tamanio;
+            String orderByClause = "h.fechaHecho DESC";
 
-            // Lógica de ordenamiento dinámico
-            String orderByClause = "h.fechaHecho DESC"; // Default: Más nuevos primero (por fecha del suceso)
+            if ("titulo_asc".equals(orden)) orderByClause = "h.titulo ASC";
+            else if ("titulo_desc".equals(orden)) orderByClause = "h.titulo DESC";
+            else if ("antiguos".equals(orden)) orderByClause = "h.fechaHecho ASC";
 
-            if ("titulo_asc".equals(orden)) {
-                orderByClause = "h.titulo ASC";
-            } else if ("titulo_desc".equals(orden)) {
-                orderByClause = "h.titulo DESC";
-            } else if ("antiguos".equals(orden)) {
-                orderByClause = "h.fechaHecho ASC";
-            }
-
+            // FIX: Agregar "AND h.estado != 'RECHAZADA'"
             String jpql = "SELECT h FROM Hecho h " +
                     "LEFT JOIN FETCH h.categoria " +
                     "LEFT JOIN FETCH h.ubicacion " +
-                    "WHERE h.visible = true " +
+                    "WHERE h.visible = true AND h.estado != 'RECHAZADA' " +
                     "ORDER BY " + orderByClause;
 
             return em.createQuery(jpql, Hecho.class)

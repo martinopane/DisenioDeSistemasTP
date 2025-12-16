@@ -30,15 +30,37 @@
         </div>
 
         <div v-else class="grid gap-4">
-          <div v-for="hecho in hechos" :key="hecho.id" class="bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-indigo-500 transition flex justify-between items-center group">
-            <div>
-              <h3 class="font-bold text-lg text-indigo-100 group-hover:text-white transition-colors">{{ hecho.titulo }}</h3>
-              <p class="text-sm text-slate-400">{{ hecho.fechaHecho }} • <span class="uppercase text-xs font-bold tracking-wide" :class="getEstadoColor(hecho.estado)">{{ hecho.estado }}</span></p>
+          <div v-for="hecho in hechos" :key="hecho.id" class="bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-indigo-500 transition group flex flex-col gap-3">
+
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="font-bold text-lg text-indigo-100 group-hover:text-white transition-colors">{{ hecho.titulo }}</h3>
+                <p class="text-sm text-slate-400">
+                  {{ hecho.fechaHecho }} •
+                  <span class="uppercase text-xs font-bold tracking-wide" :class="getEstadoColor(hecho.estado)">
+                    {{ hecho.estado }}
+                  </span>
+                </p>
+              </div>
+
+              <router-link
+                  v-if="hecho.estado !== 'RECHAZADA'"
+                  :to="`/editar-hecho/${hecho.id}`"
+                  class="bg-slate-700 hover:bg-indigo-600 text-white px-4 py-2 rounded text-sm transition-colors"
+              >
+                Editar
+              </router-link>
+              <span v-else class="text-xs text-red-500 font-bold border border-red-900/50 bg-red-900/10 px-2 py-1 rounded">
+                BLOQUEADO
+              </span>
             </div>
 
-            <router-link :to="`/editar-hecho/${hecho.id}`" class="bg-slate-700 hover:bg-indigo-600 text-white px-4 py-2 rounded text-sm transition-colors">
-              Editar
-            </router-link>
+            <div v-if="hecho.estado === 'RECHAZADA'"
+                 class="bg-red-900/20 border-l-4 border-red-600 p-3 rounded-r text-sm mt-2">
+              <p class="font-bold text-red-400 text-xs uppercase mb-1">Motivo del bloqueo:</p>
+              <p class="text-red-200 italic">"{{ hecho.comentarioRevision || 'Sin motivo especificado por el administrador.' }}"</p>
+            </div>
+
           </div>
         </div>
       </div>
@@ -114,8 +136,9 @@ const cargarSolicitudes = async () => {
 };
 
 const getEstadoColor = (estado) => {
-  if (estado === 'PUBLICADO') return 'text-emerald-400';
+  if (estado === 'PUBLICADO' || estado === 'ACEPTADA') return 'text-emerald-400';
   if (estado === 'PENDIENTE') return 'text-amber-400';
+  if (estado === 'RECHAZADA') return 'text-red-400';
   return 'text-slate-400';
 };
 

@@ -271,6 +271,8 @@ public class Hecho {
         map.put("origen", this.origen);
         map.put("anonimo", this.anonimo);
         map.put("visible", this.visible);
+        map.put("estado", this.getEstado() != null ? this.getEstado().toString() : null);
+        map.put("comentarioRevision", this.getComentarioRevision());
 
 
         String textoAutor;
