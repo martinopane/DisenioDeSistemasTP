@@ -8,8 +8,11 @@ import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.validation.JavalinValidation;
 import io.javalin.plugin.bundled.RouteOverviewPlugin;
+import modelo.Agregador.Agregador;
 import presentacion.Api.publica.GraphQLController;
 import java.io.IOException;
+import java.util.Timer;
+
 import modelo.Agregador.TareasDeCarga;
 
 import org.eclipse.jetty.server.Server;
@@ -32,11 +35,14 @@ public class Main {
             return;
         }
 
-               /* LO COMENTO PORQ SI NO EJECUTA EL CARAGDOR ESTTAICO Y DA ERROR
+        /*
+
         Timer timer = new Timer();
         Agregador agregador = Agregador.getInstancia();
         timer.scheduleAtFixedRate(agregador, 180000, 3600000);
-        */
+
+         */
+
 
 
         Javalin api_publica = Javalin.create(config -> {
@@ -76,6 +82,8 @@ public class Main {
         presentacion.Api.publica.HechoController.addRoutes(api_publica);
         presentacion.Api.publica.UsuarioController.addRoutes(api_publica);
         presentacion.Api.publica.FuenteController.addRoutes(api_publica);
+
+        presentacion.Api.publica.CategoriaController.addRoutes(api_publica);
 
         presentacion.Api.publica.AuthController authControllerPublic = new presentacion.Api.publica.AuthController();
         authControllerPublic.addRoutes(api_publica);

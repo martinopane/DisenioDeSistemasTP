@@ -26,6 +26,7 @@ public class RepositorioCategorias {
     }
 
 
+
     public Map<String, Categoria> findAllAsMap() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -51,6 +52,18 @@ public class RepositorioCategorias {
             return null;
         } finally {
             entityManager.close();
+        }
+    }
+
+    public List<Categoria> buscarPorNombreParcial(String nombre) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            TypedQuery<Categoria> query = em.createQuery(
+                    "SELECT c FROM Categoria c WHERE LOWER(c.nombre) LIKE LOWER(:nombre)", Categoria.class);
+            query.setParameter("nombre", "%" + nombre + "%");
+            return query.getResultList();
+        } finally {
+            em.close();
         }
     }
 

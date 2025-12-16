@@ -35,11 +35,29 @@
                      class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white transition-colors" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block text-sm font-medium text-slate-400 mb-1">Categoría</label>
-              <input v-model="form.categoria" type="text" required
-                     class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white placeholder-slate-500 transition-colors"
-                     placeholder="Ej: Inundación, Choque..." />
+              <input
+                  v-model="form.categoria"
+                  @input="onInputCategoria"
+                  type="text"
+                  required
+                  class="w-full bg-slate-900 border border-slate-600 rounded p-2 focus:border-indigo-500 outline-none text-white placeholder-slate-500 transition-colors"
+                  placeholder="Ej: Inundación, Choque..."
+                  autocomplete="off"
+              />
+
+              <transition name="fade">
+                <div v-if="categoriasSugeridas.length > 0" class="absolute z-50 w-full mt-1 bg-slate-800 border border-slate-600 rounded-lg shadow-xl max-h-40 overflow-y-auto">
+                  <ul>
+                    <li v-for="(cat, index) in categoriasSugeridas" :key="index"
+                        @click="seleccionarCategoria(cat)"
+                        class="px-3 py-2 hover:bg-indigo-600/30 cursor-pointer text-sm text-slate-200 border-b border-slate-700 last:border-0 transition-colors">
+                      {{ cat }}
+                    </li>
+                  </ul>
+                </div>
+              </transition>
             </div>
           </div>
 
@@ -212,8 +230,6 @@ const fixLeafletIcons = () => {
 fixLeafletIcons();
 
 const router = useRouter();
-
-
 const modalLoginVisible = ref(false);
 
 const irALogin = () => {
@@ -223,7 +239,6 @@ const irALogin = () => {
 const volverAlFeed = () => {
   router.push('/novedades');
 };
-
 
 const form = reactive({
   titulo: '',
@@ -238,6 +253,36 @@ const form = reactive({
   archivos: [],
   anonimo: false
 });
+
+// --- LÓGICA DE CATEGORÍAS AGREGADA ---
+const categoriasSugeridas = ref([]);
+let debounceCategoria = null;
+
+const onInputCategoria = () => {
+  if (debounceCategoria) clearTimeout(debounceCategoria);
+
+  // Limpiamos si está vacío o muy corto
+  if (!form.categoria || form.categoria.length < 1) {
+    categoriasSugeridas.value = [];
+    return;
+  }
+
+  // Pequeño delay para no saturar la API
+  debounceCategoria = setTimeout(async () => {
+    try {
+      const res = await apiClient.get(`/categorias?q=${encodeURIComponent(form.categoria)}`);
+      categoriasSugeridas.value = res.data;
+    } catch (e) {
+      console.error("Error buscando categorías", e);
+    }
+  }, 250);
+};
+
+const seleccionarCategoria = (cat) => {
+  form.categoria = cat;
+  categoriasSugeridas.value = [];
+};
+// -------------------------------------
 
 const notificacion = reactive({
   visible: false,
@@ -331,6 +376,7 @@ const procesarCoordenadas = async (lat, lon) => {
 
 const cerrarSugerencias = () => {
   resultados.value = [];
+  categoriasSugeridas.value = []; // Cerrar también categorías al clickear fuera
 };
 
 const limpiarBusqueda = () => {
@@ -448,4 +494,7 @@ const submitHecho = async () => {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
+/* Agregamos una animación simple para las sugerencias */
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
