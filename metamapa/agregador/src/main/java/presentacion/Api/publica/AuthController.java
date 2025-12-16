@@ -7,6 +7,7 @@ import persistencia.RepositorioCuentas;
 
 import util.JwtService;
 import util.SeguridadUtils;
+import java.util.Map; // <--- IMPORTANTE
 
 public class AuthController {
     private RepositorioCuentas repo = RepositorioCuentas.getInstancia();
@@ -14,9 +15,46 @@ public class AuthController {
     public void addRoutes(Javalin app) {
         app.post("/api/auth/login-local", ctx -> this.loginLocal(ctx));
         app.post("/api/auth/sincronizar-keycloak", ctx -> this.sincronizarKeycloak(ctx));
+
+        app.post("/api/auth/recuperar-password", ctx -> this.solicitarRecuperacion(ctx));
     }
 
+    public void solicitarRecuperacion(Context ctx) {
+        Map<String, String> body = ctx.bodyAsClass(Map.class);
+        String email = body.get("email");
+
+        if (email == null || email.trim().isEmpty()) {
+            ctx.status(400).result("El email es requerido");
+            return;
+        }
+
+        Cuenta cuenta = repo.buscarPorEmail(email);
+
+        /*
+        if (cuenta != null) {
+
+            System.out.println("\n================================================");
+            System.out.println("📧 SIMULACIÓN EMAIL - RECUPERACIÓN DE CONTRASEÑA");
+            System.out.println("------------------------------------------------");
+            System.out.println("Para: " + cuenta.getEmail());
+            System.out.println("Usuario: " + cuenta.getUser());
+            System.out.println("Mensaje: Hola! Haz clic aquí para restablecer tu contraseña:");
+            System.out.println("LINK: http://localhost:5173/reset-password-demo?token=simulado123");
+            System.out.println("================================================\n");
+        }
+
+         */
+
+
+        ctx.json(Map.of(
+                "success", true,
+                "mensaje", "Si el correo está registrado, recibirás instrucciones en breve."
+        ));
+    }
+    // -------------------
+
     public void loginLocal(Context ctx) {
+
         LoginRequest body = ctx.bodyAsClass(LoginRequest.class);
 
         if (body.usuario == null || body.password == null) {
@@ -31,12 +69,8 @@ public class AuthController {
             if (hash.equals(cuenta.getPasswordHash())) {
 
                 String token = JwtService.createLocalToken(cuenta);
-
                 boolean esAdminReal = Boolean.TRUE.equals(cuenta.getEsAdministrador());
-
-
                 boolean perfilCompleto = cuenta.getContribuyente() != null;
-
 
                 ctx.json(new LoginResponse(
                         "Login exitoso",
@@ -54,6 +88,7 @@ public class AuthController {
     }
 
     public void sincronizarKeycloak(Context ctx) {
+
         KeycloakLoginRequest body = ctx.bodyAsClass(KeycloakLoginRequest.class);
         Cuenta cuenta = repo.buscarPorKeycloakId(body.keycloakId);
 
@@ -66,7 +101,6 @@ public class AuthController {
         }
 
         boolean perfilCompleto = cuenta.getContribuyente() != null;
-
 
         ctx.json(new LoginResponse(
                 "Sincronizado",
@@ -90,7 +124,6 @@ public class AuthController {
         public String email;
         public String token;
         public boolean perfilCompleto;
-
 
         public LoginResponse(String m, boolean s, boolean a, String u, String e, String t, boolean pc) {
             mensaje = m;

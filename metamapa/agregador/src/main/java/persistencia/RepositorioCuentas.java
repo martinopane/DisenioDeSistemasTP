@@ -120,5 +120,19 @@ public class RepositorioCuentas {
         }
     }
 
+    public Cuenta buscarPorEmail(String email) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            String jpql = "SELECT c FROM Cuenta c WHERE c.email = :email";
+            TypedQuery<Cuenta> query = em.createQuery(jpql, Cuenta.class);
+            query.setParameter("email", email);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+
 
 }

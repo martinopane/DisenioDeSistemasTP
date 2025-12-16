@@ -23,6 +23,7 @@ import Busqueda from './views/Busqueda.vue';
 import EstadisticasDetalle from './views/EstadisticasDetalle.vue';
 import BusquedaColeccion from './views/BusquedaColeccion.vue';
 import CompletarPerfil from './views/CompletarPerfil.vue';
+import RecuperarPassword from './views/RecuperarPassword.vue';
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -49,6 +50,10 @@ const routes = [
     component: CrearHecho
 
   },
+  { path: '/recuperar-password',
+    name: 'RecuperarPassword',
+    component: RecuperarPassword },
+
 
   {
     path: '/completar-perfil',
@@ -138,7 +143,7 @@ router.beforeEach((to, from, next) => {
     }
   }
 
-  // Verificar Auth General
+
   if (to.meta.requiresAuth) {
     if (!userStore.isAuthenticated) {
       return next('/login');
