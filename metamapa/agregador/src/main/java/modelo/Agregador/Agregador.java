@@ -65,10 +65,6 @@ public class Agregador extends TimerTask {
 
     public void agregarHecho(Hecho hechoExterno) {
 
-        if (repoHechos.existeHechoConTitulo(hechoExterno.getTitulo())) {
-            System.out.println("Hecho duplicado, omitiendo: " + hechoExterno.getTitulo());
-            return;
-        }
 
         if (hechoExterno.getContenidosMultimedia() != null) {
             for (modelo.Colecciones.ContenidoMultimedia media : hechoExterno.getContenidosMultimedia()) {
