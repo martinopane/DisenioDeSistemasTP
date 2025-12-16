@@ -19,9 +19,7 @@ public class Main {
                             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
                         }
                 )
-                .start(System.getenv("CARGADOR_DINAMICO_PORT") != null
-                        ? Integer.parseInt(System.getenv("CARGADOR_DINAMICO_PORT"))
-                        : 8083);
+                .start(Integer.parseInt(System.getenv("CARGADOR_DINAMICO_PORT")));
 
         System.out.println("Servidor Cargador Dinámico iniciado en puerto 8083.");
 

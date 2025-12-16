@@ -95,8 +95,8 @@ public class Main {
             // Ruta definida como /api/graphql
             api_publica.post("/api/graphql", graphQLController::handle);
 
-            String portLog = System.getenv("PUBLIC_API_PORT") != null ? System.getenv("PUBLIC_API_PORT") : "8080";
-            System.out.println("⚛️ GraphQL listo en: POST http://localhost:" + portLog + "/api/graphql");
+            String portLog = System.getenv("PUBLIC_API_PORT");
+            System.out.println("⚛️ GraphQL listo en :" + portLog + "/api/graphql");
 
         } catch (IOException e) {
             System.err.println("❌ Error iniciando GraphQL: " + e.getMessage());
@@ -163,8 +163,8 @@ public class Main {
 
         new DataSeeder().sembrarDatos();
 
-        int portPublic = System.getenv("PUBLIC_API_PORT") != null ? Integer.parseInt(System.getenv("PUBLIC_API_PORT")) : 8080;
-        int portAdmin = System.getenv("ADMIN_API_PORT") != null ? Integer.parseInt(System.getenv("ADMIN_API_PORT")) : 8081;
+        int portPublic = System.getenv("PUBLIC_API_PORT");
+        int portAdmin = System.getenv("ADMIN_API_PORT");
 
         System.out.println("🚀 Iniciando API Pública en puerto " + portPublic);
         api_publica.start(portPublic);
