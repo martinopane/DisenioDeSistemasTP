@@ -1,7 +1,3 @@
-{
-type: existing file
-fileName: dds-2025-tpa-metamapa/metamapa/cliente/src/views/CrearColeccion.vue
-content:
 <template>
   <div class="min-h-screen bg-slate-900 py-10 px-4 sm:px-6 lg:px-8 relative">
     <div class="max-w-4xl mx-auto">
@@ -140,7 +136,7 @@ content:
                     class="px-5 py-2.5 rounded-lg text-sm font-bold text-slate-300 bg-slate-700 border border-slate-600 hover:bg-slate-600 transition-colors">
               Cancelar
             </button>
-            <button type="submit" :disabled="loading"
+            <button type="submit" :disabled="loading || fuentesSeleccionadas.length === 0"
                     class="px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-indigo-500/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
               {{ loading ? 'Creando...' : 'Crear Colección' }}
             </button>
@@ -504,6 +500,10 @@ const mapearCriteriosParaBackend = () => {
 
 
 const crearColeccion = async () => {
+  if (fuentesSeleccionadas.value.length === 0) {
+    alert("Debes seleccionar al menos una fuente de datos.");
+    return;
+  }
   loading.value = true
 
   const payload = {
@@ -536,4 +536,3 @@ const crearColeccion = async () => {
   }
 }
 </script>
-}
