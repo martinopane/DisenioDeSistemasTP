@@ -19,9 +19,9 @@ public class Main {
                             javalinConfig.plugins.register(new RouteOverviewPlugin("/"));
                         }
                 )
-                .start(Integer.parseInt(System.getenv("CARGADOR_DINAMICO_PORT")));
+                .start(Integer.parseInt(System.getenv("DYNAMIC_API_PORT")));
 
-        System.out.println("Servidor Cargador Dinámico iniciado en puerto 8083.");
+        System.out.println("Servidor Cargador Dinámico iniciado en puerto " + System.getenv("DYNAMIC_API_PORT"));
 
 
         HechoController.addRoutes(app);
