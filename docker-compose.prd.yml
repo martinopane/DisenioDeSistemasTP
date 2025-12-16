@@ -55,7 +55,8 @@ services:
     #build:
       #args:
         #app_env: prd
-    #volumes:
+    volumes:
+      - "./db/dump/db_data:/var/lib/mysql" # Descomentar para persistir la DB
 
   keycloak:
     container_name: "keycloak-prd"
@@ -69,7 +70,8 @@ services:
     build:
       args:
         app_env: prd
-    #volumes:
+    volumes:
+      - "./keycloak/db/opt/var/lib/postgresql/data/:/var/lib/postgresql/data/"
 
   grafana:
     container_name: "grafana-prd"

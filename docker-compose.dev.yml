@@ -56,6 +56,7 @@ services:
       #args:
         #app_env: dev
     #volumes:
+      #- "./db/dump/db_data:/var/lib/mysql" # Descomentar para persistir la DB
 
   keycloak:
     container_name: "keycloak-dev"
@@ -70,6 +71,7 @@ services:
       args:
         app_env: dev
     #volumes:
+      #- "./keycloak/db/opt/var/lib/postgresql/data/:/var/lib/postgresql/data/"
 
   grafana:
     container_name: "grafana-dev"
