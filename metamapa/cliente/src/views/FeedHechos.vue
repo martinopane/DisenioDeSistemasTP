@@ -11,7 +11,6 @@
         </div>
 
         <div class="flex items-center gap-2 md:gap-4">
-
           <div class="relative">
             <select v-model="filtroOrden" @change="cambiarOrden"
                     class="appearance-none bg-white border border-slate-300 text-slate-700 text-sm font-medium py-1.5 pl-3 pr-8 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer transition-all hover:bg-slate-50">
@@ -108,11 +107,20 @@
               <span class="font-medium text-slate-600 truncate">{{ formatearUbicacion(hecho.ubicacion) }}</span>
             </div>
 
-            <button @click="abrirModalEliminacion(hecho)"
-                    class="text-xs font-medium text-red-500 w-full sm:w-auto justify-center sm:justify-start hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-              Solicitar Baja
-            </button>
+            <div v-if="userStore.isAdmin">
+              <button @click="pedirConfirmacionEliminacion(hecho.id)"
+                      class="text-xs font-bold text-white bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded shadow-sm transition-all flex items-center gap-1 active:scale-95">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                ELIMINAR
+              </button>
+            </div>
+            <div v-else>
+              <button @click="abrirModalEliminacion(hecho)"
+                      class="text-xs font-medium text-red-500 w-full sm:w-auto justify-center sm:justify-start hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                Solicitar Baja
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -173,6 +181,23 @@
       </div>
     </div>
 
+    <div v-if="modalConfirmacionEliminar" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-fade-in">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 text-center transform transition-all scale-100 border border-slate-200">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+          <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">¿Eliminar definitivamente?</h3>
+        <p class="text-sm text-slate-500 mb-6 leading-relaxed">
+          Esta acción eliminará el hecho de forma permanente y no se puede deshacer.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button @click="cerrarModalConfirmacion" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors">Cancelar</button>
+          <button @click="confirmarEliminacionDirecta" class="px-4 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2">
+            Sí, Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
     <div v-if="imagenLightbox" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in" @click="cerrarLightbox">
       <button class="absolute top-4 right-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition">✕</button>
       <img :src="imagenLightbox" class="max-w-full max-h-[90vh] rounded shadow-2xl object-contain cursor-default" @click.stop>
@@ -200,7 +225,7 @@
 
         <div>
           <h4 class="font-bold text-slate-900 text-sm">
-            {{ toast.tipo === 'error' ? '¡Solicitud Rechazada!' : '¡Solicitud Enviada!' }}
+            {{ toast.tipo === 'error' ? '¡Error!' : '¡Éxito!' }}
           </h4>
           <p class="text-slate-600 text-xs mt-0.5 leading-snug">{{ toast.mensaje }}</p>
         </div>
@@ -217,6 +242,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axiosClient from '../api/axiosClient';
+import axiosAdmin from '../api/axiosAdmin';
 import { userStore } from '../stores/userStore';
 import { useRouter } from 'vue-router';
 
@@ -230,16 +256,19 @@ const paginaActual = ref(1);
 const hayMasDatos = ref(true);
 const filtroOrden = ref('fecha_desc');
 
+// Modales normales
 const modalAbierto = ref(false);
 const modalLoginVisible = ref(false);
 const hechoParaEliminar = ref(null);
 const motivoEliminacion = ref('');
 const enviandoSolicitud = ref(false);
 
+// NUEVO: Variables para modal confirmación admin
+const modalConfirmacionEliminar = ref(false);
+const idParaEliminarDirecto = ref(null);
 
 const toast = ref({ visible: false, mensaje: '', tipo: 'success' });
 const imagenLightbox = ref(null);
-
 
 const mostrarNotificacion = (mensaje, tipo = 'success') => {
   toast.value = { visible: true, mensaje, tipo };
@@ -297,6 +326,32 @@ const cerrarModal = () => {
   hechoParaEliminar.value = null;
 };
 
+// --- NUEVA LÓGICA DE ELIMINACIÓN DIRECTA (CON MODAL) ---
+const pedirConfirmacionEliminacion = (id) => {
+  idParaEliminarDirecto.value = id;
+  modalConfirmacionEliminar.value = true;
+};
+
+const cerrarModalConfirmacion = () => {
+  modalConfirmacionEliminar.value = false;
+  idParaEliminarDirecto.value = null;
+};
+
+const confirmarEliminacionDirecta = async () => {
+  if (!idParaEliminarDirecto.value) return;
+
+  try {
+    await axiosAdmin.delete(`/admin/hechos/${idParaEliminarDirecto.value}`);
+    hechos.value = hechos.value.filter(h => h.id !== idParaEliminarDirecto.value);
+    mostrarNotificacion("Hecho eliminado correctamente (Admin)", 'success');
+  } catch (e) {
+    console.error(e);
+    mostrarNotificacion("Error al eliminar el hecho", 'error');
+  } finally {
+    cerrarModalConfirmacion();
+  }
+};
+// --------------------------------------------------------
 
 const enviarSolicitudEliminacion = async () => {
   if (!motivoEliminacion.value.trim()) return alert("Por favor, escribe un motivo.");
@@ -309,7 +364,6 @@ const enviarSolicitudEliminacion = async () => {
     });
 
     cerrarModal();
-
 
     if (response.data && response.data.estado === 'SPAM') {
       mostrarNotificacion("El sistema ha rechazado la solicitud automáticamente por detectar contenido sospechoso (SPAM).", 'error');

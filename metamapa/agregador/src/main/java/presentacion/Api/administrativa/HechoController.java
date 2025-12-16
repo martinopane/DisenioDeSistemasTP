@@ -31,6 +31,8 @@ public class HechoController {
         app.post("/admin/solicitudes/{id}/rechazar", HechoController::rechazarSolicitudHandler);
         app.post("/hechos/{id}/revision", HechoController::revisarHechoHandler);
 
+        app.delete("/admin/hechos/{id}", HechoController::eliminarHechoDirectoHandler);
+
 
     }
 
@@ -179,5 +181,32 @@ public class HechoController {
             return null;
         }
         return admin;
+    }
+
+    private static void eliminarHechoDirectoHandler(Context ctx) {
+        Long id = ctx.pathParamAsClass("id", Long.class).get();
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            em.getTransaction().begin();
+            Hecho hecho = em.find(Hecho.class, id);
+
+            if (hecho != null) {
+                hecho.setVisible(false);
+                hecho.setEstado(EstadoHecho.RECHAZADA);
+
+                em.merge(hecho);
+                em.getTransaction().commit();
+                ctx.status(200).json("Hecho eliminado correctamente por administrador");
+            } else {
+                ctx.status(404).json("Hecho no encontrado");
+            }
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            e.printStackTrace();
+            ctx.status(500).json("Error interno al eliminar hecho");
+        } finally {
+            em.close();
+        }
     }
 }
