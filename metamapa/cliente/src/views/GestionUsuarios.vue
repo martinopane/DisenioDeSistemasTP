@@ -263,17 +263,22 @@ const crearUsuario = async () => {
 
 const toggleAdmin = async (user) => {
 
-  if(!confirm(`¿Cambiar rol a ${user.usuario}?`)) return;
-
   const nuevoEstado = !user.esAdmin;
   user.esAdmin = nuevoEstado;
 
   try {
     await axiosAdmin.patch(`/admin/usuarios/${user.id}/rol-admin`, { esAdmin: nuevoEstado });
-    mostrarNotificacion('Permisos Actualizados', `Rol de ${user.usuario} modificado.`);
+
+
+    mostrarNotificacion('Permisos Actualizados', `Rol de ${user.usuario} modificado a ${nuevoEstado ? 'Administrador' : 'Usuario'}.`);
   } catch (error) {
     user.esAdmin = !nuevoEstado;
-    mostrarNotificacion('Error', 'No se pudo cambiar el rol.', 'error');
+
+    if (error.response && error.response.status === 400) {
+      mostrarNotificacion('Acción Bloqueada', error.response.data, 'error');
+    } else {
+      mostrarNotificacion('Error', 'No se pudo cambiar el rol.', 'error');
+    }
   }
 };
 
@@ -303,7 +308,12 @@ const ejecutarEliminacion = async () => {
     cerrarModalEliminar();
   } catch (error) {
     console.error("Error al eliminar:", error);
-    mostrarNotificacion('Error', 'No se pudo eliminar el usuario.', 'error');
+    // --- MODIFICADO: Manejo específico de error 400 ---
+    if (error.response && error.response.status === 400) {
+      mostrarNotificacion('Acción Bloqueada', error.response.data, 'error');
+    } else {
+      mostrarNotificacion('Error', 'No se pudo eliminar el usuario.', 'error');
+    }
   } finally {
     eliminando.value = false;
   }
