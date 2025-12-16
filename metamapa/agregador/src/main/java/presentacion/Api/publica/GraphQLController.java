@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -80,7 +81,10 @@ public class GraphQLController {
                         })
                         .dataFetcher("coleccion", env -> {
                             String handle = env.getArgument("handle");
-                            return repoColecciones.getColeccion(handle).orElse(null);
+                            System.out.println("BUSCANDO COLECCION handle=" + handle);
+                            Coleccion col = repoColecciones.getColeccion(handle).orElse(null);
+                            System.out.println("COLECCION ENCONTRADA? " + (col != null));
+                            return col;
                         })
                 )
                 // 2. Configuración del Tipo Hecho
@@ -125,6 +129,8 @@ public class GraphQLController {
                         .dataFetcher("hechos", env -> {
                             Coleccion c = env.getSource();
 
+                            System.out.print("Size: " + c.getHechos().size());
+
                             String categoria = env.getArgument("categoria");
                             String provincia = env.getArgument("provincia");
 
@@ -134,10 +140,18 @@ public class GraphQLController {
                             LocalDate fDesde = fDesdeStr != null ? LocalDate.parse(fDesdeStr) : null;
                             LocalDate fHasta = fHastaStr != null ? LocalDate.parse(fHastaStr) : null;
 
-
                             return c.getHechos().stream()
                                     .filter(h -> categoria == null || h.getCategoria().getNombre().equalsIgnoreCase(categoria))
-                                    .filter(h -> provincia == null || h.getUbicacion().getProvincia().toLowerCase().contains(provincia.toLowerCase()))
+                                    .filter(h -> {
+                                        if (provincia == null) return true;
+                                        if (h.getUbicacion() == null) return false;
+                                        if (h.getUbicacion().getProvincia() == null) return false;
+
+                                        return h.getUbicacion()
+                                                .getProvincia()
+                                                .toLowerCase()
+                                                .contains(provincia.toLowerCase());
+                                    })
                                     .filter(h -> fDesde == null || !h.getFechaHecho().isBefore(fDesde))
                                     .filter(h -> fHasta == null || !h.getFechaHecho().isAfter(fHasta))
                                     .toList();
@@ -152,6 +166,11 @@ public class GraphQLController {
             Map<String, Object> body = ctx.bodyAsClass(Map.class);
             String query = (String) body.get("query");
             Map<String, Object> variables = (Map<String, Object>) body.get("variables");
+
+            System.out.println("QUERY:");
+            System.out.println(query);
+            System.out.println("VARIABLES:");
+            System.out.println(variables);
 
             if (variables == null) variables = Map.of();
 

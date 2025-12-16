@@ -314,21 +314,20 @@ query HechosDeColeccion(
     // 3. PETICIÓN
     const res = await apiClient.post('/graphql', { query, variables });
 
-    hechos.value = res.data.data?.coleccion?.hechos || [];
-
-
     if (res.data.errors) {
       console.error("Errores GraphQL:", res.data.errors);
       hechos.value = [];
-    } else {
-      let data = res.data.data.hechos || [];
-
-      // Filtro visual extra para Datasets (mismo fix que te había gustado)
-      if (seleccionFuente.value === 'FUENTE_DINAMICA') {
-        data = data.filter(h => h.origen === 'CONTRIBUYENTE');
-      }
-      hechos.value = data;
+      return;
     }
+
+    let data = res.data.data?.coleccion?.hechos || [];
+
+    if (seleccionFuente.value === 'FUENTE_DINAMICA') {
+      data = data.filter(h => h.origen === 'CONTRIBUYENTE');
+    }
+
+    hechos.value = data;
+
 
   } catch (e) {
     console.error("Error buscando:", e);
