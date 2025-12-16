@@ -7,6 +7,11 @@
         <h2 class="text-xl font-bold text-white cursor-pointer" @click="scrollTop">{{ tituloVista }}</h2>
 
         <div class="flex bg-slate-800 rounded-lg p-1 border border-slate-700">
+          <button @click="buscar()"
+                  class="bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 font-medium py-1.5 px-3 rounded-lg border border-slate-300 shadow-sm transition-all text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-500 hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            <span class="hidden sm:inline">Filtrar</span>
+          </button>
           <button
               @click="cambiarModo('CURADA')"
               :class="[
@@ -143,12 +148,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import apiClient from '../api/axiosClient';
-import { useRoute } from 'vue-router';
+import { useRoute , useRouter } from 'vue-router';
 
 
 const config = window.config || {};
 
 const route = useRoute();
+const router = useRouter();
 const handle = route.params.handle;
 const hechos = ref([]);
 const cargando = ref(true);
@@ -160,6 +166,10 @@ const imagenLightbox = ref(null);
 const scrollTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
+
+const buscar = () => {
+  router.push(`/busqueda/${handle}`);
+}
 
 const formatearFecha = (fecha) => {
   if (!fecha) return 'Reciente';
