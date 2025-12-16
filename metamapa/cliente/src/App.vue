@@ -102,13 +102,12 @@ onMounted(async () => {
 
           <router-link
               to="/nuevo-hecho"
-              class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-2 px-4 rounded-md transition shadow transform hover:-translate-y-0.5 flex items-center gap-2 w-full md:w-auto justify-center"
+              class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold py-2 px-4 rounded-md transition shadow transform hover:-translate-y-0.5 flex items-center gap-2 w-full md:w-auto justify-center"
               @click="menuAbierto = false"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             Reportar
           </router-link>
-
           <div v-if="userStore.isAuthenticated" class="flex flex-col md:flex-row items-center gap-4 md:ml-4 md:border-l md:border-slate-700 md:pl-4 animate-fade-in w-full md:w-auto mt-4 md:mt-0 bg-slate-800 md:bg-transparent p-3 md:p-0 rounded-lg">
             <div class="text-center md:text-right leading-tight">
               <span class="block text-sm font-bold text-white">
