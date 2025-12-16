@@ -62,9 +62,21 @@ public class UsuarioAdminController {
         ctx.json(respuesta);
     }
 
+
+
     private static void cambiarRolAdmin(Context ctx) {
         Long id = Long.parseLong(ctx.pathParam("id"));
         Boolean hacerAdmin = ctx.bodyAsClass(BodyRol.class).esAdmin;
+
+
+        Cuenta cuentaLogueada = ctx.attribute("usuario");
+        Long idLogueado = (cuentaLogueada != null) ? cuentaLogueada.getId() : -1L;
+
+        if (id.equals(idLogueado) && !hacerAdmin) {
+            ctx.status(400).result("No puedes quitarte el rol de administrador a ti mismo.");
+            return;
+        }
+
 
         Cuenta cuenta = repo.buscarPorId(id);
         if (cuenta == null) {
@@ -84,7 +96,6 @@ public class UsuarioAdminController {
         if (hacerAdmin && !yaEsAdmin) {
             cuenta.agregarRol(rolAdmin);
         } else if (!hacerAdmin && yaEsAdmin) {
-
             cuenta.getRoles().removeIf(r -> r.getNombre().equals("ADMIN"));
         }
 
@@ -97,6 +108,9 @@ public class UsuarioAdminController {
     private static class BodyRol {
         public Boolean esAdmin;
     }
+
+
+
 
     private static void crearUsuario(Context ctx) {
         NuevoUsuarioDTO body = ctx.bodyAsClass(NuevoUsuarioDTO.class);
@@ -177,6 +191,15 @@ public class UsuarioAdminController {
             return;
         }
 
+        Cuenta cuentaLogueada = ctx.attribute("usuario");
+        Long idLogueado = (cuentaLogueada != null) ? cuentaLogueada.getId() : -1L;
+
+        if (id.equals(idLogueado)) {
+            ctx.status(400).result("No puedes eliminar tu propia cuenta mientras estás logueado.");
+            return;
+        }
+
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
@@ -187,7 +210,6 @@ public class UsuarioAdminController {
                 ctx.status(HttpStatus.NOT_FOUND).result("Usuario no encontrado");
                 return;
             }
-
 
             if (cuenta.getKeycloakId() != null && !cuenta.getKeycloakId().isEmpty()) {
                 boolean keycloakBorrado = KeycloakAdminClient.eliminarUsuarioKeycloak(cuenta.getKeycloakId());
@@ -215,7 +237,6 @@ public class UsuarioAdminController {
             cuenta.getRoles().clear();
             em.merge(cuenta);
             em.flush();
-
 
             em.remove(cuenta);
             em.getTransaction().commit();
