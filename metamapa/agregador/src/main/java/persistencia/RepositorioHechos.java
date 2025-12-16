@@ -110,10 +110,8 @@ public class RepositorioHechos {
     public List<Hecho> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            return em.createQuery(
-                    "SELECT h FROM Hecho h JOIN FETCH h.categoria JOIN FETCH h.ubicacion WHERE h.visible = true",
-                    Hecho.class
-            ).getResultList();
+            return em.createQuery("SELECT h FROM Hecho h WHERE h.visible = true ORDER BY h.fechaHecho DESC", Hecho.class)
+                    .getResultList();
 
         } finally {
             em.close();

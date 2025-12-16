@@ -270,6 +270,7 @@ public class Hecho {
         map.put("fechaCarga", this.fechaCarga);
         map.put("origen", this.origen);
         map.put("anonimo", this.anonimo);
+        map.put("visible", this.visible);
 
 
         String textoAutor;

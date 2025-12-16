@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="" />
+    <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Colecciones/Hecho.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/persistencia/RepositorioHechos.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/HechoController.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

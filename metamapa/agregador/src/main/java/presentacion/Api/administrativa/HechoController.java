@@ -119,13 +119,18 @@ public class HechoController {
             return;
         }
 
-
         Cuenta admin = ctx.attribute("usuario");
         if (admin == null) throw new UnauthorizedResponse("Admin no identificado");
 
-
         SolicitudEliminacion solicitud = solOpt.get();
         solicitud.aceptar(admin);
+
+        if (solicitud.getHecho() != null) {
+            solicitud.getHecho().setVisible(false);
+
+        }
+
+
         repo.actualizar(solicitud);
 
         ctx.status(200).json(solicitud.toMap());

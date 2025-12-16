@@ -43,45 +43,16 @@ public class SolicitudEliminacion {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate fechaResolucion;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.MERGE)
     private Hecho hecho;
 
 
-
-    /*public SolicitudEliminacion(Integer id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
-        this.id = id;
-        this.descripcion = descripcion;
-        this.solicitante = solicitante;
-        this.estado = estado;
-        this.resueltoPor = null;
-        this.fechaResolucion = fechaResolucion;
-        this.fechaSolicitud = fechaSolicitud;
-        this.hecho = hecho;
-        detector = DetectorSpam.getInstancia();
-
-        if(detector.esSpam(descripcion)){
-            this.estado.handle(this, null); // Esto podría requerir revisión, pero lo dejo como estaba
-        } else {
-            this.estado = new EstadoPendiente();
-        }
-    }*/
 
     public SolicitudEliminacion() {
         this.fechaSolicitud = LocalDate.now();
 
         this.estado = new EstadoPendiente();
     }
-
-    /*public SolicitudEliminacion(int id, String descripcion, Cuenta solicitante, EstadoSolicitud estado, Cuenta resueltoPor, LocalDate fechaResolucion, LocalDate fechaSolicitud, Hecho hecho) {
-        this.id = id;
-        this.descripcion = descripcion;
-        this.solicitante = solicitante;
-        this.estado = estado;
-        this.resueltoPor = resueltoPor;
-        this.fechaResolucion = fechaResolucion;
-        this.fechaSolicitud = fechaSolicitud;
-        this.hecho = hecho;
-    }*/
 
 
     public SolicitudEliminacion(String descripcion, LocalDate fecha, Cuenta solicitante, Hecho hecho) {
