@@ -163,8 +163,8 @@ public class Main {
 
         new DataSeeder().sembrarDatos();
 
-        int portPublic = System.getenv("PUBLIC_API_PORT");
-        int portAdmin = System.getenv("ADMIN_API_PORT");
+        int portPublic = Integer.parseInt(System.getenv("PUBLIC_API_PORT"));
+        int portAdmin = Integer.parseInt(System.getenv("ADMIN_API_PORT"));
 
         System.out.println("🚀 Iniciando API Pública en puerto " + portPublic);
         api_publica.start(portPublic);
