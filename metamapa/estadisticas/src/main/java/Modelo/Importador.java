@@ -73,9 +73,9 @@ public class Importador {
 
         List<Hecho> hechos = new ArrayList<>();
 
-        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+        String agregadorPublicApiUrl = System.getenv("STATISTICS_PUBLIC_API_URL");
 
-        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/hechos/");
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/api/hechos/");
         clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
 
@@ -110,9 +110,9 @@ public class Importador {
 
         List<Coleccion> colecciones = new ArrayList<>();
 
-        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+        String agregadorPublicApiUrl = System.getenv("STATISTICS_PUBLIC_API_URL");
 
-        WebClient client = WebClient.create(agregadorPublicApiUrl + "/colecciones/");
+        WebClient client = WebClient.create(agregadorPublicApiUrl + "/api/colecciones/");
         client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -143,9 +143,9 @@ public class Importador {
         setupBus();
         List<Solicitud> solicitudes = new ArrayList<>();
 
-        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+        String agregadorPublicApiUrl = System.getenv("STATISTICS_PUBLIC_API_URL");
 
-        WebClient client = WebClient.create(agregadorPublicApiUrl + "/solicitudes");
+        WebClient client = WebClient.create(agregadorPublicApiUrl + "/api/solicitudes");
         client.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -177,9 +177,9 @@ public class Importador {
 
         List<Hecho> hechos = new ArrayList<>();
 
-        String agregadorPublicApiUrl = System.getenv("AGREGADOR_PUBLIC_API_URL");
+        String agregadorPublicApiUrl = System.getenv("STATISTICS_PUBLIC_API_URL");
 
-        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/colecciones/" + handle + "/hechos?modo=IRRESTRICTA");
+        WebClient clientHechos = WebClient.create(agregadorPublicApiUrl + "/api/colecciones/" + handle + "/hechos?modo=IRRESTRICTA");
         clientHechos.getConfiguration().getHttpConduit().getClient().setReceiveTimeout(120000);
 
         ObjectMapper objectMapper = new ObjectMapper();

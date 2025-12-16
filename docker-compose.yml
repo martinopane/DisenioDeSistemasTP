@@ -480,8 +480,7 @@ services:
 
       CLIENT_URL: ${CLIENT_URL}
       STATISTICS_URL: ${STATISTICS_URL}
-      AGREGADOR_PUBLIC_API_URL: http://agregador:8080/api
-      AGREGADOR_ADMIN_API_URL: http://agregador:8081
+      STATISTICS_PUBLIC_API_URL: ${STATISTICS_PUBLIC_API_URL}
 
     depends_on:
       - db_metamapa
@@ -687,7 +686,7 @@ services:
       - "./db/initdb/:/docker-entrypoint-initdb.d/" # DB/Schema(s) metamapa: metamapa-init_db.sql
       #- "./db/dump/db_data:/var/lib/mysql" # Descomentar para persistir la DB
       - "./db/config/my.cnf:/etc/mysql/conf.d/my.cnf:ro"
-      - "./db/config/log.cnf:/etc/mysql/conf.d/log.cnf"
+      #- "./db/config/log.cnf:/etc/mysql/conf.d/log.cnf" # Opcional, descomentar para persistir los logs de queries
       - "./db/log/:/var/lib/mysql/log/"
       - "/etc/localtime:/etc/localtime:ro"
       - "/etc/timezone:/etc/timezone:ro"
