@@ -46,7 +46,9 @@ public class UsuarioController {
             map.put("id", h.getId());
             map.put("titulo", h.getTitulo());
             map.put("fechaHecho", h.getFechaHecho().toString());
-            map.put("estado", h.getEstado().toString());
+            map.put("estado", h.getEstado() != null ? h.getEstado().toString() : null);
+            map.put("comentarioRevision", h.getComentarioRevision());
+
             return map;
         }).collect(Collectors.toList());
 

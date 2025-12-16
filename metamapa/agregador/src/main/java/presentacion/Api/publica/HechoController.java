@@ -35,7 +35,6 @@ public class HechoController {
 
         app.get("/api/hechos/filtrar", HechoController::buscarHechosConFiltrosHandler);
 
-        // Rutas que requieren autenticación
         app.get("/api/hechos/mis-hechos", HechoController::consultarMisHechosHandler);
 
         app.get("/api/hechos/buscar", HechoController::buscarHechosPorTextoHandler);
