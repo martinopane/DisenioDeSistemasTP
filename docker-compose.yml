@@ -977,6 +977,34 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_SECURITY_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_SECURITY_ADMIN_PASSWORD}
+
+      - SERVER_PROTOCOL=http
+      - SERVER_HTTP_PORT=3000
+      - SERVER_DOMAIN=${GRAFANA_SERVER_DOMAIN}
+
+      - DATABASE_TYPE=${GRAFANA_DATABASE_TYPE}
+      - DATABASE_HOST=${GRAFANA_DATABASE_HOST}
+      - DATABASE_NAME=${GRAFANA_DATABASE_NAME}
+      - DATABASE_USER=${GRAFANA_DATABASE_USER}
+      - DATABASE_PASSWORD=${GRAFANA_DATABASE_PASSWORD}
+      - DATABASE_URL=${GRAFANA_DATABASE_URL}
+
+      - USERS_ALLOW_SIGN_UP=${GRAFANA_USERS_ALLOW_SIGN_UP}
+      - USERS_DEFAULT_LANGUAGE=en-US
+
+      - AUTH_GENERIC_OAUTH_NAME=${GRAFANA_AUTH_GENERIC_OAUTH_NAME}
+      - AUTH_GENERIC_OAUTH_ENABLED=${GRAFANA_AUTH_GENERIC_OAUTH_ENABLED}
+      - AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP=${GRAFANA_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP}
+      - AUTH_GENERIC_OAUTH_AUTO_LOGIN=${GRAFANA_AUTH_GENERIC_OAUTH_AUTO_LOGIN}
+      - AUTH_GENERIC_OAUTH_CLIENT_ID=${GRAFANA_AUTH_GENERIC_OAUTH_CLIENT_ID}
+      - AUTH_GENERIC_OAUTH_CLIENT_SECRET=${GRAFANA_AUTH_GENERIC_OAUTH_CLIENT_SECRET}
+      - AUTH_GENERIC_OAUTH_SCOPES=${GRAFANA_AUTH_GENERIC_OAUTH_SCOPES}
+      - AUTH_GENERIC_OAUTH_AUTH_URL=${GRAFANA_AUTH_GENERIC_OAUTH_AUTH_URL}
+      - AUTH_GENERIC_OAUTH_TOKEN_URL=${GRAFANA_AUTH_GENERIC_OAUTH_TOKEN_URL}
+      - AUTH_GENERIC_OAUTH_API_URL=${GRAFANA_AUTH_GENERIC_OAUTH_API_URL}
+      - AUTH_GENERIC_OAUTH_SIGNOUT_REDIRECT_URL=${GRAFANA_AUTH_GENERIC_OAUTH_SIGNOUT_REDIRECT_URL}
+      - AUTH_GENERIC_OAUTH_USE_PKCE=${GRAFANA_AUTH_GENERIC_OAUTH_USE_PKCE}
+
       #- TZ=America/Argentina/Buenos_Aires
     depends_on:
       - prometheus
@@ -993,7 +1021,7 @@ services:
       - "./grafana/grafana/etc/grafana/provisioning/plugins/:/etc/grafana/provisioning/plugins/"
       - "./grafana/grafana/etc/grafana/grafana.ini:/etc/grafana/grafana.ini"
       - "./grafana/grafana/usr/share/grafana/conf/defaults.ini:/usr/share/grafana/conf/defaults.ini"
-      - "./grafana/grafana/usr/share/grafana/conf/customs.ini:/usr/share/grafana/conf/customs.ini"
+      - "./grafana/grafana/usr/share/grafana/conf/custom.ini:/usr/share/grafana/conf/custom.ini"
 
   loki:
     container_name: "loki"
