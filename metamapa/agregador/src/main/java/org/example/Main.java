@@ -11,6 +11,7 @@ import io.javalin.plugin.bundled.RouteOverviewPlugin;
 import modelo.Agregador.Agregador;
 import presentacion.Api.publica.GraphQLController;
 import java.io.IOException;
+import java.util.Set;
 import java.util.Timer;
 
 import modelo.Agregador.TareasDeCarga;
@@ -35,15 +36,20 @@ public class Main {
             return;
         }
 
-        /*
+        String enableAgregador = System.getenv("AGREGADOR_TIMER_ENABLE");
+        if (enableAgregador != null && Set.of("true", "1", "yes").contains(enableAgregador.toLowerCase())) {
 
-        Timer timer = new Timer();
-        Agregador agregador = Agregador.getInstancia();
-        timer.scheduleAtFixedRate(agregador, 180000, 3600000);
+            String delayEnv = System.getenv("AGREGADOR_TIMER_DELAY");
+            String periodEnv = System.getenv("AGREGADOR_TIMER_PERIOD");
 
-         */
+            System.out.println("⏲️ [TIMER] Iniciando tareas periódicas del Agregador. Delay: " + delayEnv + " ms, Periodo: " + periodEnv + " ms");
 
-
+            Timer timer = new Timer();
+            Agregador agregador = Agregador.getInstancia();
+            long delay = Long.parseLong(delayEnv);
+            long period = Long.parseLong(periodEnv);
+            timer.scheduleAtFixedRate(agregador, delay, period);
+        }
 
         Javalin api_publica = Javalin.create(config -> {
             config.jetty.server(() -> {
