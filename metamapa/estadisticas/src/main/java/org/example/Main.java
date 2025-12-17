@@ -19,9 +19,19 @@ public class Main {
     public static void main(String[] args) throws JsonProcessingException, InterruptedException {
         Importador importador = new Importador();
 
-        /*Timer timer = new Timer();
-        GeneradorEstadisticas generador = new GeneradorEstadisticas();
-        timer.scheduleAtFixedRate(generador, 180000, 3600000);*/
+        String enableEstadisticas = System.getenv("STATISTICS_TIMER_ENABLE");
+        if (enableEstadisticas != null && Set.of("true", "1", "yes").contains(enableEstadisticas.toLowerCase())) {
+
+            String delayEnv = System.getenv("STATISTICS_TIMER_DELAY");
+            String periodEnv = System.getenv("STATISTICS_TIMER_PERIOD");
+            System.out.println("⏲️ [TIMER] Iniciando tareas periódicas de Estadisticas. Delay: " + delayEnv + " ms, Periodo: " + periodEnv + " ms");
+
+            Timer timer = new Timer();
+            GeneradorEstadisticas generador = new GeneradorEstadisticas();
+            long delay = Long.parseLong(delayEnv);
+            long period = Long.parseLong(periodEnv);
+            timer.scheduleAtFixedRate(generador, delay, period);
+        }
 
         BDUtils.getEntityManagerFactory();
 
