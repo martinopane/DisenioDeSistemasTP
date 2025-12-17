@@ -978,8 +978,8 @@ services:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_SECURITY_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_SECURITY_ADMIN_PASSWORD}
 
-      - SERVER_PROTOCOL=http
-      - SERVER_HTTP_PORT=3000
+      - SERVER_PROTOCOL=${GRAFANA_SERVER_PROTOCOL}
+      - SERVER_HTTP_PORT=${GRAFANA_SERVER_HTTP_PORT}
       - SERVER_DOMAIN=${GRAFANA_SERVER_DOMAIN}
 
       - DATABASE_TYPE=${GRAFANA_DATABASE_TYPE}
@@ -1020,8 +1020,8 @@ services:
       - "./grafana/grafana/var/lib/grafana/dashboards/:/var/lib/grafana/dashboards/"
       - "./grafana/grafana/etc/grafana/provisioning/plugins/:/etc/grafana/provisioning/plugins/"
       - "./grafana/grafana/etc/grafana/grafana.ini:/etc/grafana/grafana.ini"
-      - "./grafana/grafana/usr/share/grafana/conf/defaults.ini:/usr/share/grafana/conf/defaults.ini"
-      - "./grafana/grafana/usr/share/grafana/conf/custom.ini:/usr/share/grafana/conf/custom.ini"
+      #- "./grafana/grafana/usr/share/grafana/conf/defaults.ini:/usr/share/grafana/conf/defaults.ini"
+      #- "./grafana/grafana/usr/share/grafana/conf/custom.ini:/usr/share/grafana/conf/custom.ini"
 
   loki:
     container_name: "loki"
