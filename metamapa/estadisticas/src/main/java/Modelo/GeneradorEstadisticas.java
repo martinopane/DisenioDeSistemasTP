@@ -46,6 +46,10 @@ public class GeneradorEstadisticas extends TimerTask {
             List<Coleccion> colecciones = repoColecciones.listAll(em);
             List<Categoria> categorias = repoCategorias.listAll(em);
 
+            if(!categorias.isEmpty()){
+                categorias.forEach(c -> c.setHechosTotales(0));
+            }
+
             // Mapas cache locales: evitar queries repetidos
             Map<String,Categoria> categoriasMap = categorias.stream()
                     .collect(Collectors.toMap(Categoria::getNombre, c -> c));
@@ -77,7 +81,6 @@ public class GeneradorEstadisticas extends TimerTask {
                     catManaged = nueva;
                 }
                 // calcular estadísticas en memoria (usa listas en la entidad)
-                catManaged.setHechosTotales(0);
                 catManaged.calcularEstadisticas(h);
 
                 // Colecciones
