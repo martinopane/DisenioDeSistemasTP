@@ -5,9 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="720e553d-0a2c-437e-9db1-25ce61a1e33a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/resources/sinonimos_categoria.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/HechoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/presentacion/Api/administrativa/HechoController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/cliente/src/views/FeedHechos.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/Agregador.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/Agregador.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Agregador/TareasDeCarga.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarCategoria.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarCategoria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarEtiqueta.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarFecha.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/main/java/modelo/Normalizacion/NormalizarFecha.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/metamapa/agregador/src/test/java/modelo/Normalizacion/NormalizadorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/metamapa/agregador/src/test/java/modelo/Normalizacion/NormalizadorTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -38,7 +43,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/fernandodanielmaqueda/dds-2025-tpa-metamapa.git&quot;,
-    &quot;accountId&quot;: &quot;a84dbafc-1270-4adb-9e85-7e4f020a4017&quot;
+    &quot;accountId&quot;: &quot;c0235e9b-ccf1-42f5-afb0-d009415b41c2&quot;
   }
 }</component>
   <component name="KubernetesApiPersistence">{}</component>
@@ -63,11 +68,14 @@
   &quot;keyToString&quot;: {
     &quot;Application.Main (1).executor&quot;: &quot;Run&quot;,
     &quot;Application.Main.executor&quot;: &quot;Run&quot;,
+    &quot;Application.NormalizarCategoria.executor&quot;: &quot;Run&quot;,
     &quot;Docker.docker-compose.dev.yml.estadisticas: Compose Deployment.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.ConsensoFactoryTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.ConsensoMayoriaSimpleTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.FiltradorTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.HechoTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.NormalizadorTest.testNormalizarCategoria.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.NormalizadorTest.testNormalizarFecha.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.SolicitudEliminacionTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.modelo.SolicitudEliminacion in agregador.executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
@@ -96,20 +104,7 @@
       <recent name="middlewares" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Main (1)">
-    <configuration name="FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="org.example.FileServer" />
-      <module name="cargador_estatica" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
+  <component name="RunManager" selected="Application.NormalizarCategoria">
     <configuration name="Main (1)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main" />
       <module name="agregador" />
@@ -136,12 +131,12 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="modelo.example.FileServer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="modelo.example.FileServer" />
-      <module name="cargador_estatica" />
+    <configuration name="NormalizarCategoria" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="modelo.Normalizacion.NormalizarCategoria" />
+      <module name="agregador" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="modelo.example.*" />
+          <option name="PATTERN" value="modelo.Normalizacion.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -149,15 +144,34 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="modelo.example.Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="modelo.example.Main" />
-      <module name="cargador_estatica" />
+    <configuration name="NormalizadorTest.testNormalizarCategoria" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="modelo.example.*" />
+          <option name="PATTERN" value="modelo.Normalizacion.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
+      <option name="PACKAGE_NAME" value="modelo.Normalizacion" />
+      <option name="MAIN_CLASS_NAME" value="modelo.Normalizacion.NormalizadorTest" />
+      <option name="METHOD_NAME" value="testNormalizarCategoria" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NormalizadorTest.testNormalizarFecha" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="agregador" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="modelo.Normalizacion.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="modelo.Normalizacion" />
+      <option name="MAIN_CLASS_NAME" value="modelo.Normalizacion.NormalizadorTest" />
+      <option name="METHOD_NAME" value="testNormalizarFecha" />
+      <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -169,19 +183,19 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.NormalizarCategoria" />
       <item itemvalue="Application.Main" />
-      <item itemvalue="Application.FileServer" />
-      <item itemvalue="Application.modelo.example.FileServer" />
-      <item itemvalue="Application.modelo.example.Main" />
       <item itemvalue="Application.Main (1)" />
+      <item itemvalue="JUnit.NormalizadorTest.testNormalizarFecha" />
+      <item itemvalue="JUnit.NormalizadorTest.testNormalizarCategoria" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.NormalizarCategoria" />
+        <item itemvalue="JUnit.NormalizadorTest.testNormalizarFecha" />
+        <item itemvalue="JUnit.NormalizadorTest.testNormalizarCategoria" />
         <item itemvalue="Application.Main (1)" />
         <item itemvalue="Application.Main" />
-        <item itemvalue="Application.modelo.example.Main" />
-        <item itemvalue="Application.modelo.example.FileServer" />
-        <item itemvalue="Application.FileServer" />
       </list>
     </recent_temporary>
   </component>
@@ -244,6 +258,12 @@
       <workItem from="1765783757879" duration="1310000" />
       <workItem from="1765785289218" duration="1767000" />
       <workItem from="1765805668043" duration="23133000" />
+      <workItem from="1765864801731" duration="1547000" />
+      <workItem from="1765866404732" duration="956000" />
+      <workItem from="1765867392281" duration="6381000" />
+      <workItem from="1765873823383" duration="3245000" />
+      <workItem from="1765891871729" duration="6427000" />
+      <workItem from="1765898466467" duration="5776000" />
     </task>
     <task id="LOCAL-00001">
       <option name="closed" value="true" />

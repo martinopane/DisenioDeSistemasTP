@@ -26,13 +26,11 @@ public class Agregador extends TimerTask {
 
         RepositorioCategorias repoCategorias = RepositorioCategorias.getInstancia();
         RepositorioUbicaciones repoUbicaciones = RepositorioUbicaciones.getInstancia();
-        RepositorioEtiquetas repoEtiquetas = new RepositorioEtiquetas();
 
         // Inicializamos normalizadores
         this.agregarNormalizador(new NormalizarCategoria(repoCategorias));
         this.agregarNormalizador(new NormalizarUbicacion(repoUbicaciones));
         this.agregarNormalizador(new NormalizarFecha());
-        this.agregarNormalizador(new NormalizarEtiqueta(repoEtiquetas));
     }
 
     public static synchronized Agregador getInstancia() {

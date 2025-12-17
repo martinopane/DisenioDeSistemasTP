@@ -1,0 +1,412 @@
+{
+  "GRANIZO": [
+    "Granizo",
+    "Precipitación de granizo",
+    "Granizo de gran tamaño",
+    "Fenómeno meteorológico con granizo",
+    "Granizada destructiva",
+    "Tormenta con piedras de granizo",
+    "Tormenta de granizo"
+  ],
+  "TORMENTA": [
+    "Tormenta",
+    "Frente tormentoso",
+    "Tormenta de viento",
+    "Tormenta eléctrica",
+    "Tormenta tropical",
+    "Tormenta severa",
+    "Tormenta con fuertes vientos",
+    "Temporal"
+  ],
+  "INUNDACIÓN": [
+    "Inundación",
+    "Inundación repentina",
+    "Inundación por lluvias intensas",
+    "Desborde de arroyo",
+    "Inundación en zona urbana",
+    "Desborde de río",
+    "Anegamiento masivo",
+    "Crecida de aguas subterráneas",
+    "Crecida histórica",
+    "Lluvia torrencial",
+    "Evacuados por agua"
+  ],
+  "DESPLAZAMIENTO TERRESTRE": [
+    "Desplazamiento terrestre",
+    "Derrumbe de cerro",
+    "Desprendimiento de ladera",
+    "Alud",
+    "Deslizamiento de tierra",
+    "Aluvión de tierra y rocas",
+    "Corrimiento de tierra",
+    "Avalancha de lodo"
+  ],
+  "OLA DE CALOR": [
+    "Ola de calor",
+    "Calor extremo",
+    "Ola de calor extremo",
+    "Récord histórico de calor",
+    "Emergencia por altas temperaturas",
+    "Fenómeno de calor intenso",
+    "Temperaturas récord",
+    "Temperaturas sofocantes"
+  ],
+  "OLA DE FRÍO": [
+    "Ola de frío",
+    "Frío extremo",
+    "Fenómeno de frío intenso",
+    "Temperaturas bajo cero",
+    "Congelamiento",
+    "Lluvia de hielo"
+  ],
+  "VIENTOS FUERTES Y TORNADOS": [
+    "Vientos fuertes y tornados",
+    "Tornado",
+    "Vientos huracanados",
+    "Vientos con fuerza ciclónica",
+    "Ráfagas de más de 100 km/h",
+    "Temporal de viento",
+    "Vendaval",
+    "Fenómeno de viento rotativo",
+    "Torbellino",
+    "Embudo de viento",
+    "Manga de viento",
+    "Ráfagas destructivas",
+    "Remolino de aire"
+  ],
+  "HELADA": [
+    "Helada",
+    "Helada destructiva",
+    "Helada severa",
+    "Helada fuera de temporada"
+  ],
+  "INCENDIO": [
+    "Incendio",
+    "Fuego",
+    "Combustión",
+    "Combustión forestal",
+    "Fuego en área protegida",
+    "Fuego en bosque nativo",
+    "Incendio forestal",
+    "Incendio en reserva natural",
+    "Fuego arrasador en zona boscosa",
+    "Incendio en zona de monte",
+    "Quema descontrolada",
+    "Quema de pastizales",
+    "Incendio en fábrica",
+    "Incendio en viviendas",
+    "Incendio con víctimas",
+    "Incendio en edificio residencial",
+    "Incendio en depósito",
+    "Fuego en centro comercial",
+    "Fuego en local comercial",
+    "Fuego destructivo en zona urbana"
+  ],
+  "ACTIVIDAD VOLCÁNICA": [
+    "Actividad volcánica",
+    "Emisión volcánica",
+    "Contaminación por ceniza volcánica",
+    "Polvo volcánico en suspensión",
+    "Precipitación de material volcánico",
+    "Caída de ceniza",
+    "Nube de ceniza",
+    "Lluvia de ceniza volcánica"
+  ],
+  "SISMO": [
+    "Sismo",
+    "Sismo con epicentro local",
+    "Sismo de gran magnitud",
+    "Terremoto destructivo",
+    "Evento sísmico",
+    "Movimiento telúrico",
+    "Réplica sísmica",
+    "Temblor"
+  ],
+  "SEQUÍA": [
+    "Sequía",
+    "Emergencia por sequía",
+    "Sequía con pérdidas agrícolas",
+    "Sequía prolongada",
+    "Sequía extrema",
+    "Crisis hídrica",
+    "Escasez de agua",
+    "Falta de agua",
+    "Déficit hídrico"
+  ],
+  "NEVADA": [
+    "Nevada",
+    "Nevazón",
+    "Nevada extrema",
+    "Copiosa caída de nieve",
+    "Nevada histórica",
+    "Ventisca con nieve",
+    "Precipitación de nieve",
+    "Nevada fuera de temporada",
+    "Tormenta de nieve"
+  ],
+  "EMERGENCIAS SANITARIAS": [
+    "Emergencias sanitarias",
+    "Desastre Tecnológico - Evento sanitario",
+    "Desastre Tecnológico - Intoxicación masiva"
+  ],
+  "CONTAMINACIÓN O SUSTANCIAS TÓXICAS": [
+    "Contaminación o sustancias tóxicas",
+    "Desastre Tecnológico - Contaminación",
+    "Desastre Tecnológico - Derrame"
+  ],
+  "FALLO": [
+    "Fallo",
+    "Fallo en planta procesadora",
+    "Fallo en sistema de seguridad industrial",
+    "Fallo en sistema eléctrico",
+    "Fallo en estación transformadora"
+  ],
+  "APAGÓN": [
+    "Apagón",
+    "Apagón por tormenta",
+    "Apagón general",
+    "Corte prolongado de energía",
+    "Corte masivo de electricidad",
+    "Interrupción del suministro eléctrico"
+  ],
+  "ESCAPE DE GAS": [
+    "Escape de gas",
+    "Deflagración en planta industrial",
+    "Emanación de gas tóxico",
+    "Escape de gas domiciliario",
+    "Pérdida de gas con evacuación",
+    "Fuga masiva de gas natural",
+    "Fuga en gasoducto",
+    "Gas con riesgo de explosión"
+  ],
+  "DESASTRE TECNOLÓGICO INDUSTRIAL": [
+    "Desastre tecnológico industrial",
+    "Fuga en planta industrial",
+    "Incidente en fábrica",
+    "Accidente con maquinaria industrial",
+    "Accidente con químicos industriales",
+    "Accidente en planta industrial",
+    "Accidente en refinería",
+    "Emergencia en zona industrial",
+    "Detonación en fábrica"
+  ],
+  "ACCIDENTE DE TRÁNSITO": [
+    "Accidente de tránsito",
+    "Accidente con transporte público",
+    "Accidente de tránsito múltiple",
+    "Accidente vehicular",
+    "Colisión frontal",
+    "Colisión grave en ruta",
+    "Siniestro vial fatal",
+    "Atropello masivo",
+    "Choque en cadena",
+    "Vuelco de vehículo de pasajeros",
+    "Accidente en paso a nivel"
+  ],
+  "ACCIDENTE FERROVIARIO": [
+    "Accidente ferroviario",
+    "Accidente ferroviario con pasajeros",
+    "Choque de formaciones ferroviarias",
+    "Colisión de tren de carga",
+    "Descarrilamiento de tren",
+    "Descarrilamiento con derrame",
+    "Descarrilamiento de vagones"
+  ],
+  "ACCIDENTE AÉREO": [
+    "Accidente aéreo",
+    "Accidente de avión",
+    "Accidente de helicóptero",
+    "Caída de aeronave",
+    "Avioneta caída",
+    "Emergencia en aeropuerto",
+    "Aterrizaje de emergencia",
+    "Incidente aéreo",
+    "Fallo en vuelo"
+  ],
+  "EXPLOSIÓN": [
+    "Explosión",
+    "Explosión seguida de incendio",
+    "Explosión en zona residencial",
+    "Explosión de origen desconocido",
+    "Explosión de tanque de gas",
+    "Estallido con víctimas",
+    "Estallido de gasoducto"
+  ],
+  "DERRUMBE": [
+    "Derrumbe",
+    "Derrumbe en obra en construcción",
+    "Derrumbe de edificio",
+    "Derrumbe parcial",
+    "Derrumbe con personas atrapadas",
+    "Colapso de estructura",
+    "Colapso por fallas estructurales",
+    "Colapso de puente",
+    "Colapso en red de distribución",
+    "Caída de construcción"
+  ],
+  "INFRAESTRUCTURA URBANA": [
+    "Infraestructura urbana",
+    "Vereda rota",
+    "Escombros en vereda",
+    "Obstrucción de vereda",
+    "Pozo en calzada",
+    "Baldosa suelta",
+    "Rejilla tapada",
+    "Alcantarilla abierta",
+    "Puente en mal estado",
+    "Túnel inundable"
+  ],
+  "SEÑALIZACIÓN Y SEMÁFOROS": [
+    "Señalización y semáforos",
+    "Señal caída",
+    "Cartel ilegible",
+    "Semáforo fuera de servicio",
+    "Semáforo desincronizado",
+    "Cruce peligroso sin señalizar",
+    "Senda peatonal borrada",
+    "Sentido de calle no visible"
+  ],
+  "TRÁNSITO Y MOVILIDAD": [
+    "Tránsito y movilidad",
+    "Embotellamiento recurrente",
+    "Calle cortada",
+    "Vehículo abandonado",
+    "Doble fila constante",
+    "Uso indebido de ciclovía",
+    "Vehículo mal estacionado"
+  ],
+  "TRANSPORTE PÚBLICO": [
+    "Transporte público",
+    "Parada sin refugio",
+    "Parada vandalizada",
+    "Frecuencia insuficiente",
+    "Unidad en mal estado",
+    "Falta señalización de parada"
+  ],
+  "ESPACIO PÚBLICO Y CONVIVENCIA": [
+    "Espacio público y convivencia",
+    "Ruidos molestos",
+    "Fiesta clandestina",
+    "Ocupación ilegal del espacio público",
+    "Uso indebido de plaza",
+    "Feria ilegal",
+    "Conflicto vecinal"
+  ],
+  "ALUMBRADO Y ENERGÍA": [
+    "Alumbrado y energía",
+    "Luminaria apagada",
+    "Poste caído",
+    "Cable expuesto"
+  ],
+  "AGUA, CLOACAS Y DRENAJES": [
+    "Agua, cloacas y drenajes",
+    "Pérdida de agua",
+    "Caño roto",
+    "Desborde cloacal",
+    "Tapa de cloaca faltante",
+    "Corte de agua",
+    "Calle anegada por drenaje"
+  ],
+  "RESIDUOS Y LIMPIEZA": [
+    "Residuos y limpieza",
+    "Basura acumulada",
+    "Contenedor desbordado",
+    "Microbasural",
+    "Falta de recolección",
+    "Quema de basura"
+  ],
+  "MEDIO AMBIENTE URBANO": [
+    "Medio ambiente urbano",
+    "Olores nauseabundos",
+    "Ruido ambiental excesivo"
+  ],
+  "CONTROL COMERCIAL": [
+    "Control comercial",
+    "Comercio sin habilitación",
+    "Venta ambulante ilegal",
+    "Local fuera de horario",
+    "Publicidad irregular",
+    "Ocupación de vereda comercial"
+  ],
+  "BROMATOLOGÍA": [
+    "Bromatología",
+    "Alimentos en mal estado",
+    "Falta de higiene comercial",
+    "Intoxicación alimentaria"
+  ],
+  "SALUD PÚBLICA": [
+    "Salud pública",
+    "Presencia de plagas",
+    "Posible caso de dengue",
+    "Foco infeccioso",
+    "Plaga de ratas",
+    "Presencia de roedores"
+  ],
+  "MANIFESTACIÓN SOCIAL": [
+    "Manifestación social",
+    "Corte de calle por protesta",
+    "Piquete",
+    "Marcha o movilización",
+    "Concentración de personas"
+  ],
+  "BIENESTAR ANIMAL": [
+    "Bienestar animal",
+    "Animal suelto",
+    "Perro mordedor",
+    "Animal herido",
+    "Maltrato animal",
+    "Mascota perdida",
+    "Plaga urbana"
+  ],
+  "ARBOLADO PÚBLICO": [
+    "Arbolado público",
+    "Árbol caído",
+    "Rama por caer",
+    "Árbol en riesgo de caída",
+    "Raíz levantando vereda",
+    "Poda ilegal",
+    "Solicitud de poda"
+  ],
+  "ASISTENCIA SOCIAL Y HUMANA": [
+    "Asistencia social y humana",
+    "Persona en situación de calle",
+    "Persona desorientada",
+    "Persona vulnerable",
+    "Pedido de ayuda",
+    "Situación de riesgo social"
+  ],
+  "INSEGURIDAD": [
+    "Inseguridad",
+    "Hecho sospechoso",
+    "Robo",
+    "Intento de robo",
+    "Vandalismo",
+    "Daños a bienes públicos",
+    "Zona insegura"
+  ],
+  "TECNOLOGÍA Y SERVICIOS DIGITALES": [
+    "Tecnología y servicios digitales",
+    "Problema con app pública",
+    "Falla de cámaras",
+    "Wifi público fuera de servicio"
+  ],
+  "PERSONAS DESAPARECIDAS": [
+    "Personas desaparecidas",
+    "Búsqueda de paradero",
+    "Persona perdida",
+    "Niño perdido",
+    "Fuga de hogar",
+    "Desaparición de persona"
+  ],
+  "ESPACIOS VERDES MANTENIMIENTO": [
+    "Espacios verdes mantenimiento",
+    "Pasto largo en plaza",
+    "Falta de corte de pasto",
+    "Juegos de plaza rotos",
+    "Banco de plaza roto",
+    "Bebedero público roto",
+    "Cesto de plaza desbordado",
+    "Limpieza de parque"
+  ]
+}
+   

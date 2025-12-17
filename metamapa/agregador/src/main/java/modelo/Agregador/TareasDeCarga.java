@@ -8,6 +8,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
 import modelo.Colecciones.Hecho;
+import modelo.Normalizacion.NormalizarCategoria;
+import modelo.Normalizacion.NormalizarFecha;
 import persistencia.*;
 
 import java.util.*;
@@ -60,6 +62,10 @@ public class TareasDeCarga {
 
         ExternalUbicacion servicioUbicacion = ExternalUbicacion.getInstancia();
         Map<String, UbicacionEnriquecidaTemp> cacheApiTemp = new HashMap<>();
+
+        NormalizarCategoria normalizadorCategoria = new NormalizarCategoria(repoCategorias);
+        NormalizarFecha normalizadorFecha = new NormalizarFecha();
+        System.out.println("🧠 [TareasDeCarga] Normalizador de Categorías (IA/Reglas) activado.");
 
         System.out.println("🔄 Procesando " + todosHechosDTO.size() + " hechos...");
 
@@ -127,14 +133,24 @@ public class TareasDeCarga {
                 }
 
 
-                String nombreCat = (dto.getCategoriaNombre() != null) ? dto.getCategoriaNombre() : "Desconocida";
-                Categoria categoria = mapaCategorias.get(nombreCat);
-                if (categoria == null) {
-                    categoria = new Categoria(nombreCat);
-                    em.persist(categoria);
-                    mapaCategorias.put(nombreCat, categoria);
+                String nombreCatCrudo = (dto.getCategoriaNombre() != null) ? dto.getCategoriaNombre() : "Desconocida";
+
+
+                String nombreCatNormalizado = normalizadorCategoria.normalizar(nombreCatCrudo);
+
+                if (!nombreCatCrudo.equalsIgnoreCase(nombreCatNormalizado)) {
+                    System.out.println("🔍 [Normalización] '" + nombreCatCrudo + "' se convirtió en '" + nombreCatNormalizado + "'");
                 }
 
+                Categoria categoria = mapaCategorias.get(nombreCatNormalizado);
+
+                if (categoria == null) {
+                    // Si no existe, creamos la categoría con el nombre estandarizado (ej: INCENDIO)
+                    categoria = new Categoria(nombreCatNormalizado);
+                    em.persist(categoria);
+                    mapaCategorias.put(nombreCatNormalizado, categoria);
+                    System.out.println("✨ Nueva categoría registrada: " + nombreCatNormalizado + " (Origen era: " + nombreCatCrudo + ")");
+                }
 
                 Origen origenEnum = parsearOrigen(dto.getOrigen());
                 TipoFuente tipoFuente = (origenEnum == Origen.DATASET) ? TipoFuente.ESTATICA : TipoFuente.DINAMICA;
@@ -155,6 +171,8 @@ public class TareasDeCarga {
                 hecho.setVisible(true);
                 hecho.setEstado(EstadoHecho.ACEPTADA);
                 hecho.setFuente(fuente);
+
+                normalizadorFecha.normalizar(hecho);
 
                 if (dto.getContenidosMultimedia() != null) {
                     for (ConexionCargadores.ContenidoMultimediaDTO mDto : dto.getContenidosMultimedia()) {
