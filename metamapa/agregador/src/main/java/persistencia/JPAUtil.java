@@ -27,14 +27,11 @@ public class JPAUtil {
             props.put("hibernate.hbm2ddl.auto", "validate");
             props.put("hibernate.dialect", "org.hibernate.dialect.MariaDBDialect");
 
-            // 2. Configuración de Pool de Conexiones (HikariCP)
-            // La configuración de robustez (maxLifetime) fue eliminada según su pedido.
             props.put("hibernate.connection.provider_class", "org.hibernate.hikaricp.internal.HikariCPConnectionProvider");
             props.put("hibernate.hikari.maximumPoolSize", "10");
             props.put("hibernate.hikari.idleTimeout", "30000"); // 30 segundos
             props.put("hibernate.hikari.connectionTimeout", "20000"); // 20 segundos
 
-            // Logging para depuración
             props.put("hibernate.show_sql", "true");
             props.put("hibernate.format_sql", "true");
 

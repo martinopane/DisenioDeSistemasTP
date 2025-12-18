@@ -37,7 +37,7 @@ public class KeycloakAdminClient {
                     .map(e -> e.getKey() + "=" + java.net.URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
                     .collect(Collectors.joining("&"));
 
-            // El token de admin se obtiene del realm 'master'
+
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(KEYCLOAK_URL + "/realms/master/protocol/openid-connect/token"))
                     .header("Content-Type", "application/x-www-form-urlencoded")
@@ -76,7 +76,7 @@ public class KeycloakAdminClient {
 
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            // 204: Eliminado OK, 200: OK, 404: No existía (lo tomamos como éxito para consistencia)
+
             if (response.statusCode() == 204 || response.statusCode() == 200 || response.statusCode() == 404) {
                 System.out.println("Usuario eliminado de Keycloak exitosamente (o no existía). ID: " + userIdKeycloak);
                 return true;

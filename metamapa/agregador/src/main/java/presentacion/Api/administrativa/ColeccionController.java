@@ -43,7 +43,7 @@ public class ColeccionController {
         try {
             Consenso consenso = ConsensoFactory.crear((String) body.get("consenso"));
             List<CriterioDePertenencia> criterios = parsearCriterios((List<Map<String, Object>>) body.get("criterios"));
-            Cuenta creador = null; // TODO: Implementar autenticación para obtener la cuenta admin
+            Cuenta creador = null;
 
             List<Fuente> fuentes = parsearFuentes((List<Map<String, Object>>) body.get("fuentes"));
 
@@ -155,7 +155,7 @@ public class ColeccionController {
         try {
             boolean modificado = false; // Flag para saber si hubo cambios
 
-            // Actualización parcial (PATCH modifica solo lo que viene)
+
             if (body.containsKey("titulo")) {
                 coleccion.setTitulo((String) body.get("titulo"));
                 modificado = true;

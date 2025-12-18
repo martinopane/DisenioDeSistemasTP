@@ -20,9 +20,7 @@ public class RepositorioUbicaciones {
         return instancia;
     }
 
-    /**
-     * Busca una ubicación por latitud y longitud. Si no existe, la crea y la guarda.
-     */
+
     public Ubicacion buscarONueva(Double latitud, Double longitud) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

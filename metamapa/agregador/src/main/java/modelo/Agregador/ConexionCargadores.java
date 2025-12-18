@@ -191,9 +191,6 @@ public class ConexionCargadores {
         this.contenidosMultimedia = contenidosMultimedia;
     }
 
-
-
-
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class HechoDTO {
         public String titulo;

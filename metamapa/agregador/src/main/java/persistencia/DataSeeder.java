@@ -3,12 +3,12 @@ package persistencia;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.NoResultException;
-import modelo.Colecciones.Contribuyente; // Importar Contribuyente
+import modelo.Colecciones.Contribuyente;
 import modelo.Colecciones.Cuenta;
 import modelo.Colecciones.Rol;
-import util.SeguridadUtils; // Asegurate de importar tu utilidad de hash
+import util.SeguridadUtils;
 
-import java.time.LocalDate; // Para fecha nacimiento
+import java.time.LocalDate;
 
 public class DataSeeder {
 
@@ -36,7 +36,7 @@ public class DataSeeder {
 
 
                 Cuenta nuevoAdmin = new Cuenta();
-                nuevoAdmin.setUser("admin"); // Esto asigna al campo 'user' (mapeado a 'nombre_usuario')
+                nuevoAdmin.setUser("admin");
                 nuevoAdmin.setEmail("admin@metamapa.com");
                 nuevoAdmin.setEsAdministrador(true);
 
@@ -54,7 +54,7 @@ public class DataSeeder {
             tx.commit();
         } catch (Exception e) {
             if (tx.isActive()) tx.rollback();
-            e.printStackTrace(); // Imprime el error completo para debug
+            e.printStackTrace(); 
         } finally {
             em.close();
         }

@@ -102,7 +102,7 @@ public class AuthMiddleware {
 
                 ctx.attribute("usuario", cuenta);
 
-            } else { // TOKEN DE KEYCLOAK
+            } else {
 
                 if (jwkProvider == null) {
                     throw new Exception("Proveedor Keycloak no disponible.");
@@ -117,7 +117,7 @@ public class AuthMiddleware {
                 String keycloakId = jwt.getSubject();
                 Cuenta cuenta = RepositorioCuentas.getInstancia().buscarPorKeycloakId(keycloakId);
 
-                // Auto-provisioning (JIT) SIN crear Contribuyente automático
+
                 if (cuenta == null) {
                     cuenta = new Cuenta();
                     cuenta.setKeycloakId(keycloakId);
