@@ -314,6 +314,12 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${PUBLICA_HOST}:host-gateway"
+      - "${ADMINISTRATIVA_HOST}:host-gateway"
+      - "${ESTADISTICAS_HOST}:host-gateway"
+      - "${CARGADOR_DINAMICO_1_HOST}:host-gateway"
+      - "${CARGADOR_ESTATICO_1_HOST}:host-gateway"
+      - "${CARGADOR_PROXY_1_HOST}:host-gateway"
       - "${KEYCLOAK_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
@@ -371,7 +377,12 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${ESTADISTICAS_HOST}:host-gateway"
+      - "${CARGADOR_DINAMICO_1_HOST}:host-gateway"
+      - "${CARGADOR_ESTATICO_1_HOST}:host-gateway"
+      - "${CARGADOR_PROXY_1_HOST}:host-gateway"
       - "${KEYCLOAK_HOST}:host-gateway"
+      - "${MAILPIT_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
 
@@ -455,7 +466,11 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-      - "${KEYCLOAK_HOST}:host-gateway"
+      - "${PUBLICA_HOST}:host-gateway"
+      - "${ADMINISTRATIVA_HOST}:host-gateway"
+      - "${CARGADOR_DINAMICO_1_HOST}:host-gateway"
+      - "${CARGADOR_ESTATICO_1_HOST}:host-gateway"
+      - "${CARGADOR_PROXY_1_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.estadisticas.rule=Host(`${ESTADISTICAS_HOST}`)"
@@ -518,7 +533,6 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-      - "${KEYCLOAK_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_dinamico_1.rule=Host(`${CARGADOR_DINAMICO_1_HOST}`)"
@@ -578,7 +592,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-      - "${KEYCLOAK_HOST}:host-gateway"
+      - "${CLIENTE_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_estatico_1.rule=Host(`${CARGADOR_ESTATICO_1_HOST}`)"
@@ -630,7 +644,6 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
-      - "${KEYCLOAK_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cargador_proxy_1.rule=Host(`${CARGADOR_PROXY_1_HOST}`)"
@@ -716,6 +729,9 @@ services:
       #- metamapa-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${CLIENTE_HOST}:host-gateway"
+      - "${GRAFANA_HOST}:host-gateway"
+      - "${MAILPIT_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.keycloak.rule=Host(`${KEYCLOAK_HOST}`)"
@@ -955,6 +971,10 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${KEYCLOAK_HOST}:host-gateway"
+      - "${LOKI_HOST}:host-gateway"
+      - "${PROMETHEUS_HOST}:host-gateway"
+      - "${MAILPIT_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.grafana.rule=Host(`${GRAFANA_HOST}`) && PathPrefix(`/`)"
@@ -1046,6 +1066,7 @@ services:
       #- traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${GRAFANA_HOST}:host-gateway"
     #labels:
       #- "traefik.enable=true"
       #- "traefik.http.routers.loki.rule=Host(`${LOKI_HOST}`)"
@@ -1083,6 +1104,7 @@ services:
       - grafana-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${LOKI_HOST}:host-gateway"
     #labels:
     command:
       - "-config.file=/etc/promtail/promtail-config.yml" # -config.expand-env=true para usar variables de entorno en el archivo de configuración
@@ -1118,6 +1140,8 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${GRAFANA_HOST}:host-gateway"
+      - "${CADVISOR_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.prometheus.rule=Host(`${PROMETHEUS_HOST}`)"
@@ -1159,6 +1183,7 @@ services:
       - grafana-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${PROMETHEUS_HOST}:host-gateway"
     #labels:
     command:
       - "--path.rootfs=/host"
@@ -1195,6 +1220,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${PROMETHEUS_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cadvisor.rule=Host(`${CADVISOR_HOST}`)"
@@ -1237,6 +1263,7 @@ services:
       - traefik-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${GRAFANA_HOST}:host-gateway"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.influxdb.rule=Host(`${INFLUXDB_HOST}`)"
@@ -1278,6 +1305,7 @@ services:
       - grafana-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "${INFLUXDB_HOST}:host-gateway"
     #labels:
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
