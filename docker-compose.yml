@@ -1317,7 +1317,7 @@ services:
     volumes:
       - "./grafana/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
       - "/var/run/docker.sock:/var/run/docker.sock"
-    #user: telegraf:1001 # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
+    user: telegraf:124 # 124 en Linux, 1001 en Windows # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
 
 
   mailpit:
