@@ -1,19 +1,22 @@
 #!/bin/sh
 # filepath: ./grafana/telegraf/entrypoint.sh
 
+id telegraf
+ls -l /var/run/docker.sock
+
 # Obtener el GID del socket de Docker
-#DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
-
-#printf "Docker socket GID: %s\n" "$DOCKER_GID"
-
-#id telegraf
+DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+printf "Docker socket GID: %s\n" "$DOCKER_GID"
 
 # Asignar el GID del socket de Docker al usuario 'telegraf'
-usermod -g root telegraf
-#id telegraf
+groupmod -g "$DOCKER_GID" docker || groupadd -g "$DOCKER_GID" docker
+usermod -aG "$DOCKER_GID" telegraf
+
+#usermod -g root telegraf
 #getent group 0
 
-#chmod 666 /var/run/docker.sock
+id telegraf
+ls -l /var/run/docker.sock
 
 #sleep 10
 
