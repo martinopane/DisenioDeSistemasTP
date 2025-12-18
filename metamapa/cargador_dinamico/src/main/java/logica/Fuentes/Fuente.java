@@ -3,9 +3,9 @@ package logica.Fuentes;
 import jakarta.persistence.*;
 
 
-// Placeholder basado en el uso en HechoController
+
 @Entity
-@Table(name = "fuente") // Asumo el nombre de la tabla
+@Table(name = "fuente")
 public class Fuente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

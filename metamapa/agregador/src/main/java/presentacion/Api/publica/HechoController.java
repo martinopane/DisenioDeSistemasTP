@@ -376,7 +376,7 @@ public class HechoController {
             Long id = Long.parseLong(ctx.pathParam("id"));
             ContenidoMultimedia media = em.find(ContenidoMultimedia.class, id);
             if (media != null && media.getDatos() != null) {
-                // Podrías detectar mimeType real, aquí hardcodeamos jpeg o similar
+
                 ctx.contentType("image/jpeg");
                 ctx.result(media.getDatos());
             } else {

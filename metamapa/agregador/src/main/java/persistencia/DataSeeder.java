@@ -30,7 +30,7 @@ public class DataSeeder {
                 Contribuyente contribuyenteAdmin = new Contribuyente();
                 contribuyenteAdmin.setNombre("Administrador");
                 contribuyenteAdmin.setApellido("Sistema");
-                contribuyenteAdmin.setFechaNacimiento(LocalDate.of(2000, 1, 1)); // Fecha dummy
+                contribuyenteAdmin.setFechaNacimiento(LocalDate.of(2000, 1, 1));
 
                 em.persist(contribuyenteAdmin);
 

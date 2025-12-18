@@ -32,7 +32,7 @@ public class ExternalUbicacion {
         Ubicacion ubicacion = new Ubicacion(latitud, longitud);
 
         try {
-            // 1. Construir la URL de la API de Nominatim
+
             String url = String.format(
                     "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=%s&lon=%s&accept-language=es",
                     latitud,
