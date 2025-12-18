@@ -70,11 +70,79 @@ services:
       - "traefik.http.routers.dashboard.tls=true"
 
       # Basic‑auth middleware
-      - "traefik.http.routers.dashboard.middlewares=auth"
-      - "traefik.http.middlewares.auth.basicauth.usersfile=/user-credentials"
-      #- "traefik.http.middlewares.dashboard-auth.basicauth.users=<PASTE_HASH_HERE>"
-      #- "traefik.http.routers.dashboard.middlewares=dashboard-auth@docker"
-      # TODO: Implement security features using middlewares, such as authentication (basicAuth, digestAuth, forwardAuth) or allowlisting.
+      - "traefik.http.middlewares.traefik-dashboard-auth.basicauth.usersfile=/user-credentials"
+      #- "traefik.http.middlewares.traefik-dashboard-auth.basicauth.users=<PASTE_HASH_HERE>"
+      - "traefik.http.routers.dashboard.middlewares=traefik-dashboard-auth"
+      #- "traefik.http.routers.dashboard.middlewares=traefik-dashboard-auth@docker"
+
+      # Middlewares - AddPrefix
+      #- "traefik.http.middlewares.add-prefix.addPrefix.prefix=/foo"
+
+      # Middlewares - ContentType
+      #- "traefik.http.middlewares.autodetect.contenttype=true"
+
+      # Middlewares - Errors
+      #- "traefik.http.middlewares.error-pages.errors.status=500,501,503,505-599"
+      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.418=404"
+      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.502-504=500"
+      #- "traefik.http.middlewares.error-pages.errors.service=error-handler-service"
+      #- "traefik.http.middlewares.error-pages.errors.query=/{status}.html?url={url}&originalStatus={originalStatus}"
+
+      # Middlewares - ForwardAuth
+      #- "traefik.http.middlewares.forward-auth.forwardauth.address=https://example.com/auth"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.trustForwardHeader=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeaders="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeadersRegex="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.authRequestHeaders="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.addAuthCookiesToResponse="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.forwardBody=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.maxBodySize=1" # in MB
+      #- "traefik.http.middlewares.forward-auth.forwardauth.headerField="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveLocationHeader=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveRequestMethod=false"
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.ca="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.cert="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.key="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.caSecret="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.certSecret="
+      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.insecureSkipVerify=false"
+
+      # Middlewares - Secure Headers
+      #####- "traefik.http.middlewares.secure-headers.headers.frameDeny=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.sslRedirect=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.browserXssFilter=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
+      #####- "traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000"
+
+      # Middlewares - IPAllowList
+      - "traefik.http.middlewares.ip-allowlist.ipallowlist.sourceRange=127.0.0.1/32,192.168.0.0/16,10.0.0.0/8,172.18.2.0/24,172.23.0.0/24,172.24.0.0/24,172.25.0.0/24,181.0.0.0/12,190.0.0.0/8,200.0.0.0/8,201.0.0.0/8,170.0.0.0/8,186.0.0.0/8"
+
+      # Middlewares - RateLimit - WebSecure
+      - "traefik.http.middlewares.websecure-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.websecure-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.websecure-rate-limit.ratelimit.burst=1"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.sourceCriterion.requestHost=false"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.sourceCriterion.requestHeaderName="
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.sourceCriterion.ipStrategy.depth=0"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.sourceCriterion.ipStrategy.excludedIPs="
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.sourceCriterion.ipStrategy.ipv6Subnet="
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis=false"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.endpoints=127.0.0.1:6379"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.username=ratelimit-user"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.password=secure-password"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.db=2"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.poolSize=50"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.minIdleConns=10"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.maxActiveConns=200"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.readTimeout=3s"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.writeTimeout=3s"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.dialTimeout=5s"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.tls.ca=/etc/ssl/redis-ca.crt"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.tls.cert=/etc/ssl/redis-client.crt"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.tls.key=/etc/ssl/redis-client.key"
+      #- "traefik.http.middlewares.websecure-rate-limit.ratelimit.redis.tls.insecureSkipVerify=false"
 
     # https://doc.traefik.io/traefik/reference/install-configuration/configuration-options/
     command:
@@ -106,52 +174,6 @@ services:
       - "--providers.docker.constraints="
       - "--providers.docker.allowEmptyServices=false"
 
-      # Middlewares - AddPrefix
-      #- "traefik.http.middlewares.add-prefix.addPrefix.prefix=/foo"
-
-      # Middlewares - ContentType
-      #- "traefik.http.middlewares.autodetect.contenttype=true"
-
-      # Middlewares - Errors
-      #- "traefik.http.middlewares.error-pages.errors.status=500,501,503,505-599"
-      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.418=404"
-      #- "traefik.http.middlewares.error-pages.errors.statusRewrites.502-504=500"
-      #- "traefik.http.middlewares.error-pages.errors.service=error-handler-service"
-      #- "traefik.http.middlewares.error-pages.errors.query=/{status}.html?url={url}&originalStatus={originalStatus}"
-      # Middlewares - ForwardAuth
-      #- "traefik.http.middlewares.forward-auth.forwardauth.address=https://example.com/auth"
-      #- "traefik.http.middlewares.forward-auth.forwardauth.trustForwardHeader=false"
-      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeaders="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.authResponseHeadersRegex="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.authRequestHeaders="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.addAuthCookiesToResponse="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.forwardBody=false"
-      #- "traefik.http.middlewares.forward-auth.forwardauth.maxBodySize=1" # in MB
-      #- "traefik.http.middlewares.forward-auth.forwardauth.headerField="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveLocationHeader=false"
-      #- "traefik.http.middlewares.forward-auth.forwardauth.preserveRequestMethod=false"
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.ca="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.cert="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.key="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.caSecret="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.certSecret="
-      #- "traefik.http.middlewares.forward-auth.forwardauth.tls.insecureSkipVerify=false"
-
-      # Middlewares - Secure Headers
-      #####- "traefik.http.middlewares.secure-headers.headers.frameDeny=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.sslRedirect=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.browserXssFilter=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
-      #####- "traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000"
-
-      # Middlewares - IPAllowList
-      #####- "traefik.http.middlewares.ip-allowlist.ipallowlist.sourceRange=127.0.0.1/32,192.168.0.0/16,10.0.0.0/8"
-
-      # Apply middlewares to whoami router
-      #####- "traefik.http.routers.whoami.middlewares=secure-headers,ip-allowlist"
-
       # EntryPoints - Web
       - "--entryPoints.web.address=:80/tcp"
       - "--entryPoints.web.asDefault=true"
@@ -160,7 +182,7 @@ services:
       - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
       - "--entryPoints.web.http.redirections.entryPoint.permanent=true"
-      #- "--entryPoints.web.middlewares="
+      #- "--entryPoints.web.http.middlewares="
       - "--entryPoints.web.observability.accessLogs=true"
       - "--entryPoints.web.observability.metrics=false"
       - "--entryPoints.web.observability.tracing=false"
@@ -172,7 +194,7 @@ services:
       - "--entryPoints.websecure.asDefault=true"
       - "--entryPoints.websecure.forwardedHeaders.trustedIPs="
       - "--entryPoints.websecure.forwardedHeaders.insecure=false"
-      #- "--entryPoints.websecure.middlewares="
+      - "--entryPoints.websecure.http.middlewares=websecure-rate-limit,ip-allowlist"
       - "--entryPoints.websecure.http.tls=true"
       - "--entryPoints.websecure.observability.accessLogs=true"
       - "--entryPoints.websecure.observability.metrics=true"
@@ -230,7 +252,7 @@ services:
       - "--entryPoints.metrics.asDefault=true"
       - "--entryPoints.metrics.forwardedHeaders.trustedIPs="
       - "--entryPoints.metrics.forwardedHeaders.insecure=false"
-      #- "--entryPoints.metrics.middlewares="
+      #- "--entryPoints.metrics.http.middlewares="
       #- "--entryPoints.metrics.http.tls=false"
       - "--entryPoints.metrics.observability.accessLogs=true"
       - "--entryPoints.metrics.observability.metrics=true"
@@ -329,6 +351,11 @@ services:
       - "traefik.http.routers.cliente.service=cliente"
       - "traefik.http.services.cliente.loadbalancer.server.port=80"
       - "traefik.http.services.cliente.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.cliente-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.cliente-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.cliente-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.cliente.middlewares=cliente-rate-limit"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -393,12 +420,22 @@ services:
       - "traefik.http.services.agregador-publica.loadbalancer.server.port=8080"
       - "traefik.http.services.agregador-publica.loadbalancer.server.scheme=http"
 
+      - "traefik.http.middlewares.agregador-publica-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.agregador-publica-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.agregador-publica-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.agregador-publica.middlewares=agregador-publica-rate-limit"
+
       - "traefik.http.routers.agregador-administrativa.rule=Host(`${ADMINISTRATIVA_HOST}`)"
       - "traefik.http.routers.agregador-administrativa.entryPoints=websecure"
       - "traefik.http.routers.agregador-administrativa.tls=true"
       - "traefik.http.routers.agregador-administrativa.service=agregador-administrativa"
       - "traefik.http.services.agregador-administrativa.loadbalancer.server.port=8081"
       - "traefik.http.services.agregador-administrativa.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.agregador-administrativa-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.agregador-administrativa-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.agregador-administrativa-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.agregador-administrativa.middlewares=agregador-administrativa-rate-limit"
 
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
@@ -479,6 +516,11 @@ services:
       - "traefik.http.routers.estadisticas.service=estadisticas"
       - "traefik.http.services.estadisticas.loadbalancer.server.port=8082"
       - "traefik.http.services.estadisticas.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.estadisticas-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.estadisticas-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.estadisticas-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.estadisticas.middlewares=estadisticas-rate-limit"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -541,6 +583,11 @@ services:
       - "traefik.http.routers.cargador_dinamico_1.service=cargador_dinamico_1"
       - "traefik.http.services.cargador_dinamico_1.loadbalancer.server.port=8083"
       - "traefik.http.services.cargador_dinamico_1.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.cargador_dinamico_1-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.cargador_dinamico_1-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.cargador_dinamico_1-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.cargador_dinamico_1.middlewares=cargador_dinamico_1-rate-limit"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -601,6 +648,11 @@ services:
       - "traefik.http.routers.cargador_estatico_1.service=cargador_estatico_1"
       - "traefik.http.services.cargador_estatico_1.loadbalancer.server.port=8084"
       - "traefik.http.services.cargador_estatico_1.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.cargador_estatico_1-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.cargador_estatico_1-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.cargador_estatico_1-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.cargador_estatico_1.middlewares=cargador_estatico_1-rate-limit"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -652,6 +704,11 @@ services:
       - "traefik.http.routers.cargador_proxy_1.service=cargador_proxy_1"
       - "traefik.http.services.cargador_proxy_1.loadbalancer.server.port=8085"
       - "traefik.http.services.cargador_proxy_1.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.cargador_proxy_1-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.cargador_proxy_1-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.cargador_proxy_1-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.cargador_proxy_1.middlewares=cargador_proxy_1-rate-limit"
     #command:
     entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -740,6 +797,11 @@ services:
       - "traefik.http.routers.keycloak.service=keycloak"
       - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
       - "traefik.http.services.keycloak.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.keycloak-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.keycloak-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.keycloak-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.keycloak.middlewares=keycloak-rate-limit"
     command:
       - "start"
 
@@ -980,14 +1042,20 @@ services:
       - "traefik.http.routers.grafana.rule=Host(`${GRAFANA_HOST}`) && PathPrefix(`/`)"
       - "traefik.http.routers.grafana.entryPoints=websecure"
       - "traefik.http.routers.grafana.tls=true"
+      - "traefik.http.routers.grafana.service=grafana"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+      - "traefik.http.services.grafana.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.grafana-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.grafana-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.grafana-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.grafana.middlewares=grafana-rate-limit"
+
       #- "traefik.http.routers.grafana.observability.accesslogs=false"
       #- "traefik.http.routers.grafana.observability.metrics=false"
       #- "traefik.http.routers.grafana.observability.tracing=false"
       #- "traefik.http.routers.grafana.observability.traceVerbosity=minimal"
       #- "traefik.http.routers.grafana.middlewares=secure-headers,ip-allowlist" # auth,ratelimit
-      - "traefik.http.routers.grafana.service=grafana"
-      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
-      - "traefik.http.services.grafana.loadbalancer.server.scheme=http"
       #- "traefik.http.services.grafana.loadbalancer.sticky.cookie=true"
       #- "traefik.http.services.grafana.loadbalancer.sticky.cookie.name=sticky_cookie"
       #- "traefik.http.services.grafana.loadbalancer.sticky.cookie.secure=true"
@@ -1150,6 +1218,11 @@ services:
       - "traefik.http.routers.prometheus.service=prometheus"
       - "traefik.http.services.prometheus.loadbalancer.server.port=9090"
       - "traefik.http.services.prometheus.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.prometheus-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.prometheus-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.prometheus-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.prometheus.middlewares=prometheus-rate-limit"
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus/"
@@ -1229,6 +1302,11 @@ services:
       - "traefik.http.routers.cadvisor.service=cadvisor"
       - "traefik.http.services.cadvisor.loadbalancer.server.port=8080"
       - "traefik.http.services.cadvisor.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.cadvisor-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.cadvisor-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.cadvisor-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.cadvisor.middlewares=cadvisor-rate-limit"
     #command:
       #- --logtostderr
     #entrypoint: /usr/local/bin/entrypoint.sh
@@ -1272,6 +1350,11 @@ services:
       - "traefik.http.routers.influxdb.service=influxdb"
       - "traefik.http.services.influxdb.loadbalancer.server.port=8086"
       - "traefik.http.services.influxdb.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.influxdb-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.influxdb-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.influxdb-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.influxdb.middlewares=influxdb-rate-limit"
     #command:
     #entrypoint: /usr/local/bin/entrypoint.sh
     environment:
@@ -1317,7 +1400,8 @@ services:
     volumes:
       - "./grafana/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro"
       - "/var/run/docker.sock:/var/run/docker.sock"
-    user: telegraf:124 # 124 en Linux, 1001 en Windows # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
+    #user: telegraf:124 # 124 en Linux, 1001 en Windows # --user telegraf:$(stat -c '%g' /var/run/docker.sock)
+    privileged: true
 
 
   mailpit:
@@ -1345,12 +1429,17 @@ services:
       - "traefik.enable=true"
 
       # WEB GUI
-      - "traefik.http.routers.mailpit_gui.rule=Host(`${MAILPIT_HOST}`)"
-      - "traefik.http.routers.mailpit_gui.entryPoints=websecure"
-      - "traefik.http.routers.mailpit_gui.tls=true"
-      - "traefik.http.routers.mailpit_gui.service=svc_mailpit_gui"
+      - "traefik.http.routers.mailpit-gui.rule=Host(`${MAILPIT_HOST}`)"
+      - "traefik.http.routers.mailpit-gui.entryPoints=websecure"
+      - "traefik.http.routers.mailpit-gui.tls=true"
+      - "traefik.http.routers.mailpit-gui.service=svc_mailpit_gui"
       - "traefik.http.services.svc_mailpit_gui.loadbalancer.server.port=8025"
       - "traefik.http.services.svc_mailpit_gui.loadbalancer.server.scheme=http"
+
+      - "traefik.http.middlewares.mailpit-gui-rate-limit.ratelimit.average=0"
+      - "traefik.http.middlewares.mailpit-gui-rate-limit.ratelimit.period=1s" 
+      - "traefik.http.middlewares.mailpit-gui-rate-limit.ratelimit.burst=1"
+      - "traefik.http.routers.mailpit-gui.middlewares=mailpit-gui-rate-limit"
       
       # SMTP SERVER
       # tls true is needed to use HostSNI
