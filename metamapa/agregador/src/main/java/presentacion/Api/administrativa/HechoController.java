@@ -35,9 +35,7 @@ public class HechoController {
         app.post("/admin/hechos/{id}/eliminar", HechoController::eliminarHechoDirectoHandler);
     }
 
-    public static class MotivoEliminacionDTO {
-        public String motivo;
-    }
+
 
 
     private static void eliminarHechoDirectoHandler(Context ctx) {

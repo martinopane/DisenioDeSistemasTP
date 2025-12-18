@@ -16,11 +16,11 @@ public class Ubicacion {
     @Column(name = "longitud")
     private Double longitud;
 
-    // Constructor vacío (requerido por JPA/Hibernate)
+
     public Ubicacion() {
     }
 
-    // --- Getters y Setters ---
+
     public Long getId() {
         return id;
     }

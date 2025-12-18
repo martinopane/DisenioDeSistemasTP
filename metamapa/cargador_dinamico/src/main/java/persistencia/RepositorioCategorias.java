@@ -21,9 +21,7 @@ public class RepositorioCategorias {
         return instancia;
     }
 
-    /**
-     * Busca una categoría por su nombre. Si no existe, la crea y la guarda.
-     */
+
     public Categoria buscarONueva(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
 

@@ -59,7 +59,7 @@ public class SolicitudDTO {
             this.hecho.ubicacion.localidad = solicitud.getHecho().getUbicacion().getLocalidad(); // Revisá si es getLocalidad()
         }
 
-        // Mapeo de Multimedia
+
         if (solicitud.getHecho().getContenidosMultimedia() != null) {
             this.hecho.multimedia = solicitud.getHecho().getContenidosMultimedia().stream()
                     .map(m -> {

@@ -308,7 +308,7 @@ const ejecutarEliminacion = async () => {
     cerrarModalEliminar();
   } catch (error) {
     console.error("Error al eliminar:", error);
-    // --- MODIFICADO: Manejo específico de error 400 ---
+
     if (error.response && error.response.status === 400) {
       mostrarNotificacion('Acción Bloqueada', error.response.data, 'error');
     } else {

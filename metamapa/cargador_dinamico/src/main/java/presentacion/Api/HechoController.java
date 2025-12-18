@@ -199,7 +199,7 @@ public class HechoController {
         }
 
         try {
-            // 2. Crear objetos (sin persistirlos aún)
+
             Double latitud = Double.parseDouble(latitudStr);
             Double longitud = Double.parseDouble(longitudStr);
 
@@ -214,7 +214,7 @@ public class HechoController {
 
             }
 
-            // 3. Crear el Hecho (sin fuente asignada aún)
+
             Hecho nuevoHecho = new Hecho();
             nuevoHecho.setTitulo(titulo);
             nuevoHecho.setDescripcion(descripcion);
@@ -228,7 +228,7 @@ public class HechoController {
             nuevoHecho.setVisible(true);
             nuevoHecho.setAnonimo(false);
 
-            // 4. Procesar archivos (la relación Hecho <-> ContenidoMultimedia tiene Cascade.ALL)
+
             List<UploadedFile> archivos = ctx.uploadedFiles("archivos");
             for (UploadedFile archivo : archivos) {
                 ContenidoMultimedia multimedia = new ContenidoMultimedia(
@@ -268,26 +268,26 @@ public class HechoController {
             return;
         }
 
-        // 1. Validar que el usuario sea el dueño
+
         if (idUsuarioNum == null || hecho.getContribuyente() == null || !hecho.getContribuyente().getId().equals(idUsuarioNum.longValue())) {
             ctx.status(HttpStatus.FORBIDDEN).result("No tienes permiso para editar este hecho.");
             return;
         }
 
-        // 2. Validar plazo de 1 semana
+
         long dias = ChronoUnit.DAYS.between(hecho.getFechaCarga(), LocalDate.now());
         if (dias > 7) {
             ctx.status(HttpStatus.BAD_REQUEST).result("El plazo de modificación (1 semana) ha expirado.");
             return;
         }
 
-        // 3. Aplicar cambios y volver a estado PENDIENTE para revisión
+
         if (titulo != null) hecho.setTitulo(titulo);
         if (descripcion != null) hecho.setDescripcion(descripcion);
 
-        hecho.setEstado(EstadoHecho.PENDIENTE); // Sujeto a nueva revisión
+        hecho.setEstado(EstadoHecho.PENDIENTE);
 
-        // Guardamos (usando JPA directo o repositorio)
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();

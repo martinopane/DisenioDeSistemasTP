@@ -23,7 +23,7 @@ public class RepositorioHechos {
         return instancia;
     }
 
-    // Método save original (opcional, podrías quitarlo si ya no se usa)
+
     public void save(Hecho hecho) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -46,7 +46,7 @@ public class RepositorioHechos {
         try {
             em.getTransaction().begin();
 
-            // 1. Buscar o crear la Fuente DENTRO de esta transacción
+
             Fuente fuente;
             try {
                 fuente = em.createQuery("FROM Fuente WHERE tipoFuente = :tipo", Fuente.class)
@@ -59,10 +59,10 @@ public class RepositorioHechos {
                 em.persist(fuente);
             }
 
-            // 2. Asignar la fuente (ahora gestionada) al hecho
+
             hecho.setFuente(fuente);
 
-            // 3. Persistir el Hecho (las cascadas se encargarán de Categoria, Ubicacion, Multimedia)
+
 
             if (hecho.getCategoria() != null && hecho.getCategoria().getId() == null) {
                 em.persist(hecho.getCategoria());
@@ -71,13 +71,12 @@ public class RepositorioHechos {
             }
 
             if (hecho.getUbicacion() != null && hecho.getUbicacion().getId() == null) {
-                em.persist(hecho.getUbicacion()); // Persiste si es nueva
+                em.persist(hecho.getUbicacion());
             } else if (hecho.getUbicacion() != null) {
-                hecho.setUbicacion(em.merge(hecho.getUbicacion())); // Merge si existe
+                hecho.setUbicacion(em.merge(hecho.getUbicacion()));
             }
 
-            em.persist(hecho); // Ahora persistimos el Hecho
-
+            em.persist(hecho);
             em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {

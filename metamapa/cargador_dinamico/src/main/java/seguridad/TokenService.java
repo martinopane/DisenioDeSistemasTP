@@ -7,10 +7,6 @@ import io.javalin.http.UnauthorizedResponse;
 
 public class TokenService {
 
-    /**
-     * Intenta obtener el USERNAME del token.
-     * Retorna NULL si no hay token (usuario anónimo).
-     */
     public static String obtenerUsuarioDeContexto(Context ctx) {
         String header = ctx.header("Authorization");
 
